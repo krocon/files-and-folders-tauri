@@ -53,6 +53,7 @@ export const SECTIONS: readonly Section[] = [
       'behavior.spaceCalcSize',
       'behavior.propertiesAutoCount',
       'behavior.rememberFolders',
+      'behavior.clearMarksOnNavigate',
       'watch.pollNetwork',
       'diskUsage.sizeMode',
       'diskUsage.crossFilesystems',

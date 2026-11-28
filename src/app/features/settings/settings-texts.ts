@@ -128,6 +128,11 @@ export const SETTINGS_EN = {
       help: 'Each tab remembers cursor, marks and scroll position of its last 50 folders, also across restarts (folder-memory.json). Switching it off forgets what was kept.',
       keywords: 'remember cursor marks selection folder restart memory history',
     },
+    'behavior.clearMarksOnNavigate': {
+      label: 'Clear marks when changing folders',
+      help: 'Entering a folder – one level up or down, back/forward or a new path – starts without marks, also when you come back. Cursor and scroll position are still remembered; switching tabs and restarting keep the marks.',
+      keywords: 'clear unmark marks selection deselect navigate folder up down back',
+    },
     'diskUsage.sizeMode': {
       label: 'Disk usage: sizes',
       help: 'On disk counts the blocks a file takes (sparse and cloud files take little); the size is what the file reports. Applies to new scans.',
@@ -554,6 +559,11 @@ const SETTINGS_DE: Translation<typeof SETTINGS_EN> = {
       label: 'Cursor und Markierung je Ordner merken',
       help: 'Jeder Tab merkt sich Cursor, Markierung und Scrollposition seiner letzten 50 Ordner, auch über einen Neustart (folder-memory.json). Ausschalten vergisst das Gemerkte.',
       keywords: 'merken cursor markierung auswahl ordner neustart gedächtnis verlauf',
+    },
+    'behavior.clearMarksOnNavigate': {
+      label: 'Markierung beim Ordnerwechsel aufheben',
+      help: 'Wer einen Ordner betritt – eine Ebene hoch oder runter, zurück/vor oder über einen neuen Pfad –, findet ihn ohne Markierung vor, auch beim Zurückkommen. Cursor und Scrollposition bleiben gemerkt; Tabwechsel und Neustart behalten die Markierung.',
+      keywords: 'markierung aufheben auswahl abwählen navigieren ordner hoch runter zurück',
     },
     'diskUsage.sizeMode': {
       label: 'Speicherbelegung: Größen',

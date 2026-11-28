@@ -12,6 +12,7 @@ import { fileComparators } from './file-list/file-columns';
 import { FileListController, TYPE_AHEAD_RESET_MS } from './file-list/file-list-controller';
 import { createTabMemory, MAX_BACK, MAX_FOLDERS, pushEntry, rememberFolder } from './tab-memory';
 import { seedTabMemory } from './folder-memory-logic';
+import { SettingsStore } from '../../core/settings/settings.store';
 
 const tree: Record<string, DirectoryListing> = {
   '/h': listing(
@@ -90,7 +91,7 @@ describe('navigation (prompt 003)', () => {
     expect(store.path()).toBe('/h');
   });
 
-  it('restores cursor and marks when coming back to a folder', async () => {
+  it('restores the cursor but not the marks when coming back to a folder (default)', async () => {
     await store.load('/h/A');
     store.setCursor('/h/A/a2');
     store.setMarked(['/h/A/a1'], true);
@@ -99,6 +100,39 @@ describe('navigation (prompt 003)', () => {
     expect(store.marked().size).toBe(0);
     await store.load('/h/A');
     expect(store.cursorPath()).toBe('/h/A/a2');
+    expect(store.marked().size).toBe(0);
+    store.setMarked(['/h/A/a1'], true);
+    await store.load('/h/B');
+    await store.back();
+    expect(store.path()).toBe('/h/A');
+    expect(store.marked().size).toBe(0);
+  });
+
+  it('restores cursor and marks when coming back with behavior.clearMarksOnNavigate off', async () => {
+    TestBed.inject(SettingsStore).set('behavior.clearMarksOnNavigate', false);
+    await store.load('/h/A');
+    store.setCursor('/h/A/a2');
+    store.setMarked(['/h/A/a1'], true);
+    await store.up();
+    expect(store.cursorPath()).toBe('/h/A');
+    expect(store.marked().size).toBe(0);
+    await store.load('/h/A');
+    expect(store.cursorPath()).toBe('/h/A/a2');
+    expect([...store.marked()]).toEqual(['/h/A/a1']);
+  });
+
+  it('a tab switch keeps the marks of the tab even with behavior.clearMarksOnNavigate on', async () => {
+    await store.load('/h/A');
+    store.setMarked(['/h/A/a1'], true);
+    store.rememberCurrent();
+    await store.load('/h/A', { history: 'none', remember: false, cursor: null });
+    expect([...store.marked()]).toEqual(['/h/A/a1']);
+  });
+
+  it('a reload of the shown folder keeps the marks', async () => {
+    await store.load('/h/A');
+    store.setMarked(['/h/A/a1'], true);
+    await store.refresh();
     expect([...store.marked()]).toEqual(['/h/A/a1']);
   });
 
