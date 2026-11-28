@@ -32,6 +32,7 @@
   "behavior.spaceCalcSize": { "type": "bool", "default": true },
   "behavior.propertiesAutoCount": { "type": "bool", "default": true },
   "behavior.rememberFolders": { "type": "bool", "default": true },
+  "behavior.clearMarksOnNavigate": { "type": "bool", "default": true },
   "watch.pollNetwork": { "type": "bool", "default": false },
   "diskUsage.sizeMode": {
     "type": "enum",

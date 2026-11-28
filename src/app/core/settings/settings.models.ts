@@ -29,6 +29,8 @@ export interface SettingsValues {
   /** Properties of a folder count files, subfolders and size by themselves. */
   'behavior.propertiesAutoCount': boolean;
   'behavior.rememberFolders': boolean;
+  /** Entering a folder (up, down, back/forward, path) starts without marks; tab switch and restart keep them. */
+  'behavior.clearMarksOnNavigate': boolean;
   'watch.pollNetwork': boolean;
   'diskUsage.sizeMode': 'allocated' | 'logical';
   'diskUsage.crossFilesystems': boolean;

@@ -29,6 +29,7 @@ import {
   TabMemory,
 } from './tab-memory';
 import { ArchivePasswordPrompt } from '../../core/archive/archive-password-prompt';
+import { SettingsStore } from '../../core/settings/settings.store';
 
 const EMPTY_MARKS: ReadonlySet<string> = new Set<string>();
 
@@ -207,6 +208,7 @@ export class FileBrowserStore implements OnDestroy {
   private readonly jobs = inject(JobsStore);
   private readonly mcpGuard = inject(McpGuardService);
   private readonly passwordPrompt = inject(ArchivePasswordPrompt);
+  private readonly settings = inject(SettingsStore);
   /** Size jobs started by this panel: job id → folder path. */
   private readonly ownSizeJobs = signal<ReadonlyMap<string, string>>(new Map());
   /** Folder path → start timestamp for size calculations started by this panel. */
@@ -546,7 +548,13 @@ export class FileBrowserStore implements OnDestroy {
     if (samePath) {
       this.marked.set(intersect(this.marked(), paths));
     } else {
-      this.marked.set(remembered ? intersect(new Set(remembered.marks), paths) : EMPTY_MARKS);
+      // a real navigation (up/down, back/forward, path) starts without marks unless switched off;
+      // a tab switch or restart (`remember: false`) brings the tab's marks back
+      const keepMarks =
+        options.remember === false || this.settings.get('behavior.clearMarksOnNavigate') === false;
+      this.marked.set(
+        remembered && keepMarks ? intersect(new Set(remembered.marks), paths) : EMPTY_MARKS,
+      );
       if (remembered && options.cursor === undefined && this.pendingTableState === null) {
         this.pendingTableState = { scroll: { left: 0, top: remembered.scrollTop } };
       }
