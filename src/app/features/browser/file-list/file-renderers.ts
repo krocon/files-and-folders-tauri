@@ -162,6 +162,17 @@ export function sizeText(entry: DirEntry): string {
   return formatSize(entry.size);
 }
 
+/**
+ * Width of the size bar in percent of the column (0–100, one decimal): linear, the
+ * largest size shown is 100. 0 = no bar (unknown or empty, nothing to compare with).
+ */
+export function sizeBarPercent(size: number | null, max: number): number {
+  if (size === null || !(size > 0) || !(max > 0)) {
+    return 0;
+  }
+  return Math.round(Math.min(size / max, 1) * 1000) / 10;
+}
+
 function renderSizeSpinner(cellDiv: HTMLDivElement, domService: DomServiceIf): void {
   domService.addClass(cellDiv, 'fnf-cell');
   const spinner = domService.createElement<HTMLSpanElement>('span');
@@ -182,10 +193,13 @@ export class SizeCellRenderer implements CellRendererIf {
     domService: DomServiceIf,
   ): RendererCleanupFnType | undefined {
     const entry = rowOf(areaModel, rowIndex);
+    // the table may hand in a cell it drew before (`rerenderCellContent` keeps the classes)
+    cellDiv.classList.remove('fnf-size-bar');
     if (entry) {
       const model = areaModel as AreaModelIf & {
         isCalculatingSize?: (path: string) => boolean;
         removingOf?: (path: string) => number | null | undefined;
+        maxSize?: () => number;
       };
       const removing = model.removingOf?.(entry.path);
       if (removing !== undefined) {
@@ -213,6 +227,15 @@ export class SizeCellRenderer implements CellRendererIf {
         renderSizeSpinner(cellDiv, domService);
       } else {
         setText(cellDiv, domService, sizeText(entry));
+        if (DISPLAY.sizeBars() && !isParentRow(entry)) {
+          // behind the text, growing from the right like the right-aligned number; the
+          // colours are CSS (`.fnf-size-bar`), here only the share
+          const percent = sizeBarPercent(entry.size, model.maxSize?.() ?? 0);
+          if (percent > 0) {
+            domService.addClass(cellDiv, 'fnf-size-bar');
+            cellDiv.style.setProperty('--fnf-size-share', `${percent}%`);
+          }
+        }
       }
     }
     return undefined;

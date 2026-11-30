@@ -10,6 +10,8 @@ export type DateFormat = 'locale' | 'iso';
 export const DISPLAY = {
   sizeFormat: signal<SizeFormat>('binary'),
   dateFormat: signal<DateFormat>('iso'),
+  /** Bars behind the sizes of the file list. */
+  sizeBars: signal(true),
   folderBrackets: signal(false),
   hideExtension: signal(false),
   /** Hidden files in new tabs. */

@@ -101,6 +101,27 @@
   text-overflow: ellipsis;
 }
 
+/*
+ * Size bars (`view.sizeBars`): a bar behind the right-aligned size, growing from the right;
+ * the largest size shown fills the column (`--fnf-size-share` from the SizeCellRenderer).
+ * A tint over the row's own background instead of a colour of its own: the bar stays as
+ * light or dark as the row in every scheme and row state, so the text keeps its contrast.
+ * A background image – the row states (cursor, marked, hover) set only the colour below it.
+ */
+.ge-table .fnf-size-bar {
+  --fnf-size-bar-color: color-mix(in srgb, var(--color-usage-bar) 28%, transparent);
+  background-image: linear-gradient(var(--fnf-size-bar-color), var(--fnf-size-bar-color));
+  background-repeat: no-repeat;
+  background-position: right center;
+  background-size: var(--fnf-size-share, 0%) calc(100% - 8px);
+}
+
+/* on the cursor and on marked rows the scheme's bar colour may vanish or clash: the row's text colour */
+.ge-table .fnf-size-bar.fnf-cursor,
+.ge-table .fnf-size-bar.fnf-marked {
+  --fnf-size-bar-color: color-mix(in srgb, currentColor 22%, transparent);
+}
+
 .ge-table .fnf-icon {
   display: inline-block;
   min-width: 2.25em;

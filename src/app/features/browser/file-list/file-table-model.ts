@@ -9,7 +9,7 @@ import {
   TableOptions,
   TableOptionsIf,
 } from '@guiexpert/table';
-import { DirEntry } from '../../../core/fs/fs.models';
+import { DirEntry, isParentRow } from '../../../core/fs/fs.models';
 import { createFileColumns } from './file-columns';
 import { RenameEditor } from './rename-editor';
 import { TEXTS } from '../../workspace/texts';
@@ -60,6 +60,30 @@ export class FileBodyModel extends AreaModelObjectArrayWithColumndefs<DirEntry> 
     return this.state.removing?.(path);
   }
 
+  private sizeScale: { rows: readonly DirEntry[]; count: number; max: number } | null = null;
+
+  /**
+   * The largest known size among the rows shown – the scale of the size bars. Read for
+   * every size cell, so it is kept until the shown rows change: the core replaces
+   * `filteredRows` on setRows and on every filter run (sorting keeps the array – and the
+   * maximum), `replaceRows` writes into it.
+   */
+  maxSize(): number {
+    const rows = this.filteredRows;
+    const kept = this.sizeScale;
+    if (kept && kept.rows === rows && kept.count === rows.length) {
+      return kept.max;
+    }
+    let max = 0;
+    for (const row of rows) {
+      if (row.size !== null && row.size > max && !isParentRow(row)) {
+        max = row.size;
+      }
+    }
+    this.sizeScale = { rows, count: rows.length, max };
+    return max;
+  }
+
   /** In-place rename (F2): only this entry's name cell is editable, with this editor. */
   renaming: { readonly path: string; readonly editor: RenameEditor } | null = null;
 
@@ -77,6 +101,7 @@ export class FileBodyModel extends AreaModelObjectArrayWithColumndefs<DirEntry> 
    */
   replaceRows(changed: readonly DirEntry[]): { found: number; visible: boolean } {
     const byPath = new Map(changed.map((e) => [e.path, e]));
+    this.sizeScale = null;
     let found = 0;
     let visible = false;
     for (let i = 0; i < this.rows.length; i++) {

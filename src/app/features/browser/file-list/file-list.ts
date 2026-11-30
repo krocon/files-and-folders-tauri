@@ -476,6 +476,7 @@ export class FileList implements OnDestroy {
     const rowHeight = this.rowHeight();
     // the renderers read these at paint time – a change needs a repaint
     DISPLAY.sizeFormat();
+    DISPLAY.sizeBars();
     DISPLAY.dateFormat();
     DISPLAY.folderBrackets();
     DISPLAY.hideExtension();

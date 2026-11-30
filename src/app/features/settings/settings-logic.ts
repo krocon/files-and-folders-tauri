@@ -29,6 +29,7 @@ export const SECTIONS: readonly Section[] = [
       'view.sizeFormat',
       'view.dateFormat',
       'view.density',
+      'view.sizeBars',
       'view.folderBrackets',
       'view.hideExtension',
       'view.showHidden',
