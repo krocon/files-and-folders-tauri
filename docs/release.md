@@ -26,7 +26,9 @@ Zwischenablage.
 ## Ablauf eines Releases (Checkliste)
 
 1. `main` ist grün (CI auf allen drei OS).
-2. `pnpm version:set X.Y.Z`, `pnpm check`, Commit `chore: release X.Y.Z`.
+2. `pnpm version:set X.Y.Z`, die Versionsangabe im Text nachziehen (`README.md`: Alt-Text des Release-Badges,
+   „Version X.Y.Z is available“ oben und unter „Installation“; `site/index.html`: zweimal „Version X.Y.Z“ – suchen
+   mit `grep -n "Version [0-9]\|Release: v" README.md site/index.html`), `pnpm check`, Commit `chore: release X.Y.Z`.
 3. Release Notes: `pnpm release:notes` (Conventional Commits seit dem letzten Tag, gruppiert: Breaking, Features,
    Fixes, Performance, Doku; `chore`/`test`/`ci` ausgeblendet).
 4. Tag `vX.Y.Z` pushen **oder** Actions → Release → Run workflow. Der Workflow legt einen **Entwurf** an.
