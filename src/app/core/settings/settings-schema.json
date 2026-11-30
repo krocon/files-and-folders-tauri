@@ -13,6 +13,7 @@
     "values": ["condensed", "normal", "spacious"],
     "default": "normal"
   },
+  "view.sizeBars": { "type": "bool", "default": true },
   "view.folderBrackets": { "type": "bool", "default": false },
   "view.hideExtension": { "type": "bool", "default": false },
   "view.showHidden": { "type": "bool", "default": false },

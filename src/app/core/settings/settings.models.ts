@@ -11,6 +11,8 @@ export interface SettingsValues {
   'view.sizeFormat': 'binary' | 'decimal' | 'bytes';
   'view.dateFormat': 'locale' | 'iso';
   'view.density': 'condensed' | 'normal' | 'spacious';
+  /** A bar behind every size in the list: the largest shown entry fills the column. */
+  'view.sizeBars': boolean;
   'view.folderBrackets': boolean;
   'view.hideExtension': boolean;
   'view.showHidden': boolean;

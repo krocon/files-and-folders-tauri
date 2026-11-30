@@ -7,8 +7,11 @@ import {
   iconFor,
   NameCellRenderer,
   SizeCellRenderer,
+  sizeBarPercent,
   typeText,
 } from './file-renderers';
+import { DISPLAY } from '../../../core/settings/display';
+import { afterEach } from 'vitest';
 import { parentRow } from '../../../core/fs/fs.models';
 
 function render(
@@ -73,6 +76,81 @@ describe('file renderers', () => {
       '1.5 KB',
     );
     expect(render(new SizeCellRenderer(), dir('d'), null).querySelector('*')).toBeNull();
+  });
+
+  describe('size bars', () => {
+    const sizeCell = (row: DirEntry, max: number, extra: object = {}): HTMLDivElement => {
+      const cell = document.createElement('div');
+      const areaModel = {
+        getRowByIndex: () => row,
+        maxSize: () => max,
+        ...extra,
+      } as unknown as AreaModelIf;
+      new SizeCellRenderer().render(
+        cell,
+        0,
+        0,
+        'body',
+        areaModel,
+        row.size,
+        new SimpleDomService(),
+      );
+      return cell;
+    };
+    const share = (cell: HTMLDivElement) => cell.style.getPropertyValue('--fnf-size-share');
+
+    afterEach(() => DISPLAY.sizeBars.set(true));
+
+    it('scales linearly: the largest size shown is 100 %, one decimal', () => {
+      expect(sizeBarPercent(2048, 2048)).toBe(100);
+      expect(sizeBarPercent(512, 2048)).toBe(25);
+      expect(sizeBarPercent(1, 3)).toBe(33.3);
+      // a row larger than the scale (stale maximum) never overflows the column
+      expect(sizeBarPercent(4096, 2048)).toBe(100);
+    });
+
+    it('has no bar for unknown or empty sizes and without a scale', () => {
+      expect(sizeBarPercent(null, 2048)).toBe(0);
+      expect(sizeBarPercent(0, 2048)).toBe(0);
+      expect(sizeBarPercent(10, 0)).toBe(0);
+      expect(sizeBarPercent(10, Number.NaN)).toBe(0);
+    });
+
+    it('gives the size cell the share of the largest entry, the text stays', () => {
+      const cell = sizeCell(entry('f', { size: 512 }), 2048);
+      expect(cell.classList.contains('fnf-size-bar')).toBe(true);
+      expect(share(cell)).toBe('25%');
+      expect(cell.textContent).toBe('512 B');
+      expect(cell.querySelector('*')).toBeNull();
+    });
+
+    it('draws folders only once their size is known, never ".."', () => {
+      expect(sizeCell(dir('d'), 2048).classList.contains('fnf-size-bar')).toBe(false);
+      expect(share(sizeCell(dir('d', { size: 1024 }), 2048))).toBe('50%');
+      const up = { ...parentRow('/'), size: 2048 } as DirEntry;
+      expect(sizeCell(up, 2048).classList.contains('fnf-size-bar')).toBe(false);
+    });
+
+    it('draws nothing when switched off (view.sizeBars)', () => {
+      DISPLAY.sizeBars.set(false);
+      const cell = sizeCell(entry('f', { size: 512 }), 2048);
+      expect(cell.classList.contains('fnf-size-bar')).toBe(false);
+      expect(share(cell)).toBe('');
+      expect(cell.textContent).toBe('512 B');
+    });
+
+    it('leaves the bar away while the entry is being removed, also in a reused cell', () => {
+      const row = entry('f', { size: 512, path: '/f' });
+      const cell = sizeCell(row, 2048);
+      const areaModel = {
+        getRowByIndex: () => row,
+        maxSize: () => 2048,
+        removingOf: () => 0.5,
+      } as unknown as AreaModelIf;
+      cell.textContent = '';
+      new SizeCellRenderer().render(cell, 0, 0, 'body', areaModel, 512, new SimpleDomService());
+      expect(cell.classList.contains('fnf-size-bar')).toBe(false);
+    });
   });
 
   it('shows a spinner animation in size cell when directory size is being calculated', () => {

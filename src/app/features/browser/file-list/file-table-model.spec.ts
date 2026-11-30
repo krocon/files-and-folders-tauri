@@ -3,6 +3,7 @@ import { afterEach } from 'vitest';
 import { setLanguage } from '../../../core/i18n/i18n';
 import { SelectionModel } from '@guiexpert/table';
 import { dir, entry } from '../../../../testing/fs-fixtures';
+import { DirEntry, parentRow } from '../../../core/fs/fs.models';
 import { createFileTable, FILE_LIST_SHORTCUTS, ROW_HEIGHT } from './file-table-model';
 
 describe('createFileTable', () => {
@@ -15,6 +16,35 @@ describe('createFileTable', () => {
     expect(options.shortcutActionIdMapping).toEqual(FILE_LIST_SHORTCUTS);
     expect(options.ariaLabelledBy).toBe('path-1');
     expect(model.getBodyModel()).toBe(body);
+  });
+});
+
+describe('FileBodyModel.maxSize', () => {
+  it('is the largest known size of the rows shown, without ".."', () => {
+    const { body } = createFileTable('x');
+    expect(body.maxSize()).toBe(0);
+    body.setRows([
+      { ...parentRow('/'), size: 9999 } as DirEntry,
+      dir('d', { path: '/d' }),
+      entry('a', { path: '/a', size: 100 }),
+      entry('.big', { path: '/.big', size: 5000, hidden: true }),
+    ]);
+    expect(body.maxSize()).toBe(5000);
+    // filtered out rows do not count: the largest row shown fills the column
+    body.externalFilterChanged((row: DirEntry) => !row.hidden);
+    expect(body.maxSize()).toBe(100);
+  });
+
+  it('follows rows replaced in place (a file being written, a calculated folder)', () => {
+    const { body } = createFileTable('x');
+    const d = dir('d', { path: '/d' });
+    body.setRows([d, entry('a', { path: '/a', size: 100 })]);
+    expect(body.maxSize()).toBe(100);
+    body.replaceRows([{ ...d, size: 4096 }]);
+    expect(body.maxSize()).toBe(4096);
+    // sorting keeps the scale
+    body.sort((a, b) => (a.size ?? 0) - (b.size ?? 0));
+    expect(body.maxSize()).toBe(4096);
   });
 });
 

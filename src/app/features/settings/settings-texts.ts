@@ -58,6 +58,11 @@ export const SETTINGS_EN = {
       help: 'Condensed 24 px, normal 30 px, spacious 34 px (as in the old version).',
       keywords: 'density compact condensed row height',
     },
+    'view.sizeBars': {
+      label: 'Size bars in the list',
+      help: 'A soft bar behind every size, growing from the right: the largest entry shown fills the column, the others in proportion. Folders take part once their size is known.',
+      keywords: 'size bar bars chart graph proportion largest column',
+    },
     'view.folderBrackets': {
       label: 'Folders in brackets',
       help: 'Shows folders as [Name] (old version).',
@@ -489,6 +494,11 @@ const SETTINGS_DE: Translation<typeof SETTINGS_EN> = {
       label: 'Zeilenhöhe',
       help: 'Kompakt 24 px, normal 30 px, großzügig 34 px (wie in der alten Version).',
       keywords: 'dichte kompakt zeile höhe',
+    },
+    'view.sizeBars': {
+      label: 'Größenbalken in der Liste',
+      help: 'Ein dezenter Balken hinter jeder Größe, von rechts wachsend: Der größte gezeigte Eintrag füllt die Spalte, die anderen im Verhältnis dazu. Ordner zählen mit, sobald ihre Größe bekannt ist.',
+      keywords: 'größe balken diagramm verhältnis größte spalte anzeige',
     },
     'view.folderBrackets': {
       label: 'Ordner in Klammern',
