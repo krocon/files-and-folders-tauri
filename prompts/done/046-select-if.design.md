@@ -42,6 +42,9 @@ lag (`site/img/palette-files.png` ist vorhanden). Alle übrigen Checks (`version
     identischem `dir`.
   - **Basisname (`stemOf`):** Für Dateien `entry.name.slice(0, stemLength(entry.name))`, für Ordner `entry.name`;
     verglichen wird immer **Unicode-NFC-normalisiert und kleingeschrieben** (`s.normalize('NFC').toLowerCase()`).
+    Nachtrag 30.11.2026: im Basisnamen zählt jede Folge von Leerraum als **ein** Leerzeichen, am Rand keines
+    (`stemKey`) – `Film  (1977).jpg` gehört zu `Film (1977).mkv`, `Film .jpg` zu `Film.mkv`. Gilt für `exact`,
+    `prefix` und `otherPanel`/`sameStem`; ganze Namen (`sameName`) und Muster bleiben wörtlich.
   - **`exact`-Companion in `O(N)`:** Pro `companion`-Bedingung wird eine `Map<string, DirEntry[]>` über
     `folderKey + '\u0000' + normStem` aller Einträge aufgebaut, die Partner-Art und Partner-`MatcherSpec` erfüllen.
     Beim Prüfen eines Kandidaten werden Treffer mit `partner.path !== candidate.path` nachgeschlagen.

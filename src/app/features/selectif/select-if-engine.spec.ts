@@ -106,6 +106,77 @@ describe('SelectIfEngine – edge cases, criteria & invariants (design 046)', ()
     expect([...res.nextMarkedPaths]).toEqual(['/d/nfc.mkv', '/d/nfd.jpg']);
   });
 
+  it('pairs base names that differ only in whitespace (double space, space before the extension, NBSP)', () => {
+    const entries = [
+      toEntry({
+        name: 'Das gelbe Taschentuch  (1977).jpg',
+        path: '/d/a.jpg',
+        kind: 'file',
+        size: 50,
+      }),
+      toEntry({
+        name: 'Das gelbe Taschentuch (1977).mkv',
+        path: '/d/a.mkv',
+        kind: 'file',
+        size: 2000,
+      }),
+      toEntry({ name: 'Coup (2019) .jpg', path: '/d/b.jpg', kind: 'file', size: 50 }),
+      toEntry({ name: 'Coup (2019).mkv', path: '/d/b.mkv', kind: 'file', size: 2000 }),
+      // A different title stays different: no space is not "some space".
+      toEntry({ name: 'Whale fall.jpg', path: '/d/c.jpg', kind: 'file', size: 50 }),
+      toEntry({ name: 'Whalefall.mkv', path: '/d/c.mkv', kind: 'file', size: 2000 }),
+    ];
+    const res = evaluateSelectIf(entries, DEFAULT_SELECT_IF_RULE, {
+      categories: BUILT_IN_FILE_TYPES,
+    });
+    expect([...res.nextMarkedPaths].sort()).toEqual([
+      '/d/a.jpg',
+      '/d/a.mkv',
+      '/d/b.jpg',
+      '/d/b.mkv',
+    ]);
+  });
+
+  it('pairs prefix companions and the other panel (same base name) across whitespace differences', () => {
+    const movie = toEntry({ name: 'Film  One.mkv', path: '/d/film.mkv', kind: 'file', size: 2000 });
+    const sub = toEntry({
+      name: 'Film One.de.srt',
+      path: '/d/film.de.srt',
+      kind: 'file',
+      size: 10,
+    });
+    const prefix = evaluateSelectIf(
+      [movie, sub],
+      {
+        ...DEFAULT_SELECT_IF_RULE,
+        conditions: [
+          {
+            ...DEFAULT_SELECT_IF_RULE.conditions[0],
+            partnerMatcher: { kind: 'glob', pattern: '*.srt' },
+            stemMatch: 'prefix',
+          } as (typeof DEFAULT_SELECT_IF_RULE.conditions)[number],
+        ],
+      },
+      { categories: BUILT_IN_FILE_TYPES },
+    );
+    expect([...prefix.nextMarkedPaths].sort()).toEqual(['/d/film.de.srt', '/d/film.mkv']);
+
+    const other = evaluateSelectIf(
+      [movie],
+      {
+        ...DEFAULT_SELECT_IF_RULE,
+        conditions: [{ kind: 'otherPanel', id: 'o1', operator: 'exists', compare: 'sameStem' }],
+      },
+      {
+        categories: BUILT_IN_FILE_TYPES,
+        otherEntries: [
+          toEntry({ name: 'Film One.jpg', path: '/o/film.jpg', kind: 'file', size: 5 }),
+        ],
+      },
+    );
+    expect([...other.nextMarkedPaths]).toEqual(['/d/film.mkv']);
+  });
+
   it('ignores "..", virtual aggregate rows and unmarkable hard-link rows completely', () => {
     const entries: DirEntry[] = [
       toEntry({ name: '..', path: '/parent', kind: 'directory', size: null, parentLink: true }),

@@ -274,6 +274,18 @@ function nfc(s: string): string {
   return s;
 }
 
+/** Anything a base name can differ in without being another name: runs of spaces, NBSP, tabs, edges. */
+const LOOSE_SPACES = /\s\s|^\s|\s$|[^\S ]/;
+
+/**
+ * Key for comparing base names: every run of whitespace counts as one space, none at the edges –
+ * `Film  (1977)` pairs with `Film (1977)`, `Film .jpg` with `Film.mkv`. Whole names (`sameName`)
+ * and patterns stay literal.
+ */
+function stemKey(lowerStem: string): string {
+  return LOOSE_SPACES.test(lowerStem) ? lowerStem.replace(/\s+/g, ' ').trim() : lowerStem;
+}
+
 interface IndexedEntry {
   readonly entry: DirEntry;
   readonly isDir: boolean;
@@ -281,6 +293,7 @@ interface IndexedEntry {
   readonly folderKey: string;
   readonly normName: string;
   readonly lowerName: string;
+  /** Base name, lower case, whitespace folded (`stemKey`) – only for comparing, never for display. */
   readonly lowerStem: string;
   readonly lowerExt: string;
 }
@@ -293,7 +306,7 @@ function indexEntry(entry: DirEntry): IndexedEntry {
   const normName = nfc(entry.name);
   const lowerName = normName.toLowerCase();
   const sLen = stemLength(lowerName, isDir);
-  const lowerStem = lowerName.slice(0, sLen);
+  const lowerStem = stemKey(lowerName.slice(0, sLen));
   const lowerExt = lowerName.slice(sLen);
   return { entry, isDir, isFileLike, folderKey, normName, lowerName, lowerStem, lowerExt };
 }
@@ -513,7 +526,7 @@ function compileOtherPanelCondition(
     const stems = new Set<string>();
     for (const e of realOther) {
       const lower = nfc(e.name).toLowerCase();
-      stems.add(lower.slice(0, stemLength(lower, isNavigableDir(e))));
+      stems.add(stemKey(lower.slice(0, stemLength(lower, isNavigableDir(e)))));
     }
     return (cand) =>
       stems.has(cand.lowerStem) === wantExists ? MATCH_NO_COMPANIONS : MISS_NO_COMPANIONS;
