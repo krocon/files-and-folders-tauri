@@ -3,7 +3,7 @@ import {
   iconColorGroupForEntry,
   iconNameForEntry,
 } from '../../../core/file-icon/file-icon.service';
-import { DirEntry } from '../../../core/fs/fs.models';
+import { DirEntry, isArrivingRow } from '../../../core/fs/fs.models';
 import { displayName } from '../file-list/file-renderers';
 import { GridMode } from './grid-logic';
 
@@ -59,6 +59,9 @@ export class FileTileRenderer implements CellRendererIf {
     add(entry.hidden, 'fnf-hidden');
     add(entry.kind === 'symlink', 'fnf-symlink');
     add(entry.kind === 'unknown', 'fnf-unreadable');
+    // a file a download is writing: italic and muted like its row in the table
+    const arriving = isArrivingRow(entry);
+    add(arriving, 'fnf-arriving');
     tile.title = entry.name;
 
     const icon = () => {
@@ -66,9 +69,10 @@ export class FileTileRenderer implements CellRendererIf {
       span.className = 'fnf-icon';
       span.setAttribute('aria-hidden', 'true');
       const i = doc.createElement('i');
-      i.className = `fa ${marked && !thumbs ? 'fa-check' : iconNameForEntry(entry)}`;
+      const sign = arriving ? 'fa-download' : iconNameForEntry(entry);
+      i.className = `fa ${marked && !thumbs ? 'fa-check' : sign}`;
       span.appendChild(i);
-      const group = iconColorGroupForEntry(entry);
+      const group = arriving ? null : iconColorGroupForEntry(entry);
       if (group && !(marked && !thumbs)) {
         span.classList.add(`fnf-icon-${group}`);
       }

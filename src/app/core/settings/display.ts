@@ -12,6 +12,8 @@ export const DISPLAY = {
   dateFormat: signal<DateFormat>('iso'),
   /** Bars behind the sizes of the file list. */
   sizeBars: signal(true),
+  /** A file a download is writing: one row with its future name instead of its part files. */
+  downloadRows: signal(true),
   folderBrackets: signal(false),
   hideExtension: signal(false),
   /** Hidden files in new tabs. */

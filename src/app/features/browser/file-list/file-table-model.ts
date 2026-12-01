@@ -9,7 +9,8 @@ import {
   TableOptions,
   TableOptionsIf,
 } from '@guiexpert/table';
-import { DirEntry, isParentRow } from '../../../core/fs/fs.models';
+import { DirEntry, isArrivingRow, isParentRow } from '../../../core/fs/fs.models';
+import type { ArrivingProgress } from '../arriving-logic';
 import { createFileColumns } from './file-columns';
 import { RenameEditor } from './rename-editor';
 import { TEXTS } from '../../workspace/texts';
@@ -31,6 +32,8 @@ export interface FileRowState {
   removing?(path: string): number | null | undefined;
   /** Duplicate tab (design 042 E1): what the "Decision" column shows. */
   dupDecision?(path: string): DecisionView | null;
+  /** The row of a file a download is writing (`isArrivingRow`): how far it is. */
+  arriving?(path: string): ArrivingProgress | undefined;
 }
 
 /**
@@ -58,6 +61,11 @@ export class FileBodyModel extends AreaModelObjectArrayWithColumndefs<DirEntry> 
   /** Used by the size renderer: progress of the job removing the entry (see `FileRowState`). */
   removingOf(path: string): number | null | undefined {
     return this.state.removing?.(path);
+  }
+
+  /** Used by the size renderer: progress of the download behind an arriving row. */
+  arrivingOf(path: string): ArrivingProgress | undefined {
+    return this.state.arriving?.(path);
   }
 
   private sizeScale: { rows: readonly DirEntry[]; count: number; max: number } | null = null;
@@ -165,6 +173,9 @@ export class FileBodyModel extends AreaModelObjectArrayWithColumndefs<DirEntry> 
     }
     if (this.state.removing?.(entry.path) !== undefined) {
       classes.push('fnf-removing');
+    }
+    if (isArrivingRow(entry)) {
+      classes.push('fnf-arriving');
     }
     // duplicate tab: every other group shaded (design 016 E6)
     const group = (entry as DirEntry & { group?: number }).group;

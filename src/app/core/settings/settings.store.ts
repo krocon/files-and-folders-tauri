@@ -182,6 +182,7 @@ export class SettingsStore {
     DISPLAY.sizeFormat.set(v['view.sizeFormat']);
     DISPLAY.dateFormat.set(v['view.dateFormat']);
     DISPLAY.sizeBars.set(v['view.sizeBars']);
+    DISPLAY.downloadRows.set(v['view.downloadRows']);
     DISPLAY.folderBrackets.set(v['view.folderBrackets']);
     DISPLAY.hideExtension.set(v['view.hideExtension']);
     DISPLAY.showHidden.set(v['view.showHidden']);

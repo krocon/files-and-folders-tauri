@@ -1,7 +1,7 @@
 import type { TableStateIf } from '@guiexpert/table';
 import { stemLength } from '../../ops/ops-logic';
 import { FileActionModifier } from '../../../core/fileactions/file-actions.models';
-import { DirEntry, isNavigableDir, isParentRow } from '../../../core/fs/fs.models';
+import { DirEntry, isArrivingRow, isNavigableDir, isParentRow } from '../../../core/fs/fs.models';
 import { modifiersOf } from '../../fileactions/file-actions-logic';
 import { FileBrowserStore } from '../file-browser.store';
 import { TableBridge } from './table-bridge';
@@ -60,6 +60,24 @@ export interface ClickInput {
  */
 export const TYPE_AHEAD_RESET_MS = 1500;
 
+/**
+ * Where the cursor goes instead of the row of an arriving file at `index` (it is no
+ * entry: the cursor never rests on it). Coming from `from` (-1: nowhere) the cursor
+ * goes on in its direction to the next entry, else back to the nearest one before;
+ * -1 if the list has nothing else.
+ */
+export function skipArriving(rows: readonly DirEntry[], index: number, from: number): number {
+  const step = from >= 0 && from > index ? -1 : 1;
+  for (const dir of [step, -step]) {
+    for (let i = index + dir; i >= 0 && i < rows.length; i += dir) {
+      if (!isArrivingRow(rows[i])) {
+        return i;
+      }
+    }
+  }
+  return -1;
+}
+
 /** Case- and accent-insensitive form for type-ahead (`Ä` → `a`). */
 function fold(text: string): string {
   return text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
@@ -112,14 +130,52 @@ export class FileListController {
     }
     const wanted = this.store.cursorPath();
     const index = wanted === null ? -1 : rows.findIndex((r) => r.path === wanted);
-    const target = index >= 0 ? index : 0;
+    let target = index >= 0 ? index : 0;
+    if (isArrivingRow(rows[target])) {
+      // the first row is a file still arriving: the first entry instead
+      target = skipArriving(rows, target, -1);
+      if (target < 0) {
+        this.store.setCursor(null); // nothing but arriving files: no cursor entry
+        return;
+      }
+    }
     this.bridge.setFocusedRow(target);
     this.store.setCursor(rows[target].path);
   }
 
+  /**
+   * A press on a row (any button): the focus change that follows is the mouse's, not a
+   * key's – on the row of an arriving file the cursor then stays where it is.
+   */
+  pressed(rowIndex: number): void {
+    this.pressedRow = rowIndex;
+  }
+
+  /** A key went down: focus changes are the keyboard's again. */
+  keyed(): void {
+    this.pressedRow = -1;
+  }
+
+  private pressedRow = -1;
+
   /** Table → store: the focus moved (keyboard or mouse). */
   onFocusChanged(rowIndex: number): void {
-    const row = this.bridge.displayedRows()[rowIndex];
+    const rows = this.bridge.displayedRows();
+    let row = rows[rowIndex];
+    if (row && isArrivingRow(row)) {
+      if (this.bridge.focusedRow() !== rowIndex) {
+        return; // reported twice (by the table and by us): the cursor went on already
+      }
+      // no entry: the cursor never rests on it – it skips the row, a click leaves it
+      const from = rows.findIndex((r) => r.path === this.store.cursorPath());
+      const target =
+        this.pressedRow === rowIndex && from >= 0 ? from : skipArriving(rows, rowIndex, from);
+      if (target < 0) {
+        return;
+      }
+      this.bridge.setFocusedRow(target);
+      row = rows[target];
+    }
     // the table also reports focus changes we made ourselves – only real moves count
     if (!row || row.path === this.store.cursorPath()) {
       return;
@@ -133,7 +189,9 @@ export class FileListController {
       return;
     }
     const row = this.bridge.displayedRows()[click.rowIndex];
-    if (!row) {
+    if (!row || isArrivingRow(row)) {
+      // an arriving file is no entry: nothing to open or mark
+      this.marksBeforeClick = null;
       return;
     }
     const modifiers = modifiersOf({ ...click, altKey: click.altKey ?? false });
@@ -247,8 +305,20 @@ export class FileListController {
     return paths.length;
   }
 
+  /**
+   * The entries the list displays, in its order – without the rows of files still
+   * arriving: those are no entries, nothing may act on them. For a row index of the
+   * list use {@link rowAt}.
+   */
   displayedEntries(): readonly DirEntry[] {
-    return this.bridge.displayedRows();
+    const rows = this.bridge.displayedRows();
+    return rows.some(isArrivingRow) ? rows.filter((r) => !isArrivingRow(r)) : rows;
+  }
+
+  /** The entry at a displayed row index; undefined for no row and for an arriving file. */
+  rowAt(index: number): DirEntry | undefined {
+    const row = this.bridge.displayedRows()[index];
+    return row && !isArrivingRow(row) ? row : undefined;
   }
 
   cursorEntry(): DirEntry | undefined {
@@ -311,13 +381,13 @@ export class FileListController {
   }
 
   private cursorRow(): DirEntry | undefined {
-    return this.bridge.displayedRows()[this.bridge.focusedRow()];
+    return this.rowAt(this.bridge.focusedRow());
   }
 
   private displayedPaths(): string[] {
     return this.bridge
       .displayedRows()
-      .filter((r) => !isParentRow(r))
+      .filter((r) => !isParentRow(r) && !isArrivingRow(r))
       .map((r) => r.path);
   }
 
@@ -337,9 +407,10 @@ export class FileListController {
     this.typedAt = now;
     const needle = fold(this.typed);
     const rows = this.bridge.displayedRows();
-    let index = rows.findIndex((r) => !isParentRow(r) && fold(r.name).startsWith(needle));
+    const entry = (r: DirEntry) => !isParentRow(r) && !isArrivingRow(r);
+    let index = rows.findIndex((r) => entry(r) && fold(r.name).startsWith(needle));
     if (index < 0) {
-      index = rows.findIndex((r) => !isParentRow(r) && fold(r.name).includes(needle));
+      index = rows.findIndex((r) => entry(r) && fold(r.name).includes(needle));
     }
     if (index < 0) {
       return null;

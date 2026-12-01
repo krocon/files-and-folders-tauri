@@ -204,7 +204,9 @@ src/                         Angular 22 (zoneless, Signals, OnPush, Standalone)
                              `download_check`, `download_command_line`), url-download-logic.ts (rein: Vorlagen → Felder,
                              Ziel links/rechts, Sperren ohne ffmpeg, Zwischenablage), UrlDownloadStore (Root: Ziel-Seite,
                              URL-Text nur im Speicher, Prüfung mit Sequenz, Start des Jobs `download`), Dialog, Aktion
-                             OPEN_URL_DOWNLOAD_DLG (Mod+Alt+U)
+                             OPEN_URL_DOWNLOAD_DLG (Mod+Alt+U); die Datei, die gerade ankommt (`Progress.pending`),
+                             zeigt die Liste als eine Zeile statt der Teil-Dateien: features/browser/arriving-logic.ts
+                             (rein), `arrivingRow` (virtueller Pfad, kein Eintrag), `view.downloadRows`
   app/core/shell/            ShellApi (nur `run_shell`, einziger Importeur: ShellBar), ShellSupportApi (Quotieren, Verlauf)
   app/features/shell/        ShellStore (Root: Sichtbarkeit, Verlauf, laufender Job, Ausgabepuffer), ShellBar (Zeile 5,
                              Combobox), shell-logic.ts (rein: Verlauf, Vorschläge, Puffer, Kürzung), Aktionen

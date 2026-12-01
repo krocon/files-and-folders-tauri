@@ -9,7 +9,11 @@ import { SessionApi } from '../../../core/session/session-api';
 import { SettingsApi } from '../../../core/settings/settings-api';
 import { SettingsStore } from '../../../core/settings/settings.store';
 import { FakeImageOverviewApi, overviewItem } from '../../../../testing/fake-image-overview-api';
-import { FakeJobsApi } from '../../../../testing/fake-jobs-api';
+import { FakeJobsApi, job } from '../../../../testing/fake-jobs-api';
+import { JobsStore } from '../../../core/jobs/jobs.store';
+import { EMPTY_PROGRESS } from '../../../core/jobs/jobs.models';
+import { DEFAULT_DOWNLOAD_OPTIONS } from '../../../core/urldownload/url-download.models';
+import { isArrivingRow } from '../../../core/fs/fs.models';
 import { FakeKeymapApi } from '../../../../testing/fake-keymap-api';
 import { FakeSessionApi } from '../../../../testing/fake-session-api';
 import { FakeSettingsApi } from '../../../../testing/fake-settings-api';
@@ -18,6 +22,7 @@ import { FileBrowserStore } from '../file-browser.store';
 import { stubLayoutApis } from '../../../../testing/layout-stubs';
 import { DragStore } from '../../dnd/drag.store';
 import { FileList } from './file-list';
+import { TableBridge } from './table-bridge';
 
 const wait = (ms = 0) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -118,6 +123,66 @@ describe('FileList: columns and view modes (design 041)', () => {
     // the measured width of a date column is not stored as the user's
     expect(by['modifiedMs'].width).toBeUndefined();
     expect(by['createdMs'].width).toBeUndefined();
+  });
+
+  it('a download into the folder: one row for the file, its pieces gone – until it is there', async () => {
+    const { store, settings, list, settle } = await setup();
+    const jobs = TestBed.inject(JobsStore);
+    const spec = {
+      kind: 'download' as const,
+      urls: ['https://example.org/a'],
+      targetDir: '/fotos',
+      options: DEFAULT_DOWNLOAD_OPTIONS,
+    };
+    // `a.jpg` plays the part file of the film that is arriving
+    const pending = { dir: '/fotos', name: 'film.mp4', parts: ['film.mp4', 'a.jpg'] };
+    const progress = (bytesDone: number) =>
+      jobs.apply({
+        type: 'progress',
+        id: 'd1',
+        progress: { ...EMPTY_PROGRESS, bytesDone, bytesTotal: 100, pending },
+      });
+    const bridge = () => (list as unknown as { bridge: TableBridge }).bridge;
+    const shown = () => bridge().displayedRows();
+    const entries = () => list.listController?.displayedEntries().map((e) => e.name);
+    store.setCursor('/fotos/b.jpg');
+    list.listController?.restoreCursor();
+    expect(shown().length).toBe(4); // "..", Sub, a.jpg, b.jpg
+
+    jobs.apply({ type: 'added', job: job('d1', spec, { state: 'running' }) });
+    progress(10);
+    await settle();
+    expect(
+      shown()
+        .filter(isArrivingRow)
+        .map((r) => r.name),
+    ).toEqual(['film.mp4']);
+    expect(shown().some((r) => r.name === 'a.jpg')).toBe(false);
+    expect(entries()).toEqual(['..', 'Sub', 'b.jpg']);
+    // the cursor stays on its entry; the row is sorted in like a file of that name
+    expect(store.cursorPath()).toBe('/fotos/b.jpg');
+    expect(shown().map((r) => r.name)).toEqual(['..', 'Sub', 'b.jpg', 'film.mp4']);
+
+    // progress alone gives the table no new rows
+    const setRows = vi.spyOn(bridge(), 'setRows');
+    progress(55);
+    await settle();
+    expect(setRows).not.toHaveBeenCalled();
+
+    // switched off: the folder as it is
+    settings.set('view.downloadRows', false);
+    await settle();
+    expect(shown().map((r) => r.name)).toEqual(['..', 'Sub', 'a.jpg', 'b.jpg']);
+    settings.set('view.downloadRows', true);
+    await settle();
+    expect(shown().length).toBe(4);
+    expect(shown().some(isArrivingRow)).toBe(true);
+
+    // the file is at its place: the row goes, what is in the folder shows again
+    jobs.apply({ type: 'progress', id: 'd1', progress: EMPTY_PROGRESS });
+    await settle();
+    expect(shown().map((r) => r.name)).toEqual(['..', 'Sub', 'a.jpg', 'b.jpg']);
+    expect(store.cursorPath()).toBe('/fotos/b.jpg');
   });
 
   it('the focus goes into the table, in a tile view into the grid; cursor and marks stay', async () => {

@@ -390,6 +390,35 @@
   }
 }
 
+/* a file a download is writing (setting view.downloadRows): one row with its future name
+   instead of yt-dlp's part files – italic and muted, it is no entry yet; the size column
+   has the progress as a bar growing from the left with the percent on it */
+.ge-table .fnf-arriving {
+  color: var(--color-muted);
+  font-style: italic;
+}
+
+.ge-table .fnf-arriving-bar {
+  --fnf-arriving-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  background-image:
+    linear-gradient(var(--fnf-arriving-color), var(--fnf-arriving-color)),
+    linear-gradient(
+      color-mix(in srgb, var(--color-accent) 10%, transparent),
+      color-mix(in srgb, var(--color-accent) 10%, transparent)
+    );
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size:
+    var(--fnf-arriving-share, 0%) calc(100% - 8px),
+    100% calc(100% - 8px);
+}
+
+.ge-table .fnf-arriving-progress {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
 /* permissions / attributes (design 041 E2): the nine characters line up */
 .ge-table .fnf-attrs {
   font-family: var(--font-mono);

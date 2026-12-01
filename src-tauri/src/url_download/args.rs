@@ -132,13 +132,16 @@ pub fn build(
             format!(
                 "--progress-template=download:{marker}|dl|%(progress.status)s|\
                  %(progress.downloaded_bytes)s|%(progress.total_bytes)s|\
-                 %(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s"
+                 %(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s|\
+                 %(progress.filename)j"
             ),
             format!(
                 "--progress-template=postprocess:{marker}|pp|%(progress.status)s|\
                  %(progress.postprocessor)s"
             ),
             format!("--print=before_dl:{marker}|item|%(title)j"),
+            // after `item`: where the video will lie (the lists show it while it arrives)
+            format!("--print=before_dl:{marker}|name|%(filename)j"),
             format!("--print=after_move:{marker}|file|%(__real_download|NA)s|%(filepath)j"),
         ]);
         // yt-dlp must never look for a helper by its bare name: it would take one lying in
@@ -367,9 +370,10 @@ mod tests {
                 "--newline",
                 "--progress",
                 "--progress-delta=0.25",
-                "--progress-template=download:MARK123|dl|%(progress.status)s|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s",
+                "--progress-template=download:MARK123|dl|%(progress.status)s|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s|%(progress.filename)j",
                 "--progress-template=postprocess:MARK123|pp|%(progress.status)s|%(progress.postprocessor)s",
                 "--print=before_dl:MARK123|item|%(title)j",
+                "--print=before_dl:MARK123|name|%(filename)j",
                 "--print=after_move:MARK123|file|%(__real_download|NA)s|%(filepath)j",
                 &format!("--ffmpeg-location={}", bin("ffmpeg").display()),
                 "--no-js-runtimes",

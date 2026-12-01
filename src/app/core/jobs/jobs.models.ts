@@ -278,6 +278,31 @@ export interface Progress {
   readonly destBytes?: Readonly<Record<string, number>>;
   /** Job `download` (design 078): what happens to the current URL. */
   readonly phase?: DownloadPhase;
+  /** Job `download`: the file that is arriving now (Rust `jobs::PendingFile`). */
+  readonly pending?: PendingFile;
+}
+
+/** A file a download job is writing: not there yet under its own name. */
+export interface PendingFile {
+  /** The folder it will lie in (the target, or a playlist folder in it). */
+  readonly dir: string;
+  /** Its name there. */
+  readonly name: string;
+  /**
+   * Names in `dir` that belong to it until it is done: an entry with one of these
+   * names, or a name beginning with one of them and a `.`, is one of its pieces.
+   */
+  readonly parts: readonly string[];
+}
+
+/** A file a running download writes, as the lists show it ({@link PendingFile}). */
+export interface ArrivingFile extends PendingFile {
+  readonly jobId: string;
+  readonly bytesDone: number;
+  /** 0 = unknown. */
+  readonly bytesTotal: number;
+  /** ffmpeg works on what arrived (merge, extract audio …). */
+  readonly processing: boolean;
 }
 
 export interface FileMeta {

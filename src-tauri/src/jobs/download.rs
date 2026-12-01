@@ -11,14 +11,14 @@
 //! - Files yt-dlp reports are kept only when they lie in the target folder.
 //! - `.part` files stay after a cancel or an error: the next try resumes them.
 
-use super::{Control, ItemError, JobEvent, JobState, Phase, Progress, Summary};
+use super::{Control, ItemError, JobEvent, JobState, PendingFile, Phase, Progress, Summary};
 use crate::error::{FsError, FsErrorCode};
 use crate::platform::process::{GroupChild, spawn_group};
 use crate::shell::text::Decoder;
 use crate::tools::spawn_error;
 use crate::url_download::args::{self, Mode};
 use crate::url_download::progress::{self, ErrorLine, Line, LineSplitter};
-use crate::url_download::{DownloadEnv, DownloadOptions, urls};
+use crate::url_download::{AudioFormat, Content, DownloadEnv, DownloadOptions, urls};
 use serde::Serialize;
 use std::io::Read;
 use std::path::{Component, Path, PathBuf};
@@ -34,6 +34,8 @@ pub const LINGER: Duration = Duration::from_millis(500);
 pub const REAP: Duration = Duration::from_secs(3);
 /// Result files listed in the summary (`file_count` has the full number).
 pub const MAX_REPORTED_FILES: usize = 500;
+/// Names reported as pieces of the file that is arriving ([`PendingFile::parts`]).
+pub const MAX_PARTS: usize = 12;
 const PROGRESS_INTERVAL: Duration = Duration::from_millis(100);
 const READ_BLOCK: usize = 8 * 1024;
 const CHANNEL_BLOCKS: usize = 16;
@@ -259,14 +261,115 @@ struct Outcome {
     spawn: Option<FsError>,
 }
 
+/// The extension the file has in the end where the options say so: extracting audio
+/// into a format renames it after the download. `None`: as yt-dlp plans it (a preset
+/// or "best" may still change it – then the row carries the planned name).
+pub fn final_extension(options: &DownloadOptions) -> Option<&'static str> {
+    if options.preset.is_some() || options.content != Content::Audio {
+        return None;
+    }
+    match options.audio_format {
+        AudioFormat::Best => None,
+        AudioFormat::Mp3 => Some("mp3"),
+        AudioFormat::M4a => Some("m4a"),
+        AudioFormat::Opus => Some("opus"),
+    }
+}
+
+/// `a.mp4` → `a.temp.mp4`: where yt-dlp's post-processors write before they replace
+/// the file (`prepend_extension(filename, 'temp')`).
+fn temp_name(file: &Path) -> Option<String> {
+    let stem = file.file_stem()?.to_string_lossy();
+    Some(match file.extension() {
+        Some(ext) => format!("{stem}.temp.{}", ext.to_string_lossy()),
+        None => format!("{stem}.temp"),
+    })
+}
+
+/// The file yt-dlp plans (`planned`, inside the target) as the lists show it: its name
+/// with the final extension, and the names of its pieces.
+pub fn pending_file(planned: &Path, final_ext: Option<&str>) -> Option<PendingFile> {
+    let dir = planned.parent()?;
+    let last = match final_ext {
+        Some(ext) => planned.with_extension(ext),
+        None => planned.to_path_buf(),
+    };
+    let name = last.file_name()?.to_string_lossy().into_owned();
+    let mut parts = vec![name.clone()];
+    let more = [
+        planned
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned()),
+        temp_name(&last),
+        temp_name(planned),
+    ];
+    for p in more.into_iter().flatten() {
+        if !parts.contains(&p) {
+            parts.push(p);
+        }
+    }
+    Some(PendingFile {
+        dir: dir.to_string_lossy().into_owned(),
+        name,
+        parts,
+    })
+}
+
 struct Live<'a> {
     id: &'a str,
     emit: &'a (dyn Fn(JobEvent) + Send + Sync),
     progress: Progress,
     last: Option<Instant>,
+    target: &'a Path,
+    canon: Option<&'a Path>,
+    final_ext: Option<&'static str>,
+    /// Where yt-dlp plans to put the current video – shown from its first bytes on.
+    planned: Option<PathBuf>,
 }
 
 impl Live<'_> {
+    /// Bytes of the planned file arrive, written to `stream`: the lists show the file
+    /// from now on, and `stream` (with its `.part`, `.ytdl` …) is one of its pieces.
+    /// True when what the lists show changed (sent at once, not with the next tick).
+    fn arriving(&mut self, stream: Option<&str>) -> bool {
+        let Some(planned) = &self.planned else {
+            return false;
+        };
+        let mut changed = false;
+        if self.progress.pending.is_none() {
+            self.progress.pending = pending_file(planned, self.final_ext);
+            changed = self.progress.pending.is_some();
+        }
+        let Some(pending) = &mut self.progress.pending else {
+            return false;
+        };
+        // only a file beside the planned one: nothing else is hidden in its folder
+        let name = stream
+            .and_then(|s| inside_target(self.target, self.canon, s))
+            .filter(|s| s.parent() == planned.parent())
+            .and_then(|s| s.file_name().map(|n| n.to_string_lossy().into_owned()));
+        if let Some(name) = name
+            && pending.parts.len() < MAX_PARTS
+            && !pending.parts.contains(&name)
+        {
+            pending.parts.push(name);
+            changed = true;
+        }
+        changed
+    }
+
+    /// The current video is at its place, or given up: its row goes. The lists read
+    /// the folder first – what is there now takes the place of the row.
+    fn settled(&mut self) {
+        self.planned = None;
+        if let Some(pending) = self.progress.pending.take() {
+            (self.emit)(JobEvent::DirsChanged {
+                dirs: vec![pending.dir],
+            });
+            self.send(true);
+        }
+    }
+
     fn send(&mut self, force: bool) {
         if force || self.last.is_none_or(|t| t.elapsed() >= PROGRESS_INTERVAL) {
             self.last = Some(Instant::now());
@@ -281,18 +384,26 @@ impl Live<'_> {
 fn handle(line: Line, out: &mut Outcome, live: &mut Live<'_>) {
     match line {
         Line::Item { .. } => {
+            live.planned = None;
+            live.progress.pending = None;
             live.progress.phase = Some(Phase::Downloading);
             live.progress.bytes_done = 0;
             live.progress.bytes_total = 0;
             live.progress.rate_bps = 0;
             live.send(true);
         }
+        Line::Name { path } => {
+            // a path outside the target is never shown
+            live.planned = inside_target(live.target, live.canon, &path);
+        }
         Line::Download {
             finished,
             done,
             total,
             speed,
+            file,
         } => {
+            let changed = live.arriving(file.as_deref());
             let done = done.unwrap_or(0);
             live.progress.phase = Some(Phase::Downloading);
             live.progress.bytes_done = done;
@@ -302,7 +413,7 @@ fn handle(line: Line, out: &mut Outcome, live: &mut Live<'_>) {
             if finished {
                 out.bytes = out.bytes.saturating_add(total.unwrap_or(done).max(done));
             }
-            live.send(finished);
+            live.send(finished || changed);
         }
         Line::Post { finished } => {
             if !finished && live.progress.phase != Some(Phase::Processing) {
@@ -312,6 +423,7 @@ fn handle(line: Line, out: &mut Outcome, live: &mut Live<'_>) {
             }
         }
         Line::File { real, path } => {
+            live.settled();
             if out.files.len() < 100_000 {
                 out.files.push((real, path));
             }
@@ -473,6 +585,7 @@ pub fn run(
         id: id.to_string(),
         state: JobState::Running,
     });
+    let canon = std::fs::canonicalize(&target).ok();
     let mut live = Live {
         id,
         emit,
@@ -481,11 +594,14 @@ pub fn run(
             ..Progress::default()
         },
         last: None,
+        target: &target,
+        canon: canon.as_deref(),
+        final_ext: final_extension(options),
+        planned: None,
     };
     let mut summary = Summary::default();
     let mut dl = DownloadSummary::default();
     let mut cancelled = false;
-    let canon = std::fs::canonicalize(&target).ok();
     for (i, url) in urls_in.iter().enumerate() {
         if control.is_cancelled() {
             cancelled = true;
@@ -503,6 +619,8 @@ pub fn run(
             // the options or the preset are not valid (any more): nothing can run
             Err(e) => return failed(e),
         };
+        // done, failed or cancelled: what is left of it (`.part` files) shows as it is
+        live.settled();
         if let Some(e) = out.spawn {
             // yt-dlp itself does not start: the other URLs would fail the same way
             let e = if e.code == FsErrorCode::ProgramNotFound {

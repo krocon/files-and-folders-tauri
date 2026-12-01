@@ -54,6 +54,7 @@ describe('menus', () => {
     let cursor: string | null = null;
     const controller = {
       displayedEntries: () => rows,
+      rowAt: (i: number) => rows[i],
       cursorEntry: () => rows.find((r) => r.path === cursor),
       moveCursorTo: (p: string) => {
         cursor = p;

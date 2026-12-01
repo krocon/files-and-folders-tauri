@@ -2,6 +2,8 @@ import { AreaModelIf, SimpleDomService } from '@guiexpert/table';
 import { DirEntry } from '../../../core/fs/fs.models';
 import { dir, entry } from '../../../../testing/fs-fixtures';
 import {
+  arrivingText,
+  arrivingTitle,
   attrsText,
   DateCellRenderer,
   iconFor,
@@ -12,7 +14,8 @@ import {
 } from './file-renderers';
 import { DISPLAY } from '../../../core/settings/display';
 import { afterEach } from 'vitest';
-import { parentRow } from '../../../core/fs/fs.models';
+import { arrivingRow, parentRow } from '../../../core/fs/fs.models';
+import { ArrivingProgress } from '../arriving-logic';
 
 function render(
   renderer: { render: NameCellRenderer['render'] },
@@ -150,6 +153,70 @@ describe('file renderers', () => {
       cell.textContent = '';
       new SizeCellRenderer().render(cell, 0, 0, 'body', areaModel, 512, new SimpleDomService());
       expect(cell.classList.contains('fnf-size-bar')).toBe(false);
+    });
+  });
+
+  describe('the row of a file a download is writing (view.downloadRows)', () => {
+    const row = arrivingRow('j1', 'Film <b>.mp4');
+    const sizeCell = (p: ArrivingProgress | undefined, cell = document.createElement('div')) => {
+      const areaModel = {
+        getRowByIndex: () => row,
+        arrivingOf: () => p,
+        maxSize: () => 1000,
+      } as unknown as AreaModelIf;
+      new SizeCellRenderer().render(cell, 0, 0, 'body', areaModel, null, new SimpleDomService());
+      return cell;
+    };
+    const at = (bytesDone: number, bytesTotal: number): ArrivingProgress => ({
+      percent: bytesTotal > 0 ? Math.floor((bytesDone / bytesTotal) * 100) : null,
+      bytesDone,
+      bytesTotal,
+      processing: false,
+    });
+
+    it('has the sign of a download, its future name as text and a hint', () => {
+      const cell = render(new NameCellRenderer(), row, row.name);
+      expect(cell.querySelector('.fnf-icon i')?.className).toBe('fa fa-download');
+      expect(cell.querySelector('.fnf-icon')?.className).toBe('fnf-icon');
+      expect(cell.querySelector('.fnf-name')?.textContent).toBe('Film <b>.mp4');
+      expect(cell.querySelector('b')).toBeNull();
+      expect(cell.title).toBe('Being downloaded – not a file yet');
+    });
+
+    it('shows the percent on a bar of that share, the bytes in the tooltip', () => {
+      const cell = sizeCell(at(1024 * 420, 1024 * 1000));
+      expect(cell.textContent).toBe('42 %');
+      expect(cell.classList.contains('fnf-arriving-bar')).toBe(true);
+      expect(cell.style.getPropertyValue('--fnf-arriving-share')).toBe('42%');
+      expect(cell.title).toBe('420 KB of 1000 KB');
+      // never the size bar of an entry
+      expect(cell.classList.contains('fnf-size-bar')).toBe(false);
+    });
+
+    it('shows the bytes so far and no bar while the total is unknown', () => {
+      const cell = sizeCell(at(2048, 0));
+      expect(cell.textContent).toBe('2.0 KB');
+      expect(cell.classList.contains('fnf-arriving-bar')).toBe(false);
+      expect(cell.title).toBe('2.0 KB so far');
+      expect(arrivingText(at(0, 0))).toBe('0 B');
+    });
+
+    it('shows a spinner while ffmpeg works on what arrived', () => {
+      const p = { ...at(10, 10), processing: true };
+      const cell = sizeCell(p);
+      expect(cell.querySelector('.fnf-size-spinner')).not.toBeNull();
+      expect(cell.textContent).toBe('');
+      expect(cell.classList.contains('fnf-arriving-bar')).toBe(false);
+      expect(arrivingTitle(p)).toBe('Downloaded – being processed…');
+    });
+
+    it('drops the bar in a reused cell and stays empty once the download is gone', () => {
+      const cell = sizeCell(at(5, 10));
+      expect(cell.classList.contains('fnf-arriving-bar')).toBe(true);
+      cell.replaceChildren();
+      sizeCell(undefined, cell);
+      expect(cell.classList.contains('fnf-arriving-bar')).toBe(false);
+      expect(cell.textContent).toBe('');
     });
   });
 

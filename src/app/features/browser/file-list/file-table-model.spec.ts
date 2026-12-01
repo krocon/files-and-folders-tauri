@@ -3,7 +3,7 @@ import { afterEach } from 'vitest';
 import { setLanguage } from '../../../core/i18n/i18n';
 import { SelectionModel } from '@guiexpert/table';
 import { dir, entry } from '../../../../testing/fs-fixtures';
-import { DirEntry, parentRow } from '../../../core/fs/fs.models';
+import { arrivingRow, DirEntry, parentRow } from '../../../core/fs/fs.models';
 import { createFileTable, FILE_LIST_SHORTCUTS, ROW_HEIGHT } from './file-table-model';
 
 describe('createFileTable', () => {
@@ -81,6 +81,26 @@ describe('FileBodyModel.getCustomClassesAt', () => {
     expect(body.getCustomClassesAt(0, 0)).toContain('fnf-removing');
     expect(body.getCustomClassesAt(1, 0)).not.toContain('fnf-removing');
     expect(body.removingOf('/a')).toBe(0.4);
+  });
+});
+
+describe('the row of a file a download is writing (view.downloadRows)', () => {
+  it('is styled as arriving and hands its progress to the size cell', () => {
+    const { body } = createFileTable('x');
+    const row = arrivingRow('j1', 'a.mp4');
+    body.setRows([entry('b.txt', { path: '/b.txt' }), row]);
+    const progress = { percent: 40, bytesDone: 4, bytesTotal: 10, processing: false };
+    body.setRowState({
+      cursorRow: () => -1,
+      isMarked: () => false,
+      arriving: (p) => (p === row.path ? progress : undefined),
+    });
+    expect(body.getCustomClassesAt(1, 0)).toContain('fnf-arriving');
+    expect(body.getCustomClassesAt(0, 0)).not.toContain('fnf-arriving');
+    expect(body.arrivingOf(row.path)).toBe(progress);
+    expect(body.arrivingOf('/b.txt')).toBeUndefined();
+    // it has no size: the scale of the size bars is that of the entries
+    expect(body.maxSize()).toBe(1);
   });
 });
 

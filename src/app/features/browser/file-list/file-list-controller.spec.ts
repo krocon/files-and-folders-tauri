@@ -2,11 +2,11 @@ import { JobsApi } from '../../../core/jobs/jobs-api';
 import { FakeJobsApi } from '../../../../testing/fake-jobs-api';
 import { TestBed } from '@angular/core/testing';
 import { FsApi } from '../../../core/fs/fs-api';
-import { DirEntry } from '../../../core/fs/fs.models';
+import { arrivingRow, DirEntry, parentRow } from '../../../core/fs/fs.models';
 import { FakeTableBridge } from '../../../../testing/fake-table-bridge';
 import { dir, entry, FakeFsApi, listing } from '../../../../testing/fs-fixtures';
 import { FileBrowserStore } from '../file-browser.store';
-import { ClickInput, FileListController } from './file-list-controller';
+import { ClickInput, FileListController, skipArriving } from './file-list-controller';
 const click = (rowIndex: number, mods: Partial<ClickInput> = {}): ClickInput => ({
   area: 'body',
   rowIndex,
@@ -265,5 +265,134 @@ describe('FileListController', () => {
     expect(ctrl.startRename(rows[1], () => undefined)).toBe(false);
     bridge.setCovered(false);
     expect(ctrl.startRename(rows[1], () => undefined)).toBe(true);
+  });
+  describe('the row of a file a download is writing (view.downloadRows)', () => {
+    const arriving = arrivingRow('j1', 'b-film.mp4');
+    // Sub, a.txt, [arriving], b.txt, c.txt
+    const withRow = () => [rows[0], rows[1], arriving, rows[2], rows[3]];
+    /** Like the real table: setting the focus reports the change. */
+    const live = () => {
+      const set = bridge.setFocusedRow.bind(bridge);
+      bridge.setFocusedRow = (i: number) => {
+        set(i);
+        ctrl.onFocusChanged(i);
+      };
+    };
+
+    beforeEach(() => {
+      ctrl.showRows(withRow(), 'h');
+    });
+
+    it('is skipped by the cursor in the direction it moves', () => {
+      focusRow(1);
+      focusRow(2); // ↓ from a.txt
+      expect(bridge.focus).toBe(3);
+      expect(store.cursorPath()).toBe('/h/b.txt');
+      focusRow(2); // ↑ from b.txt
+      expect(bridge.focus).toBe(1);
+      expect(store.cursorPath()).toBe('/h/a.txt');
+    });
+
+    it('is skipped the same way when the table reports every focus change itself', () => {
+      live();
+      focusRow(1);
+      ctrl.toggleMarkAndAdvance(); // Space on a.txt: mark, one down
+      expect(store.isMarked('/h/a.txt')).toBe(true);
+      expect(bridge.focus).toBe(3);
+      expect(store.cursorPath()).toBe('/h/b.txt');
+      ctrl.markAndMove(-1); // Shift+↑ on b.txt
+      expect(store.isMarked('/h/b.txt')).toBe(true);
+      expect(bridge.focus).toBe(1);
+      expect(store.marked().has(arriving.path)).toBe(false);
+    });
+
+    it('at the end of the list the cursor stays on the last entry', () => {
+      ctrl.showRows([rows[0], rows[1], arriving], 'h');
+      focusRow(1);
+      focusRow(2); // ↓ or End
+      expect(bridge.focus).toBe(1);
+      expect(store.cursorPath()).toBe('/h/a.txt');
+      // … and at the start on the first one (Home)
+      ctrl.showRows([arriving, rows[0], rows[1]], 'h');
+      focusRow(2);
+      focusRow(0);
+      expect(bridge.focus).toBe(1);
+      expect(store.cursorPath()).toBe('/h/Sub');
+    });
+
+    it('a click leaves the cursor where it is and neither marks nor opens', async () => {
+      focusRow(4);
+      ctrl.pressed(2);
+      focusRow(2);
+      expect(bridge.focus).toBe(4);
+      expect(store.cursorPath()).toBe('/h/c.txt');
+      const calls = api.calls.length;
+      ctrl.onClick(click(2, { toggleKey: true }));
+      ctrl.onClick(click(2, { shiftKey: true }));
+      ctrl.onClick(click(2, { clickCount: 2 }));
+      await Promise.resolve();
+      expect(store.marked().size).toBe(0);
+      expect(api.calls.length).toBe(calls);
+      expect(store.cursorPath()).toBe('/h/c.txt');
+      // a key gives the focus back to the keyboard: ↑ from b.txt skips again
+      ctrl.keyed();
+      focusRow(3);
+      focusRow(2);
+      expect(bridge.focus).toBe(1);
+    });
+
+    it('is no entry: not among the displayed entries, not at its row, never found by typing', () => {
+      expect(ctrl.displayedEntries().map((e) => e.name)).toEqual([
+        'Sub',
+        'a.txt',
+        'b.txt',
+        'c.txt',
+      ]);
+      expect(ctrl.rowAt(2)).toBeUndefined();
+      expect(ctrl.rowAt(3)?.name).toBe('b.txt');
+      expect(ctrl.rowAt(9)).toBeUndefined();
+      expect(ctrl.typeAhead('b', 1000)).toBe('b.txt');
+      expect(bridge.focus).toBe(3);
+      ctrl.resetTypeAhead();
+      expect(ctrl.typeAhead('f', 5000)).toBeNull(); // "b-film.mp4" contains an f
+    });
+
+    it('is never marked: all, invert, to the edge, by pattern', () => {
+      ctrl.markAll();
+      expect(store.marked().size).toBe(4);
+      ctrl.clearMarks();
+      ctrl.invertMarks();
+      expect(store.marked().has(arriving.path)).toBe(false);
+      expect(store.marked().size).toBe(4);
+      ctrl.clearMarks();
+      focusRow(1);
+      ctrl.markToEdge('end');
+      expect([...store.marked()].sort()).toEqual(['/h/a.txt', '/h/b.txt', '/h/c.txt']);
+      ctrl.clearMarks();
+      expect(ctrl.markMatching((n) => n.startsWith('b'), true)).toBe(2);
+      expect([...store.marked()]).toEqual(['/h/b.txt']);
+    });
+
+    it('a new list never starts with the cursor on it', () => {
+      store.setCursor(null);
+      ctrl.showRows([arriving, rows[1]], 'h');
+      expect(bridge.focus).toBe(1);
+      expect(store.cursorPath()).toBe('/h/a.txt');
+      // nothing but the arriving file: no cursor entry, nothing to act on
+      store.setCursor(null);
+      ctrl.showRows([arriving], 'h');
+      expect(store.cursorPath()).toBeNull();
+      expect(ctrl.cursorEntry()).toBeUndefined();
+      expect(ctrl.openCursor()).toBe(false);
+    });
+
+    it('skipArriving: on in the direction of travel, else back, -1 if there is nothing else', () => {
+      const r = [parentRow('/'), arriving, arrivingRow('j2', 'x'), rows[1], arriving];
+      expect(skipArriving(r, 1, 0)).toBe(3);
+      expect(skipArriving(r, 2, 3)).toBe(0);
+      expect(skipArriving(r, 4, 3)).toBe(3);
+      expect(skipArriving(r, 1, -1)).toBe(3);
+      expect(skipArriving([arriving], 0, -1)).toBe(-1);
+    });
   });
 });

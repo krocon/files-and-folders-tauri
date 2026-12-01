@@ -166,7 +166,8 @@ export class MenuService {
     this.ws.setActive(side);
     const panel = this.ws.panel(side);
     const controller = panel?.controller();
-    const row = rowIndex >= 0 ? controller?.displayedEntries()[rowIndex] : undefined;
+    // an arriving file (`view.downloadRows`) is no entry: the menu of the free space
+    const row = rowIndex >= 0 ? controller?.rowAt(rowIndex) : undefined;
     if (row && !isParentRow(row)) {
       controller?.moveCursorTo(row.path);
     }

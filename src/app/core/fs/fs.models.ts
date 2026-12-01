@@ -180,8 +180,11 @@ export interface FsError {
   readonly path: string | null;
 }
 
-/** A row of the file list: a directory entry or the synthetic ".." row (design 003 E1). */
-export type ListRow = DirEntry & { readonly parentLink?: true };
+/**
+ * A row of the file list: a directory entry, the synthetic ".." row (design 003 E1) or
+ * the row of a file a download is writing ({@link arrivingRow}).
+ */
+export type ListRow = DirEntry & { readonly parentLink?: true; readonly arriving?: true };
 
 export function parentRow(parentPath: string): ListRow {
   return {
@@ -210,6 +213,29 @@ export function isVirtualPath(path: string): boolean {
 
 export function isParentRow(entry: DirEntry): boolean {
   return (entry as ListRow).parentLink === true;
+}
+
+/**
+ * The row of a file a download job is writing: it has the file's future name, but there
+ * is no such entry yet. Its path is virtual – it is never marked, never the cursor,
+ * never the object of an action and never sent to Rust.
+ */
+export function arrivingRow(jobId: string, name: string): ListRow {
+  return {
+    name,
+    path: `${VIRTUAL_PATH_PREFIX}arriving:${jobId}`,
+    kind: 'file',
+    targetKind: null,
+    size: null,
+    modifiedMs: null,
+    hidden: false,
+    lossyName: false,
+    arriving: true,
+  };
+}
+
+export function isArrivingRow(entry: DirEntry): boolean {
+  return (entry as ListRow).arriving === true;
 }
 
 /** Result of `calc_dir_size` (Rust `dirsize.rs`). */
