@@ -27,6 +27,7 @@ export const OVERVIEW_ACTIONS: ReadonlySet<ActionId> = new Set<ActionId>([
   'THEME_FOLLOW_SYSTEM',
   'OPEN_ABOUT_DLG',
   'CHECK_FOR_UPDATES',
+  'OPEN_DISK_ACCESS_DLG',
   'QUIT_APP',
 ]);
 

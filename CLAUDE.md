@@ -200,6 +200,9 @@ src/                         Angular 22 (zoneless, Signals, OnPush, Standalone)
   app/core/update/, features/update/  Nach Updates suchen (075): UpdateApi (`check_for_update`, `load_update_state`,
                              `skip_update_version`, `open_release_page`), UpdateStore (Root: Dialog-Zustand, Hinweis,
                              tägliche Prüfung nur mit `general.checkForUpdates`), Dialog, Aktion CHECK_FOR_UPDATES
+  app/core/diskaccess/, features/diskaccess/  Festplattenvollzugriff unter macOS: DiskAccessApi (`disk_access_status`,
+                             `open_disk_access_settings`), DiskAccessStore (Root: Zustand, Hinweis nur bei `denied` und
+                             `general.diskAccessHint`), Dialog, Aktion OPEN_DISK_ACCESS_DLG (macOS-App-Menü, Palette)
   app/core/urldownload/, features/urldownload/  Von URLs laden (078): UrlDownloadApi (`download_tools`, `download_presets`,
                              `download_check`, `download_command_line`), url-download-logic.ts (rein: Vorlagen → Felder,
                              Ziel links/rechts, Sperren ohne ffmpeg, Zwischenablage), UrlDownloadStore (Root: Ziel-Seite,
@@ -251,6 +254,8 @@ src-tauri/                   Rust (Tauri 2)
   src/about.rs               Daten für About (Version aus tauri.conf.json → package.json, Plattform)
   src/update_check.rs        Nach Updates suchen (075): feste URL, `reqwest` + rustls/ring, SemVer-Vergleich, Antwort
                              feindlich, `update-check.json`; Commands `commands/update.rs`
+  src/disk_access.rs         Festplattenvollzugriff (macOS): Probe an den TCC-Datenbanken (löst nie eine Abfrage aus),
+                             feste URL der Systemeinstellungen; Commands `commands/disk_access.rs`
   src/url_download/          Von URLs laden (078, rein): urls.rs (geparst, nur http/https), template.rs (Namensvorlage ohne
                              Ausbruch, Beispielname), args.rs (Argument-Array: `--opt=wert`, URL nach `--`, kein `-P`),
                              presets.rs (`url-download.json`, Erlaubnisliste), progress.rs (Zeilen hinter einer

@@ -57,6 +57,17 @@
       </button>
     </div>
   }
+  @if (diskAccess.hint()) {
+    <div class="notice" data-testid="disk-access-hint">
+      <span>{{ diskAccessTexts.hint }}</span>
+      <button type="button" class="btn" (click)="showDiskAccess()">
+        {{ diskAccessTexts.details }}
+      </button>
+      <button type="button" class="btn" (click)="diskAccess.dismissHint()">
+        {{ diskAccessTexts.dismiss }}
+      </button>
+    </div>
+  }
   @for (n of ws.notices(); track $index; let i = $index) {
     <div class="notice">
       <span>{{ n }}</span>
@@ -83,6 +94,9 @@
   }
   @case ('update') {
     <app-update-dialog />
+  }
+  @case ('disk-access') {
+    <app-disk-access-dialog />
   }
   @case ('mcp-pairing') {
     <app-mcp-pairing-dialog />

@@ -117,6 +117,10 @@ import { registerUrlDownloadActions } from '../urldownload/url-download-actions'
 import { UrlDownloadDialog } from '../urldownload/url-download-dialog';
 import { UrlDownloadStore } from '../urldownload/url-download.store';
 import { UPDATE_TEXTS } from '../update/update-texts';
+import { DiskAccessDialog } from '../diskaccess/disk-access-dialog';
+import { openDiskAccess, registerDiskAccessActions } from '../diskaccess/disk-access-actions';
+import { DiskAccessStore } from '../diskaccess/disk-access.store';
+import { DISK_ACCESS_TEXTS } from '../diskaccess/disk-access-texts';
 import { MenuService } from '../menus/menu.service';
 import { ContextMenu } from './context-menu';
 import { ButtonBar } from './button-bar/button-bar';
@@ -200,6 +204,7 @@ import { McpLogDialog } from '../mcp/mcp-log-dialog';
     SettingsDialog,
     AboutDialog,
     UpdateDialog,
+    DiskAccessDialog,
     UrlDownloadDialog,
     ContextMenu,
     ShellBar,
@@ -280,6 +285,13 @@ export class Workspace implements OnInit {
   protected readonly update = inject(UpdateStore);
   private readonly urlDownload = inject(UrlDownloadStore);
   protected readonly updateTexts = UPDATE_TEXTS;
+
+  protected readonly diskAccess = inject(DiskAccessStore);
+  protected readonly diskAccessTexts = DISK_ACCESS_TEXTS;
+
+  protected showDiskAccess(): void {
+    openDiskAccess(this.diskAccess, this.dialogs);
+  }
 
   protected showUpdateHint(): void {
     openUpdateHint(this.update, this.dialogs);
@@ -432,6 +444,10 @@ export class Workspace implements OnInit {
     this.destroyRef.onDestroy(registerUpdateActions(this.actions, this.update, this.dialogs));
     this.destroyRef.onDestroy(registerUrlDownloadActions(this.actions, this.urlDownload));
     this.destroyRef.onDestroy(this.update.startAuto());
+    this.destroyRef.onDestroy(
+      registerDiskAccessActions(this.actions, this.diskAccess, this.dialogs),
+    );
+    void this.diskAccess.refresh();
     this.destroyRef.onDestroy(registerConfigActions(this.actions, this.dialogs, this.menuApi));
     this.destroyRef.onDestroy(registerMrImportActions(this.actions, this.mrImport));
     this.destroyRef.onDestroy(registerStarterActions(this.actions, this.starter, this.menus));

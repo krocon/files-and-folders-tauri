@@ -12,6 +12,7 @@
 //! - [`dirsize`]      recursive folder size (no symlinks, cancellable)
 //! - [`opener`]       open files with the default app (checked)
 //! - [`update_check`] newer version on GitHub? (fixed URL, no updater, design 075)
+//! - [`disk_access`] macOS Full Disk Access: is it granted, the page of System Settings
 //! - [`fileops`]      create folder/file, rename (never overwrite)
 //! - [`jobs`]         job engine: copy, move, delete, multi-rename (+ undo), count, folder size; queue, progress, conflicts, cancel/pause
 //! - [`preview`]      bounded file preview (type by content, encodings), image scheme `fnfpreview`
@@ -55,6 +56,7 @@ pub mod compare;
 pub mod config_file;
 pub mod diff;
 pub mod dirsize;
+pub mod disk_access;
 pub mod disk_usage;
 pub mod duplicates;
 pub mod error;
@@ -278,6 +280,8 @@ pub fn run() {
             commands::update::load_update_state,
             commands::update::skip_update_version,
             commands::update::open_release_page,
+            commands::disk_access::disk_access_status,
+            commands::disk_access::open_disk_access_settings,
             commands::load_session,
             commands::save_session,
             commands::load_settings,
