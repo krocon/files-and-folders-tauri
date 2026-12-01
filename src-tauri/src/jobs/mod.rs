@@ -699,6 +699,24 @@ pub struct Progress {
     /// Job `download` (design 078): what happens to the current URL.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub phase: Option<Phase>,
+    /// Job `download`: the file that is arriving now – the lists show it in place of
+    /// the files yt-dlp writes for it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pending: Option<PendingFile>,
+}
+
+/// A file a download job is writing: not there yet under its own name.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PendingFile {
+    /// The folder it will lie in (the target, or a playlist folder in it).
+    pub dir: String,
+    /// Its name there. A post-processor may still change the extension.
+    pub name: String,
+    /// Names in `dir` that belong to it until it is done: every entry that has one of
+    /// these names, or a name beginning with one of them and a `.` (`….part`, `….ytdl`,
+    /// fragments), is one of its pieces. `name` is among them.
+    pub parts: Vec<String>,
 }
 
 /// Phases of one URL of a download job.

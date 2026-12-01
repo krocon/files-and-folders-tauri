@@ -601,6 +601,13 @@
       ]
     },
     {
+      "name": "url-download-row",
+      "mock": { "arriving": true },
+      "ready": "setup.exe",
+      "prelude": false,
+      "steps": [{ "action": "SELECT_RIGHT_PANEL" }, { "wait": 300 }]
+    },
+    {
       "name": "url-download-missing",
       "mock": { "download": { "missing": true } },
       "steps": [{ "action": "OPEN_URL_DOWNLOAD_DLG" }, { "wait": 300 }]

@@ -1,4 +1,4 @@
-import { DirEntry } from '../../../core/fs/fs.models';
+import { arrivingRow, DirEntry } from '../../../core/fs/fs.models';
 import { FileTileContext, FileTileRenderer, TILE_INDEX_ATTR } from './file-tile-renderer';
 
 const entry = (name: string, extra: Partial<DirEntry> = {}): DirEntry => ({
@@ -68,6 +68,16 @@ describe('FileTileRenderer (design 041 E5/E6)', () => {
     // marked as in the list: a check mark instead of the icon, and a text for screen readers
     expect(tile?.querySelector('.fnf-icon i')?.className).toBe('fa fa-check');
     expect(tile?.querySelector('.ge-table-sr-only')?.textContent).toBe('marked');
+  });
+
+  it('a file a download is writing: styled as arriving, the sign of a download', () => {
+    const { render } = setup();
+    const { tile } = render(arrivingRow('j1', 'film.mkv'));
+    expect(tile?.classList.contains('fnf-arriving')).toBe(true);
+    expect(tile?.querySelector('.fnf-icon i')?.className).toBe('fa fa-download');
+    expect(tile?.querySelector('.fnf-icon')?.className).toBe('fnf-icon');
+    expect(tile?.querySelector('.fg-name')?.textContent).toBe('film.mkv');
+    expect(render(entry('film.mkv')).tile?.classList.contains('fnf-arriving')).toBe(false);
   });
 
   it('the cells behind the last entry stay empty', () => {

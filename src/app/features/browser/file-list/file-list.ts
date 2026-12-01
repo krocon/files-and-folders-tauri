@@ -16,7 +16,7 @@ import {
 } from '@angular/core';
 import { TableSignalComponent } from '@guiexpert/angular-table';
 import { TableApi, TableColumnStateIf, TableStateIf } from '@guiexpert/table';
-import { DirEntry, DirectoryListing, parentRow } from '../../../core/fs/fs.models';
+import { DirEntry, DirectoryListing, isArrivingRow, parentRow } from '../../../core/fs/fs.models';
 import { ActionService } from '../../../core/actions/action.service';
 import { Side, ViewMode } from '../../../core/session/session.models';
 import { ImageOverviewApi } from '../../../core/imageoverview/image-overview-api';
@@ -197,6 +197,8 @@ export class FileList implements OnDestroy {
   private shownPath: string | null = null;
   /** The listing the table shows (for in-place row updates). */
   private shownListing: DirectoryListing | null = null;
+  /** The rows of arriving files shown with it (`store.arrivingRows`). */
+  private shownArriving: readonly DirEntry[] = [];
 
   private bridge?: TableBridge;
   private controller?: FileListController;
@@ -218,6 +220,20 @@ export class FileList implements OnDestroy {
         }),
       { capture: true },
     );
+    // Whose focus change is it? A press on a row is the mouse's, any key gives it back to
+    // the keyboard (capture: before the table moves the focus) – the row of an arriving
+    // file is skipped by the keys and left alone by a click.
+    this.host.nativeElement.addEventListener(
+      'pointerdown',
+      (evt) => {
+        const target = evt.target as Element | null;
+        this.controller?.pressed(target ? this.rowIndexAt(target) : -1);
+      },
+      { capture: true },
+    );
+    this.host.nativeElement.addEventListener('keydown', () => this.controller?.keyed(), {
+      capture: true,
+    });
     // a (new) table: wire bridge, controller and listeners; released with the table or the list
     effect((onCleanup) => {
       const api = this.api();
@@ -258,7 +274,19 @@ export class FileList implements OnDestroy {
       this.dropRow();
       this.store.animatedSizePaths();
       this.store.removingShown();
+      this.store.arrivingShown();
       untracked(() => this.bridge?.repaint());
+    });
+    // a download starts or ends writing a file into the shown folder: its row comes or
+    // goes (its pieces are a matter of the row filter)
+    effect(() => {
+      const rows = this.store.arrivingRows();
+      untracked(() => {
+        const listing = this.shownListing;
+        if (listing && this.controller && rows !== this.shownArriving) {
+          this.show(listing);
+        }
+      });
     });
     // language, formats, name display and density (design 015): live, no new table
     effect(() => {
@@ -540,6 +568,7 @@ export class FileList implements OnDestroy {
       isCalculatingSize: (path) => this.store.isSizeAnimated(path),
       removing: (path) => this.store.removingOf(path),
       dupDecision: (path) => this.dupDecision(path),
+      arriving: (path) => this.store.arrivingOf(path),
     });
     const side = this.side();
     if (side) {
@@ -664,8 +693,8 @@ export class FileList implements OnDestroy {
     }
     const index = this.rowIndexAt(target);
     const row = index >= 0 ? this.bridge.displayedRows()[index] : undefined;
-    if (!row) {
-      return;
+    if (!row || isArrivingRow(row)) {
+      return; // a file still arriving is nothing to drag
     }
     this.press = { x: evt.clientX, y: evt.clientY, pointerId: evt.pointerId, row };
     this.lastPointer = { x: evt.clientX, y: evt.clientY };
@@ -861,6 +890,7 @@ export class FileList implements OnDestroy {
   /** Rows of a listing: the ".." row first (if there is a parent), then the entries. */
   private clearRows(): void {
     this.shownListing = null;
+    this.shownArriving = [];
     this.shownPath = null;
     const seq = ++this.applySeq;
     this.applying = true;
@@ -879,10 +909,13 @@ export class FileList implements OnDestroy {
 
   private show(listing: DirectoryListing): void {
     this.shownListing = listing;
+    // files downloads are writing here: one row each, behind the entries (the table sorts)
+    const arriving = untracked(() => this.store.arrivingRows());
+    this.shownArriving = arriving;
     const rows: DirEntry[] =
       listing.parent !== null
-        ? [parentRow(listing.parent), ...listing.entries]
-        : [...listing.entries];
+        ? [parentRow(listing.parent), ...listing.entries, ...arriving]
+        : [...listing.entries, ...arriving];
     // announce only a new folder, not a refresh or a calculated folder size
     // a result tab announces through its header (live region), not with its key
     const label =

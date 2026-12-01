@@ -287,7 +287,9 @@ after a move the emptied release folders can go to the trash.
 Files and Folders hands every address to [yt-dlp](https://github.com/yt-dlp/yt-dlp) and shows the download as a
 task: progress per address, cancel (also of the `ffmpeg` it started), _Retry_ for the ones that failed. Presets
 cover the usual cases – _Best video_, _Video up to 1080p (mp4)_, _Audio only (mp3)_ – and the file name comes from a
-template with a preview. Only plain `http`/`https` addresses are accepted, and there is no field for free yt-dlp
+template with a preview. While a file arrives, the list shows it as one row in italics with its future name and a
+progress bar – in place of yt-dlp's `.part` and `.ytdl` files (setting _Show downloads as the file they become_).
+Only plain `http`/`https` addresses are accepted, and there is no field for free yt-dlp
 options: the program is started directly, never through a shell, and writes only into the folder you chose.
 
 yt-dlp is **not part of Files and Folders** – install it yourself (`brew install yt-dlp ffmpeg deno`,

@@ -11,7 +11,8 @@ import {
   iconFor,
   iconNameForEntry,
 } from '../../../core/file-icon/file-icon.service';
-import { DirEntry, isNavigableDir, isParentRow } from '../../../core/fs/fs.models';
+import { DirEntry, isArrivingRow, isNavigableDir, isParentRow } from '../../../core/fs/fs.models';
+import type { ArrivingProgress } from '../arriving-logic';
 import { formatModified, formatSize } from '../../../shared/format';
 import { DISPLAY } from '../../../core/settings/display';
 import { TEXTS } from '../../workspace/texts';
@@ -60,6 +61,12 @@ export class NameCellRenderer implements CellRendererIf {
       domService.addClass(i, 'fa');
       domService.addClass(i, 'fa-check');
       domService.appendChild(icon, i);
+    } else if (entry && isArrivingRow(entry)) {
+      // not a file yet: the sign of a download instead of the icon of its type
+      const i = domService.createElement<HTMLElement>('i');
+      domService.addClass(i, 'fa');
+      domService.addClass(i, 'fa-download');
+      domService.appendChild(icon, i);
     } else if (entry) {
       const i = domService.createElement<HTMLElement>('i');
       domService.addClass(i, 'fa');
@@ -86,9 +93,61 @@ export class NameCellRenderer implements CellRendererIf {
     domService.appendChild(cellDiv, name);
     if (entry?.lossyName) {
       domService.setAttribute(cellDiv, 'title', TEXTS.lossyName);
+    } else if (entry && isArrivingRow(entry)) {
+      domService.setAttribute(cellDiv, 'title', TEXTS.arriving.row);
     }
     return undefined;
   }
+}
+
+/** `42 %`, the bytes so far while the total is unknown, nothing while ffmpeg works. */
+export function arrivingText(p: ArrivingProgress): string {
+  if (p.processing) {
+    return '';
+  }
+  return p.percent === null ? formatSize(p.bytesDone) : `${p.percent} %`;
+}
+
+/** The tooltip of the size cell of an arriving row. */
+export function arrivingTitle(p: ArrivingProgress): string {
+  if (p.processing) {
+    return TEXTS.arriving.processing;
+  }
+  return p.bytesTotal > 0
+    ? TEXTS.arriving.of(formatSize(p.bytesDone), formatSize(p.bytesTotal))
+    : TEXTS.arriving.sofar(formatSize(p.bytesDone));
+}
+
+/**
+ * The size cell of the row of a file a download is writing: a bar growing from the
+ * left with the percent on it, a spinner while ffmpeg works on what arrived.
+ */
+function renderArriving(
+  cellDiv: HTMLDivElement,
+  domService: DomServiceIf,
+  p: ArrivingProgress | undefined,
+): void {
+  domService.addClass(cellDiv, 'fnf-cell');
+  if (!p) {
+    return; // the download just ended: the row goes with the next listing
+  }
+  domService.setAttribute(cellDiv, 'title', arrivingTitle(p));
+  if (p.processing) {
+    const spinner = domService.createElement<HTMLSpanElement>('span');
+    domService.addClass(spinner, 'fnf-size-spinner');
+    domService.setAttribute(spinner, 'aria-label', TEXTS.arriving.processing);
+    domService.setStyle(spinner, 'animation-delay', `-${Date.now() % 750}ms`);
+    domService.appendChild(cellDiv, spinner);
+    return;
+  }
+  if (p.percent !== null) {
+    domService.addClass(cellDiv, 'fnf-arriving-bar');
+    cellDiv.style.setProperty('--fnf-arriving-share', `${p.percent}%`);
+  }
+  const span = domService.createElement<HTMLSpanElement>('span');
+  domService.addClass(span, 'fnf-arriving-progress');
+  domService.appendChild(span, domService.createText(arrivingText(p)));
+  domService.appendChild(cellDiv, span);
 }
 
 /**
@@ -194,15 +253,18 @@ export class SizeCellRenderer implements CellRendererIf {
   ): RendererCleanupFnType | undefined {
     const entry = rowOf(areaModel, rowIndex);
     // the table may hand in a cell it drew before (`rerenderCellContent` keeps the classes)
-    cellDiv.classList.remove('fnf-size-bar');
+    cellDiv.classList.remove('fnf-size-bar', 'fnf-arriving-bar');
     if (entry) {
       const model = areaModel as AreaModelIf & {
         isCalculatingSize?: (path: string) => boolean;
         removingOf?: (path: string) => number | null | undefined;
+        arrivingOf?: (path: string) => ArrivingProgress | undefined;
         maxSize?: () => number;
       };
       const removing = model.removingOf?.(entry.path);
-      if (removing !== undefined) {
+      if (isArrivingRow(entry)) {
+        renderArriving(cellDiv, domService, model.arrivingOf?.(entry.path));
+      } else if (removing !== undefined) {
         // being removed (design 033 follow-up): the job's progress instead of the size
         domService.addClass(cellDiv, 'fnf-cell');
         domService.setAttribute(cellDiv, 'title', TEXTS.removing);

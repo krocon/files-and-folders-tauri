@@ -86,6 +86,13 @@ export const TEXTS_EN = {
     n === 1 ? 'Calculating folder size…' : `Calculating ${n} folder sizes…`,
   hiddenMarked: (n: number) => `+${n} marked but filtered out`,
   removing: 'Being removed…',
+  /** The row of a file a download is writing (setting `view.downloadRows`). */
+  arriving: {
+    row: 'Being downloaded – not a file yet',
+    processing: 'Downloaded – being processed…',
+    of: (done: string, total: string) => `${done} of ${total}`,
+    sofar: (done: string) => `${done} so far`,
+  },
   runProgramTitle: 'Run program?',
   runProgramMessage: 'This file is a program. Run it only if you trust it.',
   runProgramConfirm: 'Run',

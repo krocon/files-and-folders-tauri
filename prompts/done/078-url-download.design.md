@@ -210,9 +210,10 @@ Argumente, immer in dieser Reihenfolge (`--opt=wert`, nie zwei Elemente):
 ```
 --ignore-config --no-exec --no-simulate --color=never --encoding=utf-8
 --newline --progress --progress-delta=0.25
---progress-template=download:<M>|dl|%(progress.status)s|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s
+--progress-template=download:<M>|dl|%(progress.status)s|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s|%(progress.filename)j
 --progress-template=postprocess:<M>|pp|%(progress.status)s|%(progress.postprocessor)s
 --print=before_dl:<M>|item|%(title)j
+--print=before_dl:<M>|name|%(filename)j
 --print=after_move:<M>|file|%(__real_download|NA)s|%(filepath)j
 --trim-filenames=160
 [--ffmpeg-location=<pfad>] [--js-runtimes=<deno|node>:<pfad>]

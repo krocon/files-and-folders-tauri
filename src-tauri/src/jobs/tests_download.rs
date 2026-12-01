@@ -43,7 +43,7 @@ case "$url" in
     echo "$marker|item|\"Helper\"";;
   *grandchild*)
     # a background process that keeps the pipe and floods it, while we end
-    yes "$marker|dl|downloading|1|2|NA|3|4" &
+    yes "$marker|dl|downloading|1|2|NA|3|4|NA" &
     echo $! > "$FAKE_LOG/child"
     exit 0;;
   *stubborn*)
@@ -56,8 +56,9 @@ case "$url" in
     sleep 300 &
     echo $! > "$FAKE_LOG/child"
     echo "$marker|item|\"Slow\""
-    echo "$marker|dl|downloading|10|100|NA|5|9"
+    echo "$marker|name|\"$name.mp4\""
     : > "$name.mp4.part"
+    echo "$marker|dl|downloading|10|100|NA|5|9|\"$name.mp4\""
     wait;;
   *present*)
     echo "$marker|item|\"Schon da\""
@@ -69,6 +70,28 @@ case "$url" in
     echo "$marker|file|True|\"$PWD/sub/../../x.mp4\""
     echo "$marker|file|True|\"$PWD\""
     echo "$marker|file|True|\"$name.mp4\"";;
+  *audio*)
+    # the stream is a webm, the options turn it into an mp3
+    echo "$marker|item|\"Lied\""
+    echo "$marker|name|\"$name.webm\""
+    echo "$marker|dl|downloading|1|2|NA|3|4|\"$name.webm\""
+    sleep 0.3
+    echo "$marker|dl|finished|2|2|NA|3|NA|\"$name.webm\""
+    echo "$marker|pp|started|ExtractAudio"
+    printf 'data' > "$name.mp3"
+    echo "$marker|file|True|\"$name.mp3\"";;
+  *astray*)
+    # a planned file and streams that are not in the target folder
+    echo "$marker|item|\"Astray\""
+    echo "$marker|name|\"/etc/astray.mp4\""
+    echo "$marker|dl|downloading|1|2|NA|3|4|\"/etc/astray.f1.mp4\""
+    sleep 0.3
+    echo "$marker|name|\"sub/$name.mp4\""
+    echo "$marker|dl|downloading|1|2|NA|3|4|\"../$name.f1.mp4\""
+    echo "$marker|dl|downloading|1|2|NA|3|4|\"$name.f2.mp4\""
+    echo "$marker|dl|downloading|1|2|NA|3|4|\"sub/$name.f3.mp4\""
+    sleep 0.3
+    exit 1;;
   *flood*)
     head -c 300000 /dev/zero | tr '\0' 'x'
     printf '\377\376 no utf8\n'
@@ -79,12 +102,15 @@ case "$url" in
   *)
     echo "noise that is not ours"
     echo "$marker|item|\"Titel\""
+    echo "$marker|name|\"$name.mp4\""
     sleep 0.2
-    echo "$marker|dl|downloading|512|1024|NA|100.5|5"
+    : > "$name.f1.mp4.part"
+    echo "$marker|dl|downloading|512|1024|NA|100.5|5|\"$PWD/$name.f1.mp4\""
     sleep 0.2
-    echo "$marker|dl|finished|1024|1024|NA|100|NA"
+    echo "$marker|dl|finished|1024|1024|NA|100|NA|\"$PWD/$name.f1.mp4\""
     echo "$marker|pp|started|Merger"
     sleep 0.2
+    rm -f "$name.f1.mp4.part"
     printf 'data' > "$name.mp4"
     echo "$marker|pp|finished|Merger"
     echo "$marker|file|True|\"$name.mp4\"";;
@@ -235,6 +261,44 @@ fn every_url_runs_alone_in_the_target_folder() {
         (last.items_done, last.phase, &last.current),
         (2, None, &None)
     );
+    // the file that is arriving: its future name, and the names of its pieces – from
+    // the first bytes until it is at its place (also while ffmpeg merges)
+    let pending: Vec<&PendingFile> = progress.iter().filter_map(|p| p.pending.as_ref()).collect();
+    assert!(pending.iter().all(|p| p.dir == f.target.to_string_lossy()));
+    for name in ["a", "b"] {
+        let last = pending
+            .iter()
+            .rfind(|p| p.name == format!("{name}.mp4"))
+            .unwrap_or_else(|| panic!("{name} was never shown"));
+        assert_eq!(
+            last.parts,
+            [
+                format!("{name}.mp4"),
+                format!("{name}.temp.mp4"),
+                format!("{name}.f1.mp4")
+            ]
+        );
+    }
+    assert!(
+        progress
+            .iter()
+            .any(|p| p.pending.is_some() && p.phase == Some(Phase::Processing))
+    );
+    // not before a byte arrived, and not after the file is there
+    assert!(
+        progress.iter().all(|p| p.pending.is_none()
+            || p.bytes_total > 0
+            || p.phase == Some(Phase::Processing))
+    );
+    assert!(last.pending.is_none());
+    let b_starts = progress
+        .iter()
+        .position(|p| p.items_done == 1)
+        .expect("the second URL");
+    assert!(
+        progress[b_starts].pending.is_none(),
+        "a row of the first URL stayed"
+    );
     // the panel hears about the folder after every URL
     let target = f.target.to_string_lossy().into_owned();
     assert!(
@@ -335,6 +399,150 @@ fn cancel_ends_the_whole_process_group() {
 #[test]
 fn cancel_kills_a_child_that_ignores_sigterm() {
     cancel_kills("https://example.org/stubborn");
+}
+
+#[test]
+fn the_row_of_an_arriving_file() {
+    use super::download::{final_extension, pending_file};
+    let audio = |audio_format| DownloadOptions {
+        content: Content::Audio,
+        audio_format,
+        ..DownloadOptions::default()
+    };
+    use crate::url_download::AudioFormat::{Best, M4a, Mp3, Opus};
+    assert_eq!(final_extension(&DownloadOptions::default()), None);
+    assert_eq!(final_extension(&audio(Best)), None);
+    assert_eq!(final_extension(&audio(Mp3)), Some("mp3"));
+    assert_eq!(final_extension(&audio(M4a)), Some("m4a"));
+    assert_eq!(final_extension(&audio(Opus)), Some("opus"));
+    // an own preset decides itself what comes out
+    let preset = DownloadOptions {
+        preset: Some("p".into()),
+        ..audio(Mp3)
+    };
+    assert_eq!(final_extension(&preset), None);
+
+    let dir = Path::new("ziel");
+    let p = pending_file(&dir.join("Mr. X – ä [id].webm"), None).unwrap();
+    assert_eq!(p.dir, "ziel");
+    assert_eq!(p.name, "Mr. X – ä [id].webm");
+    assert_eq!(p.parts, ["Mr. X – ä [id].webm", "Mr. X – ä [id].temp.webm"]);
+    // only the last extension changes
+    let p = pending_file(&dir.join("Mr. X [id].webm"), Some("mp3")).unwrap();
+    assert_eq!(p.name, "Mr. X [id].mp3");
+    assert_eq!(
+        p.parts,
+        [
+            "Mr. X [id].mp3",
+            "Mr. X [id].webm",
+            "Mr. X [id].temp.mp3",
+            "Mr. X [id].temp.webm"
+        ]
+    );
+    let p = pending_file(&dir.join("ohne"), None).unwrap();
+    assert_eq!(p.parts, ["ohne", "ohne.temp"]);
+    // no folder, no name: nothing to show
+    assert_eq!(pending_file(Path::new("/"), None), None);
+}
+
+fn pendings(h: &Harness, id: &str) -> Vec<Option<PendingFile>> {
+    h.events
+        .lock()
+        .unwrap()
+        .iter()
+        .filter_map(|e| match e {
+            JobEvent::Progress { id: i, progress } if i == id => Some(progress.pending.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn the_arriving_file_has_the_extension_the_options_give_it() {
+    let h = Harness::new();
+    let f = fake(&h);
+    let options = DownloadOptions {
+        content: Content::Audio,
+        audio_format: crate::url_download::AudioFormat::Mp3,
+        ..DownloadOptions::default()
+    };
+    let env = DownloadEnv {
+        ffmpeg: f.env.yt_dlp.clone(), // any program: extracting audio needs one
+        ..f.env.clone()
+    };
+    set_env(&h, env);
+    let id = h
+        .mgr
+        .start(JobSpec::Download {
+            urls: vec!["https://example.org/audio".into()],
+            target_dir: f.target.to_string_lossy().into_owned(),
+            options,
+        })
+        .unwrap();
+    assert_eq!(h.finish(&id).state, JobState::Done);
+    let all = pendings(&h, &id);
+    let shown = all.iter().flatten().next_back().expect("a row");
+    // the stream (`audio.webm`) is a piece, the row has the name of the result
+    assert_eq!(shown.name, "audio.mp3");
+    assert_eq!(
+        shown.parts,
+        [
+            "audio.mp3",
+            "audio.webm",
+            "audio.temp.mp3",
+            "audio.temp.webm"
+        ]
+    );
+    assert_eq!(all.last(), Some(&None));
+}
+
+#[test]
+fn only_files_in_the_target_folder_are_shown_as_arriving() {
+    let h = Harness::new();
+    let f = fake(&h);
+    let id = h
+        .mgr
+        .start(spec(&f.target, &["https://example.org/astray"]))
+        .unwrap();
+    assert_eq!(h.finish(&id).state, JobState::DoneWithErrors);
+    let all = pendings(&h, &id);
+    let shown: Vec<&PendingFile> = all.iter().flatten().collect();
+    // `/etc/astray.mp4` is never shown; the file planned in a subfolder is shown there,
+    // and only a stream beside it is one of its pieces
+    assert!(!shown.is_empty());
+    let sub = f.target.join("sub").to_string_lossy().into_owned();
+    for p in &shown {
+        assert_eq!(
+            (p.dir.as_str(), p.name.as_str()),
+            (sub.as_str(), "astray.mp4")
+        );
+    }
+    assert_eq!(
+        shown.last().unwrap().parts,
+        ["astray.mp4", "astray.temp.mp4", "astray.f3.mp4"]
+    );
+    assert!(!format!("{all:?}").contains("/etc"));
+    // the URL failed: nothing is shown as arriving any more
+    assert_eq!(all.last(), Some(&None));
+}
+
+#[test]
+fn a_cancelled_download_shows_its_part_files_again() {
+    let h = Harness::new();
+    let f = fake(&h);
+    let id = h
+        .mgr
+        .start(spec(&f.target, &["https://example.org/slow"]))
+        .unwrap();
+    wait_for("the row of the arriving file", || {
+        pendings(&h, &id)
+            .iter()
+            .flatten()
+            .any(|p| p.name == "slow.mp4")
+    });
+    h.mgr.cancel(&id);
+    assert_eq!(h.finish(&id).state, JobState::Cancelled);
+    assert_eq!(pendings(&h, &id).last(), Some(&None));
 }
 
 #[test]
@@ -955,6 +1163,75 @@ fn record_protocol_lines() {
 
 /// Review 078 #1c: the PATH of the process has absolute folders only – a `.` or relative
 /// entry would make yt-dlp run a program lying in the download folder.
+/// **Uses the network** (or a local server, see `testdata/README.md`): the job with the
+/// real yt-dlp of this machine – the file that is arriving is reported with the name it
+/// has in the end, its pieces by name, and no longer once it is there.
+/// `FNF_RECORD_URL='http://127.0.0.1:8765/Probe%20Film.mp4' [FNF_RECORD_AUDIO=1] cargo test
+/// real_yt_dlp_reports_the_arriving_file -- --ignored --nocapture`
+#[test]
+#[ignore = "runs the real yt-dlp against FNF_RECORD_URL"]
+fn real_yt_dlp_reports_the_arriving_file() {
+    use crate::url_download::AudioFormat;
+    let Ok(url) = std::env::var("FNF_RECORD_URL") else {
+        panic!("set FNF_RECORD_URL");
+    };
+    let audio = std::env::var_os("FNF_RECORD_AUDIO").is_some();
+    let dirs: Vec<PathBuf> = std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default())
+        .chain([
+            PathBuf::from("/opt/homebrew/bin"),
+            PathBuf::from("/usr/local/bin"),
+        ])
+        .collect();
+    let find = |n: &str| crate::url_download::tools::find_in(&dirs, n);
+    let h = Harness::new();
+    set_env(
+        &h,
+        DownloadEnv {
+            yt_dlp: Some(find("yt-dlp").expect("yt-dlp in the PATH")),
+            ffmpeg: find("ffmpeg"),
+            js_runtime: find("deno").map(|p| ("deno".into(), p)),
+            ..DownloadEnv::default()
+        },
+    );
+    let target = tempdir().unwrap();
+    let options = DownloadOptions {
+        content: if audio {
+            Content::Audio
+        } else {
+            Content::Video
+        },
+        audio_format: if audio {
+            AudioFormat::Mp3
+        } else {
+            AudioFormat::Best
+        },
+        ..DownloadOptions::default()
+    };
+    let id = h
+        .mgr
+        .start(JobSpec::Download {
+            urls: vec![url.trim().to_string()],
+            target_dir: target.path().to_string_lossy().into_owned(),
+            options,
+        })
+        .unwrap();
+    let info = h.finish(&id);
+    assert_eq!(info.state, JobState::Done);
+    let files = info.summary.unwrap().download.unwrap().files;
+    let all = pendings(&h, &id);
+    let shown: Vec<&PendingFile> = all.iter().flatten().collect();
+    println!("result {files:?}\nshown {:?}", shown.last());
+    let last = shown.last().expect("the arriving file was shown");
+    // the row had the name of the file that is there now, in the target folder
+    assert_eq!(
+        files,
+        [Path::new(&last.dir).join(&last.name).to_string_lossy()]
+    );
+    assert_eq!(Path::new(&last.dir), target.path());
+    assert!(last.parts.contains(&last.name));
+    assert_eq!(all.last(), Some(&None));
+}
+
 #[test]
 fn a_program_in_the_target_folder_is_not_run() {
     let h = Harness::new();

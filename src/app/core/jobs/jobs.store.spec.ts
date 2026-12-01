@@ -1,3 +1,4 @@
+import { DEFAULT_DOWNLOAD_OPTIONS } from '../urldownload/url-download.models';
 import { TestBed } from '@angular/core/testing';
 import { FakeJobsApi, job } from '../../../testing/fake-jobs-api';
 import { JobsApi } from './jobs-api';
@@ -124,6 +125,43 @@ describe('JobsStore', () => {
     store.apply({ type: 'finished', id: 'j1', state: 'done', summary: summary() });
     expect(store.removing().has('/r/a')).toBe(false);
     expect(store.removing().has('/r/m')).toBe(true);
+  });
+
+  it('knows the file a running download writes, until it is there or the job ends', () => {
+    const dl = {
+      kind: 'download' as const,
+      urls: ['https://example.org/a'],
+      targetDir: '/dl',
+      options: DEFAULT_DOWNLOAD_OPTIONS,
+    };
+    const pending = { dir: '/dl', name: 'a.mp4', parts: ['a.mp4', 'a.temp.mp4'] };
+    store.apply({ type: 'added', job: job('d1', dl, { state: 'running' }) });
+    expect(store.arriving()).toEqual([]);
+    store.apply({
+      type: 'progress',
+      id: 'd1',
+      progress: { ...EMPTY_PROGRESS, bytesDone: 5, bytesTotal: 20, phase: 'downloading', pending },
+    });
+    expect(store.arriving()).toEqual([
+      { ...pending, jobId: 'd1', bytesDone: 5, bytesTotal: 20, processing: false },
+    ]);
+    store.apply({
+      type: 'progress',
+      id: 'd1',
+      progress: { ...EMPTY_PROGRESS, phase: 'processing', pending },
+    });
+    expect(store.arriving()[0].processing).toBe(true);
+    // the file is at its place: Rust sends the progress without it
+    store.apply({ type: 'progress', id: 'd1', progress: EMPTY_PROGRESS });
+    expect(store.arriving()).toEqual([]);
+    // a job that ended with a file half written shows nothing either
+    store.apply({
+      type: 'progress',
+      id: 'd1',
+      progress: { ...EMPTY_PROGRESS, pending },
+    });
+    store.apply({ type: 'finished', id: 'd1', state: 'cancelled', summary: summary() });
+    expect(store.arriving()).toEqual([]);
   });
 
   it('does not count folder sizes as tasks', async () => {

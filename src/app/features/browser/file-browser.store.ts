@@ -30,6 +30,18 @@ import {
 } from './tab-memory';
 import { ArchivePasswordPrompt } from '../../core/archive/archive-password-prompt';
 import { SettingsStore } from '../../core/settings/settings.store';
+import { DISPLAY } from '../../core/settings/display';
+import {
+  arrivingIn,
+  ArrivingProgress,
+  arrivingRows,
+  isPiece,
+  partNames,
+  progressOf,
+  sameNames,
+  sameRows,
+  shownKey,
+} from './arriving-logic';
 
 const EMPTY_MARKS: ReadonlySet<string> = new Set<string>();
 
@@ -318,11 +330,41 @@ export class FileBrowserStore implements OnDestroy {
       : (this.historyVersion(), this.memoryRef.forward.length > 0),
   );
 
-  /** Row filter: hidden entries and the quick filter; the ".." row always passes. */
+  /**
+   * Files downloads are writing into the shown folder (setting `view.downloadRows`): the
+   * list shows each as one row with its future name, its pieces are filtered out. None
+   * in result tabs – their listing has no folder path.
+   */
+  readonly arriving = computed(() =>
+    DISPLAY.downloadRows() ? arrivingIn(this.jobs.arriving(), this.listing()?.path ?? null) : [],
+  );
+  /** Their rows – a new array only when a file comes, goes or changes its name. */
+  readonly arrivingRows = computed(() => arrivingRows(this.arriving()), { equal: sameRows });
+  private readonly arrivingParts = computed(() => partNames(this.arriving()), {
+    equal: sameNames,
+  });
+  /** What the list repaints the arriving rows for (whole percents, not every event). */
+  readonly arrivingShown = computed(() => shownKey(this.arriving()));
+
+  /** Progress of the arriving file behind a row of {@link arrivingRows}, else `undefined`. */
+  arrivingOf(path: string): ArrivingProgress | undefined {
+    const rows = this.arrivingRows();
+    const index = rows.findIndex((r) => r.path === path);
+    const file = index < 0 ? undefined : this.arriving()[index];
+    return file ? progressOf(file) : undefined;
+  }
+
+  /**
+   * Row filter: hidden entries, the quick filter and the pieces of arriving files; the
+   * ".." row always passes.
+   */
   readonly rowFilter = computed<(e: DirEntry) => boolean>(() => {
     const showHidden = this.hiddenVisible();
     const pattern = this.filterActive() ? compilePattern(this.filterText(), 'glob').matches : null;
-    return (e) => isParentRow(e) || ((showHidden || !e.hidden) && (!pattern || pattern(e.name)));
+    const parts = this.arrivingParts();
+    return (e) =>
+      isParentRow(e) ||
+      ((showHidden || !e.hidden) && (!pattern || pattern(e.name)) && !isPiece(e, parts));
   });
   readonly visibleEntries = computed(() => {
     const keep = this.rowFilter();

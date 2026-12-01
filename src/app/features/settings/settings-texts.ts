@@ -63,6 +63,11 @@ export const SETTINGS_EN = {
       help: 'A soft bar behind every size, growing from the right: the largest entry shown fills the column, the others in proportion. Folders take part once their size is known.',
       keywords: 'size bar bars chart graph proportion largest column',
     },
+    'view.downloadRows': {
+      label: 'Show downloads as the file they become',
+      help: 'While "Download from URLs" is writing a file, the list shows one row with its future name and the progress – in italics, it cannot be marked or used. Off: the list shows the .part and .ytdl files of yt-dlp as they are.',
+      keywords: 'download url yt-dlp part ytdl progress bar arriving placeholder',
+    },
     'view.folderBrackets': {
       label: 'Folders in brackets',
       help: 'Shows folders as [Name] (old version).',
@@ -499,6 +504,11 @@ const SETTINGS_DE: Translation<typeof SETTINGS_EN> = {
       label: 'Größenbalken in der Liste',
       help: 'Ein dezenter Balken hinter jeder Größe, von rechts wachsend: Der größte gezeigte Eintrag füllt die Spalte, die anderen im Verhältnis dazu. Ordner zählen mit, sobald ihre Größe bekannt ist.',
       keywords: 'größe balken diagramm verhältnis größte spalte anzeige',
+    },
+    'view.downloadRows': {
+      label: 'Downloads als künftige Datei zeigen',
+      help: 'Während „Von URLs laden“ eine Datei schreibt, zeigt die Liste eine Zeile mit ihrem künftigen Namen und dem Fortschritt – kursiv, sie lässt sich nicht markieren oder benutzen. Aus: Die Liste zeigt die .part- und .ytdl-Dateien von yt-dlp, wie sie sind.',
+      keywords: 'download url yt-dlp part ytdl fortschritt balken platzhalter laden',
     },
     'view.folderBrackets': {
       label: 'Ordner in Klammern',

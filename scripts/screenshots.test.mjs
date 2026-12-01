@@ -75,7 +75,7 @@ test('README pictures (044): known scenes in Norton, one file per feature, every
   }
   // options of a scene: only those the runner and the mock know
   const known = new Set(['name', 'steps', 'prelude', 'mock', 'ready', 'settings']);
-  const mocks = new Set(['jobs', 'bigFiles', 'duplicates', 'conflict', 'photoFolders', 'archive', 'remote', 'shellHeight', 'sync', 'invoices', 'manyPhotos', 'mcp', 'download']);
+  const mocks = new Set(['jobs', 'bigFiles', 'duplicates', 'conflict', 'photoFolders', 'archive', 'remote', 'shellHeight', 'sync', 'invoices', 'manyPhotos', 'mcp', 'download', 'arriving']);
   for (const s of cfg.scenes) {
     for (const k of Object.keys(s)) assert.ok(known.has(k), `${s.name}: ${k}`);
     for (const k of Object.keys(s.mock ?? {})) assert.ok(mocks.has(k), `${s.name}: mock.${k}`);
@@ -84,7 +84,7 @@ test('README pictures (044): known scenes in Norton, one file per feature, every
 
 test('mock backend: the scene options exist in mock-backend.js', () => {
   const mock = readFileSync(new URL('./screenshots/mock-backend.js', import.meta.url), 'utf8');
-  for (const k of ['conflict', 'photoFolders', 'archive', 'remote', 'shellHeight', 'sync', 'manyPhotos', 'mcp', 'download']) {
+  for (const k of ['conflict', 'photoFolders', 'archive', 'remote', 'shellHeight', 'sync', 'manyPhotos', 'mcp', 'download', 'arriving']) {
     assert.ok(mock.includes(`cfg.mock?.${k}`), k);
   }
   for (const cmd of ['run_shell', 'duplicate_thumbnails', 'load_starter', 'image_overview_open', 'subscribe_mcp', 'download_tools', 'download_check']) assert.ok(mock.includes(`${cmd}:`), cmd);

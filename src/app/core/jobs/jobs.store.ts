@@ -6,6 +6,7 @@ import { JobsApi } from './jobs-api';
 import { SearchHit, SearchStats } from '../search/search.models';
 import { CompareRow, CompareStats } from '../sync/sync.models';
 import {
+  ArrivingFile,
   Decision,
   EMPTY_PROGRESS,
   isFinished,
@@ -131,6 +132,27 @@ export class JobsStore {
       for (const path of paths) {
         out.set(path, share);
       }
+    }
+    return out;
+  });
+  /**
+   * Files running downloads are writing now, one per job at most: the lists show each
+   * as one row with its future name instead of its part files (`view.downloadRows`).
+   */
+  readonly arriving = computed<readonly ArrivingFile[]>(() => {
+    const out: ArrivingFile[] = [];
+    for (const j of this.jobs()) {
+      const p = j.progress.pending;
+      if (!p || j.spec.kind !== 'download' || isFinished(j.state)) {
+        continue;
+      }
+      out.push({
+        ...p,
+        jobId: j.id,
+        bytesDone: j.progress.bytesDone,
+        bytesTotal: j.progress.bytesTotal,
+        processing: j.progress.phase === 'processing',
+      });
     }
     return out;
   });

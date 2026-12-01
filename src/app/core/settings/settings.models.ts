@@ -13,6 +13,11 @@ export interface SettingsValues {
   'view.density': 'condensed' | 'normal' | 'spacious';
   /** A bar behind every size in the list: the largest shown entry fills the column. */
   'view.sizeBars': boolean;
+  /**
+   * While "Download from URLs" writes a file: one row with the future name and the
+   * progress, instead of the `.part`/`.ytdl` files of yt-dlp.
+   */
+  'view.downloadRows': boolean;
   'view.folderBrackets': boolean;
   'view.hideExtension': boolean;
   'view.showHidden': boolean;

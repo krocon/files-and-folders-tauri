@@ -1,3 +1,6 @@
+import { DEFAULT_DOWNLOAD_OPTIONS } from '../../core/urldownload/url-download.models';
+import { EMPTY_PROGRESS } from '../../core/jobs/jobs.models';
+import { DISPLAY } from '../../core/settings/display';
 import { JobsApi } from '../../core/jobs/jobs-api';
 import { JobsStore } from '../../core/jobs/jobs.store';
 import { FakeJobsApi, job } from '../../../testing/fake-jobs-api';
@@ -184,6 +187,107 @@ describe('FileBrowserStore', () => {
     await store.open(dir('X', { path: '/x' }));
     await store.up();
     expect(api.calls.length).toBe(before);
+  });
+
+  describe('a file a download is writing into the shown folder (view.downloadRows)', () => {
+    const dl = {
+      kind: 'download' as const,
+      urls: ['https://example.org/a'],
+      targetDir: '/dl',
+      options: DEFAULT_DOWNLOAD_OPTIONS,
+    };
+    const pending = {
+      dir: '/dl',
+      name: 'Film.mp4',
+      parts: ['Film.mp4', 'Film.temp.mp4', 'Film.f1.mp4'],
+    };
+    const running = (bytesDone: number, bytesTotal: number, p = pending) => {
+      const jobs = TestBed.inject(JobsStore);
+      if (!jobs.find('d1')) {
+        jobs.apply({ type: 'added', job: job('d1', dl, { state: 'running' }) });
+      }
+      jobs.apply({
+        type: 'progress',
+        id: 'd1',
+        progress: { ...EMPTY_PROGRESS, bytesDone, bytesTotal, phase: 'downloading', pending: p },
+      });
+    };
+    const names = () => store.visibleEntries().map((e) => e.name);
+
+    beforeEach(async () => {
+      api.handler = (p) =>
+        Promise.resolve(
+          listing(p ?? '/dl', [
+            entry('Film.f1.mp4.part', { path: '/dl/Film.f1.mp4.part' }),
+            entry('Film.f1.mp4.ytdl', { path: '/dl/Film.f1.mp4.ytdl' }),
+            entry('Film.srt', { path: '/dl/Film.srt' }),
+            entry('other.txt', { path: '/dl/other.txt' }),
+          ]),
+        );
+      await store.load('/dl');
+    });
+    afterEach(() => DISPLAY.downloadRows.set(true));
+
+    it('is one row; its pieces are filtered out of the list and its counts', () => {
+      expect(store.arrivingRows()).toEqual([]);
+      running(250, 1000);
+      expect(store.arrivingRows().map((r) => r.name)).toEqual(['Film.mp4']);
+      expect(names()).toEqual(['Film.srt', 'other.txt']);
+      const row = store.arrivingRows()[0];
+      // the row itself passes the filter (its name is one of the pieces)
+      expect(store.rowFilter()(row)).toBe(true);
+      expect(store.arrivingOf(row.path)).toEqual({
+        percent: 25,
+        bytesDone: 250,
+        bytesTotal: 1000,
+        processing: false,
+      });
+      expect(store.arrivingOf('/dl/other.txt')).toBeUndefined();
+      // it is no entry: never the cursor entry, never marked
+      store.setCursor(row.path);
+      expect(store.cursorEntry()).toBeNull();
+      store.toggleMark(row.path);
+      store.markAll([row.path, '/dl/other.txt']);
+      expect([...store.marked()]).toEqual(['/dl/other.txt']);
+    });
+
+    it('keeps its row and the filter while only the progress changes', () => {
+      running(250, 1000);
+      const rows = store.arrivingRows();
+      const filter = store.rowFilter();
+      const shown = store.arrivingShown();
+      running(259, 1000);
+      expect(store.arrivingRows()).toBe(rows);
+      expect(store.rowFilter()).toBe(filter);
+      expect(store.arrivingShown()).toBe(shown);
+      running(260, 1000);
+      expect(store.arrivingShown()).not.toBe(shown);
+      expect(store.arrivingRows()).toBe(rows);
+      // another stream of the same file: one more piece, the same row
+      running(0, 50, { ...pending, parts: [...pending.parts, 'Film.srt'] });
+      expect(store.arrivingRows()).toBe(rows);
+      expect(names()).toEqual(['other.txt']);
+    });
+
+    it('goes when the file is there, the job ends or the folder is another one', async () => {
+      running(250, 1000);
+      const jobs = TestBed.inject(JobsStore);
+      jobs.apply({ type: 'progress', id: 'd1', progress: EMPTY_PROGRESS });
+      expect(store.arrivingRows()).toEqual([]);
+      expect(names().length).toBe(4);
+      running(250, 1000);
+      expect(store.arrivingRows().length).toBe(1);
+      await store.load('/elsewhere');
+      expect(store.arrivingRows()).toEqual([]);
+      expect(names().length).toBe(4);
+    });
+
+    it('is not shown when the setting is off: the list shows the part files', () => {
+      running(250, 1000);
+      DISPLAY.downloadRows.set(false);
+      expect(store.arrivingRows()).toEqual([]);
+      expect(names().length).toBe(4);
+    });
   });
 
   describe('size of a folder a copy is writing into', () => {

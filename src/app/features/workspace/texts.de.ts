@@ -78,6 +78,12 @@ export const TEXTS_DE: Translation<typeof TEXTS_EN> = {
   calculating: (n) => (n === 1 ? 'Berechne Ordnergröße…' : `Berechne ${n} Ordnergrößen…`),
   hiddenMarked: (n) => `+${n} markiert, aber ausgefiltert`,
   removing: 'Wird entfernt…',
+  arriving: {
+    row: 'Wird geladen – noch keine Datei',
+    processing: 'Geladen – wird verarbeitet…',
+    of: (done, total) => `${done} von ${total}`,
+    sofar: (done) => `${done} bisher`,
+  },
   runProgramTitle: 'Programm ausführen?',
   runProgramMessage: 'Diese Datei ist ein Programm. Nur ausführen, wenn Sie ihm vertrauen.',
   runProgramConfirm: 'Ausführen',

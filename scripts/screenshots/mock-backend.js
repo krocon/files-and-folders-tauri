@@ -211,6 +211,20 @@
   // Scene option `mock.shellHeight`: a taller output area of the shell line.
   if (cfg.mock?.shellHeight) cfg.session.shell.outputHeight = cfg.mock.shellHeight;
 
+  // Scene option `mock.arriving`: a download writes a film into Downloads (the right
+  // panel shows it) – its part files are in the folder, the list shows the film instead.
+  const arrivingName = 'Why two panels beat one [dQw4w9WgXcQ].mp4';
+  if (cfg.mock?.arriving) {
+    const stream = arrivingName.replace(/\.mp4$/, '.f137.mp4');
+    dirs[`${home}/Downloads`] = [
+      ...dirs[`${home}/Downloads`],
+      demoFile(`${stream}.part`, 148 * mb, '2026-10-21T19:04:00'),
+      demoFile(`${stream}.ytdl`, 71, '2026-10-21T19:04:00'),
+    ];
+    const right = cfg.session.panels.right;
+    right.tabs = [{ ...right.tabs[0], path: `${home}/Downloads`, cursor: null }];
+  }
+
   if (cfg.mock?.archive) {
     const zip = `${photoDir}/Italy 2026 best of.zip`;
     dirs[zip] = [
@@ -1128,6 +1142,34 @@
     ];
   }
 
+  /** A download in the middle of a film (scene option `mock.arriving`). */
+  function arrivingJob() {
+    const stream = arrivingName.replace(/\.mp4$/, '.f137.mp4');
+    return jobInfo(
+      'demo-download',
+      {
+        kind: 'download',
+        urls: ['https://www.example.org/watch?v=dQw4w9WgXcQ'],
+        targetDir: `${home}/Downloads`,
+        options: {},
+      },
+      'running',
+      {
+        bytesDone: 148 * mb,
+        bytesTotal: 236 * mb,
+        itemsTotal: 1,
+        current: 'www.example.org/watch',
+        rateBps: 6 * mb,
+        phase: 'downloading',
+        pending: {
+          dir: `${home}/Downloads`,
+          name: arrivingName,
+          parts: [arrivingName, arrivingName.replace(/\.mp4$/, '.temp.mp4'), stream],
+        },
+      },
+    );
+  }
+
   /** A copy job waiting for the conflict question (scene option `mock.conflict`). */
   function conflictJob() {
     const source = `${photoDir}/IMG_4738.jpg`;
@@ -1517,6 +1559,7 @@
     subscribe_jobs: (a) => {
       jobChannel = a?.onEvent ?? null;
       if (cfg.mock?.conflict) return [conflictJob()];
+      if (cfg.mock?.arriving) return [arrivingJob()];
       return cfg.mock?.jobs ? demoJobs() : [];
     },
     list_jobs: () => [],
