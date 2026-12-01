@@ -3,6 +3,7 @@
 
 pub mod clipboard;
 pub mod config;
+pub mod disk_access;
 pub mod disk_usage;
 pub mod duplicates;
 pub mod file_actions;
@@ -1800,7 +1801,11 @@ pub fn close_main_window<R: Runtime>(app: AppHandle<R>) -> Result<(), FsError> {
 /// slow call there freezes the whole window. Only the menu/window commands may.
 #[cfg(test)]
 mod command_rules {
-    const SOURCES: [(&str, &str); 17] = [
+    const SOURCES: [(&str, &str); 18] = [
+        (
+            "commands/disk_access.rs",
+            include_str!("commands/disk_access.rs"),
+        ),
         ("commands/mcp.rs", include_str!("commands/mcp.rs")),
         (
             "commands/url_download.rs",

@@ -43,6 +43,11 @@ export const SETTINGS_EN = {
       help: 'Once a day, sends one request to GitHub (no personal data) and shows a hint when a newer version is published.',
       keywords: 'update version release new github internet network',
     },
+    'general.diskAccessHint': {
+      label: 'Hint for Full Disk Access (macOS)',
+      help: 'Shows a hint while macOS still asks for every protected folder separately. The hint leads to the switch in System Settings.',
+      keywords: 'full disk access permission privacy macos documents allow prompt',
+    },
     'view.sizeFormat': {
       label: 'File sizes',
       help: 'Binary (1 KB = 1024 bytes), decimal (1 kB = 1000 bytes) or exact bytes.',
@@ -484,6 +489,12 @@ const SETTINGS_DE: Translation<typeof SETTINGS_EN> = {
       label: 'Automatisch nach Updates suchen',
       help: 'Einmal am Tag eine Anfrage an GitHub (ohne persönliche Daten); ein Hinweis erscheint, wenn eine neuere Version veröffentlicht ist.',
       keywords: 'update aktualisierung version neu github internet netzwerk',
+    },
+    'general.diskAccessHint': {
+      label: 'Hinweis zum Festplattenvollzugriff (macOS)',
+      help: 'Zeigt einen Hinweis, solange macOS noch für jeden geschützten Ordner einzeln fragt. Der Hinweis führt zum Schalter in den Systemeinstellungen.',
+      keywords:
+        'festplattenvollzugriff vollzugriff rechte berechtigung datenschutz macos dokumente erlauben',
     },
     'view.sizeFormat': {
       label: 'Dateigrößen',

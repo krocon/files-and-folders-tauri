@@ -41,6 +41,7 @@ import '../../features/fileactions/file-actions-texts';
 import '../../features/starter/starter-texts';
 import '../../features/themes/theme-texts';
 import '../../features/update/update-texts';
+import '../../features/diskaccess/disk-access-texts';
 import '../../features/urldownload/urldownload-texts';
 import '../../features/workspace/texts';
 import '../../shared/dialog/dialog-key-texts';

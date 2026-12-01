@@ -1,0 +1,31 @@
+import { translatable } from '../../core/i18n/i18n';
+import { DISK_ACCESS_DE } from './disk-access-texts.de';
+
+/** Texts for Full Disk Access on macOS; German in `disk-access-texts.de.ts`. */
+export const DISK_ACCESS_EN = {
+  title: 'Full Disk Access',
+  checking: 'Checking…',
+  granted: 'Full Disk Access is on. macOS no longer asks for single folders.',
+  denied:
+    'macOS asks separately for every protected place – Documents, Desktop, Downloads, external and network drives. These questions cannot be combined into one. With Full Disk Access they stop.',
+  unknown: 'It could not be determined whether Full Disk Access is on.',
+  notNeeded: 'Only macOS has this permission. There is nothing to do on this system.',
+  howTo: 'How to switch it on',
+  step1: 'Open System Settings → Privacy & Security → Full Disk Access.',
+  step2:
+    'Switch on “Files and Folders”. If it is not in the list, add it with “+” from the Applications folder.',
+  step3: 'Restart Files and Folders – macOS offers “Quit & Reopen”.',
+  unsigned:
+    'macOS ties the permission to the signature of the app. An unsigned build may have to be allowed again after an update.',
+  openFailed: 'System Settings did not open.',
+  openSettings: 'Open System Settings',
+  recheck: 'Check again',
+  close: 'Close',
+  hint: 'macOS asks for every folder separately. Full Disk Access ends these questions.',
+  details: 'Details…',
+  dismiss: 'Don’t show again',
+};
+
+export const DISK_ACCESS_TEXTS = translatable('diskAccess', DISK_ACCESS_EN, {
+  de: DISK_ACCESS_DE,
+});

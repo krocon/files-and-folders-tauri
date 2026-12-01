@@ -152,6 +152,7 @@ export const MENU_BAR: readonly TopMenu[] = [
     items: [
       { native: 'about' },
       'CHECK_FOR_UPDATES',
+      'OPEN_DISK_ACCESS_DLG',
       '-',
       'OPEN_SETUP_DLG',
       'OPEN_SHORTCUT_DLG',

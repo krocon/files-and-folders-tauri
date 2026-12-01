@@ -8,6 +8,8 @@ export interface SettingsValues {
   'general.language': 'system' | 'en' | 'de';
   'general.startFolder': 'session' | 'home';
   'general.checkForUpdates': boolean;
+  /** macOS: show the hint while Full Disk Access is off. */
+  'general.diskAccessHint': boolean;
   'view.sizeFormat': 'binary' | 'decimal' | 'bytes';
   'view.dateFormat': 'locale' | 'iso';
   'view.density': 'condensed' | 'normal' | 'spacious';

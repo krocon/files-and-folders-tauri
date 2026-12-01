@@ -143,6 +143,7 @@ export const ACTION_LABELS_DE: Readonly<Record<ActionId, string>> = {
   MCP_DISCONNECT_ALL: 'MCP: alle Clients trennen',
   OPEN_ABOUT_DLG: 'Über…',
   CHECK_FOR_UPDATES: 'Nach Updates suchen…',
+  OPEN_DISK_ACCESS_DLG: 'Festplattenvollzugriff (macOS)…',
   QUIT_APP: 'Beenden',
   PALETTE_OPEN_HIT: 'Treffer öffnen',
   PALETTE_PREVIEW_HIT: 'Vorschau des Treffers',

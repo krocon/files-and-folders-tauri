@@ -153,6 +153,7 @@ export const ACTION_IDS = [
   'MCP_DISCONNECT_ALL',
   'OPEN_ABOUT_DLG',
   'CHECK_FOR_UPDATES',
+  'OPEN_DISK_ACCESS_DLG',
   'QUIT_APP',
   // hits of the universal palette (design 043): only while it shows a hit
   'PALETTE_OPEN_HIT',
@@ -344,6 +345,7 @@ const ACTIONS_EN: Readonly<Record<ActionId, ActionMeta>> = {
   MCP_DISCONNECT_ALL: m('MCP: disconnect all clients', 'config', '071'),
   OPEN_ABOUT_DLG: m('About…', 'config', '017'),
   CHECK_FOR_UPDATES: m('Check for updates…', 'config', '075'),
+  OPEN_DISK_ACCESS_DLG: m('Full Disk Access (macOS)…', 'config', '075'),
   QUIT_APP: m('Quit', 'config', '014'),
   PALETTE_OPEN_HIT: m('Open hit', 'navigation', '043', true),
   PALETTE_PREVIEW_HIT: m('Preview hit', 'navigation', '043', true),

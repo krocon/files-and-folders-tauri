@@ -22,7 +22,15 @@ export interface Section {
 }
 
 export const SECTIONS: readonly Section[] = [
-  { id: 'general', keys: ['general.language', 'general.startFolder', 'general.checkForUpdates'] },
+  {
+    id: 'general',
+    keys: [
+      'general.language',
+      'general.startFolder',
+      'general.checkForUpdates',
+      'general.diskAccessHint',
+    ],
+  },
   {
     id: 'view',
     keys: [

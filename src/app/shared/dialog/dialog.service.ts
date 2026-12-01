@@ -36,6 +36,7 @@ export type DialogKind =
   | 'settings'
   | 'about'
   | 'update'
+  | 'disk-access'
   | 'mcp-pairing'
   | 'mcp-log'
   | 'button-config'
