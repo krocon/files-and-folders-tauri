@@ -97,7 +97,9 @@ class TwoLineRenderer implements CellRendererIf {
       return undefined;
     }
     line(dom, cellDiv, this.first(row), 'fnf-job-l1');
-    const second = this.second(row);
+    // a running task keeps its second line when there is nothing to say for a moment
+    // (no rate yet, between two files): the first line must not jump to the middle
+    const second = this.second(row) || (row.finished ? '' : '\u00a0');
     if (second) {
       line(dom, cellDiv, second, this.mono ? 'fnf-job-l2 fnf-job-mono' : 'fnf-job-l2');
     }

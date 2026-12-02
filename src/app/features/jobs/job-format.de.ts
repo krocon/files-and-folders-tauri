@@ -24,6 +24,8 @@ export const JOB_DE: Translation<typeof JOB_EN> = {
   close: 'Schließen',
   errors: (n) => (n === 1 ? '1 Fehler' : `${n} Fehler`),
   moreErrors: (n) => `… und ${n} weitere`,
+  copyError: 'Klicken kopiert den Fehler',
+  errorCopied: 'Fehler ist in der Zwischenablage',
   conflictTitle: 'Datei existiert bereits',
   conflictIntro: 'Der Zielordner enthält schon eine Datei mit diesem Namen.',
   readOnlyTitle: 'Schreibgeschützt',

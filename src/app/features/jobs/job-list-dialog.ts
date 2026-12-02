@@ -3,12 +3,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   ElementRef,
   inject,
   signal,
 } from '@angular/core';
 import { JobsStore } from '../../core/jobs/jobs.store';
 import { describeFsError, errorText, toFsError } from '../../core/fs/fs-error';
+import { ClipboardApi } from '../../core/os/clipboard';
 import { DialogService } from '../../shared/dialog/dialog.service';
 import { ConfirmService } from '../../shared/dialog/confirm.service';
 import { MultiRenameStore } from '../multirename/multirename.store';
@@ -19,6 +21,7 @@ import { JobAct, jobRows } from './job-rows';
 import { JobTable } from './job-table';
 
 const SHOWN_ERRORS = 50;
+const TOAST_MS = 2000;
 
 /**
  * Tasks (OPEN_TASK_DLG): every job as a row of a GuiExpert Table (state, amount + rate
@@ -68,16 +71,37 @@ const SHOWN_ERRORS = 50;
               }
             </div>
             @if (s.error; as e) {
-              <p class="error">{{ describe(e) }} {{ e.message }}</p>
+              <p class="error">
+                <!-- a click copies the error (for a bug report or a search) -->
+                <button
+                  type="button"
+                  class="copy-error"
+                  appDialogKey=""
+                  [attr.title]="t.copyError"
+                  (click)="copyError(describe(e) + ' ' + e.message)"
+                >
+                  {{ describe(e) }} {{ e.message }}
+                </button>
+              </p>
             }
             @if (s.errors.length) {
               <p class="errors-title">{{ t.errors(s.itemsFailed) }}</p>
               <ul class="errors">
                 @for (e of s.errors.slice(0, shownErrors); track $index) {
                   <li>
-                    <span class="path">{{ e.path }}</span> – {{ describe(e.error) }} ({{
-                      e.error.message
-                    }})
+                    <button
+                      type="button"
+                      class="copy-error"
+                      appDialogKey=""
+                      [attr.title]="t.copyError"
+                      (click)="
+                        copyError(e.path + ' – ' + describe(e.error) + ' (' + e.error.message + ')')
+                      "
+                    >
+                      <span class="path">{{ e.path }}</span> – {{ describe(e.error) }} ({{
+                        e.error.message
+                      }})
+                    </button>
                   </li>
                 }
                 @if (s.itemsFailed > shownErrors) {
@@ -92,6 +116,9 @@ const SHOWN_ERRORS = 50;
           <p class="hint">{{ t.selectHint }}</p>
         }
       </section>
+      @if (toast(); as text) {
+        <p class="toast" role="status">{{ text }}</p>
+      }
       <div class="buttons">
         <button
           appDialogKey="secondary:L"
@@ -151,9 +178,14 @@ export class JobListDialog {
   });
   protected readonly hasFinished = computed(() => this.rows().some((r) => r.finished));
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly clipboard = inject(ClipboardApi);
+  /** A short note above the buttons ("Error copied…"), gone after `TOAST_MS`. */
+  protected readonly toast = signal<string | null>(null);
+  private toastTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     // a focused button can vanish (the job ended): keep the focus inside the dialog
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.toastTimer));
     afterEveryRender(() => {
       const active = document.activeElement;
       if (!active || active === document.body) {
@@ -167,6 +199,18 @@ export class JobListDialog {
     const done = rows.filter((r) => r.finished).length;
     return rows.length ? `${done} of ${rows.length} tasks finished` : '';
   });
+
+  /** A click on an error: its text goes to the clipboard, a short note says so. */
+  protected async copyError(text: string): Promise<void> {
+    try {
+      await this.clipboard.writeText(text);
+    } catch {
+      return; // no clipboard: the text stays readable in the list
+    }
+    this.toast.set(this.t.errorCopied);
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => this.toast.set(null), TOAST_MS);
+  }
 
   /** A button in the table. */
   protected onAct(id: string, act: JobAct): void {

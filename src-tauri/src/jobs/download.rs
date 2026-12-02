@@ -665,11 +665,15 @@ pub fn run(
             summary.items_failed += 1;
             let error = ItemError {
                 path: url.clone(),
-                error: FsError::at(
-                    FsErrorCode::DownloadFailed,
-                    out.error.unwrap_or_default(),
-                    url,
-                ),
+                error: {
+                    let message = out.error.unwrap_or_default();
+                    let code = if progress::asks_for_sign_in(&message) {
+                        FsErrorCode::DownloadSignInRequired
+                    } else {
+                        FsErrorCode::DownloadFailed
+                    };
+                    FsError::at(code, message, url)
+                },
             };
             emit(JobEvent::ItemFailed {
                 id: id.to_string(),

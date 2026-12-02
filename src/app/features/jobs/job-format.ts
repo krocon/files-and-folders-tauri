@@ -42,6 +42,8 @@ export const JOB_EN = {
   close: 'Close',
   errors: (n: number) => (n === 1 ? '1 error' : `${n} errors`),
   moreErrors: (n: number) => `… and ${n} more`,
+  copyError: 'Click to copy the error',
+  errorCopied: 'Error copied to the clipboard',
   conflictTitle: 'File already exists',
   conflictIntro: 'The target folder already contains a file with this name.',
   readOnlyTitle: 'Write-protected',

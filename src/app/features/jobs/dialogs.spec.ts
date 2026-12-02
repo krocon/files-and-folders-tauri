@@ -1,3 +1,6 @@
+import { ClipboardApi } from '../../core/os/clipboard';
+import { describeFsError } from '../../core/fs/fs-error';
+import { FakeClipboardApi } from '../../../testing/fake-os-api';
 import { FsApi } from '../../core/fs/fs-api';
 import { SessionApi } from '../../core/session/session-api';
 import { KeymapApi } from '../../core/actions/keymap-api';
@@ -39,6 +42,7 @@ describe('job dialogs', () => {
         { provide: FsApi, useValue: new FakeFsApi() },
         { provide: SessionApi, useValue: new FakeSessionApi() },
         { provide: KeymapApi, useValue: new FakeKeymapApi() },
+        { provide: ClipboardApi, useValue: new FakeClipboardApi() },
       ],
     });
     // the GuiExpert Table needs a layout jsdom has not: the job list gets a stub
@@ -370,6 +374,28 @@ describe('job dialogs', () => {
     // the old row stays without Retry; the new task is the chosen one (E1)
     expect(acts().map((b) => b.act)).toEqual(['details']);
     expect(table.selectedId()).toBe(newId);
+  });
+
+  it('job list: a click on an error copies it and says so for a moment', async () => {
+    await withErrors();
+    const clipboard = TestBed.inject(ClipboardApi) as FakeClipboardApi;
+    const fixture = TestBed.createComponent(JobListDialog);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.toast')).toBeNull();
+    el.querySelector<HTMLButtonElement>('.errors .copy-error')!.click();
+    await new Promise((r) => setTimeout(r));
+    fixture.detectChanges();
+    const what = describeFsError({ code: 'timed_out', message: '', path: null });
+    expect(clipboard.written).toEqual([`/a/x.txt – ${what} (os error 60)`]);
+    expect(el.querySelector('.toast')?.textContent).toBe('Error copied to the clipboard');
+    // without a clipboard nothing is claimed
+    clipboard.fail = true;
+    fixture.componentInstance['toast'].set(null);
+    el.querySelector<HTMLButtonElement>('.errors .copy-error')!.click();
+    await new Promise((r) => setTimeout(r));
+    fixture.detectChanges();
+    expect(el.querySelector('.toast')).toBeNull();
   });
 
   it('job list: Retry in the row retries a failed task as a whole', async () => {
