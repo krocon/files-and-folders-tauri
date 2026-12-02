@@ -46,6 +46,14 @@ fn is_bidi_control(c: char) -> bool {
 }
 
 /// Hostile text for the window: no control or bidi characters, blanks collapsed, cut.
+/// Whether yt-dlp's error line asks for a sign-in: every such error of yt-dlp names its
+/// own cookie options ("Use --cookies-from-browser or --cookies for the authentication"),
+/// YouTube's bot check among them. Only the hint shown depends on it – the line stays
+/// foreign text.
+pub fn asks_for_sign_in(error: &str) -> bool {
+    error.contains("--cookies-from-browser") || error.contains("Sign in to confirm")
+}
+
 pub fn clean_text(s: &str, max: usize) -> String {
     let mut out = String::new();
     let mut n = 0;
@@ -513,6 +521,22 @@ mod tests {
         let mut s = LineSplitter::default();
         s.push(&text, |l| lines.extend(parse(M, l)));
         assert_eq!(lines.len(), 2);
+    }
+
+    #[test]
+    fn an_error_that_asks_for_a_sign_in_is_recognised() {
+        assert!(asks_for_sign_in(
+            "[youtube] bg0mXQ89ay8: Sign in to confirm you\u{2019}re not a bot. This helps protect \
+             our community. Use --cookies-from-browser or --cookies for the authentication."
+        ));
+        assert!(asks_for_sign_in(
+            "[vimeo] 1: This video is only available for registered users. Use \
+             --cookies-from-browser or --cookies for the authentication."
+        ));
+        assert!(!asks_for_sign_in(
+            "[generic] Unable to download webpage: HTTP Error 404: Not Found"
+        ));
+        assert!(!asks_for_sign_in(""));
     }
 
     #[test]

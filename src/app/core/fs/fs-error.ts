@@ -71,6 +71,7 @@ const KNOWN_CODES: ReadonlySet<string> = new Set<FsErrorCode>([
   'download_invalid_template',
   'download_invalid_options',
   'download_failed',
+  'download_sign_in_required',
   'io',
   'no_backend',
   'unknown',

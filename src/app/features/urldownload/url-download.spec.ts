@@ -758,6 +758,7 @@ describe('download from URLs: entries and job texts (design 078)', () => {
       'download_invalid_template',
       'download_invalid_options',
       'download_failed',
+      'download_sign_in_required',
     ]) {
       const e = toFsError({ code, message: 'x', path: null });
       expect(e.code, code).toBe(code);

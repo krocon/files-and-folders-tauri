@@ -258,10 +258,13 @@ fn partial(spec: &JobSpec, summary: &Summary, noted: Noted) -> Option<RetryPlan>
             let again: Vec<String> = urls
                 .iter()
                 .filter(|u| {
-                    summary
-                        .errors
-                        .iter()
-                        .any(|e| e.path == **u && e.error.code == FsErrorCode::DownloadFailed)
+                    summary.errors.iter().any(|e| {
+                        e.path == **u
+                            && matches!(
+                                e.error.code,
+                                FsErrorCode::DownloadFailed | FsErrorCode::DownloadSignInRequired
+                            )
+                    })
                 })
                 .cloned()
                 .collect();

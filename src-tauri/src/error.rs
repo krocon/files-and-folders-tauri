@@ -142,6 +142,9 @@ pub enum FsErrorCode {
     DownloadTargetUnsupported,
     /// yt-dlp ended with an error for this URL (its last error line, cleaned, is the message).
     DownloadFailed,
+    /// yt-dlp ended with an error that asks for a sign-in (bot check, age limit, private
+    /// video): the dialog has "Cookies from browser" for that. Message as for `DownloadFailed`.
+    DownloadSignInRequired,
     Io,
 }
 

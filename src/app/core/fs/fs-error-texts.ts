@@ -79,6 +79,8 @@ export const FS_ERROR_EN: Readonly<Record<FsErrorCode, string>> = {
   download_invalid_template: 'The file name template is not allowed.',
   download_invalid_options: 'The download options are not valid.',
   download_failed: 'yt-dlp reported an error.',
+  download_sign_in_required:
+    'The site asks for a sign-in. Choose the browser you are signed in with under “Cookies from browser” in the download dialog and try again.',
   io: 'Read or write error.',
   unknown: 'Read or write error.',
 };
@@ -162,6 +164,8 @@ const FS_ERROR_DE: Translation<typeof FS_ERROR_EN> = {
   download_invalid_template: 'Die Dateinamen-Vorlage ist nicht erlaubt.',
   download_invalid_options: 'Die Download-Optionen sind nicht gültig.',
   download_failed: 'yt-dlp hat einen Fehler gemeldet.',
+  download_sign_in_required:
+    'Die Seite verlangt eine Anmeldung. Wähle im Download-Dialog unter „Cookies aus Browser“ den Browser, in dem du angemeldet bist, und versuche es erneut.',
   io: 'Lese- oder Schreibfehler.',
   unknown: 'Lese- oder Schreibfehler.',
 };

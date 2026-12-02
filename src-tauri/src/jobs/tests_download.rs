@@ -37,6 +37,9 @@ case "$url" in
     printf 'ERROR: [generic] Unable to download webpage: \033[31mHTTP Error 404\033[0m: Not Found\n' >&2
     echo "WARNING: later" >&2
     exit 1;;
+  *signin*)
+    echo "ERROR: [youtube] abc: Sign in to confirm you are not a bot. Use --cookies-from-browser or --cookies for the authentication." >&2
+    exit 1;;
   *helper*)
     # like yt-dlp: a helper by its bare name
     ffmpeg -version >/dev/null 2>&1
@@ -311,6 +314,28 @@ fn every_url_runs_alone_in_the_target_folder() {
     // nothing of the output is passed on as text
     let all = format!("{events:?}");
     assert!(!all.contains("noise that is not ours") && !all.contains("Titel"));
+}
+
+#[test]
+fn a_url_that_needs_a_sign_in_gets_its_own_code_and_can_be_retried() {
+    let h = Harness::new();
+    let f = fake(&h);
+    let urls = ["https://example.org/a", "https://example.org/signin"];
+    let id = h.mgr.start(spec(&f.target, &urls)).unwrap();
+    let info = h.finish(&id);
+    let s = info.summary.clone().unwrap();
+    assert_eq!((s.items_done, s.items_failed), (1, 1));
+    assert_eq!(s.errors[0].error.code, FsErrorCode::DownloadSignInRequired);
+    assert!(s.errors[0].error.message.contains("Sign in to confirm"));
+    wait_for("retry offered", || {
+        h.mgr.list().iter().any(|j| j.id == id && j.retry_available)
+    });
+    let retry = h.mgr.retry_job(&id).unwrap();
+    let info = h.finish(&retry);
+    let JobSpec::Download { urls: again, .. } = &info.spec else {
+        panic!()
+    };
+    assert_eq!(again, &[urls[1].to_string()]);
 }
 
 #[test]

@@ -110,6 +110,7 @@ export type FsErrorCode =
   | 'download_invalid_template'
   | 'download_invalid_options'
   | 'download_failed'
+  | 'download_sign_in_required'
   /** An external program (tool, terminal, file manager) is not installed. */
   | 'program_not_found'
   /** The tool id is not in the configuration (anymore). */
