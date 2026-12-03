@@ -144,6 +144,34 @@ describe('Workspace', () => {
     await new Promise((r) => setTimeout(r));
     expect(jobs.quitCalls).toBe(1);
   });
+
+  it('forwards printable letters typed anywhere in the window to the active panel quick search', async () => {
+    const { el } = await render();
+    const ws = TestBed.inject(WorkspaceStore);
+    const typed: string[] = [];
+    const unregister = ws.registerPanel(ws.activeSide(), {
+      store: {} as never,
+      controller: () => undefined,
+      quickSearch: (ch) => {
+        typed.push(ch);
+        return true;
+      },
+    });
+    // focus on a button (like a tab or breadcrumb) or on body: quick search receives letters
+    const btn = el.querySelector<HTMLButtonElement>('.in-panel')!;
+    btn.dispatchEvent(new KeyboardEvent('keydown', { key: 'm', bubbles: true }));
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', bubbles: true }));
+    // text inputs, menus and open dialogs keep their keys
+    const inp = document.createElement('input');
+    document.body.appendChild(inp);
+    inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'x', bubbles: true }));
+    inp.remove();
+    TestBed.inject(DialogService).show('jobs');
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'y', bubbles: true }));
+    TestBed.inject(DialogService).close();
+    expect(typed).toEqual(['m', 'e']);
+    unregister();
+  });
 });
 
 describe('keepsWebViewMenu (review 014 #6)', () => {

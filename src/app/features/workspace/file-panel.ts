@@ -591,6 +591,10 @@ export class FilePanel implements OnInit {
       cancelLoading: () => this.cancelLoading(),
       toggleFlat: () => this.toggleFlat(),
       setFlatDirs: (show) => this.setFlatDirs(show),
+      quickSearch: (char) =>
+        this.usageChartScan() === null && !this.quickView() && this.dupGroupOf() === null
+          ? (this.list()?.startQuickSearch(char) ?? false)
+          : false,
     });
     this.destroyRef.onDestroy(unregister);
     const unwatch = this.watch.on((event) => this.onWatchEvent(event));

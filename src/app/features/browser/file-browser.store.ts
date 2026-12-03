@@ -19,6 +19,7 @@ import { JobsStore } from '../../core/jobs/jobs.store';
 import { isFinished, JobInfo } from '../../core/jobs/jobs.models';
 import { recordPerf, since } from '../../shared/perf';
 import { compilePattern } from '../actions/pattern';
+import { quickSearchFilterPredicate } from './file-list/quick-search-logic';
 import { cursorAfterRemoval } from '../ops/ops-logic';
 import {
   createTabMemory,
@@ -217,6 +218,8 @@ export class FileBrowserStore implements OnDestroy {
   readonly hiddenVisible = signal(false);
   readonly filterActive = signal(false);
   readonly filterText = signal('');
+  /** Transient filter while Quick Search filter mode (Ctrl+S) is active (not saved in session). */
+  readonly quickSearchFilter = signal('');
   private readonly jobs = inject(JobsStore);
   private readonly mcpGuard = inject(McpGuardService);
   private readonly passwordPrompt = inject(ArchivePasswordPrompt);
@@ -355,16 +358,20 @@ export class FileBrowserStore implements OnDestroy {
   }
 
   /**
-   * Row filter: hidden entries, the quick filter and the pieces of arriving files; the
-   * ".." row always passes.
+   * Row filter: hidden entries, the quick filter, the quick-search filter (Ctrl+S)
+   * and the pieces of arriving files; the ".." row always passes.
    */
   readonly rowFilter = computed<(e: DirEntry) => boolean>(() => {
     const showHidden = this.hiddenVisible();
     const pattern = this.filterActive() ? compilePattern(this.filterText(), 'glob').matches : null;
+    const quick = quickSearchFilterPredicate(this.quickSearchFilter());
     const parts = this.arrivingParts();
     return (e) =>
       isParentRow(e) ||
-      ((showHidden || !e.hidden) && (!pattern || pattern(e.name)) && !isPiece(e, parts));
+      ((showHidden || !e.hidden) &&
+        (!pattern || pattern(e.name)) &&
+        (!quick || quick(e)) &&
+        !isPiece(e, parts));
   });
   readonly visibleEntries = computed(() => {
     const keep = this.rowFilter();
@@ -528,6 +535,7 @@ export class FileBrowserStore implements OnDestroy {
     this.supersede();
     this.endLoad();
     this.cachedAt.set(null);
+    this.quickSearchFilter.set('');
     this.listing.set(null);
     this.error.set(null);
   }
@@ -572,6 +580,9 @@ export class FileBrowserStore implements OnDestroy {
       if (options.remember !== false) {
         this.leave(leaving.path, leavingState, options.history ?? 'push');
       }
+    }
+    if (!samePath) {
+      this.quickSearchFilter.set('');
     }
     this.appliedCount++;
     const paths = new Set(listing.entries.map((e) => e.path));
@@ -626,6 +637,7 @@ export class FileBrowserStore implements OnDestroy {
     const same = this.searchKey() === key;
     if (!same) {
       this.cancelSizeJobs();
+      this.quickSearchFilter.set('');
       // duplicates are read group by group (design 016 E6)
       if (kind === 'duplicates' && this.pendingTableState === null) {
         this.pendingTableState = { sort: [{ property: 'group', sortState: 'asc' }] };

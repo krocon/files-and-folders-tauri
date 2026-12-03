@@ -45,6 +45,7 @@ import { FileActionsStore } from '../fileactions/file-actions.store';
 class FileListStub {
   readonly labelledBy = input.required<string>();
   readonly side = input<unknown>(null);
+  readonly active = input(true);
   readonly viewMode = input<string>('full');
   readonly headerMenu = output<{ x: number; y: number }>();
   readonly openInNewTab = output<unknown>();

@@ -31,7 +31,9 @@ export interface TableBridge {
   /** Displayed index of the focused row, -1 if none. */
   focusedRow(): number;
   /** Moves the focus (cursor) to a displayed row and scrolls it into view. */
-  setFocusedRow(index: number): void;
+  setFocusedRow(index: number, options?: { readonly centerIfOutside?: boolean }): void;
+  /** Re-measures wrapper geometry immediately (e.g. when the quick-search bar opens/closes) and keeps the cursor visible. */
+  layoutChanged?(): void;
   repaint(): void;
   announce(text: string): void;
   /** Shows or hides a column (the folder column of a result tab, design 009). */
@@ -161,11 +163,30 @@ export function createTableBridge(
       const focus = scope.focusModel()?.getFocus();
       return focus ? focus[0] : -1;
     },
-    setFocusedRow(index) {
+    setFocusedRow(index, options) {
       // no public setFocus on TableApi (G1)
       scope.focusModel()?.setFocus(index, 0);
-      api.ensureRowIsVisible(index);
+      if (options?.centerIfOutside) {
+        const first = api.getFirstFullVisibleRowIndex();
+        const last = api.getLastFullVisibleRowIndex();
+        const visible = api.getDisplayedRowCount();
+        if (first < 0 || last < 0 || index < first || index > last) {
+          const offset = visible > 2 ? Math.floor(visible / 3) : 0;
+          api.scrollToIndex(-1, Math.max(0, index - offset));
+        }
+      } else {
+        api.ensureRowIsVisible(index);
+      }
       api.repaint();
+    },
+    layoutChanged() {
+      api.recalcWrappers();
+      const focus = scope.focusModel()?.getFocus();
+      const row = focus ? focus[0] : -1;
+      if (row >= 0 && row < body.getFilteredRows().length) {
+        api.ensureRowIsVisible(row);
+        api.repaint();
+      }
     },
     repaint: () => api.repaint(),
     announce: (text) => api.announce(text),

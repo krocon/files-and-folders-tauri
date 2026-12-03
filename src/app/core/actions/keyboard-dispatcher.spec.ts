@@ -74,6 +74,14 @@ describe('KeyboardDispatcher', () => {
   it('leaves plain keys to buttons and other controls, but not shortcuts with modifiers', () => {
     expect(press(' ', 'Space', button).id).toBeNull();
     expect(press('Tab', 'Tab', button).id).toBeNull();
+    // buttons inside the quick-search bar keep Space/Enter/Tab too
+    const qs = document.createElement('div');
+    qs.className = 'quick-search';
+    const qsBtn = document.createElement('button');
+    qs.appendChild(qsBtn);
+    document.querySelector('app-file-list')!.appendChild(qs);
+    expect(press(' ', 'Space', qsBtn).id).toBeNull();
+    expect(press('Tab', 'Tab', qsBtn).id).toBeNull();
     expect(press('p', 'KeyP', button, { ctrlKey: true, shiftKey: true }).id).toBe(
       'OPEN_COMMAND_PALETTE',
     );

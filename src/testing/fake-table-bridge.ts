@@ -63,6 +63,10 @@ export class FakeTableBridge implements TableBridge {
     this.focus = index;
   }
 
+  layoutChanged(): void {
+    this.calls.push('layoutChanged');
+  }
+
   repaint(): void {
     this.calls.push('repaint');
   }

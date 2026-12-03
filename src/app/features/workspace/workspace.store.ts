@@ -40,6 +40,8 @@ export interface PanelHandle {
   toggleFlat?(): Promise<void>;
   /** "Show folders" of the flat view (design 038 E4). */
   setFlatDirs?(show: boolean): void;
+  /** Opens or extends Quick Search in the panel's list; false when no list is shown. */
+  quickSearch?(char: string): boolean;
 }
 
 /** A result tab of a search (design 009 E4): points to a result in the root `SearchStore`. */

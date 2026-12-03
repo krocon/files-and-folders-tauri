@@ -63,6 +63,7 @@ import {
 import { FileGrid, GridClick } from '../file-grid/file-grid';
 import { GridMode, listingStamp } from '../file-grid/grid-logic';
 import { PanelThumbs } from '../file-grid/panel-thumbs';
+import { isQuickSearchStartKey } from './quick-search-logic';
 import {
   createTableBridge,
   Presentation,
@@ -71,6 +72,7 @@ import {
 } from './table-bridge';
 
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
+let qsSeq = 0;
 
 /**
  * The file list of one panel: a GuiExpert Table showing the store's entries.
@@ -81,31 +83,106 @@ const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(naviga
   selector: 'app-file-list',
   imports: [TableSignalComponent, FileGrid],
   template: `
-    <!-- brief / thumbnails (design 041 E7): the table stays behind the grid and keeps
-         order, filter and cursor – the grid shows its rows -->
-    <guiexpert-table-signal
-      class="table"
-      [class.covered]="gridMode() !== null"
-      [attr.inert]="gridMode() !== null ? '' : null"
-      [tableModel]="table().model"
-      [tableOptions]="table().options"
-      [loading]="store.loading()"
-      [(tableApi)]="api"
-    />
-    @if (gridMode(); as mode) {
-      <app-file-grid
-        class="grid"
-        [mode]="mode"
-        [rows]="displayed()"
-        [rowHeight]="rowHeight()"
-        [labelledBy]="labelledBy()"
-        [dropPath]="dropRow()"
-        [thumbs]="thumbs"
-        (ready)="onGridReady()"
-        (cursorMoved)="onGridMove($event)"
-        (tileClicked)="onGridClick($event)"
-        (menuWanted)="onGridMenu($event)"
+    <div class="viewport">
+      <!-- brief / thumbnails (design 041 E7): the table stays behind the grid and keeps
+           order, filter and cursor – the grid shows its rows -->
+      <guiexpert-table-signal
+        class="table"
+        [class.covered]="gridMode() !== null"
+        [attr.inert]="gridMode() !== null ? '' : null"
+        [tableModel]="table().model"
+        [tableOptions]="table().options"
+        [loading]="store.loading()"
+        [(tableApi)]="api"
       />
+      @if (gridMode(); as mode) {
+        <app-file-grid
+          class="grid"
+          [mode]="mode"
+          [rows]="displayed()"
+          [rowHeight]="rowHeight()"
+          [labelledBy]="labelledBy()"
+          [dropPath]="dropRow()"
+          [thumbs]="thumbs"
+          (ready)="onGridReady()"
+          (cursorMoved)="onGridMove($event)"
+          (tileClicked)="onGridClick($event)"
+          (menuWanted)="onGridMenu($event)"
+        />
+      }
+    </div>
+    @if (quickSearchOpen()) {
+      <div
+        class="quick-search"
+        role="search"
+        [attr.aria-label]="texts.quickSearch.label"
+        (keydown)="onQuickSearchBarKeydown($event)"
+      >
+        <i class="fa fa-search qs-icon" aria-hidden="true"></i>
+        <label class="sr-only" [attr.for]="qsInputId">{{ texts.quickSearch.label }}</label>
+        <input
+          #qsInput
+          class="qs-input"
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          [id]="qsInputId"
+          [class.no-match]="quickSearchText() !== '' && quickSearchTotal() === 0"
+          [attr.aria-invalid]="quickSearchText() !== '' && quickSearchTotal() === 0 ? 'true' : null"
+          [attr.placeholder]="texts.quickSearch.placeholder"
+          [value]="quickSearchText()"
+          (input)="onQuickSearchInput($any($event.target).value)"
+          (keydown)="onQuickSearchKeydown($event)"
+        />
+        @if (quickSearchText() !== '') {
+          <span class="qs-count" [class.no-match]="quickSearchTotal() === 0">
+            {{
+              quickSearchTotal() === 0
+                ? texts.quickSearch.noMatch
+                : texts.quickSearch.count(quickSearchCurrent(), quickSearchTotal())
+            }}
+          </span>
+        }
+        <button
+          type="button"
+          class="qs-btn"
+          [disabled]="quickSearchTotal() <= 1"
+          [attr.aria-label]="texts.quickSearch.prevMatch"
+          [attr.title]="texts.quickSearch.prevMatch"
+          (click)="stepQuickSearch(-1)"
+        >
+          <i class="fa fa-chevron-up" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="qs-btn"
+          [disabled]="quickSearchTotal() <= 1"
+          [attr.aria-label]="texts.quickSearch.nextMatch"
+          [attr.title]="texts.quickSearch.nextMatch"
+          (click)="stepQuickSearch(1)"
+        >
+          <i class="fa fa-chevron-down" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="qs-btn"
+          [attr.aria-pressed]="quickSearchFilterOn()"
+          [attr.aria-label]="quickSearchFilterTitle"
+          [attr.title]="quickSearchFilterTitle"
+          (click)="toggleQuickSearchFilter()"
+        >
+          <i class="fa fa-filter" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="qs-btn"
+          [attr.aria-label]="texts.quickSearch.close"
+          [attr.title]="texts.quickSearch.close"
+          (click)="closeQuickSearch(true)"
+        >
+          <i class="fa fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
     }
   `,
   styleUrl: './file-list.css',
@@ -135,8 +212,22 @@ export class FileList implements OnDestroy {
   readonly labelledBy = input.required<string>();
   /** The panel side (drag and drop); without it the list is no drag source or drop zone. */
   readonly side = input<Side | null>(null);
+  /** Whether this panel is currently active (deactivating closes an unfiltered quick search). */
+  readonly active = input<boolean>(true);
   /** How the tab shows its folder (design 041 E4). */
   readonly viewMode = input<ViewMode>('full');
+  protected readonly texts = TEXTS;
+  protected readonly qsInputId = `fnf-qs-${++qsSeq}`;
+  protected readonly quickSearchOpen = signal(false);
+  protected readonly quickSearchText = signal('');
+  protected readonly quickSearchFilterOn = signal(false);
+  protected readonly quickSearchCurrent = signal(0);
+  protected readonly quickSearchTotal = signal(0);
+  private readonly qsInput = viewChild<ElementRef<HTMLInputElement>>('qsInput');
+  private qsFocusWanted = false;
+  protected get quickSearchFilterTitle(): string {
+    return TEXTS.quickSearch.toggleFilter(IS_MAC);
+  }
   /** The tile view shown instead of the table, null in the full view. */
   protected readonly gridMode = computed<GridMode | null>(() => {
     const mode = this.viewMode();
@@ -204,6 +295,9 @@ export class FileList implements OnDestroy {
   private controller?: FileListController;
   private unsubscribe?: () => void;
   private focusWanted = false;
+  /** The last `store.rowFilter()` applied to the bridge (avoids duplicate filter runs). */
+  private appliedFilter: ((e: DirEntry) => boolean) | null = null;
+  private revealFrame: number | null = null;
   /** While rows/state are being applied, state events are ours, not the user's. */
   private applying = false;
   private applySeq = 0;
@@ -227,6 +321,13 @@ export class FileList implements OnDestroy {
       'pointerdown',
       (evt) => {
         const target = evt.target as Element | null;
+        if (
+          this.quickSearchOpen() &&
+          !this.quickSearchFilterOn() &&
+          !target?.closest('.quick-search')
+        ) {
+          this.closeQuickSearch(false);
+        }
         this.controller?.pressed(target ? this.rowIndexAt(target) : -1);
       },
       { capture: true },
@@ -295,11 +396,26 @@ export class FileList implements OnDestroy {
     });
     effect(() => {
       this.store.rowFilter();
+      untracked(() => this.applyRowFilter());
+    });
+    // quick-search input mounted: move focus there with caret at the end
+    effect(() => {
+      const input = this.qsInput()?.nativeElement;
+      if (input && this.qsFocusWanted) {
+        untracked(() => {
+          this.qsFocusWanted = false;
+          input.focus({ preventScroll: true });
+          const end = input.value.length;
+          input.setSelectionRange(end, end);
+        });
+      }
+    });
+    // switching to the other panel closes an unfiltered quick search
+    effect(() => {
+      const active = this.active();
       untracked(() => {
-        if (this.bridge && this.controller) {
-          this.bridge.filterChanged();
-          this.controller.restoreCursor();
-          this.syncDisplayed();
+        if (!active && this.quickSearchOpen() && !this.quickSearchFilterOn()) {
+          this.closeQuickSearch(false);
         }
       });
     });
@@ -625,6 +741,7 @@ export class FileList implements OnDestroy {
 
     this.store.scrollTop = () => bridge.getTableState().scroll?.top ?? 0;
     this.layoutKey = '';
+    this.appliedFilter = untracked(() => this.store.rowFilter());
     bridge.setCovered(this.gridMode() !== null);
     const listing = this.store.listing();
     if (listing) {
@@ -636,16 +753,21 @@ export class FileList implements OnDestroy {
   }
 
   /**
-   * Type-ahead (design 003 E6): printable characters without Mod/Ctrl/Alt jump to
-   * the first matching name. Keys bound to actions never get here (the dispatcher
-   * runs in the capture phase); Space is an action.
+   * Quick search (Total Commander style, design 003 E6): printable characters without
+   * Mod/Ctrl/Alt open the quick-search bar, jump to the first matching name and scroll
+   * it into view. Keys bound to actions never get here (the dispatcher runs in the
+   * capture phase); Space is an action until quick search is open.
    */
   protected onKeydown(evt: KeyboardEvent): void {
+    const target = evt.target instanceof Element ? evt.target : null;
+    if (target?.closest('input, textarea, select, .quick-search')) {
+      return;
+    }
     if (evt.ctrlKey || evt.metaKey || evt.altKey || !this.controller) {
       return;
     }
     if (evt.key === 'Escape') {
-      // a folder still opening: Esc gives it up (design 029 E4), else it ends type-ahead
+      // a folder still opening: Esc gives it up (design 029 E4), else it ends quick search
       // … and stops a running search or flat listing (design 038 E6)
       if (this.store.loading() || this.store.resultBusy()) {
         evt.preventDefault();
@@ -653,17 +775,228 @@ export class FileList implements OnDestroy {
         void this.injector.get(ActionService).run('CANCEL_LOADING');
         return;
       }
+      if (this.quickSearchOpen()) {
+        evt.preventDefault();
+        evt.stopPropagation();
+        this.closeQuickSearch(true);
+        return;
+      }
       this.controller.resetTypeAhead();
       return;
     }
-    if (evt.key.length === 1 && evt.key !== ' ') {
-      const found = this.controller.typeAhead(evt.key);
+    if (isQuickSearchStartKey(evt) && this.startQuickSearch(evt.key)) {
       evt.preventDefault();
       evt.stopPropagation();
-      if (found && this.bridge) {
-        this.bridge.announce(found);
+    }
+  }
+
+  // ---- quick search (Total Commander style) ----
+
+  /** Opens Quick Search (or appends to it if already open before focus landed in the input). */
+  startQuickSearch(char: string): boolean {
+    if (!this.controller || !this.store.listing()) {
+      return false;
+    }
+    const opening = !this.quickSearchOpen();
+    const next = opening ? char : this.quickSearchText() + char;
+    this.quickSearchOpen.set(true);
+    this.applyQuickSearch(next);
+    this.focusQuickSearchInput();
+    if (opening) {
+      this.revealCursorAfterLayout();
+    }
+    return true;
+  }
+
+  protected onQuickSearchInput(value: string): void {
+    if (value === '') {
+      this.closeQuickSearch(true);
+      return;
+    }
+    this.applyQuickSearch(value);
+  }
+
+  protected onQuickSearchBarKeydown(evt: KeyboardEvent): void {
+    if (evt.key === 'Escape') {
+      evt.preventDefault();
+      evt.stopPropagation();
+      this.closeQuickSearch(true);
+      return;
+    }
+    if (
+      (evt.ctrlKey || (IS_MAC && evt.metaKey)) &&
+      !evt.altKey &&
+      !evt.shiftKey &&
+      evt.key.toLowerCase() === 's'
+    ) {
+      evt.preventDefault();
+      evt.stopPropagation();
+      this.toggleQuickSearchFilter();
+    }
+  }
+
+  protected onQuickSearchKeydown(evt: KeyboardEvent): void {
+    if (evt.key === 'Escape') {
+      evt.preventDefault();
+      evt.stopPropagation();
+      this.closeQuickSearch(true);
+      return;
+    }
+    if (evt.key === 'Enter') {
+      evt.preventDefault();
+      evt.stopPropagation();
+      if (this.quickSearchFilterOn()) {
+        this.focus();
+      } else {
+        this.closeQuickSearch(true);
+      }
+      return;
+    }
+    if (evt.key === 'ArrowDown') {
+      evt.preventDefault();
+      evt.stopPropagation();
+      this.stepQuickSearch(1);
+      return;
+    }
+    if (evt.key === 'ArrowUp') {
+      evt.preventDefault();
+      evt.stopPropagation();
+      this.stepQuickSearch(-1);
+      return;
+    }
+    if (
+      (evt.ctrlKey || (IS_MAC && evt.metaKey)) &&
+      !evt.altKey &&
+      !evt.shiftKey &&
+      evt.key.toLowerCase() === 's'
+    ) {
+      evt.preventDefault();
+      evt.stopPropagation();
+      this.toggleQuickSearchFilter();
+      return;
+    }
+    if (evt.key === 'Backspace' && this.quickSearchText() === '') {
+      evt.preventDefault();
+      evt.stopPropagation();
+      this.closeQuickSearch(true);
+    }
+  }
+
+  protected stepQuickSearch(delta: -1 | 1): void {
+    const query = this.quickSearchText();
+    if (!this.controller || !query) {
+      return;
+    }
+    const res = this.controller.stepQuickSearch(query, delta);
+    this.quickSearchCurrent.set(res.current);
+    this.quickSearchTotal.set(res.total);
+    if (res.name) {
+      this.bridge?.announce(res.name);
+    }
+    this.revealCursorAfterLayout();
+  }
+
+  protected toggleQuickSearchFilter(): void {
+    const next = !this.quickSearchFilterOn();
+    this.quickSearchFilterOn.set(next);
+    this.store.quickSearchFilter.set(next ? this.quickSearchText() : '');
+    this.applyRowFilter(true);
+    this.focusQuickSearchInput();
+  }
+
+  protected closeQuickSearch(refocusList: boolean): void {
+    const hadFilter = this.quickSearchFilterOn() || this.store.quickSearchFilter() !== '';
+    this.quickSearchOpen.set(false);
+    this.quickSearchText.set('');
+    this.quickSearchFilterOn.set(false);
+    this.quickSearchCurrent.set(0);
+    this.quickSearchTotal.set(0);
+    this.qsFocusWanted = false;
+    this.controller?.resetTypeAhead();
+    if (hadFilter) {
+      this.store.quickSearchFilter.set('');
+      this.applyRowFilter(true);
+    }
+    if (refocusList) {
+      this.focus();
+    }
+    this.revealCursorAfterLayout();
+  }
+
+  private applyQuickSearch(text: string): void {
+    this.quickSearchText.set(text);
+    if (this.quickSearchFilterOn()) {
+      this.store.quickSearchFilter.set(text);
+      this.applyRowFilter();
+      const res = this.controller?.quickSearch(text);
+      if (res) {
+        this.quickSearchCurrent.set(res.current);
+        this.quickSearchTotal.set(res.total);
+        if (res.name) {
+          this.bridge?.announce(res.name);
+        }
+      }
+      this.revealCursorAfterLayout();
+      return;
+    }
+    const res = this.controller?.quickSearch(text);
+    if (res) {
+      this.quickSearchCurrent.set(res.current);
+      this.quickSearchTotal.set(res.total);
+      if (res.name) {
+        this.bridge?.announce(res.name);
       }
     }
+    this.revealCursorAfterLayout();
+  }
+
+  private applyRowFilter(centerIfOutside = false): void {
+    const fn = untracked(() => this.store.rowFilter());
+    if (!this.bridge || !this.controller || fn === this.appliedFilter) {
+      return;
+    }
+    this.appliedFilter = fn;
+    this.bridge.filterChanged();
+    this.controller.restoreCursor(centerIfOutside);
+    this.syncDisplayed();
+    this.syncQuickSearchAfterRowsChanged();
+  }
+
+  private syncQuickSearchAfterRowsChanged(): void {
+    const query = this.quickSearchText();
+    if (!this.quickSearchOpen() || !query || !this.controller) {
+      return;
+    }
+    let res = this.controller.quickSearchStatus(query);
+    if (res.total > 0 && res.current === 0) {
+      res = this.controller.quickSearch(query);
+    }
+    this.quickSearchCurrent.set(res.current);
+    this.quickSearchTotal.set(res.total);
+    this.revealCursorAfterLayout();
+  }
+
+  private focusQuickSearchInput(): void {
+    const input = this.qsInput()?.nativeElement;
+    if (input) {
+      input.focus({ preventScroll: true });
+      const end = input.value.length;
+      input.setSelectionRange(end, end);
+      this.qsFocusWanted = false;
+    } else {
+      this.qsFocusWanted = true;
+    }
+  }
+
+  /** Re-ensures cursor visibility after the quick-search bar opens/closes and resizes the viewport. */
+  private revealCursorAfterLayout(): void {
+    if (this.revealFrame !== null) {
+      cancelAnimationFrame(this.revealFrame);
+    }
+    this.revealFrame = requestAnimationFrame(() => {
+      this.revealFrame = null;
+      this.controller?.revealCursor();
+    });
   }
 
   /** Mouse buttons 4/5 (back/forward). */
@@ -686,7 +1019,7 @@ export class FileList implements OnDestroy {
       !this.bridge ||
       !this.side() ||
       !target ||
-      target.closest('input, textarea') ||
+      target.closest('input, textarea, .quick-search') ||
       this.store.navigationLocked()
     ) {
       return;
@@ -892,6 +1225,9 @@ export class FileList implements OnDestroy {
     this.shownListing = null;
     this.shownArriving = [];
     this.shownPath = null;
+    if (this.quickSearchOpen()) {
+      this.closeQuickSearch(false);
+    }
     const seq = ++this.applySeq;
     this.applying = true;
     try {
@@ -908,6 +1244,10 @@ export class FileList implements OnDestroy {
   }
 
   private show(listing: DirectoryListing): void {
+    const pathChanged = listing.path !== this.shownPath;
+    if (pathChanged && this.quickSearchOpen()) {
+      this.closeQuickSearch(false);
+    }
     this.shownListing = listing;
     // files downloads are writing here: one row each, behind the entries (the table sorts)
     const arriving = untracked(() => this.store.arrivingRows());
@@ -1009,6 +1349,10 @@ export class FileList implements OnDestroy {
 
   ngOnDestroy(): void {
     this.releaseTable();
+    if (this.revealFrame !== null) {
+      cancelAnimationFrame(this.revealFrame);
+      this.revealFrame = null;
+    }
     if (this.thumbTimer !== null) {
       clearTimeout(this.thumbTimer);
     }

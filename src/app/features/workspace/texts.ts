@@ -110,6 +110,18 @@ export const TEXTS_EN = {
   showHidden: 'Show hidden files',
   filter: 'Filter',
   filterPlaceholder: '*.txt -draft',
+  /** Total Commander-style Quick Search bar at the bottom of the file list. */
+  quickSearch: {
+    label: 'Quick search',
+    placeholder: 'Quick search…',
+    prevMatch: 'Previous match (↑)',
+    nextMatch: 'Next match (↓)',
+    toggleFilter: (isMac: boolean) =>
+      isMac ? 'Filter view (Ctrl+S / ⌘S)' : 'Filter view (Ctrl+S)',
+    close: 'Close quick search (Esc)',
+    noMatch: 'No match',
+    count: (current: number, total: number) => (current > 0 ? `${current} / ${total}` : `${total}`),
+  },
   folderMenuFilter: 'Filter folders…',
   folderMenuNoMatch: 'No matches',
   menuHome: 'Home',

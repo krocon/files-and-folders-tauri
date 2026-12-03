@@ -304,4 +304,100 @@ describe('FileList: columns and view modes (design 041)', () => {
     expect(pressed(list)).toBe(false);
     fixture.destroy();
   });
+
+  // ---- Total Commander-style Quick Search ----
+
+  it('quick search jumps to prefix before substring, supports Ctrl+S filter, arrows and Esc', async () => {
+    const fs = new FakeFsApi();
+    const movieRows = [
+      entry('Das finstere Tal (2014).mkv', { path: '/movies/Das finstere Tal.mkv' }),
+      entry('Das Glueck an meiner Seite (2014).jpg', { path: '/movies/Das Glueck.jpg' }),
+      entry('Der Hobbit (2014).mkv', { path: '/movies/Der Hobbit.mkv' }),
+      entry('Mein Schein (2014).jpg', { path: '/movies/Mein Schein.jpg' }),
+      entry('Mein Schein (2014).mkv', { path: '/movies/Mein Schein.mkv' }),
+      entry('Zebra (2014).mkv', { path: '/movies/Zebra.mkv' }),
+    ];
+    fs.handler = () => Promise.resolve(listing('/movies', movieRows, '/'));
+    TestBed.configureTestingModule({
+      imports: [FileList],
+      providers: [
+        FileBrowserStore,
+        { provide: FsApi, useValue: fs },
+        { provide: JobsApi, useValue: new FakeJobsApi() },
+        { provide: SettingsApi, useValue: new FakeSettingsApi() },
+        { provide: SessionApi, useValue: new FakeSessionApi() },
+        { provide: KeymapApi, useValue: new FakeKeymapApi() },
+        { provide: ImageOverviewApi, useValue: new FakeImageOverviewApi() },
+      ],
+    });
+    const store = TestBed.inject(FileBrowserStore);
+    const fixture = TestBed.createComponent(FileList);
+    fixture.componentRef.setInput('labelledBy', 'x');
+    document.body.appendChild(fixture.nativeElement);
+    const settle = async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      await wait();
+      fixture.detectChanges();
+    };
+    await settle();
+    await store.load('/movies');
+    await settle();
+
+    const list = fixture.componentInstance;
+    const el = fixture.nativeElement as HTMLElement;
+    const bridge = () => (list as unknown as { bridge: TableBridge }).bridge;
+
+    // fast typing before the input renders appends all characters without losing any
+    expect(list.startQuickSearch('m')).toBe(true);
+    expect(list.startQuickSearch('e')).toBe(true);
+    await settle();
+    const input = el.querySelector<HTMLInputElement>('.qs-input')!;
+    expect(input).not.toBeNull();
+    expect(input.value).toBe('me');
+    expect(document.activeElement).toBe(input);
+
+    // typing the rest in the input: prefix match "Mein Schein (2014).jpg" wins over substring "Das Glueck an meiner Seite"
+    input.value = 'mein';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await settle();
+    expect(store.cursorPath()).toBe('/movies/Mein Schein.jpg');
+    expect(el.querySelector('.qs-count')?.textContent?.trim()).toBe('1 / 3');
+
+    // ArrowDown cycles through matches (prefix first, then substring)
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    await settle();
+    expect(store.cursorPath()).toBe('/movies/Mein Schein.mkv');
+    expect(el.querySelector('.qs-count')?.textContent?.trim()).toBe('2 / 3');
+
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    await settle();
+    expect(store.cursorPath()).toBe('/movies/Mein Schein.jpg');
+
+    // Ctrl+S toggles Quick Search filter mode: only matching items + ".." remain
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true }));
+    await settle();
+    expect(store.quickSearchFilter()).toBe('mein');
+    expect(
+      bridge()
+        .displayedRows()
+        .map((r) => r.name),
+    ).toEqual([
+      '..',
+      'Das Glueck an meiner Seite (2014).jpg',
+      'Mein Schein (2014).jpg',
+      'Mein Schein (2014).mkv',
+    ]);
+    expect(store.cursorPath()).toBe('/movies/Mein Schein.jpg');
+
+    // Escape closes Quick Search, turns off filter, restores all rows and keeps cursor on the matched file
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await settle();
+    expect(el.querySelector('.quick-search')).toBeNull();
+    expect(store.quickSearchFilter()).toBe('');
+    expect(bridge().displayedRows().length).toBe(7); // ".." + 6 movies
+    expect(store.cursorPath()).toBe('/movies/Mein Schein.jpg');
+    expect(document.activeElement).toBe(el.querySelector('.table'));
+    fixture.destroy();
+  });
 });

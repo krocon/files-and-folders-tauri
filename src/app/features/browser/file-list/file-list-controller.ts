@@ -4,7 +4,18 @@ import { FileActionModifier } from '../../../core/fileactions/file-actions.model
 import { DirEntry, isArrivingRow, isNavigableDir, isParentRow } from '../../../core/fs/fs.models';
 import { modifiersOf } from '../../fileactions/file-actions-logic';
 import { FileBrowserStore } from '../file-browser.store';
+import { quickSearchMatches, stepQuickSearchMatch } from './quick-search-logic';
 import { TableBridge } from './table-bridge';
+
+/** Result of a quick search or step in the displayed rows. */
+export interface QuickSearchResult {
+  /** Matched entry name, or null when no entry matches. */
+  readonly name: string | null;
+  /** 1-based index of the active match among all matches (0 when none). */
+  readonly current: number;
+  /** Total number of matching entries in the displayed list. */
+  readonly total: number;
+}
 
 /** Callbacks into the surrounding panel. */
 export interface FileListHooks {
@@ -78,11 +89,6 @@ export function skipArriving(rows: readonly DirEntry[], index: number, from: num
   return -1;
 }
 
-/** Case- and accent-insensitive form for type-ahead (`Ä` → `a`). */
-function fold(text: string): string {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
-}
-
 export class FileListController {
   /** Cursor before the latest focus change – anchor for Shift+click. */
   private previousCursor: string | null = null;
@@ -122,8 +128,8 @@ export class FileListController {
     }
   }
 
-  /** Puts the table focus back on `store.cursorPath` (e.g. after sorting). */
-  restoreCursor(): void {
+  /** Puts the table focus back on `store.cursorPath` (e.g. after sorting or clearing a filter). */
+  restoreCursor(centerIfOutside = false): void {
     const rows = this.bridge.displayedRows();
     if (rows.length === 0) {
       return;
@@ -139,7 +145,7 @@ export class FileListController {
         return;
       }
     }
-    this.bridge.setFocusedRow(target);
+    this.bridge.setFocusedRow(target, centerIfOutside ? { centerIfOutside: true } : undefined);
     this.store.setCursor(rows[target].path);
   }
 
@@ -391,10 +397,69 @@ export class FileListController {
       .map((r) => r.path);
   }
 
-  // ---- type-ahead (design 003 E6) ----
+  // ---- type-ahead / quick search (design 003 E6, Total Commander quick search) ----
 
   private typed = '';
   private typedAt = 0;
+
+  /**
+   * Jumps to the first entry matching `query` (prefix before substring, accent- and
+   * case-insensitive, supports `*`/`?` wildcards) and scrolls it into view.
+   */
+  quickSearch(query: string): QuickSearchResult {
+    const rows = this.bridge.displayedRows();
+    const matches = quickSearchMatches(rows, query);
+    if (matches.length === 0) {
+      return { name: null, current: 0, total: 0 };
+    }
+    const index = matches[0];
+    this.bridge.setFocusedRow(index, { centerIfOutside: true });
+    this.onFocusChanged(index);
+    return { name: rows[index].name, current: 1, total: matches.length };
+  }
+
+  /** Jumps to the next (`+1`) or previous (`-1`) entry matching `query`, wrapping around. */
+  stepQuickSearch(query: string, delta: -1 | 1): QuickSearchResult {
+    const rows = this.bridge.displayedRows();
+    const matches = quickSearchMatches(rows, query);
+    const index = stepQuickSearchMatch(matches, this.bridge.focusedRow(), delta);
+    if (index < 0) {
+      return { name: null, current: 0, total: 0 };
+    }
+    this.bridge.setFocusedRow(index, { centerIfOutside: true });
+    this.onFocusChanged(index);
+    return { name: rows[index].name, current: matches.indexOf(index) + 1, total: matches.length };
+  }
+
+  /** Match count and 1-based position of the current cursor for `query`, without moving. */
+  quickSearchStatus(query: string): QuickSearchResult {
+    const rows = this.bridge.displayedRows();
+    const matches = quickSearchMatches(rows, query);
+    if (matches.length === 0) {
+      return { name: null, current: 0, total: 0 };
+    }
+    const focused = this.bridge.focusedRow();
+    const pos = matches.indexOf(focused);
+    const idx = pos >= 0 ? focused : matches[0];
+    return {
+      name: rows[idx]?.name ?? null,
+      current: pos >= 0 ? pos + 1 : 0,
+      total: matches.length,
+    };
+  }
+
+  /** Re-measures the table viewport and ensures the focused row is visible (after the quick-search bar resizes the list). */
+  revealCursor(): void {
+    if (this.bridge.layoutChanged) {
+      this.bridge.layoutChanged();
+      return;
+    }
+    const rows = this.bridge.displayedRows();
+    const focused = this.bridge.focusedRow();
+    if (focused >= 0 && focused < rows.length) {
+      this.bridge.setFocusedRow(focused);
+    }
+  }
 
   /**
    * A printable character typed in the list: extends the prefix (reset after
@@ -405,19 +470,7 @@ export class FileListController {
   typeAhead(char: string, now = Date.now()): string | null {
     this.typed = now - this.typedAt > TYPE_AHEAD_RESET_MS ? char : this.typed + char;
     this.typedAt = now;
-    const needle = fold(this.typed);
-    const rows = this.bridge.displayedRows();
-    const entry = (r: DirEntry) => !isParentRow(r) && !isArrivingRow(r);
-    let index = rows.findIndex((r) => entry(r) && fold(r.name).startsWith(needle));
-    if (index < 0) {
-      index = rows.findIndex((r) => entry(r) && fold(r.name).includes(needle));
-    }
-    if (index < 0) {
-      return null;
-    }
-    this.bridge.setFocusedRow(index);
-    this.onFocusChanged(index);
-    return rows[index].name;
+    return this.quickSearch(this.typed).name;
   }
 
   resetTypeAhead(): void {

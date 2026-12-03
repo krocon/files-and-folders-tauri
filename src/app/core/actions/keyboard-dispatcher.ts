@@ -208,7 +208,7 @@ function inFileListOrNowhere(target: Element | null): boolean {
   ) {
     return true;
   }
-  return target.closest('app-file-list') !== null;
+  return target.closest('app-file-list') !== null && target.closest('.quick-search') === null;
 }
 
 function isTextInput(target: Element | null): boolean {

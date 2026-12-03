@@ -126,6 +126,7 @@ import { ContextMenu } from './context-menu';
 import { ButtonBar } from './button-bar/button-bar';
 import { DragGhost } from '../dnd/drag-ghost';
 import { FilePanel } from './file-panel';
+import { isQuickSearchStartKey } from '../browser/file-list/quick-search-logic';
 import { splitterFromPointer, splitterKey } from './splitter';
 import { TEXTS } from './texts';
 import { ACT_TEXTS } from '../actions/actions-texts';
@@ -227,6 +228,7 @@ import { McpLogDialog } from '../mcp/mcp-log-dialog';
     '(document:visibilitychange)': 'onVisibility()',
     '(window:pagehide)': 'onPageHide()',
     '(document:contextmenu)': 'onContextMenu($event)',
+    '(document:keydown)': 'onDocumentKeydown($event)',
   },
 })
 export class Workspace implements OnInit {
@@ -501,6 +503,34 @@ export class Workspace implements OnInit {
 
   protected resetSplitter(): void {
     this.ws.setSplitter(0.5);
+  }
+
+  /**
+   * Direct Quick Search (Total Commander style): typing a printable character anywhere
+   * in the open window (outside dialogs, menus, text inputs and Image Overview) jumps to
+   * the matching entry in the active panel's list – even when focus is on a tab or `<body>`.
+   */
+  protected onDocumentKeydown(evt: KeyboardEvent): void {
+    if (
+      evt.defaultPrevented ||
+      this.dialogs.open() !== null ||
+      this.overview.isOpen() ||
+      !isQuickSearchStartKey(evt)
+    ) {
+      return;
+    }
+    const target = evt.target instanceof Element ? evt.target : null;
+    if (
+      target?.closest(
+        'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="menu"], [role="menubar"]',
+      )
+    ) {
+      return;
+    }
+    if (this.ws.panel()?.quickSearch?.(evt.key)) {
+      evt.preventDefault();
+      evt.stopPropagation();
+    }
   }
 
   /**
