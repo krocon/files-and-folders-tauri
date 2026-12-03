@@ -118,9 +118,8 @@ import { UrlDownloadDialog } from '../urldownload/url-download-dialog';
 import { UrlDownloadStore } from '../urldownload/url-download.store';
 import { UPDATE_TEXTS } from '../update/update-texts';
 import { DiskAccessDialog } from '../diskaccess/disk-access-dialog';
-import { openDiskAccess, registerDiskAccessActions } from '../diskaccess/disk-access-actions';
+import { registerDiskAccessActions } from '../diskaccess/disk-access-actions';
 import { DiskAccessStore } from '../diskaccess/disk-access.store';
-import { DISK_ACCESS_TEXTS } from '../diskaccess/disk-access-texts';
 import { MenuService } from '../menus/menu.service';
 import { ContextMenu } from './context-menu';
 import { ButtonBar } from './button-bar/button-bar';
@@ -289,11 +288,6 @@ export class Workspace implements OnInit {
   protected readonly updateTexts = UPDATE_TEXTS;
 
   protected readonly diskAccess = inject(DiskAccessStore);
-  protected readonly diskAccessTexts = DISK_ACCESS_TEXTS;
-
-  protected showDiskAccess(): void {
-    openDiskAccess(this.diskAccess, this.dialogs);
-  }
 
   protected showUpdateHint(): void {
     openUpdateHint(this.update, this.dialogs);
@@ -391,6 +385,18 @@ export class Workspace implements OnInit {
       if (req) {
         untracked(() => void this.askQuit(req.running));
       }
+    });
+    // Full Disk Access hint on macOS: show once per start as a centered dialog
+    effect(() => {
+      const want = this.diskAccess.shouldAutoOpen();
+      const ready = this.ws.ready();
+      const open = this.dialogs.open();
+      untracked(() => {
+        if (want && ready && open === null) {
+          this.diskAccess.markAutoOpened();
+          this.dialogs.show('disk-access');
+        }
+      });
     });
   }
 

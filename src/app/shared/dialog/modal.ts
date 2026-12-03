@@ -73,7 +73,12 @@ const CLICKABLE = [
 @Component({
   selector: 'app-modal',
   template: `
-    <div class="backdrop" [class.fill]="fill()" (pointerdown)="onBackdrop($event)">
+    <div
+      class="backdrop"
+      [class.fill]="fill()"
+      [class.centered]="centered()"
+      (pointerdown)="onBackdrop($event)"
+    >
       <div
         class="dialog"
         [attr.role]="dialogRole()"
@@ -111,6 +116,8 @@ export class Modal {
   readonly minHeight = input<string | null>(null);
   /** The full height of the window (a small margin): large tool dialogs with a preview table. */
   readonly fill = input(false);
+  /** Vertically centres the dialog in the viewport (e.g. important startup notices). */
+  readonly centered = input(false);
   /** Less space under the title (design 073 E23): dialogs whose content starts with an intro. */
   readonly compact = input(false);
   /** `alertdialog` for questions that interrupt work (conflicts). */

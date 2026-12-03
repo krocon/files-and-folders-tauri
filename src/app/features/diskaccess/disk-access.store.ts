@@ -21,13 +21,17 @@ export class DiskAccessStore {
   /** System Settings did not open. */
   readonly error = signal<FsError | null>(null);
 
-  /** The hint in the notice area: only when macOS refused and the user still wants it. */
+  /** The hint is wanted: only when macOS refused and the user has not switched it off. */
   readonly hint = computed(
     () =>
       this.status() === 'denied' &&
       this.settings.loaded() &&
       this.settings.get('general.diskAccessHint'),
   );
+  /** Whether the hint dialog was already opened automatically in this session. */
+  private readonly autoOpened = signal(false);
+  /** True once per start when the centered dialog should open automatically. */
+  readonly shouldAutoOpen = computed(() => this.hint() && !this.autoOpened());
 
   private seq = 0;
 
@@ -56,8 +60,14 @@ export class DiskAccessStore {
     }
   }
 
+  /** Remembers that the startup dialog was shown once in this session. */
+  markAutoOpened(): void {
+    this.autoOpened.set(true);
+  }
+
   /** "Don't show again": the hint stays away, the action and the setting remain. */
   dismissHint(): void {
+    this.autoOpened.set(true);
     this.settings.set('general.diskAccessHint', false);
   }
 }

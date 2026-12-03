@@ -20,6 +20,10 @@ import { FilePanel } from './file-panel';
 import { keepsWebViewMenu, Workspace } from './workspace';
 import { WorkspaceStore } from './workspace.store';
 import { Component, input } from '@angular/core';
+import { DiskAccessApi } from '../../core/diskaccess/disk-access-api';
+import { FakeDiskAccessApi } from '../../../testing/fake-disk-access-api';
+import { SettingsApi } from '../../core/settings/settings-api';
+import { FakeSettingsApi } from '../../../testing/fake-settings-api';
 import { ConfirmService } from '../../shared/dialog/confirm.service';
 import { JobListDialog } from '../jobs/job-list-dialog';
 import { JobTable } from '../jobs/job-table';
@@ -33,7 +37,7 @@ class FilePanelStub {
 describe('Workspace', () => {
   let jobs: FakeJobsApi;
 
-  async function render() {
+  async function render(extraProviders: unknown[] = []) {
     const fs = new FakeFsApi();
     fs.handler = () => Promise.resolve(listing('/h', []));
     jobs = new FakeJobsApi();
@@ -48,6 +52,7 @@ describe('Workspace', () => {
         { provide: FoldersApi, useValue: new FakeFoldersApi() },
         { provide: SessionApi, useValue: new FakeSessionApi() },
         { provide: KeymapApi, useValue: new FakeKeymapApi() },
+        ...extraProviders,
       ],
     });
     TestBed.overrideComponent(Workspace, {
@@ -171,6 +176,25 @@ describe('Workspace', () => {
     TestBed.inject(DialogService).close();
     expect(typed).toEqual(['m', 'e']);
     unregister();
+  });
+
+  it('opens the Full Disk Access hint once per start as a centered dialog instead of a notice', async () => {
+    const diskApi = new FakeDiskAccessApi();
+    diskApi.answer = 'denied';
+    const { fixture, el } = await render([
+      { provide: DiskAccessApi, useValue: diskApi },
+      { provide: SettingsApi, useValue: new FakeSettingsApi() },
+    ]);
+    const dialogs = TestBed.inject(DialogService);
+    expect(el.querySelector('[data-testid="disk-access-hint"]')).toBeNull();
+    expect(dialogs.open()).toBe('disk-access');
+    expect(el.querySelector('app-disk-access-dialog .backdrop.centered')).not.toBeNull();
+    // closing it keeps it closed for the rest of the session
+    dialogs.close();
+    fixture.detectChanges();
+    await new Promise((r) => setTimeout(r));
+    fixture.detectChanges();
+    expect(dialogs.open()).toBeNull();
   });
 });
 

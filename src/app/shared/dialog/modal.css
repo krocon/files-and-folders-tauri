@@ -16,6 +16,13 @@
   --dialog-spare: max(0px, calc((100vh - 50rem) * 0.85));
 }
 
+/* centered: vertically centred in the window (important notices) */
+.backdrop.centered {
+  align-items: center;
+  padding: var(--spacing-3) 0;
+  --dialog-room: calc(100vh - 2 * var(--spacing-3));
+}
+
 /* fill: the dialog takes the window height (multi-rename) */
 .backdrop.fill {
   align-items: stretch;

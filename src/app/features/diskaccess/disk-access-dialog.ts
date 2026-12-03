@@ -15,7 +15,7 @@ import { DiskAccessStore } from './disk-access.store';
   selector: 'app-disk-access-dialog',
   imports: [Modal, DialogKey],
   template: `
-    <app-modal [heading]="t.title" width="min(34rem, 92vw)" (closed)="close()">
+    <app-modal [heading]="t.title" width="min(34rem, 92vw)" [centered]="true" (closed)="close()">
       <div class="body" role="status" aria-live="polite" data-testid="disk-access-status">
         @switch (status()) {
           @case (null) {
@@ -59,6 +59,18 @@ import { DiskAccessStore } from './disk-access.store';
             {{ t.recheck }}
           </button>
         }
+        @if (store.hint()) {
+          <button
+            appDialogKey="secondary:D"
+            type="button"
+            class="btn"
+            data-testid="disk-access-dismiss"
+            (click)="dontShowAgain()"
+          >
+            {{ t.dismiss }}
+          </button>
+        }
+        <span class="spacer"></span>
         <!-- nothing to switch on: Close is the answer -->
         <button
           [appDialogKey]="showSteps() ? 'cancel' : 'primary'"
@@ -116,9 +128,13 @@ import { DiskAccessStore } from './disk-access.store';
     }
     .buttons {
       display: flex;
+      flex-wrap: wrap;
       justify-content: flex-end;
       gap: var(--spacing-2);
       margin-top: var(--spacing-4);
+    }
+    .spacer {
+      flex: 1;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -147,6 +163,11 @@ export class DiskAccessDialog {
 
   protected openSettings(): void {
     void this.store.openSettings();
+  }
+
+  protected dontShowAgain(): void {
+    this.store.dismissHint();
+    this.close();
   }
 
   protected close(): void {

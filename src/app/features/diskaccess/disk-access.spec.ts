@@ -125,14 +125,20 @@ describe('full disk access (macOS)', () => {
     const buttons = (el: HTMLElement) =>
       [...el.querySelectorAll('.buttons button')].map((b) => b.textContent?.trim());
 
-    it('denied: steps and the way to System Settings', async () => {
-      const { el } = await render('denied');
+    it('denied: centered dialog with steps, Don’t show again and System Settings', async () => {
+      const { el, store } = await render('denied');
+      expect(el.querySelector('.backdrop')?.classList.contains('centered')).toBe(true);
       expect(el.querySelectorAll('[data-testid="disk-access-steps"] li').length).toBe(3);
       expect(buttons(el).some((b) => b?.includes('Open System Settings'))).toBe(true);
       const open = [...el.querySelectorAll<HTMLButtonElement>('.buttons button')].at(-1)!;
       open.click();
       await flush();
       expect(api.opened).toBe(1);
+      const dismiss = el.querySelector<HTMLButtonElement>('[data-testid="disk-access-dismiss"]')!;
+      expect(dismiss).not.toBeNull();
+      dismiss.click();
+      expect(store.hint()).toBe(false);
+      expect(TestBed.inject(SettingsStore).get('general.diskAccessHint')).toBe(false);
     });
 
     it('granted: nothing to do, only check again and close', async () => {
