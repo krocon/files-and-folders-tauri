@@ -164,7 +164,6 @@ export class MultiRenameStore {
       !this.busy() &&
       this.applied() === this.rules() &&
       this.checked() &&
-      s.errors === 0 &&
       s.pending === 0 &&
       s.ok > 0
     );
@@ -349,14 +348,20 @@ export class MultiRenameStore {
     }
     this.busy.set(true);
     const renamed = new Map<string, string>();
+    const validItems: RenameItem[] = [];
     this.rows().forEach((r) => {
       if (r.status === 'ok') {
         renamed.set(r.path, r.newName);
+        validItems.push({ path: r.path, newName: r.newName });
       }
     });
+    if (validItems.length === 0) {
+      this.busy.set(false);
+      return;
+    }
     let id: string;
     try {
-      id = await this.jobs.start({ kind: 'rename', items });
+      id = await this.jobs.start({ kind: 'rename', items: validItems });
     } catch (e) {
       this.runError.set(toFsError(e));
       this.busy.set(false);

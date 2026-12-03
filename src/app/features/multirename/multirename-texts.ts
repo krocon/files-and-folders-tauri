@@ -48,6 +48,7 @@ export const MR_EN = {
   presetReset: 'Reset',
   cancel: 'Cancel',
   rename: 'Rename',
+  renameCount: (n: number) => (n > 0 ? `Rename (${n})` : 'Rename'),
   statusOk: 'OK',
   statusUnchanged: 'unchanged',
   statusPending: 'checking…',

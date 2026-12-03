@@ -232,11 +232,35 @@ describe('multi-rename store (design 007)', () => {
     await mr.checkNow();
     expect(mr.rows().map((r) => r.newName)).toEqual(['a-x.txt', 'b-x.txt']);
     expect(mr.canRun()).toBe(true);
-    // duplicates: blocked
+    // duplicates: all rows fail → blocked
     mr.update({ pattern: 'same' });
     await mr.checkNow();
     expect(mr.summary().errors).toBe(2);
     expect(mr.canRun()).toBe(false);
+  });
+
+  it('allows renaming the valid entries when other rows have errors and skips the errored rows', async () => {
+    names = ['a.txt', 'b.txt', 'c.txt'];
+    await left.load('/src');
+    renameApi.existing = new Set(['b-x.txt']);
+    await openWith(['/src/a.txt', '/src/b.txt', '/src/c.txt'], { pattern: '[N]-x.[E]' });
+    expect(mr.summary()).toEqual({ ok: 2, unchanged: 0, errors: 1, pending: 0 });
+    expect(mr.canRun()).toBe(true);
+    await mr.run();
+    expect(dialogs.open()).toBeNull();
+    expect(jobsApi.started[0].spec).toEqual({
+      kind: 'rename',
+      items: [
+        { path: '/src/a.txt', newName: 'a-x.txt' },
+        { path: '/src/c.txt', newName: 'c-x.txt' },
+      ],
+    });
+    names = ['a-x.txt', 'b.txt', 'c-x.txt'];
+    finish(0);
+    await flush();
+    await flush();
+    // only the renamed entries are unmarked; the skipped errored entry stays marked
+    expect([...left.marked()]).toEqual(['/src/b.txt']);
   });
 
   it('drops answers of older checks', async () => {

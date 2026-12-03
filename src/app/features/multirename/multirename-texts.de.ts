@@ -49,6 +49,7 @@ export const MR_DE: Translation<typeof MR_EN> = {
   presetReset: 'Zurücksetzen',
   cancel: 'Abbrechen',
   rename: 'Umbenennen',
+  renameCount: (n) => (n > 0 ? `Umbenennen (${n})` : 'Umbenennen'),
   statusOk: 'OK',
   statusUnchanged: 'unverändert',
   statusPending: 'prüfe…',

@@ -114,10 +114,50 @@ describe('multi-rename dialog', () => {
     expect(el.querySelector('.summary')?.textContent).toContain(
       '1 to rename · 1 unchanged · 0 errors',
     );
+    const confirm = el.querySelector<HTMLButtonElement>('[data-testid="mr-confirm"]')!;
+    expect(confirm.textContent?.trim()).toBe('Rename (1)');
+    expect(confirm.disabled).toBe(false);
     el.querySelector('.mr')!.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }),
     );
     await flush();
     expect(jobsApi.started[0].spec.kind).toBe('rename');
+  });
+
+  it('enables Rename (N) with the count of valid files when some rows have errors', async () => {
+    const renameApi = TestBed.inject(RenameApi) as FakeRenameApi;
+    renameApi.existing = new Set(['b-x.txt']);
+    const parents: [string, string, string] = ['src', '', ''];
+    mr.request.set({
+      side: 'left',
+      folder: '/src',
+      sources: [
+        { path: '/src/a.txt', name: 'a.txt', isDir: false, modifiedMs: null, parents },
+        { path: '/src/b.txt', name: 'b.txt', isDir: false, modifiedMs: null, parents },
+        { path: '/src/c.txt', name: 'c.txt', isDir: false, modifiedMs: null, parents },
+      ],
+    });
+    const { fixture, el } = await render();
+    const confirm = el.querySelector<HTMLButtonElement>('[data-testid="mr-confirm"]')!;
+    expect(confirm.textContent?.trim()).toBe('Rename');
+    expect(confirm.disabled).toBe(true);
+
+    mr.update({ pattern: '[N]-x.[E]' });
+    await mr.checkNow();
+    fixture.detectChanges();
+    expect(el.querySelector('.summary')?.textContent).toContain(
+      '2 to rename · 0 unchanged · 1 errors',
+    );
+    expect(confirm.textContent?.trim()).toBe('Rename (2)');
+    expect(confirm.disabled).toBe(false);
+    confirm.click();
+    await flush();
+    expect(jobsApi.started[0].spec).toEqual({
+      kind: 'rename',
+      items: [
+        { path: '/src/a.txt', newName: 'a-x.txt' },
+        { path: '/src/c.txt', newName: 'c-x.txt' },
+      ],
+    });
   });
 });
