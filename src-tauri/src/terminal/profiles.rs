@@ -235,7 +235,7 @@ fn detect_with(path_var: Option<&std::ffi::OsStr>) -> Vec<Profile> {
 fn git_bash() -> Option<PathBuf> {
     ["ProgramFiles", "ProgramFiles(x86)"]
         .iter()
-        .filter_map(|key| std::env::var_os(key))
+        .filter_map(std::env::var_os)
         .map(|root| PathBuf::from(root).join("Git").join("bin").join("bash.exe"))
         .find(|p| p.is_absolute() && p.is_file())
 }

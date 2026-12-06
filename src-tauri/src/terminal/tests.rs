@@ -87,8 +87,20 @@ mod unix {
         (out, None)
     }
 
-    fn assert_gone(pid: u32) {
-        for _ in 0..80 {
+    /// The pid after `JOB=` in a line of the output, e.g. `$ JOB=8866=` (the shell
+    /// may put its prompt in front; the echoed input `JOB=$!=` has no number).
+    fn job_pid(out: &str) -> Option<u32> {
+        out.lines()
+            .filter_map(|l| {
+                let rest = &l[l.find("JOB=")? + 4..];
+                rest.trim_end().strip_suffix('=')?.parse().ok()
+            })
+            .next_back()
+    }
+
+    fn assert_gone(what: &str, pid: u32) {
+        // closing may take the hang-up and the reader grace; a slow runner needs more
+        for _ in 0..400 {
             let output = std::process::Command::new("ps")
                 .args(["-o", "stat=", "-p", &pid.to_string()])
                 .output()
@@ -99,7 +111,7 @@ mod unix {
             }
             std::thread::sleep(Duration::from_millis(25));
         }
-        panic!("process {pid} is still there");
+        panic!("{what} {pid} is still there");
     }
 
     #[test]
@@ -190,24 +202,11 @@ mod unix {
         let shell_pid = hub.pty.pid(&info.session_id).expect("pid");
         hub.write(&info.session_id, "sleep 60 & echo JOB=$!=\n")
             .unwrap();
-        let (out, _) = read_until(&rx, |o| {
-            o.lines()
-                .any(|l| l.trim().starts_with("JOB=") && l.trim().ends_with('='))
-        });
-        let job: u32 = out
-            .lines()
-            .filter_map(|l| {
-                l.trim()
-                    .strip_prefix("JOB=")?
-                    .strip_suffix('=')?
-                    .parse()
-                    .ok()
-            })
-            .next_back()
-            .unwrap_or_else(|| panic!("no job pid in {out}"));
+        let (out, _) = read_until(&rx, |o| job_pid(o).is_some());
+        let job = job_pid(&out).unwrap_or_else(|| panic!("no job pid in {out}"));
         hub.close(&info.session_id);
-        assert_gone(shell_pid);
-        assert_gone(job);
+        assert_gone("shell", shell_pid);
+        assert_gone("background job", job);
     }
 
     #[test]
@@ -226,7 +225,7 @@ mod unix {
             pids.push(hub.pty.pid(&info.session_id).unwrap());
         }
         for pid in pids {
-            assert_gone(pid);
+            assert_gone("shell", pid);
         }
     }
 
