@@ -29,6 +29,9 @@ zwei Zeilen über die volle Breite.
 ├──────────────────────────────────────┤i├──────────────────────────────────────┤
 │ 7.71 MB / 7.71 MB in 0 / 1 Files, 4 / 49 Folders │ 0 B / 6 B in 0 / 1 Files, 0 / 3 Folders │  4 Statuszeile je Seite
 ├──────────────────────────────────────┴─┴──────────────────────────────────────┤
+│ >_ zsh ✕ │ + ▾                                              🔍 📂 ◫ ⌄ │  4b Terminal (optional, 080)
+│ marc@mac ~/Projects % vim notes.txt                                            │
+├───────────────────────────────────────────────────────────────────────────────┤
 │ path> Shell-Befehl …                                     (nur wenn eingeblendet) │  5 Shell-Zeile (optional)
 ├───────────────────────────────────────────────────────────────────────────────┤
 │ [F4 Edit] [F5 Copy] [F6 Move] [F7 MkDir] [F8 Delete] [Actions ▴] [Tasks 🐝] [🎨▴] [⌨] │  6 Button-Leiste
@@ -95,6 +98,17 @@ Dateiname ohne Endung, Datum als `yyyy-mm-dd` + kleine Uhrzeit) werden in Prompt
 `<Größe markiert> / <Größe gesamt> in <Dateien markiert> / <Dateien> Files, <Ordner markiert> / <Ordner> Folders`
 (ohne `..`; markierte Zahlen im aktiven Panel hervorgehoben; Tooltip mit exakten Bytes). Einheiten korrekt (die
 AngularJS-Version lag um Faktor 1000 daneben).
+
+### Zeile 4b – Terminal (optional, Prompt 080)
+
+Über die volle Breite, zwischen den Seiten und der Shell-Zeile (`features/terminal/terminal-panel.*`), ein- und
+ausgeblendet mit `Mod+J`; die Höhe zieht man am oberen Rand (Tastatur: `↑/↓` am Griff), sie steht in der Sitzung. Oben
+eine Leiste: Terminal-Tabs (Tab-Muster nach APG, `Entf` schließt), `+` (neue Shell), daneben die Wahl der Shell,
+rechts Suche, „Ordner der aktiven Seite“ (`cd` ohne Enter), Split und Ausblenden. Darunter je Tab ein oder zwei
+Bildschirme nebeneinander (xterm). Im Bildschirm gehören alle Tasten der Shell; nur `Mod+J`, `Mod+Shift+J` (Liste ↔
+Terminal) und die Befehlspalette laufen von dort. Ausgeblendet laufen die Shells weiter; nach einem Neustart ist das
+Feld wieder da, aber ohne Shell (Knopf „Terminal starten“). Im Grid des Fensters ist das Zeile 5, die Shell-Zeile
+Zeile 6, die Button-Leiste Zeile 7.
 
 ### Zeile 5 – Shell-Zeile (optional, Prompt 021)
 

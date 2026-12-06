@@ -31,6 +31,10 @@ export const TERMINAL_DE: Translation<typeof TERMINAL_EN> = {
   findCount: (index: number, count: number) =>
     count === 0 ? 'Keine Treffer' : `${index} von ${count}`,
   tooMany: 'Zu viele Terminals sind offen – zuerst eines schließen.',
+  cdBusy: 'In diesem Terminal läuft ein Vollbild-Programm.',
+  pasteAsk: (lines: number) => `${lines} Zeilen einfügen? Diese Shell führt jede Zeile sofort aus.`,
+  paste: 'Einfügen',
+  pasteCancel: 'Abbrechen',
   noFolder: 'Diese Seite zeigt keinen lokalen Ordner.',
   announceOpen: 'Terminal eingeblendet',
   announceHidden: 'Terminal ausgeblendet',

@@ -117,9 +117,7 @@ describe('terminal field (design 080)', () => {
     expect(importers).toEqual(['src/app/features/terminal/terminal-panel.ts']);
     const direct = app
       .filter((f) => !f.endsWith('core/terminal/terminal-api.ts'))
-      .filter((f) =>
-        /['"]terminal_(spawn|write|signal|close|resize)['"]/.test(readFileSync(f, 'utf8')),
-      );
+      .filter((f) => /['"]terminal_(spawn|write|close|resize)['"]/.test(readFileSync(f, 'utf8')));
     expect(direct).toEqual([]);
   });
 
@@ -137,6 +135,18 @@ describe('terminal field (design 080)', () => {
       .filter((f) => !f.endsWith('.spec.ts'))
       .filter((f) => /terminal/i.test(readFileSync(f, 'utf8')));
     expect(mcp).toEqual([]);
+  });
+
+  it('nothing in the output is clickable, and no clipboard or link add-on is loaded (E9, E10)', () => {
+    const view = readFileSync('src/app/features/terminal/terminal-view.ts', 'utf8') as string;
+    expect(view).toMatch(
+      /linkHandler: \{ activate: \(\) => undefined, allowNonHttpProtocols: false \}/,
+    );
+    const all = sources('src/app')
+      .filter((f) => !f.endsWith('.spec.ts'))
+      .map((f) => readFileSync(f, 'utf8') as string)
+      .join('\n');
+    expect(all).not.toMatch(/from '@xterm\/addon-(web-links|clipboard)'|registerLinkProvider\(/);
   });
 
   // ---- store ----
@@ -172,6 +182,22 @@ describe('terminal field (design 080)', () => {
     store.newTab();
     expect(store.visible()).toBe(false);
     expect(store.tabs().length).toBe(0);
+  });
+
+  it('switching the terminal off ends the shells and leaves no pane behind (review 080 #3)', async () => {
+    store.show();
+    const { fixture, settle } = await panel();
+    expect(store.activePane()?.state).toBe('running');
+    store.focused.set(true);
+    TestBed.inject(SettingsStore).set('terminal.enabled', false);
+    await settle();
+    expect(store.mounted()).toBe(false);
+    fixture.destroy(); // as the workspace's @if does
+    expect(api.closed).toEqual(['pty-1']);
+    expect(store.tabs()).toEqual([]);
+    expect(store.focused()).toBe(false);
+    TestBed.inject(SettingsStore).set('terminal.enabled', true);
+    expect(store.tabs()).toEqual([]);
   });
 
   it('never has more shells than Rust allows; split puts a second one beside the active', () => {
@@ -283,6 +309,24 @@ describe('terminal field (design 080)', () => {
     await settle();
     expect(api.closed).toEqual(['pty-1']);
     expect(el.querySelector('.ended')?.textContent).toContain('exit code 2');
+  });
+
+  it('a shell that dies before its start is answered stays ended and is closed (review 080 #6)', async () => {
+    let answer: (() => void) | undefined;
+    const spawn = api.spawn.bind(api);
+    api.spawn = (request, onChunk) => {
+      const info = spawn(request, onChunk);
+      return new Promise((resolve) => {
+        answer = () => void info.then(resolve);
+      });
+    };
+    store.show();
+    const { settle } = await panel();
+    api.emit('pty-1', { exited: true, exitCode: 127 });
+    answer?.();
+    await settle();
+    expect(store.activePane()?.state).toBe('exited');
+    expect(api.closed).toEqual(['pty-1']);
   });
 
   it('tabs follow the tab pattern: one is selected, Delete closes', async () => {

@@ -1235,6 +1235,47 @@
     return { type: 'started', jobId: id, notices: [] };
   }
 
+  // ---- terminal (080): a made-up shell – nothing is executed, input is echoed ----------
+  const terminals = new Map();
+  let terminalNo = 0;
+  function terminalSend(sessionId, chunk) {
+    const t = terminals.get(sessionId);
+    if (!t) return;
+    window.__TAURI_INTERNALS__.runCallback(t.channel, {
+      index: t.index++,
+      message: { seq: t.index, data: '', exited: false, ...chunk },
+    });
+  }
+  function terminalSpawn(args) {
+    const sessionId = `pty-${++terminalNo}`;
+    const request = args?.request ?? {};
+    const cwd = request.cwd ?? home;
+    terminals.set(sessionId, { channel: args.onChunk.id, index: 0 });
+    const E = '\x1b';
+    const prompt = `${E}[1;32mmarc@mac${E}[0m ${E}[1;34m${cwd}${E}[0m % `;
+    const lines = [
+      `${prompt}git status --short`,
+      ` ${E}[31mM${E}[0m README.md`,
+      ` ${E}[31mM${E}[0m scripts/screenshots/scenes.json`,
+      `${E}[32mA${E}[0m  src/app/features/terminal/terminal-panel.ts`,
+      `${E}[35m??${E}[0m site/`,
+      `${prompt}ls`,
+      `${E}[1;34mdocs${E}[0m  ${E}[1;34mscripts${E}[0m  ${E}[1;34msrc${E}[0m  ${E}[1;34msrc-tauri${E}[0m  README.md  package.json  ${E}[1;32mbuild.sh${E}[0m`,
+      prompt,
+    ];
+    setTimeout(() => {
+      terminalSend(sessionId, { title: 'zsh', cwd });
+      terminalSend(sessionId, { data: lines.join('\r\n') });
+    }, 30);
+    return {
+      sessionId,
+      profileId: request.profileId ?? 'zsh',
+      cwd,
+      cols: request.cols,
+      rows: request.rows,
+    };
+  }
+
   // ---- command table -----------------------------------------------------------------
   /** Rust `mcp::McpStatus` – what the indicator, the log and the settings show. */
   function mcpStatus() {
@@ -1390,6 +1431,22 @@
     // folder memory of 027: nothing kept yet
     load_folder_memory: () => ({ value: { version: 1, tabs: [] }, warning: null }),
     run_shell: runShell,
+    terminal_profiles: () => [
+      { id: 'zsh', label: 'zsh', available: true, default: true },
+      { id: 'bash', label: 'bash', available: true, default: false },
+      { id: 'fish', label: 'fish', available: false, default: false },
+    ],
+    terminal_spawn: terminalSpawn,
+    terminal_write: (a) => {
+      terminalSend(a.sessionId, { data: String(a.data).replace(/\r/g, '\r\n') });
+      return null;
+    },
+    terminal_resize: () => null,
+    terminal_close: (a) => {
+      terminals.delete(a.sessionId);
+      return null;
+    },
+    terminal_quote_cd: (a) => `cd '${a.path}'`,
     // thumbnail view of a panel (041 E6): the pictures of the folder, as Rust's image overview
     image_overview_open: (a) => {
       const id = `ov${++overviewNo}`;

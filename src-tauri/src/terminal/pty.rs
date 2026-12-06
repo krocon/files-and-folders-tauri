@@ -21,8 +21,11 @@ use std::time::{Duration, Instant};
 pub const MAX_DIMENSION: u16 = 500;
 pub const MIN_DIMENSION: u16 = 2;
 const READ_CHUNK_BYTES: usize = 8192;
-/// How long a hung-up shell gets to end before it is killed.
-const HANGUP_GRACE: Duration = Duration::from_millis(250);
+/// How long closing waits for the reader thread to see the end of the terminal.
+const READER_GRACE: Duration = Duration::from_millis(1000);
+/// How long a hung-up shell gets to end (and to hang up its background jobs, which
+/// live in process groups of their own) before it is killed.
+const HANGUP_GRACE: Duration = Duration::from_millis(1000);
 
 /// What to start: decided by `terminal::TerminalHub`, never by the frontend.
 #[derive(Debug, Clone)]
@@ -44,12 +47,6 @@ pub struct Output {
     pub title: Option<String>,
     pub exited: bool,
     pub exit_code: Option<i32>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Signal {
-    Interrupt,
-    Terminate,
 }
 
 struct PtySession {
@@ -124,19 +121,48 @@ impl PtySession {
 
     fn shutdown(&self) -> Option<i32> {
         self.closed.store(true, Ordering::SeqCst);
-        // no further writes race with the teardown
-        let _ = lock(&self.writer).take();
-        // end and reap the child BEFORE joining the reader: the slave side closes
-        // and a pending read() on the master returns
+        // End and reap the child FIRST (review 080 #2): a write that blocks on a full
+        // input queue holds the writer lock – waiting for it here would keep the tab,
+        // and the app's exit, hanging until the program reads again.
+        let child_was_ours = lock(&self.child).is_some();
+        if !child_was_ours
+            && lock(&self.exit_code).is_none()
+            && let Some(pid) = self.child_pid
+        {
+            // the reader took the child and still waits for it (a shell that closed
+            // its terminal but lives): it is not reaped, so the pid is still its own
+            signal_process_group(pid, GroupSignal::Hangup);
+        }
         let code = self.reap_child_exit_code(true);
-        let _ = lock(&self.master).take();
+        // no further writes; a writer that is still busy goes with the session
+        if let Ok(mut writer) = self.writer.try_lock() {
+            let _ = writer.take();
+        }
+        if let Ok(mut master) = self.master.try_lock() {
+            let _ = master.take();
+        }
         let handle = lock(&self.reader_thread).take();
         if let Some(handle) = handle
             && handle.thread().id() != thread::current().id()
         {
-            let _ = handle.join();
+            // The reader ends when the slave side is closed. A background job that
+            // ignores the hang-up can keep it open: wait a moment, kill what is
+            // left of the group, and never block on the thread.
+            let deadline = Instant::now() + READER_GRACE;
+            while !handle.is_finished() && Instant::now() < deadline {
+                thread::sleep(Duration::from_millis(10));
+            }
+            if !handle.is_finished()
+                && lock(&self.exit_code).is_none()
+                && let Some(pid) = self.child_pid
+            {
+                signal_process_group(pid, GroupSignal::Kill);
+            }
+            if handle.is_finished() {
+                let _ = handle.join();
+            }
         }
-        code
+        code.or(*lock(&self.exit_code))
     }
 }
 
@@ -261,25 +287,6 @@ impl PtyManager {
             .map_err(|_| closed())
     }
 
-    pub fn signal(&self, session_id: &str, signal: Signal) -> Result<(), FsError> {
-        let session = self.get(session_id)?;
-        match signal {
-            // ETX works through the line discipline on Unix and through ConPTY
-            Signal::Interrupt => self.write_input(session_id, b"\x03"),
-            Signal::Terminate => {
-                if let Some(pid) = session.child_pid
-                    && signal_process_group(pid, GroupSignal::Terminate)
-                {
-                    return Ok(());
-                }
-                if let Some(child) = lock(&session.child).as_mut() {
-                    let _ = child.kill();
-                }
-                Ok(())
-            }
-        }
-    }
-
     /// Ends a session: the shell is hung up, killed if it stays, and reaped. An
     /// unknown id is a session that is closed already.
     pub fn close(&self, session_id: &str) -> Option<i32> {
@@ -335,7 +342,6 @@ fn cleanup_untracked_child(child: &mut Box<dyn Child + Send + Sync>, pid: Option
 #[derive(Debug, Clone, Copy)]
 enum GroupSignal {
     Hangup,
-    Terminate,
     Kill,
 }
 
@@ -348,7 +354,6 @@ fn signal_process_group(pid: u32, signal: GroupSignal) -> bool {
     }
     let sig = match signal {
         GroupSignal::Hangup => libc::SIGHUP,
-        GroupSignal::Terminate => libc::SIGTERM,
         GroupSignal::Kill => libc::SIGKILL,
     };
     let raw = pid as libc::pid_t;

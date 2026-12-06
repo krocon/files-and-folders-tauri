@@ -49,9 +49,10 @@ once, find duplicates, look into archives and servers – without reaching for t
 16. [Group files and clean folders](#group-files-and-clean-folders)
 17. [Download from URLs](#download-from-urls)
 18. [Shell line](#shell-line)
-19. [Starter menu](#starter-menu)
-20. [Colour schemes](#colour-schemes)
-21. [And more](#and-more)
+19. [Terminal](#terminal)
+20. [Starter menu](#starter-menu)
+21. [Colour schemes](#colour-schemes)
+22. [And more](#and-more)
 
 Shortcuts are written _Windows/Linux · macOS_. All of them can be changed.
 
@@ -312,6 +313,19 @@ terminal.
 
 ![The shell line with the output of git status in the photo folder](docs/screenshots/readme/shell.png)
 
+## Terminal
+
+**A real terminal below the panels – for everything the shell line cannot do.**
+`vim`, `htop`, `ssh` with its password prompt, a pager, colours: the terminal runs your shell (zsh, bash, fish;
+PowerShell or cmd on Windows) in the folder of the active panel. Several terminals in tabs, two side by side, search
+in the output, copy and paste. While you type there, every key goes to the shell – `F5` copies nothing. _Go to the
+folder of the active panel_ writes the `cd` for you and leaves `Enter` to you; the terminal never changes a panel's
+folder on its own. It can be switched off in the settings.
+
+`Ctrl+J` · macOS: `⌘J` shows and hides it, `Ctrl+Shift+J` · `⌘⇧J` switches between the file list and the terminal.
+
+![Two terminals side by side below the panels, the search has found README twice](docs/screenshots/readme/terminal.png)
+
 ## Starter menu
 
 **Your own launcher for programs, scripts and folders.**
@@ -457,6 +471,7 @@ All shortcuts can be changed in **Keyboard shortcuts…** (`Ctrl+Shift+K` / `⌘
 | Open terminal here                           | `Ctrl+Shift+C`                        | `⌘⇧C`                 |
 | Connect to server                            | `Ctrl+K`, `Ctrl+N`                    | `⌘K`, `⌘N`            |
 | Shell line                                   | `Shift+F11`                           | `⇧F11`                |
+| Terminal / list ↔ terminal                   | `Ctrl+J` / `Ctrl+Shift+J`             | `⌘J` / `⌘⇧J`          |
 | Full screen                                  | `F11`                                 | `⌃⌘F` (menu _Window_) |
 | Settings                                     | `Ctrl+,`                              | `⌘,`                  |
 

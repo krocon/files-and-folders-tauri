@@ -258,6 +258,12 @@ export function classifyKey(
 }
 
 /** Cuts input into pieces Rust accepts, never inside a surrogate pair. */
+/** How many lines a paste holds (a line end at the very end does not start one). */
+export function pasteLines(text: string): number {
+  const body = text.replace(/(\r\n|\r|\n)$/, '');
+  return body === '' ? 0 : body.split(/\r\n|\r|\n/).length;
+}
+
 export function writeChunks(data: string, size = WRITE_CHUNK): string[] {
   const out: string[] = [];
   let at = 0;

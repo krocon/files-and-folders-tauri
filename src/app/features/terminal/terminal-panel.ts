@@ -61,6 +61,9 @@ export class TerminalPanel {
   private readonly spawning = new Set<string>();
   /** Size each screen reported last. */
   private readonly sizes = new Map<string, TerminalSize>();
+  /** Panes whose shell ended before its start was answered (review 080 #6). */
+  private readonly endedEarly = new Set<string>();
+  private destroyed = false;
 
   protected readonly dragging = signal(false);
   protected readonly findText = signal('');
@@ -130,6 +133,7 @@ export class TerminalPanel {
     });
     // the field goes away (terminal switched off): no shell may stay behind
     inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
       for (const sessionId of this.sessions.values()) {
         void this.api.close(sessionId).catch(() => undefined);
       }
@@ -165,8 +169,9 @@ export class TerminalPanel {
       )
       .then((info) => {
         this.spawning.delete(paneId);
-        if (!this.store.panes().some((p) => p.id === paneId)) {
-          // closed while the shell was starting
+        const endedEarly = this.endedEarly.delete(paneId);
+        if (this.destroyed || endedEarly || !this.store.panes().some((p) => p.id === paneId)) {
+          // closed (or the field went, or the shell died at once) while it was starting
           void this.api.close(info.sessionId).catch(() => undefined);
           return;
         }
@@ -180,6 +185,7 @@ export class TerminalPanel {
       })
       .catch((err) => {
         this.spawning.delete(paneId);
+        this.endedEarly.delete(paneId);
         this.store.failed(paneId, errorText(toFsError(err)));
       });
   }
@@ -196,6 +202,8 @@ export class TerminalPanel {
       if (sessionId) {
         this.sessions.delete(paneId);
         void this.api.close(sessionId).catch(() => undefined);
+      } else if (this.spawning.has(paneId)) {
+        this.endedEarly.add(paneId);
       }
       this.store.exited(paneId, chunk.exitCode ?? null);
     }
@@ -266,6 +274,11 @@ export class TerminalPanel {
   private cd(paneId: string, path: string): void {
     const sessionId = this.sessions.get(paneId);
     if (!sessionId) {
+      return;
+    }
+    if (this.viewOf(paneId)?.fullScreenProgram()) {
+      // vim, less, htop: the line would arrive there as keystrokes
+      this.store.notice.set(this.t.cdBusy);
       return;
     }
     this.api

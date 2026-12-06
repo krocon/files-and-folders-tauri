@@ -45,5 +45,3 @@ export interface TerminalChunk {
   readonly exited: boolean;
   readonly exitCode?: number;
 }
-
-export type TerminalSignal = 'interrupt' | 'terminate';

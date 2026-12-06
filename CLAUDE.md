@@ -54,12 +54,12 @@
   Menü-Icons `MenuItem.icon`, Pfadleiste, Actions-Menü-Wording/Ellipse `OPENS_DIALOG`, Hauptmenü „Commands“/
   „Configuration“, Dialog-Tasten, Löschdialog-Zähler, Token `--color-dialog-danger-text`, „Open folder in new tab“ in
   Ergebnis-Tabs) und Prompt 072 (Doppelklick-Aktionen: Muster → Kommando, `file-actions.json`) und Prompt 073 (Doppelklick mit gehaltenen Tasten: `modifiers`, Hook `doubleClick(entry, modifiers)` → `'rule'|'handled'|'open'`, Markierung zurück bei Treffer) und Prompt 074 (Bilder-Übersicht: Fenstermodus über beiden Panels, GuiExpert Cover-Grid wie Comic Commander, Schema `fnfthumb`, `image_overview/`, `images/raw.rs`, `Mod+Shift+I`) und Prompt 075 (Nach Updates suchen: feste GitHub-URL in `update_check.rs`, `reqwest` mit eigener rustls-Konfiguration, `update-check.json`, `general.checkForUpdates` Default aus, Aktion `CHECK_FOR_UPDATES`) und Prompt 076 (Dialog-Kürzel dauerhaft als Tastenkappe an jedem Knopf, `data-no-dialog-key`, Rolle `hint:`; Option `view.dialogKeys` = unterstrichener Buchstabe mit Alt, `mnemonic.ts`) und die Farbschemata 062–068 (One Dark, True Dark/Black/Light, Matrix, Solarized Light, Mystico C64,
-  Rainglow; `EXTRA_THEMES`, `scripts/rainglow-theme.mjs`, `docs/themes.md`) und Prompt 041 (Spalten wählen/anordnen: `view.columns` global, Breiten je Tab, `column-layout.ts`; neue Listing-Felder `createdMs`/`accessedMs`/`mode`/`winAttrs`; Ansicht je Tab `TabSession.view` = Voll/Kurz/Miniaturen über `file-grid/` = GuiExpert Cover-Grid vor der verdeckten Table, Miniaturen aus der Bilder-Übersicht `fnfthumb`; `OPEN_COLUMNS_DLG`, `VIEW_MODE_*`) und Prompt 071 (MCP-Schnittstelle: Brücke `--mcp` ↔ Unix-Socket nur für den Nutzer, Tools in drei Stufen – lesen, Ansicht steuern, vorschlagen –, Kopplung im Fenster, `mcp.enabled` Default aus, `docs/mcp.md`; offen: Windows-Transport, `propose_pack`/`propose_extract`/`propose_dedupe`) und Prompt 077 (Rückstände aufräumen: „Ordner aufräumen“ mit Urteil je Startordner `CleanScan.roots`, Profile, Größengrenzen, `clean::plan_tree` im Job, `core/folders/release-extras.ts`; externes Review offen) und Prompt 078 (URL-Download: „Von URLs laden…“ `Mod+Alt+U`, yt-dlp als Job `download` ohne Shell, `url_download/`, `url-download.json` mit Erlaubnisliste, Einstellungstyp `string` für `download.*Path`; Abnahme mit echtem yt-dlp und externes Review offen) und Prompt 079 (Dateipfad im Pfadfeld: Enter wechselt in den Ordner und öffnet die Datei wie ein Doppelklick ohne Taste, Shift+Enter springt nur hin; `EntryActivator`, `LoadOptions.fresh`/`onListed`; Klick-Durchlauf im echten Fenster offen) sind fertig, 022–031 und 042 mit externem Review. **023 (eingebauter Editor) ist verworfen.** Als Nächstes: die offenen Prompts
+  Rainglow; `EXTRA_THEMES`, `scripts/rainglow-theme.mjs`, `docs/themes.md`) und Prompt 041 (Spalten wählen/anordnen: `view.columns` global, Breiten je Tab, `column-layout.ts`; neue Listing-Felder `createdMs`/`accessedMs`/`mode`/`winAttrs`; Ansicht je Tab `TabSession.view` = Voll/Kurz/Miniaturen über `file-grid/` = GuiExpert Cover-Grid vor der verdeckten Table, Miniaturen aus der Bilder-Übersicht `fnfthumb`; `OPEN_COLUMNS_DLG`, `VIEW_MODE_*`) und Prompt 071 (MCP-Schnittstelle: Brücke `--mcp` ↔ Unix-Socket nur für den Nutzer, Tools in drei Stufen – lesen, Ansicht steuern, vorschlagen –, Kopplung im Fenster, `mcp.enabled` Default aus, `docs/mcp.md`; offen: Windows-Transport, `propose_pack`/`propose_extract`/`propose_dedupe`) und Prompt 077 (Rückstände aufräumen: „Ordner aufräumen“ mit Urteil je Startordner `CleanScan.roots`, Profile, Größengrenzen, `clean::plan_tree` im Job, `core/folders/release-extras.ts`; externes Review offen) und Prompt 078 (URL-Download: „Von URLs laden…“ `Mod+Alt+U`, yt-dlp als Job `download` ohne Shell, `url_download/`, `url-download.json` mit Erlaubnisliste, Einstellungstyp `string` für `download.*Path`; Abnahme mit echtem yt-dlp und externes Review offen) und Prompt 079 (Dateipfad im Pfadfeld: Enter wechselt in den Ordner und öffnet die Datei wie ein Doppelklick ohne Taste, Shift+Enter springt nur hin; `EntryActivator`, `LoadOptions.fresh`/`onListed`; Klick-Durchlauf im echten Fenster offen) und Prompt 080 (Terminal: PTY-Terminal aus Dev Commander als Feld unten, `Mod+J`, Tabs/Split/Suche/Shell-Profile, `terminal/` in Rust mit `portable-pty`, xterm im Frontend, nur Profil-Id per IPC; Klick-Durchlauf im echten Fenster und Windows offen) sind fertig, 022–031, 042 und 080 mit externem Review. **023 (eingebauter Editor) ist verworfen.** Als Nächstes: die offenen Prompts
   (Reihenfolge `prompts/README.md` „Nächste Prompts“), vor allem aber die CI für macOS/Windows (`TODO.md` §3).
   Details: `docs/roadmap.md`, `prompts/README.md`.
 - **Vorlage/SOLL** ist die alte Version `files-and-folders-mr`, Quellcode lokal unter **`old_project/`** (gitignored;
   in Remote-Sitzungen per `device_bash` als `tar` ohne Bilder/Fonts holen). Nur lesen, Lizenz §8.
-- Weiterentwicklung über **Feature-Prompts** in `prompts/` (erledigte 001–079 ohne 023 samt Design-Dokumenten unter `prompts/done/`; Kürzel wie „029 E11“ im Code verweisen dorthin) (Index und Reihenfolge: `prompts/README.md`, gemeinsame
+- Weiterentwicklung über **Feature-Prompts** in `prompts/` (erledigte 001–080 ohne 023 samt Design-Dokumenten unter `prompts/done/`; Kürzel wie „029 E11“ im Code verweisen dorthin) (Index und Reihenfolge: `prompts/README.md`, gemeinsame
   Regeln: `prompts/000-arbeitsweise.md`). Fachliche Grundlage: `docs/legacy-analysis.md` (AngularJS/Node 2016),
   `docs/legacy-analysis-mr.md` (Angular 20/NestJS 2025, maßgeblich bei Abweichungen), **`docs/ui-layout.md`**
   (verbindlicher Fensteraufbau: zwei Seiten mit Header, Tabs, Liste, Statuszeile; Button-Leiste) und
@@ -213,6 +213,12 @@ src/                         Angular 22 (zoneless, Signals, OnPush, Standalone)
   app/core/shell/            ShellApi (nur `run_shell`, einziger Importeur: ShellBar), ShellSupportApi (Quotieren, Verlauf)
   app/features/shell/        ShellStore (Root: Sichtbarkeit, Verlauf, laufender Job, Ausgabepuffer), ShellBar (Zeile 5,
                              Combobox), shell-logic.ts (rein: Verlauf, Vorschläge, Puffer, Kürzung), Aktionen
+  app/core/terminal/, features/terminal/  Terminal (080): TerminalApi (`terminal_*`, einziger Importeur: TerminalPanel) + DTOs
+                             (Anfrage nur Profil-Id/Ordner/Größe); TerminalStore (Root: Tabs/Panes als reines Modell,
+                             Sichtbarkeit/Höhe in der Sitzung, Wünsche an das Feld), terminal-logic.ts (rein: Modell,
+                             Tasten, Stückelung, ANSI-Palette), TerminalPanel (Zeile 5: gleicht das Backend mit dem
+                             Modell ab – startet, schließt, schreibt), TerminalView (xterm + fit + search, Farben aus
+                             Tokens), Aktionen TOGGLE_TERMINAL (`Mod+J`), FOCUS_TERMINAL, TERMINAL_*
   app/core/i18n/             Laufzeit-i18n: translatable() (Proxy auf das Sprach-Signal), Translation<T>, localeFor();
                              Kataloge je Feature `*-texts.ts` (en) + `*-texts.de.ts`, Vollständigkeit: catalogs.spec.ts
   app/core/settings/         settings-schema.json (gemeinsam mit Rust), SettingsApi, SettingsStore (Root, entprellt),
@@ -342,6 +348,11 @@ src-tauri/                   Rust (Tauri 2)
   src/shell/                 Shell-Zeile (rein): Shell-Wahl, `cd`/`clear`, Quotieren je Shell, ANSI/Kodierung,
                              Login-Umgebung, `shell-history.json`; Job `jobs/shell.rs`, Prozesse `platform/process.rs`,
                              Commands `commands/shell.rs`
+  src/terminal/              Terminal (080): pty.rs (PtyManager über `portable-pty`, Lese-Thread je Sitzung, SIGHUP →
+                             SIGKILL an die Prozessgruppe), profiles.rs (Shells erkennen, nur absolute Programme; das
+                             Frontend sieht nie ein Programm), osc.rs (Titel/Ordner aus OSC 0/2/7, gekürzt), mod.rs
+                             (TerminalHub: Grenzen, Umgebung, `quote_cd`), tests.rs (echtes PTY unter Unix); Commands
+                             `commands/terminal.rs` (Hauptfenster + `terminal.enabled`, `shutdown` beim App-Ende)
   src/rename_presets.rs      Multi-Rename-Vorlagen (`rename-presets.json`, nur Form/Größe geprüft)
   src/themes.rs              Farbschemata (`themes.json`, harmlose CSS-Werte), Import/Export von `.theme.json`
   src/tools.rs               externe Tools: `tools.json` (Defaults je OS, mr-Import), Platzhalter je Argument, Start ohne Shell
@@ -435,6 +446,15 @@ prompts/                     Feature-Prompts (s. o.)
   ist der Command `run_shell` (Hauptfenster, `shell.enabled`); `JobSpec::Shell` bleibt `skip_deserializing`, nur
   `ShellBar` importiert `ShellApi` (Spec prüft das). Arbeitsordner nur per `current_dir`, Befehl als ein Argument an
   die Shell, eingefügte Namen quotiert Rust (`shell_quote`). Befehle und Ausgaben nie loggen.
+- **Ausnahme Terminal (Design 080 E5)**: Die zweite Stelle, an der eine Shell läuft – und nur eine Shell: das Frontend
+  schickt `TerminalSpawn` mit Profil-Id, Ordner und Größe, **nie** ein Programm, Argumente oder Umgebung
+  (`deny_unknown_fields`); Rust löst das Programm aus `terminal::profiles` auf. Commands `terminal_*` nur aus dem
+  Hauptfenster und nur mit `terminal.enabled` (Rust liest selbst; der Schlüssel steht in `settings::LOCAL_ONLY_KEYS`).
+  Bytes erreichen eine Shell nur von der Tastatur im Terminal-Bildschirm und als quotierte `cd`-Zeile **ohne
+  Zeilenende** (`TERMINAL_CD_HERE`) – nie aus Konfiguration, Dateinamen, Menüs, Palette oder MCP. Nur `TerminalPanel`
+  importiert `TerminalApi` (Spec prüft das). Ausgabe ist feindlich: nichts darin ist anklickbar, Titel/Ordner nur als
+  Text; Ein- und Ausgaben nie loggen. Im Bildschirm gehören alle Tasten der Shell (`TERMINAL_SCREEN_ACTIONS` im
+  `KeyboardDispatcher` ist die Positivliste). Kein Job, kein MCP-Tool; beim App-Ende bleibt kein Prozess übrig.
 - **URL-Download (Design 078) ist keine zweite Shell-Ausnahme**: yt-dlp läuft ohne Shell als Job `download`. Das
   Frontend schickt nur URLs, den Zielordner und das typisierte `DownloadOptions` – nie ein Programm, einen Pfad zu
   einem Programm oder ein Argument; es gibt kein freies Optionsfeld. Argumente baut ausschließlich

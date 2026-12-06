@@ -68,8 +68,8 @@ test('README pictures (044): known scenes in Norton, one file per feature, every
   }
   const files = cfg.readme.images.map((i) => i.file);
   assert.equal(new Set(files).size, files.length);
-  // 22: "group files and clean folders" shows two (077), "download from URLs" came with 078
-  assert.ok(files.length >= 12 && files.length <= 22, `${files.length} pictures`);
+  // 23: "group files and clean folders" shows two (077), "download from URLs" came with 078, the terminal with 080
+  assert.ok(files.length >= 12 && files.length <= 23, `${files.length} pictures`);
   for (const name of ['conflict-dialog', 'flat-view', 'archive-folder', 'remote-panel', 'shell-output', 'similar-images']) {
     assert.ok(cfg.readme.images.some((i) => i.scene === name), `${name} is not used`);
   }

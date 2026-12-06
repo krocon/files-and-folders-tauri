@@ -277,7 +277,6 @@ pub fn run() {
             commands::terminal::terminal_spawn,
             commands::terminal::terminal_write,
             commands::terminal::terminal_resize,
-            commands::terminal::terminal_signal,
             commands::terminal::terminal_close,
             commands::terminal::terminal_quote_cd,
             commands::get_app_info,

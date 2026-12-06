@@ -59,19 +59,21 @@
     <i class="fa fa-plus" aria-hidden="true"></i>
   </button>
   @if (available().length > 1) {
-    <select
-      #profile
-      class="profile"
-      [disabled]="!store.canAdd()"
-      [attr.aria-label]="t.newTabWith"
-      [attr.title]="t.newTabWith"
-      (change)="onProfile(profile)"
-    >
-      <option value="">▾</option>
-      @for (p of available(); track p.id) {
-        <option [value]="p.id">{{ p.label }}</option>
-      }
-    </select>
+    <span class="profile">
+      <i class="fa fa-caret-down" aria-hidden="true"></i>
+      <select
+        #profile
+        [disabled]="!store.canAdd()"
+        [attr.aria-label]="t.newTabWith"
+        [attr.title]="t.newTabWith"
+        (change)="onProfile(profile)"
+      >
+        <option value="">{{ t.newTabWith }}</option>
+        @for (p of available(); track p.id) {
+          <option [value]="p.id">{{ p.label }}</option>
+        }
+      </select>
+    </span>
   }
 
   <span class="notice" role="status">{{ store.notice() }}</span>

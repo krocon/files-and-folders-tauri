@@ -16,7 +16,7 @@ pub mod pty;
 
 use crate::error::{FsError, FsErrorCode};
 use profiles::{Profile, TerminalProfile};
-use pty::{Launch, Output, PtyManager, Signal};
+use pty::{Launch, Output, PtyManager};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -73,13 +73,6 @@ impl From<Output> for TerminalChunk {
             exit_code: o.exit_code,
         }
     }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub enum TerminalSignal {
-    Interrupt,
-    Terminate,
 }
 
 /// The sessions of the app (Tauri state).
@@ -190,16 +183,6 @@ impl TerminalHub {
 
     pub fn resize(&self, session_id: &str, cols: u16, rows: u16) -> Result<(), FsError> {
         self.pty.resize(session_id, cols, rows)
-    }
-
-    pub fn signal(&self, session_id: &str, signal: TerminalSignal) -> Result<(), FsError> {
-        self.pty.signal(
-            session_id,
-            match signal {
-                TerminalSignal::Interrupt => Signal::Interrupt,
-                TerminalSignal::Terminate => Signal::Terminate,
-            },
-        )
     }
 
     pub fn close(&self, session_id: &str) -> Option<i32> {

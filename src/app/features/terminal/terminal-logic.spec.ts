@@ -22,6 +22,7 @@ import {
   stepTab,
   tabLabel,
   TerminalModel,
+  pasteLines,
   writeChunks,
 } from './terminal-logic';
 
@@ -165,6 +166,15 @@ describe('terminal keys', () => {
     expect(cs('C')).toBe('copy');
     expect(cs('PageDown')).toBe('nextTab');
     expect(classifyKey(key('t', { metaKey: true }), pc)).toBe('pty');
+  });
+});
+
+describe('pasteLines', () => {
+  it('counts the lines a shell would run', () => {
+    expect(pasteLines('')).toBe(0);
+    expect(pasteLines('ls')).toBe(1);
+    expect(pasteLines('ls\n')).toBe(1);
+    expect(pasteLines('a\r\nb\rc\n')).toBe(3);
   });
 });
 

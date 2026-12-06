@@ -1036,6 +1036,52 @@
       }
     },
     {
+      "name": "terminal",
+      "steps": [
+        {
+          "action": "TOGGLE_TERMINAL"
+        },
+        {
+          "wait": 600
+        }
+      ]
+    },
+    {
+      "name": "terminal-split",
+      "steps": [
+        {
+          "action": "TOGGLE_TERMINAL"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "action": "TERMINAL_NEW_TAB"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "action": "TERMINAL_SPLIT"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "action": "TERMINAL_FIND"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "type": "README"
+        },
+        {
+          "wait": 300
+        }
+      ]
+    },
+    {
       "name": "starter-menu",
       "steps": [
         {
@@ -1243,6 +1289,10 @@
       {
         "file": "shell.png",
         "scene": "shell-output"
+      },
+      {
+        "file": "terminal.png",
+        "scene": "terminal-split"
       },
       {
         "file": "starter.png",

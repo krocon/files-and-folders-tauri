@@ -244,6 +244,46 @@ Eigene Profile (E7), anklickbare URLs (E9), Terminal als Tab in einer Seite, Sit
 
 - [x] 06.12.2026 Machbarkeit geprüft, E1–E4 von Marc entschieden, Design-Entwurf geschrieben.
 - [x] 06.12.2026 Freigabe E5–E15 durch Marc („passt so“).
-- [ ] Warten: Terminal in Dev Commander fertig (Fehleranzeige, Restricted-Mode-Dialog) → `main` neu holen, Commit
-      hier eintragen, Tabelle „Bestand“ nachziehen (insbesondere: was der Restricted Mode drüben einschränkt).
-- [ ] Phase 2 Rust · Phase 3 Frontend · Phase 4 E2E · Phase 5 Doku · Phase 6 Review.
+- [x] 06.12.2026 Dev Commander `main` neu geholt: Stand `f457f7f` (PR 8 gemergt). PR 6 (npm-Skript-Knopf) ist drüben
+      noch offen und berührt den Terminal-Kern nicht.
+- [x] Phase 2 Rust: `terminal/` (pty, profiles, osc, mod, tests), Commands, Fehlercodes, Sitzung, Einstellungen.
+- [x] Phase 3 Frontend: Verträge, Store, Feld, Ansicht (xterm), Aktionen, Kürzel, Menü, Tokens, Texte, Specs.
+- [ ] Phase 4 E2E im echten Fenster: **offen**. Geprüft ist: echtes PTY in den Rust-Tests (Unix), das Feld im Browser
+      mit der Attrappe des Screenshot-Werkzeugs (Szenen `terminal`, `terminal-split`, vier Farbschemata). Nicht
+      geprüft: Durchlauf in der gebauten App (vim, htop, ssh, `stty size` nach dem Ziehen, `ps` nach App-Ende) –
+      auf Marcs Mac lief die installierte App mit derselben Bundle-Id, ein zweites Fenster fernzusteuern wäre nicht
+      sicher von ihr zu trennen gewesen. Windows (ConPTY) ist weder gebaut noch getestet (`pnpm rust:cross` offen).
+- [x] Phase 5 Doku: README (+ Bild), `docs/ui-layout.md`, `docs/architecture.md`, `CLAUDE.md`, Roadmap, Parität.
+- [x] Phase 6 Review durch einen separaten Agenten, Befunde eingearbeitet (siehe unten).
+
+## Abweichungen vom freigegebenen Design
+
+- **E9 Links:** In der ersten Version ist **nichts** in der Ausgabe anklickbar – auch kein Dateipfad, der nur
+  navigieren würde. OSC-8-Hyperlinks zeichnet xterm, ein Klick tut nichts (`linkHandler` ohne Wirkung).
+- **E15 Farben:** nicht 16 ANSI-Tokens je Schema, sondern vier Tokens (`--color-terminal-bg/-text/-cursor/
+  -selection`). Die 16 ANSI-Farben wählt die Ansicht aus zwei festen Paletten nach der Helligkeit des Hintergrunds;
+  xterm hebt jede Farbe auf Kontrast 4,5 (`minimumContrastRatio`). So brauchen die 17 Schemata und alle Importe
+  keine 16 neuen Werte. Eigene ANSI-Farben je Schema bleiben möglich (offen).
+- **E7 Profilwahl:** keine Einstellung `terminal.profile`; die Standard-Shell bestimmt Rust (`$SHELL`, sonst die
+  erste erkannte), andere wählt man am Feld („Neues Terminal mit…“).
+- **Signale:** kein Command `terminal_signal` (im Entwurf vorgesehen, vom Feld nie gebraucht – Strg+C ist ein Byte der
+  Tastatur). Weniger IPC-Fläche, kein Signal an eine alte Prozess-Id.
+- **Menü Ansicht:** Die Helfer der Shell-Zeile (Namen/Pfade einfügen, Ausgabe leeren, Login-Status) liegen jetzt im
+  Untermenü „Shell-Leiste“, die des Terminals im Untermenü „Terminal“ – sonst hätte das Menü die Grenze von 25
+  Einträgen (056) überschritten.
+- **Fenster-Grid:** Das Terminal ist Zeile 5 des Grids, Shell-Zeile 6, Button-Leiste 7 (im Entwurf „4b“).
+
+## Review (Phase 6) – Befunde und was daraus wurde
+
+1. OSC-8-Links waren anklickbar (xterm fragt und öffnet dann) → `linkHandler` ohne Wirkung, Spec.
+2. Schließen wartete auf die Schreibsperre – bei ungelesener Eingabe hing Tab-Schließen und App-Ende → Kind zuerst
+   beenden, Sperren nur mit `try_lock`, Lese-Thread höchstens 1 s abwarten, dann die Gruppe töten; Rust-Test.
+3. `terminal.enabled` aus ließ Panes ohne Shell zurück und konnte eine startende Shell verwaisen → der Store leert
+   das Modell, das Feld schließt eine Sitzung, deren Antwort nach seinem Ende kommt; Spec.
+4. Rückfrage beim mehrzeiligen Einfügen (E10) fehlte → jede Art einzufügen läuft über eine Prüfung; ohne Bracketed
+   Paste fragt die Ansicht ab zwei Zeilen.
+5. `terminal_signal` unbenutzt, mit Risiko einer wiederverwendeten Prozess-Id → entfernt.
+6. Shell endet vor der Antwort auf den Start → das Feld merkt es sich, schließt die Sitzung, die Pane bleibt „beendet“;
+   Spec.
+7. `TERMINAL_CD_HERE` in ein Vollbild-Programm (vim, less) → wird dort nicht gesendet, Hinweis in der Leiste.
+8. MCP: `terminal_spawn`, `terminal_write`, `terminal` in der Liste der verbotenen Tool-Namen.

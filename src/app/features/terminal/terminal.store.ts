@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { McpGuardService } from '../../core/mcp/mcp-guard.service';
 import { isRemotePath } from '../../core/remote/remote-path';
 import { TerminalSession } from '../../core/session/session.models';
@@ -76,6 +76,22 @@ export class TerminalStore {
   readonly notice = signal('');
   /** For the live region. */
   readonly announcement = signal('');
+
+  constructor() {
+    // Switched off in the settings: the field goes and its panel ends the shells.
+    // Nothing of them may stay here – no pane without a shell when it comes back.
+    effect(() => {
+      if (!this.enabled()) {
+        untracked(() => {
+          this.model.set(EMPTY_MODEL);
+          this.focused.set(false);
+          this.findOpen.set(false);
+          this.cdRequest.set(null);
+          this.notice.set('');
+        });
+      }
+    });
+  }
 
   /**
    * The folder a new shell starts in: the local folder of the active panel.

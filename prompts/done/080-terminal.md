@@ -4,7 +4,7 @@
 > (Einstellungen), 021/061 (Shell-Zeile: Sicherheitsmodell E1, Prozessgruppen `platform/process.rs`, Login-`PATH`),
 > 071 (MCP-Stufen) · **Umfang:** L
 > Lies zuerst `prompts/000-arbeitsweise.md`, dann `prompts/done/021-shell-leiste.design.md` (E1 Sicherheitsmodell,
-> E6/E6b Login-`PATH`) und `prompts/080-terminal.design.md`.
+> E6/E6b Login-`PATH`) und `prompts/done/080-terminal.design.md`.
 
 ## Auftrag (Marc, 06.12.2026)
 
@@ -72,7 +72,7 @@ deshalb nicht 1:1 übernommen:
 
 ## Phasen
 
-Nach `000-arbeitsweise.md`. Phase 1 (Design) ist als Entwurf fertig: `prompts/080-terminal.design.md` – vor Phase 2
+Nach `000-arbeitsweise.md`. Phase 1 (Design) ist als Entwurf fertig: `prompts/done/080-terminal.design.md` – vor Phase 2
 den Stand von dev-commander `main` neu holen und die Tabelle „Quelle“ im Design aktualisieren.
 
 ## Review-Schwerpunkte (separater Agent, Phase 6)

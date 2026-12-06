@@ -776,8 +776,11 @@ mod tests {
 
     /// Tier 3 does not exist (design 071): none of these – and nothing that sounds
     /// like them – is a tool.
-    const TIER_3: [&str; 34] = [
+    const TIER_3: [&str; 37] = [
         "run_shell",
+        "terminal_spawn",
+        "terminal_write",
+        "terminal",
         "shell",
         "exec",
         "execute",

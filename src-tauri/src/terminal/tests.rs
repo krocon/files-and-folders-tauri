@@ -132,6 +132,38 @@ mod unix {
         assert_eq!(hub.close(&info.session_id), None);
     }
 
+    /// Review 080 #2: input nobody reads fills the queue; closing must not wait for it.
+    #[test]
+    fn closing_does_not_wait_for_input_nobody_reads() {
+        let temp = TempDir::new().unwrap();
+        let hub = std::sync::Arc::new(TerminalHub::default());
+        let (info, _rx) = start(&hub, temp.path());
+        hub.write(&info.session_id, "sleep 30\n").unwrap();
+        std::thread::sleep(Duration::from_millis(300));
+        let writer = {
+            let hub = std::sync::Arc::clone(&hub);
+            let id = info.session_id.clone();
+            std::thread::spawn(move || {
+                let chunk = "x".repeat(60_000);
+                for _ in 0..40 {
+                    if hub.write(&id, &chunk).is_err() {
+                        break;
+                    }
+                }
+            })
+        };
+        std::thread::sleep(Duration::from_millis(200));
+        let began = std::time::Instant::now();
+        hub.close(&info.session_id);
+        assert!(
+            began.elapsed() < Duration::from_secs(3),
+            "{:?}",
+            began.elapsed()
+        );
+        writer.join().unwrap();
+        assert_eq!(hub.count(), 0);
+    }
+
     #[test]
     fn interrupt_ends_the_running_command_not_the_shell() {
         let temp = TempDir::new().unwrap();
@@ -140,8 +172,8 @@ mod unix {
         hub.write(&info.session_id, "sleep 30; echo AFTER_$?\n")
             .unwrap();
         std::thread::sleep(Duration::from_millis(300));
-        hub.signal(&info.session_id, TerminalSignal::Interrupt)
-            .unwrap();
+        // Ctrl+C is a byte the user types (ETX), not a command of its own
+        hub.write(&info.session_id, "\x03").unwrap();
         hub.write(&info.session_id, "echo STILL_$((1+1))\n")
             .unwrap();
         let (out, exit) = read_until(&rx, |o| o.contains("STILL_2"));

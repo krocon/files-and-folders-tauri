@@ -31,6 +31,10 @@ export const TERMINAL_EN = {
   findCount: (index: number, count: number) =>
     count === 0 ? 'No matches' : `${index} of ${count}`,
   tooMany: 'Too many terminals are open – close one first.',
+  cdBusy: 'A full-screen program is running in this terminal.',
+  pasteAsk: (lines: number) => `Paste ${lines} lines? This shell runs each line at once.`,
+  paste: 'Paste',
+  pasteCancel: 'Cancel',
   noFolder: 'This panel shows no local folder.',
   announceOpen: 'Terminal shown',
   announceHidden: 'Terminal hidden',

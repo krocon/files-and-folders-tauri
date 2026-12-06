@@ -1,13 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Channel, invoke, isTauri } from '@tauri-apps/api/core';
 import { toFsError } from '../fs/fs-error';
-import {
-  TerminalChunk,
-  TerminalInfo,
-  TerminalProfile,
-  TerminalSignal,
-  TerminalSpawn,
-} from './terminal.models';
+import { TerminalChunk, TerminalInfo, TerminalProfile, TerminalSpawn } from './terminal.models';
 
 /**
  * The one way to a shell in a pseudo-terminal (design 080 E5). **Only
@@ -24,7 +18,6 @@ export abstract class TerminalApi {
   ): Promise<TerminalInfo>;
   abstract write(sessionId: string, data: string): Promise<void>;
   abstract resize(sessionId: string, cols: number, rows: number): Promise<void>;
-  abstract signal(sessionId: string, signal: TerminalSignal): Promise<void>;
   /** Ends a session; an unknown id is fine. Resolves with the exit code, if known. */
   abstract close(sessionId: string): Promise<number | null>;
   /** The `cd` line for `path`, quoted for the session's shell, without a line end. */
@@ -52,10 +45,6 @@ export class TauriTerminalApi extends TerminalApi {
 
   resize(sessionId: string, cols: number, rows: number): Promise<void> {
     return call<void>('terminal_resize', { sessionId, cols, rows });
-  }
-
-  signal(sessionId: string, signal: TerminalSignal): Promise<void> {
-    return call<void>('terminal_signal', { sessionId, signal });
   }
 
   close(sessionId: string): Promise<number | null> {

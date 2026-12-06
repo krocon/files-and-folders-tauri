@@ -17,7 +17,14 @@ import { ITheme, Terminal } from '@xterm/xterm';
 import { ActionService } from '../../core/actions/action.service';
 import { ClipboardApi } from '../../core/os/clipboard';
 import { ThemeService } from '../../core/theme/theme.service';
-import { ansiPaletteFor, classifyKey, cssColorToHex, TerminalKey } from './terminal-logic';
+import {
+  ansiPaletteFor,
+  classifyKey,
+  cssColorToHex,
+  pasteLines,
+  TerminalKey,
+} from './terminal-logic';
+import { TERMINAL_TEXTS } from './terminal-texts';
 
 export interface TerminalSize {
   readonly cols: number;
@@ -54,12 +61,25 @@ function isJsdom(): boolean {
   template: `
     <div #screen class="screen" data-terminal-screen (pointerdown)="onPointerDown()"></div>
     <span #probe class="probe" aria-hidden="true"></span>
+    @if (pendingPaste(); as p) {
+      <!-- a shell without bracketed paste runs every pasted line at once (design 080 E10) -->
+      <div class="paste" role="alertdialog" [attr.aria-label]="t.pasteAsk(p.lines)">
+        <span class="paste-text">{{ t.pasteAsk(p.lines) }}</span>
+        <button #pasteYes type="button" class="btn" data-no-dialog-key (click)="confirmPaste()">
+          {{ t.paste }}
+        </button>
+        <button type="button" class="btn" data-no-dialog-key (click)="cancelPaste()">
+          {{ t.pasteCancel }}
+        </button>
+      </div>
+    }
   `,
   styleUrl: './terminal-view.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { role: 'group', '[attr.aria-label]': 'label()' },
 })
 export class TerminalView {
+  protected readonly t = TERMINAL_TEXTS;
   private readonly destroyRef = inject(DestroyRef);
   private readonly clipboard = inject(ClipboardApi);
   private readonly actions = inject(ActionService);
@@ -84,6 +104,8 @@ export class TerminalView {
 
   /** xterm does not run in jsdom (no layout, no canvas metrics): specs get a plain screen. */
   readonly plain = signal(isJsdom());
+  /** A paste of several lines that waits for the user's yes. */
+  protected readonly pendingPaste = signal<{ text: string; lines: number } | null>(null);
   private terminal: Terminal | null = null;
   private fit: FitAddon | null = null;
   private search: SearchAddon | null = null;
@@ -224,6 +246,9 @@ export class TerminalView {
       // every colour stays readable on the scheme's background (design 080 E15)
       minimumContrastRatio: 4.5,
       macOptionIsMeta: false,
+      // output is hostile (design 080 E9): an OSC 8 hyperlink is drawn, but a click does
+      // nothing – xterm's default would ask and then open the address
+      linkHandler: { activate: () => undefined, allowNonHttpProtocols: false },
       theme: this.readTheme(),
     });
     const fit = new FitAddon();
@@ -246,6 +271,16 @@ export class TerminalView {
       }
     });
     term.attachCustomKeyEventHandler((event) => this.onKey(term, event));
+    // every paste (Edit ▸ Paste, ⌘V, middle click) passes the same check
+    box.addEventListener(
+      'paste',
+      (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        this.paste(event.clipboardData?.getData('text/plain') ?? '');
+      },
+      true,
+    );
     term.textarea?.addEventListener('focus', () => this.focusChange.emit(true));
     term.textarea?.addEventListener('blur', () => this.focusChange.emit(false));
 
@@ -288,12 +323,44 @@ export class TerminalView {
     } else if (kind === 'paste') {
       void this.clipboard
         .readText()
-        .then((text) => term.paste(text))
+        .then((text) => this.paste(text))
         .catch(() => undefined);
     } else {
       this.shortcut.emit(kind);
     }
     return false;
+  }
+
+  /** True while vim, less, htop … own the screen (xterm's alternate buffer). */
+  fullScreenProgram(): boolean {
+    return this.terminal?.buffer.active.type === 'alternate';
+  }
+
+  private paste(text: string): void {
+    const term = this.terminal;
+    if (!term || !text || this.ended()) {
+      return;
+    }
+    const lines = pasteLines(text);
+    if (lines > 1 && !term.modes.bracketedPasteMode) {
+      this.pendingPaste.set({ text, lines });
+      return;
+    }
+    term.paste(text);
+  }
+
+  protected confirmPaste(): void {
+    const p = this.pendingPaste();
+    this.pendingPaste.set(null);
+    if (p) {
+      this.terminal?.paste(p.text);
+    }
+    this.focus();
+  }
+
+  protected cancelPaste(): void {
+    this.pendingPaste.set(null);
+    this.focus();
   }
 
   private readTheme(): ITheme {

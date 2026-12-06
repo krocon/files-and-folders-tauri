@@ -8,7 +8,7 @@ use super::{blocking, config_dir, home_dir};
 use crate::error::{FsError, FsErrorCode};
 use crate::settings;
 use crate::terminal::profiles::TerminalProfile;
-use crate::terminal::{TerminalChunk, TerminalHub, TerminalInfo, TerminalSignal, TerminalSpawn};
+use crate::terminal::{TerminalChunk, TerminalHub, TerminalInfo, TerminalSpawn};
 use serde_json::{Map, Value};
 use std::path::Path;
 use std::sync::Arc;
@@ -122,21 +122,6 @@ pub async fn terminal_resize<R: Runtime>(
     let hub = Arc::clone(&state.hub);
     blocking("Resizing the terminal", move || {
         hub.resize(&session_id, cols, rows)
-    })
-    .await
-}
-
-#[tauri::command]
-pub async fn terminal_signal<R: Runtime>(
-    window: WebviewWindow<R>,
-    state: State<'_, TerminalState>,
-    session_id: String,
-    signal: TerminalSignal,
-) -> Result<(), FsError> {
-    main_only(&window)?;
-    let hub = Arc::clone(&state.hub);
-    blocking("Signalling the terminal", move || {
-        hub.signal(&session_id, signal)
     })
     .await
 }

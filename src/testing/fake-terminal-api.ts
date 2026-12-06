@@ -3,7 +3,6 @@ import {
   TerminalChunk,
   TerminalInfo,
   TerminalProfile,
-  TerminalSignal,
   TerminalSpawn,
 } from '../app/core/terminal/terminal.models';
 
@@ -17,7 +16,6 @@ export class FakeTerminalApi extends TerminalApi {
   readonly spawned: TerminalSpawn[] = [];
   readonly written: { sessionId: string; data: string }[] = [];
   readonly resized: { sessionId: string; cols: number; rows: number }[] = [];
-  readonly signals: { sessionId: string; signal: TerminalSignal }[] = [];
   readonly closed: string[] = [];
   /** Rejects the next spawn with this. */
   spawnError: unknown = null;
@@ -53,11 +51,6 @@ export class FakeTerminalApi extends TerminalApi {
 
   resize(sessionId: string, cols: number, rows: number): Promise<void> {
     this.resized.push({ sessionId, cols, rows });
-    return Promise.resolve();
-  }
-
-  signal(sessionId: string, signal: TerminalSignal): Promise<void> {
-    this.signals.push({ sessionId, signal });
     return Promise.resolve();
   }
 
