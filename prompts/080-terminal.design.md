@@ -1,6 +1,6 @@
 # Design 080: Terminal (PTY) als Feld unten
 
-> **Status:** Entwurf, wartet auf Freigabe 🛑 · **Datum:** 06.12.2026 · Auftrag: `prompts/080-terminal.md`
+> **Status:** freigegeben (Marc, 06.12.2026: „passt so“), wartet auf den fertigen Stand in dev-commander · **Datum:** 06.12.2026 · Auftrag: `prompts/080-terminal.md`
 > Quelle geprüft am Stand `krocon/dev-commander@1e4e57e` – dort wird das Terminal noch fertiggestellt; vor Phase 2
 > neu holen (Abschnitt „Fortschritt“).
 
@@ -12,17 +12,17 @@
 | E2 | Platz | Feld unten über die ganze Breite, einklappbar | ✅ Marc 06.12. |
 | E3 | Umfang | Tabs, Split, Suche, Profile; keine AI-Teile; Shell-Zeile bleibt | ✅ Marc 06.12. |
 | E4 | Zeitpunkt | nach Fertigstellung in Dev Commander | ✅ Marc 06.12. |
-| E5 | Sicherheitsmodell | zweite, eng geschnittene Ausnahme neben der Shell-Zeile | Vorschlag |
-| E6 | Was per IPC ankommt | nur Profil-Id, Ordner, Größe – nie Programm/Argumente/Umgebung | Vorschlag |
-| E7 | Eigene Profile | erste Version: keine | Vorschlag |
-| E8 | Kein Job | Terminal-Sitzungen sind keine Jobs (eigener Hub + Channel) | Vorschlag |
-| E9 | Links in der Ausgabe | Dateipfad = nur hin navigieren; URLs aus | Vorschlag |
-| E10 | Feindliche Escape-Sequenzen | OSC 52 aus, Titel nur als Text, begrenzt | Vorschlag |
-| E11 | Tastatur und Fokus | Terminal ist ein Widget mit eigenem Tastenfeld; feste Ausstiegs-Kürzel | Vorschlag |
-| E12 | Kürzel | `TOGGLE_TERMINAL` = `Mod+J` | Vorschlag |
-| E13 | Verhältnis zum Panel | Terminal folgt dem Panel nicht; `cd` nur auf Wunsch | Vorschlag |
-| E14 | Sitzung | Sichtbarkeit und Höhe bleiben, laufende Shells nicht | Vorschlag |
-| E15 | Farben | ANSI-Palette als Tokens | Vorschlag |
+| E5 | Sicherheitsmodell | zweite, eng geschnittene Ausnahme neben der Shell-Zeile | ✅ Marc 06.12. |
+| E6 | Was per IPC ankommt | nur Profil-Id, Ordner, Größe – nie Programm/Argumente/Umgebung | ✅ Marc 06.12. |
+| E7 | Eigene Profile | erste Version: keine | ✅ Marc 06.12. |
+| E8 | Kein Job | Terminal-Sitzungen sind keine Jobs (eigener Hub + Channel) | ✅ Marc 06.12. |
+| E9 | Links in der Ausgabe | Dateipfad = nur hin navigieren; URLs aus | ✅ Marc 06.12. |
+| E10 | Feindliche Escape-Sequenzen | OSC 52 aus, Titel nur als Text, begrenzt | ✅ Marc 06.12. |
+| E11 | Tastatur und Fokus | Terminal ist ein Widget mit eigenem Tastenfeld; feste Ausstiegs-Kürzel | ✅ Marc 06.12. |
+| E12 | Kürzel | `TOGGLE_TERMINAL` = `Mod+J` | ✅ Marc 06.12. |
+| E13 | Verhältnis zum Panel | Terminal folgt dem Panel nicht; `cd` nur auf Wunsch | ✅ Marc 06.12. |
+| E14 | Sitzung | Sichtbarkeit und Höhe bleiben, laufende Shells nicht | ✅ Marc 06.12. |
+| E15 | Farben | ANSI-Palette als Tokens | ✅ Marc 06.12. |
 
 ## 1. Bestand
 
@@ -243,7 +243,7 @@ Eigene Profile (E7), anklickbare URLs (E9), Terminal als Tab in einer Seite, Sit
 ## Fortschritt
 
 - [x] 06.12.2026 Machbarkeit geprüft, E1–E4 von Marc entschieden, Design-Entwurf geschrieben.
-- [ ] 🛑 Freigabe E5–E15.
+- [x] 06.12.2026 Freigabe E5–E15 durch Marc („passt so“).
 - [ ] Warten: Terminal in Dev Commander fertig (Fehleranzeige, Restricted-Mode-Dialog) → `main` neu holen, Commit
       hier eintragen, Tabelle „Bestand“ nachziehen (insbesondere: was der Restricted Mode drüben einschränkt).
 - [ ] Phase 2 Rust · Phase 3 Frontend · Phase 4 E2E · Phase 5 Doku · Phase 6 Review.
