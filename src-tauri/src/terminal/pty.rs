@@ -134,6 +134,11 @@ impl PtySession {
             signal_process_group(pid, GroupSignal::Hangup);
         }
         let code = self.reap_child_exit_code(true);
+        // background jobs live in process groups of their own, and not every shell
+        // hangs them up (dash does not): end what is left of the terminal's session
+        if let Some(pid) = self.child_pid {
+            end_session(pid);
+        }
         // no further writes; a writer that is still busy goes with the session
         if let Ok(mut writer) = self.writer.try_lock() {
             let _ = writer.take();
@@ -370,6 +375,110 @@ fn signal_process_group(pid: u32, signal: GroupSignal) -> bool {
 fn signal_process_group(_pid: u32, _signal: GroupSignal) -> bool {
     false
 }
+
+/// How long the rest of a closed terminal's session gets after the hang-up.
+const SESSION_GRACE: Duration = Duration::from_millis(500);
+
+/// Ends every process still in the session of the PTY child (session id = its
+/// pid): hang-up first, kill after a grace. The id cannot be reused while a
+/// member of the session lives, so only the terminal's own processes are hit.
+fn end_session(sid: u32) {
+    let members = session_members(sid);
+    if members.is_empty() {
+        return;
+    }
+    for &pid in &members {
+        signal_pid(pid, GroupSignal::Hangup);
+    }
+    let deadline = Instant::now() + SESSION_GRACE;
+    while Instant::now() < deadline && !session_members(sid).is_empty() {
+        thread::sleep(Duration::from_millis(10));
+    }
+    for pid in session_members(sid) {
+        signal_pid(pid, GroupSignal::Kill);
+    }
+}
+
+#[cfg(unix)]
+fn signal_pid(pid: u32, signal: GroupSignal) {
+    if pid == 0 || pid > i32::MAX as u32 || pid == std::process::id() {
+        return;
+    }
+    let sig = match signal {
+        GroupSignal::Hangup => libc::SIGHUP,
+        GroupSignal::Kill => libc::SIGKILL,
+    };
+    // SAFETY: a validated, strictly positive pid that is not this process.
+    unsafe {
+        libc::kill(pid as libc::pid_t, sig);
+    }
+}
+
+/// The live processes whose session id is `sid` (never this process).
+#[cfg(target_os = "linux")]
+fn session_members(sid: u32) -> Vec<u32> {
+    if sid == 0 {
+        return Vec::new();
+    }
+    let me = std::process::id();
+    let Ok(entries) = std::fs::read_dir("/proc") else {
+        return Vec::new();
+    };
+    entries
+        .flatten()
+        .filter_map(|e| e.file_name().to_str()?.parse::<u32>().ok())
+        .filter(|&pid| pid != me)
+        .filter(|&pid| {
+            // `pid (comm) state ppid pgrp session …` – comm may hold blanks and ')'
+            let Ok(stat) = std::fs::read_to_string(format!("/proc/{pid}/stat")) else {
+                return false;
+            };
+            let Some(rest) = stat.rfind(')').map(|i| &stat[i + 1..]) else {
+                return false;
+            };
+            let fields: Vec<&str> = rest.split_whitespace().collect();
+            // a zombie is gone already, it only waits for its parent
+            fields.first() != Some(&"Z") && fields.get(3).and_then(|f| f.parse().ok()) == Some(sid)
+        })
+        .collect()
+}
+
+#[cfg(target_os = "macos")]
+fn session_members(sid: u32) -> Vec<u32> {
+    if sid == 0 || sid > i32::MAX as u32 {
+        return Vec::new();
+    }
+    let me = std::process::id();
+    let mut pids: Vec<libc::pid_t> = vec![0; 4096];
+    loop {
+        let bytes = (pids.len() * std::mem::size_of::<libc::pid_t>()) as libc::c_int;
+        // SAFETY: the buffer is valid for `bytes` bytes; the call writes at most that.
+        let n = unsafe { libc::proc_listallpids(pids.as_mut_ptr().cast(), bytes) };
+        if n < 0 {
+            return Vec::new();
+        }
+        let n = n as usize;
+        if n < pids.len() || pids.len() >= 1 << 20 {
+            pids.truncate(n.min(pids.len()));
+            break;
+        }
+        pids = vec![0; pids.len() * 2];
+    }
+    pids.into_iter()
+        .filter(|&pid| pid > 0 && pid as u32 != me)
+        // SAFETY: getsid only reads the session id of a positive pid.
+        .filter(|&pid| unsafe { libc::getsid(pid) } == sid as libc::pid_t)
+        .map(|pid| pid as u32)
+        .collect()
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+fn session_members(_sid: u32) -> Vec<u32> {
+    Vec::new()
+}
+
+#[cfg(not(unix))]
+fn signal_pid(_pid: u32, _signal: GroupSignal) {}
 
 fn run_reader_loop<F>(session: Arc<PtySession>, mut reader: Box<dyn Read + Send>, on_output: F)
 where

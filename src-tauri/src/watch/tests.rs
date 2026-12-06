@@ -365,18 +365,21 @@ fn a_busy_target_holds_its_reload_until_the_job_ends() {
         fs::write(dir.join(format!("f{i:05}.txt")), b"").unwrap();
     }
     fs::write(other.join("x.txt"), b"").unwrap();
-    // the other folder reports, the busy one does not reload
+    // the other folder reports, the busy one does not reload (the other one may be
+    // rescanned: FSEvents coalesces under load)
+    let want = dir.to_string_lossy().into_owned();
     let got = wait_for(&rx, Duration::from_secs(2), |_| false);
     assert!(upserted_names(&got).contains(&"x.txt".to_string()));
     assert!(
-        !got.iter().any(|e| matches!(e, WatchEvent::Rescan { .. })),
+        !got.iter()
+            .any(|e| matches!(e, WatchEvent::Rescan { dir } if *dir == want)),
         "{got:?}"
     );
     hub.release(token);
     let got = wait_for(&rx, Duration::from_secs(3), |g| {
-        g.iter().any(|e| matches!(e, WatchEvent::Rescan { .. }))
+        g.iter()
+            .any(|e| matches!(e, WatchEvent::Rescan { dir } if *dir == want))
     });
-    let want = dir.to_string_lossy().into_owned();
     assert!(
         got.iter()
             .any(|e| matches!(e, WatchEvent::Rescan { dir } if *dir == want)),
