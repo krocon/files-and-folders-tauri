@@ -111,6 +111,13 @@ export type FsErrorCode =
   | 'download_invalid_options'
   | 'download_failed'
   | 'download_sign_in_required'
+  /** Terminal field (design 080). */
+  | 'terminal_disabled'
+  | 'terminal_profile'
+  | 'terminal_too_many'
+  | 'terminal_closed'
+  | 'terminal_spawn_failed'
+  | 'terminal_invalid_input'
   /** An external program (tool, terminal, file manager) is not installed. */
   | 'program_not_found'
   /** The tool id is not in the configuration (anymore). */

@@ -52,6 +52,8 @@ pub struct Session {
     pub panels: Panels,
     /// Shell bar (design 021 E10): visibility and output area.
     pub shell: ShellSession,
+    /// Terminal field (design 080 E14): shown and height – never a running shell.
+    pub terminal: TerminalSession,
     /// Written by Rust only (the frontend never sends it).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub window: Option<WindowGeometry>,
@@ -67,6 +69,7 @@ impl Default for Session {
             recent: Vec::new(),
             panels: Panels::default(),
             shell: ShellSession::default(),
+            terminal: TerminalSession::default(),
             window: None,
         }
     }
@@ -75,6 +78,28 @@ impl Default for Session {
 pub const SHELL_OUTPUT_MIN: f64 = 60.0;
 pub const SHELL_OUTPUT_MAX: f64 = 800.0;
 pub const SHELL_OUTPUT_DEFAULT: f64 = 160.0;
+
+pub const TERMINAL_HEIGHT_MIN: f64 = 120.0;
+pub const TERMINAL_HEIGHT_MAX: f64 = 1200.0;
+pub const TERMINAL_HEIGHT_DEFAULT: f64 = 280.0;
+
+/// Terminal field across restarts (design 080 E14).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct TerminalSession {
+    pub visible: bool,
+    /// Height of the field in CSS pixels.
+    pub height: f64,
+}
+
+impl Default for TerminalSession {
+    fn default() -> Self {
+        Self {
+            visible: false,
+            height: TERMINAL_HEIGHT_DEFAULT,
+        }
+    }
+}
 
 /// Shell bar state kept across restarts (design 021 E10) – never the output itself.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -281,6 +306,14 @@ pub fn sanitize(session: &mut Session) {
     } else {
         SHELL_OUTPUT_DEFAULT
     };
+    session.terminal.height = if session.terminal.height.is_finite() {
+        session
+            .terminal
+            .height
+            .clamp(TERMINAL_HEIGHT_MIN, TERMINAL_HEIGHT_MAX)
+    } else {
+        TERMINAL_HEIGHT_DEFAULT
+    };
     session.splitter = if session.splitter.is_finite() {
         session.splitter.clamp(SPLITTER_MIN, SPLITTER_MAX)
     } else {
@@ -421,6 +454,22 @@ mod tests {
         let mut s = Session::default();
         sanitize(&mut s);
         s
+    }
+
+    #[test]
+    fn terminal_state_is_optional_and_bounded() {
+        let mut s: Session = serde_json::from_str(r#"{"version":1}"#).unwrap();
+        sanitize(&mut s);
+        assert_eq!(s.terminal, TerminalSession::default());
+        let mut s: Session =
+            serde_json::from_str(r#"{"version":1,"terminal":{"visible":true,"height":9}}"#)
+                .unwrap();
+        sanitize(&mut s);
+        assert!(s.terminal.visible);
+        assert_eq!(s.terminal.height, TERMINAL_HEIGHT_MIN);
+        s.terminal.height = f64::INFINITY;
+        sanitize(&mut s);
+        assert_eq!(s.terminal.height, TERMINAL_HEIGHT_DEFAULT);
     }
 
     #[test]

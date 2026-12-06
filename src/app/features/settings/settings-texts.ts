@@ -183,6 +183,21 @@ export const SETTINGS_EN = {
       help: 'cmd.exe like Total Commander, or PowerShell (pwsh if installed).',
       keywords: 'windows cmd powershell pwsh',
     },
+    'terminal.enabled': {
+      label: 'Terminal',
+      help: 'The terminal field at the bottom of the window (Mod+J): real shells with tabs. Only what you type there reaches a shell. A settings import never changes this switch.',
+      keywords: 'terminal console pty shell zsh bash powershell xterm',
+    },
+    'terminal.fontSize': {
+      label: 'Terminal font size',
+      help: 'In pixels.',
+      keywords: 'terminal font size',
+    },
+    'terminal.scrollback': {
+      label: 'Terminal scrollback lines',
+      help: 'How many lines of output a terminal keeps for scrolling back and searching.',
+      keywords: 'terminal scrollback history lines buffer',
+    },
     'download.ytDlpPath': {
       label: 'yt-dlp (Download from URLs)',
       help: 'Full path of the yt-dlp program. Empty: it is searched in the PATH of your login shell and the usual places (Homebrew …). The app never downloads or updates yt-dlp.',
@@ -630,6 +645,21 @@ const SETTINGS_DE: Translation<typeof SETTINGS_EN> = {
       label: 'Shell unter Windows',
       help: 'cmd.exe wie im Total Commander oder PowerShell (pwsh, falls installiert).',
       keywords: 'windows cmd powershell pwsh eingabeaufforderung',
+    },
+    'terminal.enabled': {
+      label: 'Terminal',
+      help: 'Das Terminal-Feld unten im Fenster (Mod+J): echte Shells mit Tabs. Nur was dort getippt wird, erreicht eine Shell. Ein Einstellungs-Import ändert diesen Schalter nie.',
+      keywords: 'terminal konsole pty shell zsh bash powershell xterm',
+    },
+    'terminal.fontSize': {
+      label: 'Schriftgröße im Terminal',
+      help: 'In Pixeln.',
+      keywords: 'terminal schrift größe',
+    },
+    'terminal.scrollback': {
+      label: 'Zeilen im Terminal-Verlauf',
+      help: 'Wie viele Zeilen Ausgabe ein Terminal zum Zurückblättern und Suchen behält.',
+      keywords: 'terminal verlauf zeilen puffer scrollback',
     },
     'download.ytDlpPath': {
       label: 'yt-dlp (Von URLs laden)',

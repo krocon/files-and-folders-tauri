@@ -256,11 +256,40 @@ export const MENU_BAR: readonly TopMenu[] = [
       'DISK_USAGE_TOGGLE_CHART',
       'DISK_USAGE_SHOW_CHART',
       'DISK_USAGE_LARGEST',
+      '-',
+      // the helpers of both live one level down, so the menu stays short (056: ≤ 25 entries)
       'TOGGLE_SHELL',
-      'SHELL_INSERT_NAMES',
-      'SHELL_INSERT_PATHS',
-      'SHELL_CLEAR_OUTPUT',
-      'SHELL_LOGIN_STATUS',
+      {
+        get sub() {
+          return T.shellBar;
+        },
+        items: [
+          'SHELL_INSERT_NAMES',
+          'SHELL_INSERT_PATHS',
+          'SHELL_CLEAR_OUTPUT',
+          'SHELL_LOGIN_STATUS',
+        ],
+      },
+      'TOGGLE_TERMINAL',
+      {
+        get sub() {
+          return T.terminal;
+        },
+        items: [
+          'FOCUS_TERMINAL',
+          '-',
+          'TERMINAL_NEW_TAB',
+          'TERMINAL_CLOSE_TAB',
+          'TERMINAL_SPLIT',
+          '-',
+          'TERMINAL_FIND',
+          'TERMINAL_CLEAR',
+          'TERMINAL_CD_HERE',
+          '-',
+          'TERMINAL_KILL_ALL',
+        ],
+      },
+      '-',
       'SPLITTER_RESET',
       { when: 'notMacos', items: ['TOGGLE_FULLSCREEN'] },
       '-',

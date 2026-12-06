@@ -520,6 +520,7 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   p('--color-shell-prompt', '--color-shell-bg', 'Shell prompt'),
   p('--color-shell-error-text', '--color-shell-bg', 'Shell errors'),
   p('--color-shell-info-text', '--color-shell-bg', 'Shell messages'),
+  p('--color-terminal-text', '--color-terminal-bg', 'Terminal output'),
 
   p('--color-header-text', '--color-header-bg', 'Panel header'),
   p('--color-header-text', '--color-active-header-bg', 'Panel header, active panel'),

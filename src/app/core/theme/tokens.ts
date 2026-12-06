@@ -172,6 +172,10 @@ export const TOKENS: readonly TokenDef[] = [
   t('--color-shell-error-text', 'shell', 'Error output'),
   t('--color-shell-info-text', 'shell', 'Messages (exit code …)'),
   t('--color-shell-border', 'shell', 'Border'),
+  t('--color-terminal-bg', 'shell', 'Terminal background'),
+  t('--color-terminal-text', 'shell', 'Terminal text'),
+  t('--color-terminal-cursor', 'shell', 'Terminal cursor'),
+  t('--color-terminal-selection', 'shell', 'Terminal selection'),
 
   t('--color-dialog-bg', 'dialog', 'Background'),
   t('--color-dialog-text', 'dialog', 'Text'),

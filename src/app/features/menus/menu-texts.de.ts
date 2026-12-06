@@ -12,6 +12,8 @@ export const MENU_DE: Translation<typeof MENU_EN> = {
   tools: 'Konfiguration',
   checksums: 'Prüfsummen',
   colourScheme: 'Farbschema',
+  terminal: 'Terminal',
+  shellBar: 'Shell-Leiste',
   columns: 'Spalten',
   columnsMenu: 'Spalten und Ansicht',
   start: 'Start',

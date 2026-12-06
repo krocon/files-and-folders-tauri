@@ -25,6 +25,10 @@
   @if (overview.isOpen()) {
     <app-image-overview class="image-overview" [attr.inert]="modalOpen() ? '' : null" />
   }
+  @if (terminal.mounted()) {
+    <!-- stays in the DOM while shells run, hidden by its own class (design 080 E3) -->
+    <app-terminal-panel class="terminal" [attr.inert]="modalOpen() ? '' : null" />
+  }
   @if (shell.visible()) {
     <app-shell-bar class="shell" [attr.inert]="modalOpen() ? '' : null" />
   }
@@ -43,6 +47,7 @@
 }
 
 <div class="sr-only" aria-live="polite">{{ announcement() }}</div>
+<div class="sr-only" aria-live="polite">{{ terminal.announcement() }}</div>
 
 <!-- always rendered: a live region that appears together with its text is often not read -->
 <div class="notices" role="status" [attr.inert]="modalOpen() ? '' : null">

@@ -81,6 +81,12 @@ export const FS_ERROR_EN: Readonly<Record<FsErrorCode, string>> = {
   download_failed: 'yt-dlp reported an error.',
   download_sign_in_required:
     'The site asks for a sign-in. Choose the browser you are signed in with under “Cookies from browser” in the download dialog and try again.',
+  terminal_disabled: 'The terminal is switched off in the settings.',
+  terminal_profile: 'This shell is not installed.',
+  terminal_too_many: 'Too many terminals are open – close one first.',
+  terminal_closed: 'This terminal has ended.',
+  terminal_spawn_failed: 'The shell could not be started.',
+  terminal_invalid_input: 'The terminal refused this input.',
   io: 'Read or write error.',
   unknown: 'Read or write error.',
 };
@@ -166,6 +172,12 @@ const FS_ERROR_DE: Translation<typeof FS_ERROR_EN> = {
   download_failed: 'yt-dlp hat einen Fehler gemeldet.',
   download_sign_in_required:
     'Die Seite verlangt eine Anmeldung. Wähle im Download-Dialog unter „Cookies aus Browser“ den Browser, in dem du angemeldet bist, und versuche es erneut.',
+  terminal_disabled: 'Das Terminal ist in den Einstellungen ausgeschaltet.',
+  terminal_profile: 'Diese Shell ist nicht installiert.',
+  terminal_too_many: 'Zu viele Terminals sind offen – zuerst eines schließen.',
+  terminal_closed: 'Dieses Terminal ist beendet.',
+  terminal_spawn_failed: 'Die Shell konnte nicht gestartet werden.',
+  terminal_invalid_input: 'Das Terminal hat diese Eingabe abgelehnt.',
   io: 'Lese- oder Schreibfehler.',
   unknown: 'Lese- oder Schreibfehler.',
 };

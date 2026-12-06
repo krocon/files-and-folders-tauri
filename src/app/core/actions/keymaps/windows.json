@@ -12,6 +12,8 @@
   "TOGGLE_FILTER": ["Mod+Alt+F"],
   "TOGGLE_HIDDEN_FILES": ["Mod+H"],
   "TOGGLE_SHELL": ["Shift+F11"],
+  "TOGGLE_TERMINAL": ["Mod+J"],
+  "FOCUS_TERMINAL": ["Mod+Shift+J"],
   "TOGGLE_FULLSCREEN": ["F11"],
   "SHELL_INSERT_NAMES": ["Mod+Shift+Enter"],
   "SHELL_INSERT_PATHS": ["Mod+Alt+Enter"],

@@ -8,7 +8,8 @@
     minmax(var(--fnf-panel-min), calc((100% - var(--fnf-splitter-width)) * var(--fnf-split)))
     var(--fnf-splitter-width)
     minmax(var(--fnf-panel-min), 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+  /* header, tabs, list, status line · terminal (080) · shell bar · buttons */
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto;
   height: 100%;
   overflow: clip;
   position: relative;
@@ -55,15 +56,21 @@
   visibility: hidden;
 }
 
-.shell {
+.terminal {
   grid-column: 1 / -1;
   grid-row: 5;
   min-width: 0;
 }
 
-.buttons {
+.shell {
   grid-column: 1 / -1;
   grid-row: 6;
+  min-width: 0;
+}
+
+.buttons {
+  grid-column: 1 / -1;
+  grid-row: 7;
 }
 
 .notices:empty {

@@ -11,6 +11,8 @@ export const MENU_EN = {
   tools: 'Configuration',
   checksums: 'Checksums',
   colourScheme: 'Colour scheme',
+  terminal: 'Terminal',
+  shellBar: 'Shell bar',
   columns: 'Columns',
   columnsMenu: 'Columns and view',
   start: 'Start',

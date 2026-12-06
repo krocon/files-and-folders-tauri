@@ -37,6 +37,7 @@ import '../../features/search/search-texts';
 import '../../features/seriesgroup/series-texts';
 import '../../features/settings/settings-texts';
 import '../../features/shell/shell-texts';
+import '../../features/terminal/terminal-texts';
 import '../../features/fileactions/file-actions-texts';
 import '../../features/starter/starter-texts';
 import '../../features/themes/theme-texts';
@@ -48,6 +49,8 @@ import '../../shared/dialog/dialog-key-texts';
 
 /** Same in both languages on purpose (names, symbols, technical terms). */
 const SAME = new Set([
+  'Terminal',
+  'Terminals',
   'OK',
   'MCP',
   'Client',

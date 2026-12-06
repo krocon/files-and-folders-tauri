@@ -74,7 +74,17 @@ export const SECTIONS: readonly Section[] = [
       'dialogs.recent',
     ],
   },
-  { id: 'shell', keys: ['shell.enabled', 'shell.loginPath', 'shell.windowsShell'] },
+  {
+    id: 'shell',
+    keys: [
+      'shell.enabled',
+      'shell.loginPath',
+      'shell.windowsShell',
+      'terminal.enabled',
+      'terminal.fontSize',
+      'terminal.scrollback',
+    ],
+  },
   {
     id: 'palette',
     keys: [

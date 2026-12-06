@@ -1,0 +1,232 @@
+<div
+  class="resize"
+  role="separator"
+  tabindex="0"
+  aria-orientation="horizontal"
+  [attr.aria-label]="t.resize"
+  [attr.title]="t.resize"
+  [attr.aria-valuemin]="heightMin"
+  [attr.aria-valuemax]="heightMax"
+  [attr.aria-valuenow]="store.height()"
+  (pointerdown)="onResizeDown($event)"
+  (pointermove)="onResizeMove($event)"
+  (pointerup)="onResizeUp()"
+  (pointercancel)="onResizeUp()"
+  (keydown)="onResizeKey($event)"
+></div>
+
+<div class="bar">
+  <div class="tabs" role="tablist" [attr.aria-label]="t.tabs">
+    @for (tab of store.tabs(); track tab.id) {
+      <div class="tab" [class.selected]="tab.id === store.activeTab()?.id">
+        <button
+          type="button"
+          role="tab"
+          class="tab-name"
+          [id]="'fnf-term-tab-' + tab.id"
+          [attr.aria-selected]="tab.id === store.activeTab()?.id"
+          [attr.aria-controls]="'fnf-term-body-' + tab.id"
+          [attr.tabindex]="tab.id === store.activeTab()?.id ? 0 : -1"
+          [attr.title]="tabLabel(tab, t.fallbackTab)"
+          (click)="store.selectTab(tab.id)"
+          (keydown)="onTabKey($event, tab.id)"
+        >
+          <i class="fa fa-terminal" aria-hidden="true"></i>
+          <span class="tab-text">{{ tabLabel(tab, t.fallbackTab) }}</span>
+        </button>
+        <button
+          type="button"
+          class="icon tab-close"
+          tabindex="-1"
+          [attr.aria-label]="t.closeTab(tabLabel(tab, t.fallbackTab))"
+          [attr.title]="t.closeTab(tabLabel(tab, t.fallbackTab))"
+          (click)="store.closeTab(tab.id)"
+        >
+          <i class="fa fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+    }
+  </div>
+
+  <button
+    type="button"
+    class="icon"
+    [disabled]="!store.canAdd()"
+    [attr.aria-label]="t.newTab"
+    [attr.title]="t.newTab"
+    (click)="store.newTab()"
+  >
+    <i class="fa fa-plus" aria-hidden="true"></i>
+  </button>
+  @if (available().length > 1) {
+    <select
+      #profile
+      class="profile"
+      [disabled]="!store.canAdd()"
+      [attr.aria-label]="t.newTabWith"
+      [attr.title]="t.newTabWith"
+      (change)="onProfile(profile)"
+    >
+      <option value="">▾</option>
+      @for (p of available(); track p.id) {
+        <option [value]="p.id">{{ p.label }}</option>
+      }
+    </select>
+  }
+
+  <span class="notice" role="status">{{ store.notice() }}</span>
+
+  @if (store.findOpen()) {
+    <div class="find" role="search">
+      <input
+        #findField
+        type="text"
+        class="find-field"
+        spellcheck="false"
+        autocomplete="off"
+        [attr.aria-label]="t.findLabel"
+        [placeholder]="t.findPlaceholder"
+        [value]="findText()"
+        (input)="onFindInput(findField.value)"
+        (keydown)="onFindKey($event)"
+      />
+      <span class="find-count" aria-live="polite">
+        @if (findText()) {
+          {{ t.findCount(findStatus().index, findStatus().count) }}
+        }
+      </span>
+      <button
+        type="button"
+        class="icon"
+        [attr.aria-label]="t.findPrev"
+        [attr.title]="t.findPrev"
+        (click)="findStep(false)"
+      >
+        <i class="fa fa-chevron-up" aria-hidden="true"></i>
+      </button>
+      <button
+        type="button"
+        class="icon"
+        [attr.aria-label]="t.findNext"
+        [attr.title]="t.findNext"
+        (click)="findStep(true)"
+      >
+        <i class="fa fa-chevron-down" aria-hidden="true"></i>
+      </button>
+      <button
+        type="button"
+        class="icon"
+        [attr.aria-label]="t.findClose"
+        [attr.title]="t.findClose"
+        (click)="store.closeFind()"
+      >
+        <i class="fa fa-times" aria-hidden="true"></i>
+      </button>
+    </div>
+  }
+
+  <button
+    type="button"
+    class="icon"
+    [disabled]="!store.activePane()"
+    [attr.aria-label]="t.find"
+    [attr.title]="t.find"
+    [attr.aria-pressed]="store.findOpen()"
+    (click)="store.findOpen() ? store.closeFind() : store.openFind()"
+  >
+    <i class="fa fa-search" aria-hidden="true"></i>
+  </button>
+  <button
+    type="button"
+    class="icon"
+    [disabled]="!store.canCdHere()"
+    [attr.aria-label]="t.cdHere"
+    [attr.title]="t.cdHere"
+    (click)="store.cdHere()"
+  >
+    <i class="fa fa-folder-open-o" aria-hidden="true"></i>
+  </button>
+  <button
+    type="button"
+    class="icon"
+    [disabled]="!store.canSplit()"
+    [attr.aria-label]="t.split"
+    [attr.title]="t.split"
+    (click)="store.split()"
+  >
+    <i class="fa fa-columns" aria-hidden="true"></i>
+  </button>
+  <button
+    type="button"
+    class="icon"
+    [attr.aria-label]="t.hide"
+    [attr.title]="t.hide"
+    (click)="store.hide()"
+  >
+    <i class="fa fa-angle-down" aria-hidden="true"></i>
+  </button>
+</div>
+
+<div class="body">
+  @for (tab of store.tabs(); track tab.id) {
+    <div
+      class="tab-body"
+      role="tabpanel"
+      [id]="'fnf-term-body-' + tab.id"
+      [attr.aria-labelledby]="'fnf-term-tab-' + tab.id"
+      [class.off]="tab.id !== store.activeTab()?.id"
+    >
+      @for (pane of tab.panes; track pane.id) {
+        <div
+          class="pane"
+          [class.active]="tab.panes.length > 1 && pane.id === tab.activePane"
+          [class.split]="tab.panes.length > 1"
+        >
+          <app-terminal-view
+            [attr.data-pane]="pane.id"
+            [label]="t.screen(label(pane))"
+            [fontSize]="store.fontSize()"
+            [scrollback]="store.scrollback()"
+            [ended]="pane.state !== 'running'"
+            (ready)="onReady(pane, $event)"
+            (typed)="onData(pane, $event)"
+            (resized)="onResized(pane, $event)"
+            (shortcut)="onCommand($event)"
+            (focusChange)="onFocus(pane, $event)"
+            (searchStatus)="findStatus.set($event)"
+          />
+          @if (pane.state === 'exited' || pane.state === 'failed') {
+            <div class="ended" role="status">
+              <span class="ended-text">
+                {{
+                  pane.state === 'failed'
+                    ? t.failed(pane.error ?? '')
+                    : t.exited(pane.exitCode ?? null)
+                }}
+              </span>
+              <button type="button" class="btn" data-no-dialog-key (click)="store.restart(pane.id)">
+                {{ t.restart }}
+              </button>
+              <button
+                type="button"
+                class="btn"
+                data-no-dialog-key
+                (click)="store.closePane(pane.id)"
+              >
+                {{ t.closePane }}
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  } @empty {
+    <!-- after a restart the field is back, but no shell starts by itself (design 080 E14) -->
+    <div class="empty">
+      <span>{{ t.empty }}</span>
+      <button type="button" class="btn" data-no-dialog-key (click)="store.newTab()">
+        {{ t.start }}
+      </button>
+    </div>
+  }
+</div>

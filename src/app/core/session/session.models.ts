@@ -50,6 +50,8 @@ export interface Session {
   readonly panels: { readonly left: PanelSession; readonly right: PanelSession };
   /** Shell bar (design 021 E10); missing in sessions of older builds. */
   readonly shell?: ShellSession;
+  /** Terminal field (design 080 E14); missing in sessions of older builds. */
+  readonly terminal?: TerminalSession;
 }
 
 /** Shell bar state across restarts – never the output. Rust bounds the height (60–800). */
@@ -65,6 +67,15 @@ export const DEFAULT_SHELL_SESSION: ShellSession = {
   outputOpen: true,
   outputHeight: 160,
 };
+
+/** Terminal field across restarts: shown or not and how high – never a running shell. */
+export interface TerminalSession {
+  readonly visible: boolean;
+  /** CSS pixels; Rust bounds it (120–1200). */
+  readonly height: number;
+}
+
+export const DEFAULT_TERMINAL_SESSION: TerminalSession = { visible: false, height: 280 };
 
 export interface AdjustedPath {
   readonly from: string;

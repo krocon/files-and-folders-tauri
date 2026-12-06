@@ -4,7 +4,7 @@
 //! program. Input and output are never logged.
 
 use super::shell::MAIN_WINDOW;
-use super::{blocking, config_dir};
+use super::{blocking, config_dir, home_dir};
 use crate::error::{FsError, FsErrorCode};
 use crate::settings;
 use crate::terminal::profiles::TerminalProfile;
@@ -84,8 +84,9 @@ pub async fn terminal_spawn<R: Runtime>(
 ) -> Result<TerminalInfo, FsError> {
     allowed(&app, &window).await?;
     let hub = Arc::clone(&state.hub);
+    let home = home_dir(&app).ok();
     blocking("Starting the terminal", move || {
-        hub.spawn(request, move |chunk| {
+        hub.spawn(request, home.as_deref(), move |chunk| {
             let _ = on_chunk.send(chunk);
         })
     })

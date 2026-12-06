@@ -8,7 +8,7 @@
 
 ## light (hell)
 
-11 von 77 Paaren unter AA im Original, 10 Farben angepasst.
+11 von 78 Paaren unter AA im Original, 10 Farben angepasst.
 
 | Paar | Original | App |
 |---|---:|---:|
@@ -43,7 +43,7 @@
 
 ## paper (hell)
 
-44 von 77 Paaren unter AA im Original, 34 Farben angepasst.
+45 von 78 Paaren unter AA im Original, 35 Farben angepasst.
 
 | Paar | Original | App |
 |---|---:|---:|
@@ -88,6 +88,7 @@
 | `--color-shell-prompt` | `#0098db` | `#006c9c` | Shell prompt |
 | `--color-shell-error-text` | `#e00034` | `#cd0030` | Shell errors |
 | `--color-shell-info-text` | `#91908e` | `#676664` | Shell messages |
+| `--color-terminal-text` | `#6c6b6b` | `#666666` | Terminal output |
 | `--color-tab-selected-text` | `#6c6b6b` | `#666666` | Selected tab |
 | `--color-favorite` | `#a87300` | `#a37000` | Favourite star |
 | `--color-status-marked` | `#ff0000` | `#c10000` | Marked values in the status line |
@@ -102,7 +103,7 @@
 
 ## bitbucket (hell)
 
-30 von 77 Paaren unter AA im Original, 23 Farben angepasst.
+30 von 78 Paaren unter AA im Original, 23 Farben angepasst.
 
 | Paar | Original | App |
 |---|---:|---:|
@@ -150,7 +151,7 @@
 
 ## cypress (dunkel)
 
-35 von 77 Paaren unter AA im Original, 26 Farben angepasst.
+36 von 78 Paaren unter AA im Original, 27 Farben angepasst.
 
 | Paar | Original | App |
 |---|---:|---:|
@@ -189,6 +190,7 @@
 | `--color-shell-text` | `#657786` | `#7c8c98` | Shell output |
 | `--color-shell-error-text` | `#e00034` | `#ea5476` | Shell errors |
 | `--color-shell-info-text` | `#4d5e6d` | `#7e8b95` | Shell messages |
+| `--color-terminal-text` | `#657786` | `#7c8c98` | Terminal output |
 | `--color-tab-selected-text` | `#657786` | `#7c8c98` | Selected tab |
 | `--color-favorite` | `#f2c14e` | `#b38e3a` | Favourite star |
 | `--color-status-marked` | `#04c38e` | `#038662` | Marked values in the status line |
@@ -201,7 +203,7 @@
 
 ## blackboard (dunkel)
 
-16 von 77 Paaren unter AA im Original, 12 Farben angepasst.
+16 von 78 Paaren unter AA im Original, 12 Farben angepasst.
 
 | Paar | Original | App |
 |---|---:|---:|
@@ -238,7 +240,7 @@
 
 ## coffee (dunkel)
 
-8 von 77 Paaren unter AA im Original, 7 Farben angepasst, aus Fallbacks: `--fnf-tooltip-bg-color`, `--fnf-tooltip-color`, `--fnf-tooltip-background-input-color`, `--fnf-tooltip-input-color`.
+8 von 78 Paaren unter AA im Original, 7 Farben angepasst, aus Fallbacks: `--fnf-tooltip-bg-color`, `--fnf-tooltip-color`, `--fnf-tooltip-background-input-color`, `--fnf-tooltip-input-color`.
 
 | Paar | Original | App |
 |---|---:|---:|
@@ -270,7 +272,7 @@
 
 ## combat (dunkel)
 
-10 von 77 Paaren unter AA im Original, 9 Farben angepasst.
+10 von 78 Paaren unter AA im Original, 9 Farben angepasst.
 
 | Paar | Original | App |
 |---|---:|---:|
@@ -304,7 +306,7 @@
 
 ## norton (dunkel)
 
-17 von 77 Paaren unter AA im Original, 15 Farben angepasst, aus Fallbacks: `--fnf-tooltip-bg-color`, `--fnf-tooltip-color`, `--fnf-tooltip-background-input-color`, `--fnf-tooltip-input-color`.
+17 von 78 Paaren unter AA im Original, 15 Farben angepasst, aus Fallbacks: `--fnf-tooltip-bg-color`, `--fnf-tooltip-color`, `--fnf-tooltip-background-input-color`, `--fnf-tooltip-input-color`.
 
 | Paar | Original | App |
 |---|---:|---:|

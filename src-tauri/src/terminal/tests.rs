@@ -46,7 +46,7 @@ mod unix {
     fn request(cwd: &std::path::Path) -> TerminalSpawn {
         TerminalSpawn {
             profile_id: Some("sh".into()),
-            cwd: cwd.to_string_lossy().into_owned(),
+            cwd: Some(cwd.to_string_lossy().into_owned()),
             cols: 100,
             rows: 30,
         }
@@ -55,7 +55,7 @@ mod unix {
     fn start(hub: &TerminalHub, cwd: &std::path::Path) -> (TerminalInfo, Receiver<TerminalChunk>) {
         let (tx, rx) = mpsc::channel();
         let info = hub
-            .spawn(request(cwd), move |chunk| {
+            .spawn(request(cwd), None, move |chunk| {
                 let _ = tx.send(chunk);
             })
             .expect("spawn sh");
@@ -204,7 +204,7 @@ mod unix {
         let file = temp.path().join("a.txt");
         std::fs::write(&file, "x").unwrap();
         let hub = TerminalHub::default();
-        let spawn = |r: TerminalSpawn| hub.spawn(r, |_| {}).unwrap_err().code;
+        let spawn = |r: TerminalSpawn| hub.spawn(r, None, |_| {}).unwrap_err().code;
 
         assert_eq!(spawn(request(&file)), FsErrorCode::NotADirectory);
         assert_eq!(
@@ -212,11 +212,18 @@ mod unix {
             FsErrorCode::NotFound
         );
         let mut remote = request(temp.path());
-        remote.cwd = "remote://abc/home".into();
-        assert!(hub.spawn(remote, |_| {}).is_err());
+        remote.cwd = Some("remote://abc/home".into());
+        assert!(hub.spawn(remote, None, |_| {}).is_err());
         let mut relative = request(temp.path());
-        relative.cwd = "some/folder".into();
-        assert!(hub.spawn(relative, |_| {}).is_err());
+        relative.cwd = Some("some/folder".into());
+        assert!(hub.spawn(relative, None, |_| {}).is_err());
+        // no folder = home; without a home that is an error, with one the shell starts there
+        let mut nowhere = request(temp.path());
+        nowhere.cwd = None;
+        assert_eq!(spawn(nowhere.clone()), FsErrorCode::NoHomeDirectory);
+        let info = hub.spawn(nowhere, Some(temp.path()), |_| {}).unwrap();
+        assert_eq!(std::path::Path::new(&info.cwd), temp.path());
+        hub.close(&info.session_id);
         let mut tiny = request(temp.path());
         tiny.cols = 1;
         assert_eq!(spawn(tiny), FsErrorCode::TerminalInvalidInput);
@@ -238,7 +245,9 @@ mod unix {
             open.push(start(&hub, temp.path()));
         }
         assert_eq!(
-            hub.spawn(request(temp.path()), |_| {}).unwrap_err().code,
+            hub.spawn(request(temp.path()), None, |_| {})
+                .unwrap_err()
+                .code,
             FsErrorCode::TerminalTooMany
         );
         let id = &open[0].0.session_id;
@@ -308,7 +317,7 @@ mod unix {
         let hub = TerminalHub::default();
         let (tx, rx) = mpsc::channel();
         let info = hub
-            .spawn(request(temp.path()), move |c| {
+            .spawn(request(temp.path()), None, move |c| {
                 let _ = tx.send(c);
             })
             .unwrap();

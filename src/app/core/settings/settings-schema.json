@@ -52,7 +52,6 @@
   },
   "shell.windowsShell": { "type": "enum", "values": ["cmd", "powershell"], "default": "cmd" },
   "terminal.enabled": { "type": "bool", "default": true },
-  "terminal.profile": { "type": "string", "default": "", "maxLength": 32 },
   "terminal.fontSize": { "type": "int", "min": 8, "max": 32, "default": 13 },
   "terminal.scrollback": { "type": "int", "min": 500, "max": 50000, "default": 5000 },
   "download.ytDlpPath": { "type": "string", "default": "", "maxLength": 1024 },

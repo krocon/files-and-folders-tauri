@@ -28,6 +28,17 @@ const REPEATABLE: ReadonlySet<ActionId> = new Set<ActionId>([
  * in the file list (or with no focus) – the tab bar keeps its own Shift+F10.
  */
 /** Actions that also run from the shell field (inserting names at the caret, design 021). */
+/**
+ * In a terminal screen every key belongs to the shell (design 080 E11) – also
+ * F5, Esc and Ctrl+R. Only these actions still run from there: the way out and
+ * the palette. Anything else bound to the key is suppressed, natively too.
+ */
+const TERMINAL_SCREEN_ACTIONS: ReadonlySet<ActionId> = new Set([
+  'TOGGLE_TERMINAL',
+  'FOCUS_TERMINAL',
+  'OPEN_COMMAND_PALETTE',
+]);
+
 const SHELL_FIELD_ACTIONS: ReadonlySet<ActionId> = new Set([
   'SHELL_INSERT_NAMES',
   'SHELL_INSERT_PATHS',
@@ -103,6 +114,16 @@ export class KeyboardDispatcher {
           evt.preventDefault(); // no WebView default (reload, find) either
         }
       }
+      return null;
+    }
+
+    if (target?.closest('[data-terminal-screen]')) {
+      this.clearChord();
+      const id = lookup.get(text);
+      if (id && TERMINAL_SCREEN_ACTIONS.has(id)) {
+        return evt.repeat ? null : this.fire(id, evt);
+      }
+      this.noteSuppressed(id ?? this.actions.extraFor(text)?.id);
       return null;
     }
 

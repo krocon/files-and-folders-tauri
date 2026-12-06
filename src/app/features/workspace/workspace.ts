@@ -94,6 +94,9 @@ import { registerOsActions } from '../osintegration/os-actions';
 import { ShellBar } from '../shell/shell-bar';
 import { registerShellActions } from '../shell/shell-actions';
 import { ShellStore } from '../shell/shell.store';
+import { registerTerminalActions } from '../terminal/terminal-actions';
+import { TerminalPanel } from '../terminal/terminal-panel';
+import { TerminalStore } from '../terminal/terminal.store';
 import { OsStore } from '../osintegration/os.store';
 import { ToolConfigDialog } from '../osintegration/tool-config-dialog';
 import { FileActionsDialog } from '../fileactions/file-actions-dialog';
@@ -208,6 +211,7 @@ import { McpLogDialog } from '../mcp/mcp-log-dialog';
     UrlDownloadDialog,
     ContextMenu,
     ShellBar,
+    TerminalPanel,
     ButtonConfigDialog,
     FileTypesDialog,
     MrImportDialog,
@@ -252,6 +256,7 @@ export class Workspace implements OnInit {
   private readonly mm = inject(MultiMkdirStore);
   private readonly os = inject(OsStore);
   protected readonly shell = inject(ShellStore);
+  protected readonly terminal = inject(TerminalStore);
   private readonly viewer = inject(ViewerStore);
   private readonly quick = inject(QuickViewStore);
   private readonly props = inject(PropertiesStore);
@@ -431,6 +436,7 @@ export class Workspace implements OnInit {
     this.destroyRef.onDestroy(registerMultiMkdirActions(this.actions, this.mm));
     this.destroyRef.onDestroy(registerOsActions(this.actions, this.os, this.dialogs));
     this.destroyRef.onDestroy(registerShellActions(this.actions, this.shell));
+    this.destroyRef.onDestroy(registerTerminalActions(this.actions, this.terminal));
     this.destroyRef.onDestroy(
       registerPreviewActions(this.actions, this.ws, this.viewer, this.quick, this.props),
     );

@@ -31,7 +31,9 @@ pub const MAX_INPUT_BYTES: usize = 64 * 1024;
 pub struct TerminalSpawn {
     #[serde(default)]
     pub profile_id: Option<String>,
-    pub cwd: String,
+    /// Missing = the home folder (server, archive and result tabs have no local folder).
+    #[serde(default)]
+    pub cwd: Option<String>,
     pub cols: u16,
     pub rows: u16,
 }
@@ -117,23 +119,16 @@ impl TerminalHub {
     }
 
     /// Starts the shell of a profile in `request.cwd`. Blocks briefly.
-    pub fn spawn<F>(&self, request: TerminalSpawn, on_chunk: F) -> Result<TerminalInfo, FsError>
-    where
-        F: Fn(TerminalChunk) + Send + Sync + 'static,
-    {
-        let profile = profiles::resolve(request.profile_id.as_deref())?;
-        self.spawn_profile(profile, request, on_chunk)
-    }
-
-    fn spawn_profile<F>(
+    pub fn spawn<F>(
         &self,
-        profile: Profile,
         request: TerminalSpawn,
+        home: Option<&std::path::Path>,
         on_chunk: F,
     ) -> Result<TerminalInfo, FsError>
     where
         F: Fn(TerminalChunk) + Send + Sync + 'static,
     {
+        let profile = profiles::resolve(request.profile_id.as_deref())?;
         if request.cols < pty::MIN_DIMENSION
             || request.rows < pty::MIN_DIMENSION
             || request.cols > pty::MAX_DIMENSION
@@ -142,7 +137,12 @@ impl TerminalHub {
             return Err(invalid("The terminal size is out of range"));
         }
         // refuses `remote://…`, relative paths and `..`; an archive path is no folder
-        let cwd = crate::paths::validate_input_path(&request.cwd)?;
+        let cwd = match request.cwd.as_deref() {
+            Some(raw) => crate::paths::validate_input_path(raw)?,
+            None => home.map(std::path::Path::to_path_buf).ok_or_else(|| {
+                FsError::new(FsErrorCode::NoHomeDirectory, "No home folder", None)
+            })?,
+        };
         pty::check_dir(&cwd)?;
 
         let _guard = self.spawning.lock().unwrap_or_else(|e| e.into_inner());

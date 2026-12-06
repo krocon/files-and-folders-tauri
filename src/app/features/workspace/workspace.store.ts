@@ -5,9 +5,11 @@ import { SessionApi } from '../../core/session/session-api';
 import {
   AdjustedPath,
   DEFAULT_SHELL_SESSION,
+  DEFAULT_TERMINAL_SESSION,
   PanelSession,
   Session,
   ShellSession,
+  TerminalSession,
   Side,
   TabSession,
 } from '../../core/session/session.models';
@@ -146,6 +148,8 @@ export class WorkspaceStore {
   readonly splitter = signal(0.5);
   /** Shell bar visibility and output area (design 021), kept in the session. */
   readonly shell = signal<ShellSession>(DEFAULT_SHELL_SESSION);
+  /** Terminal field: shown and height (design 080 E14), kept in the session. */
+  readonly terminal = signal<TerminalSession>(DEFAULT_TERMINAL_SESSION);
   readonly favorites = signal<ReadonlySet<string>>(new Set());
   /** Recently visited folders, newest first (design 003 E3). */
   readonly recent = signal<readonly string[]>([]);
@@ -752,6 +756,7 @@ export class WorkspaceStore {
       right: toPanelSession(this.panels().right),
     },
     shell: this.shell(),
+    terminal: this.terminal(),
   }));
 
   restore(session: Session): void {
@@ -760,6 +765,7 @@ export class WorkspaceStore {
     this.favorites.set(new Set(session.favorites));
     this.recent.set((session.recent ?? []).slice(0, MAX_RECENT));
     this.shell.set({ ...DEFAULT_SHELL_SESSION, ...session.shell });
+    this.terminal.set({ ...DEFAULT_TERMINAL_SESSION, ...session.terminal });
     const ids = new Set<string>();
     this.panels.set({
       left: fromPanelSession(session.panels.left, ids),

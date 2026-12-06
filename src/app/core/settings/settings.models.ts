@@ -47,6 +47,9 @@ export interface SettingsValues {
   'shell.enabled': boolean;
   'shell.loginPath': 'off' | 'login' | 'loginInteractive';
   'shell.windowsShell': 'cmd' | 'powershell';
+  'terminal.enabled': boolean;
+  'terminal.fontSize': number;
+  'terminal.scrollback': number;
   /** Programs of the download dialog (design 078); empty = search the PATH. */
   'download.ytDlpPath': string;
   'download.ffmpegPath': string;
