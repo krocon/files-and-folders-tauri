@@ -90,6 +90,7 @@ pub mod session;
 pub mod settings;
 pub mod shell;
 pub mod starter;
+pub mod terminal;
 #[cfg(test)]
 pub mod test_paths;
 pub mod test_slow;
@@ -119,6 +120,7 @@ pub fn run() {
         .on_menu_event(|app, event| commands::forward_menu_event(app, event.id().as_ref()))
         .manage(commands::watch::WatchState::default())
         .manage(commands::shell::ShellState::default())
+        .manage(commands::terminal::TerminalState::default())
         .manage(commands::config::ButtonsState::default())
         .manage(commands::config::FileTypesState::default())
         .manage(commands::config::FolderMemoryState::default())
@@ -271,6 +273,13 @@ pub fn run() {
             commands::shell::load_shell_history,
             commands::shell::shell_login_status,
             commands::shell::clear_shell_history,
+            commands::terminal::terminal_profiles,
+            commands::terminal::terminal_spawn,
+            commands::terminal::terminal_write,
+            commands::terminal::terminal_resize,
+            commands::terminal::terminal_signal,
+            commands::terminal::terminal_close,
+            commands::terminal::terminal_quote_cd,
             commands::get_app_info,
             commands::url_download::download_tools,
             commands::url_download::download_presets,
@@ -389,6 +398,7 @@ pub fn run() {
         .run(|app, event| {
             if let RunEvent::Exit = event {
                 commands::mcp::shutdown(app);
+                commands::terminal::shutdown(app);
                 archive::view::cleanup();
                 if let Ok(h) = remote::hub() {
                     h.disconnect_all();

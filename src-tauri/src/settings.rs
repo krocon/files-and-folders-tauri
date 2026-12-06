@@ -525,7 +525,9 @@ pub const LOCAL_ONLY_PREFIX: &str = "mcp.";
 /// … and the programs the download dialog starts (design 078, review #3): opening the
 /// dialog runs them with `--version` – which program that is, is not for a foreign file
 /// to say.
-pub const LOCAL_ONLY_KEYS: [&str; 3] = [
+pub const LOCAL_ONLY_KEYS: [&str; 4] = [
+    // design 080 E5: a foreign file never switches the terminal on (or off)
+    "terminal.enabled",
     "download.ytDlpPath",
     "download.ffmpegPath",
     "download.jsRuntimePath",

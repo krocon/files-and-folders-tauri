@@ -15,6 +15,7 @@ pub mod palette;
 pub mod remote;
 pub mod shell;
 pub mod starter;
+pub mod terminal;
 pub mod update;
 pub mod url_download;
 pub mod watch;
@@ -1801,7 +1802,8 @@ pub fn close_main_window<R: Runtime>(app: AppHandle<R>) -> Result<(), FsError> {
 /// slow call there freezes the whole window. Only the menu/window commands may.
 #[cfg(test)]
 mod command_rules {
-    const SOURCES: [(&str, &str); 18] = [
+    const SOURCES: [(&str, &str); 19] = [
+        ("commands/terminal.rs", include_str!("commands/terminal.rs")),
         (
             "commands/disk_access.rs",
             include_str!("commands/disk_access.rs"),
