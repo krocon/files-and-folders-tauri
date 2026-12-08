@@ -14,7 +14,7 @@
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green">
   <img alt="Platforms: macOS | Windows | Linux" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-blue">
-  <a href="https://github.com/krocon/files-and-folders-tauri/releases"><img alt="Release: v1.10.0" src="https://img.shields.io/github/v/release/krocon/files-and-folders-tauri?label=release"></a>
+  <a href="https://github.com/krocon/files-and-folders-tauri/releases"><img alt="Release: v1.11.0" src="https://img.shields.io/github/v/release/krocon/files-and-folders-tauri?label=release"></a>
 </p>
 
 ![Files and Folders in the classic Norton colour scheme: two panels with tabs, four marked photos and the button bar](docs/screenshots/readme/two-panels.png)
@@ -25,7 +25,7 @@ the keyboard and runs the slow work in the background while you go on. Copy, mov
 once, find duplicates, look into archives and servers – without reaching for the mouse.
 
 > [!NOTE]
-> **Version 1.10.0 is available** – packages for macOS, Windows and Linux on the [GitHub releases page](https://github.com/krocon/files-and-folders-tauri/releases)
+> **Version 1.11.0 is available** – packages for macOS, Windows and Linux on the [GitHub releases page](https://github.com/krocon/files-and-folders-tauri/releases)
 > (see [Installation](#installation)).
 > The automated tests run on Linux, macOS and Windows, but some platform specifics (the trash per drive on Windows,
 > attributes, links) still need testing on real macOS and Windows machines. Back up what you care about – and tell
@@ -411,7 +411,7 @@ The complete list with all details is in [docs/features.md](docs/features.md).
 
 ## Installation
 
-**Version 1.10.0** is available on the [GitHub releases page](https://github.com/krocon/files-and-folders-tauri/releases); you can also build the app
+**Version 1.11.0** is available on the [GitHub releases page](https://github.com/krocon/files-and-folders-tauri/releases); you can also build the app
 yourself (see [Development](#development)):
 
 | OS      | Minimum                                               | Package                                  |

@@ -14,7 +14,7 @@
 <p align="center">
   <img alt="Licencja: MIT" src="https://img.shields.io/badge/license-MIT-green">
   <img alt="Platformy: macOS | Windows | Linux" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-blue">
-  <a href="https://github.com/krocon/files-and-folders-tauri/releases"><img alt="Wydanie: v1.9.0" src="https://img.shields.io/github/v/release/krocon/files-and-folders-tauri?label=release"></a>
+  <a href="https://github.com/krocon/files-and-folders-tauri/releases"><img alt="Wydanie: v1.11.0" src="https://img.shields.io/github/v/release/krocon/files-and-folders-tauri?label=release"></a>
 </p>
 
 ![Files and Folders w klasycznym schemacie kolorów Norton: dwa panele z kartami, cztery zaznaczone zdjęcia i pasek przycisków](docs/screenshots/readme/two-panels.png)
@@ -25,7 +25,7 @@ klawiatury i wykonuje wolne operacje w tle, podczas gdy Ty pracujesz dalej. Kopi
 plików naraz, wyszukuj duplikaty, zaglądaj do archiwów i na serwery – bez sięgania po mysz.
 
 > [!NOTE]
-> **Dostępna jest wersja 1.9.0** – pakiety dla macOS, Windows i Linux na [stronie wydań GitHub](https://github.com/krocon/files-and-folders-tauri/releases)
+> **Dostępna jest wersja 1.11.0** – pakiety dla macOS, Windows i Linux na [stronie wydań GitHub](https://github.com/krocon/files-and-folders-tauri/releases)
 > (zob. [Instalacja](#instalacja)).
 > Automatyczne testy działają na Linuksie, macOS i Windows, ale część niuansów platformowych (kosz per dysk w Windows,
 > atrybuty, dowiązania) nadal wymaga testów na prawdziwych maszynach macOS i Windows. Rób kopie zapasowe tego, co dla
@@ -422,7 +422,7 @@ Pełna lista ze wszystkimi szczegółami znajduje się w [docs/pl/features.md](d
 
 ## Instalacja
 
-**Wersja 1.9.0** jest dostępna na [stronie wydań GitHub](https://github.com/krocon/files-and-folders-tauri/releases);
+**Wersja 1.11.0** jest dostępna na [stronie wydań GitHub](https://github.com/krocon/files-and-folders-tauri/releases);
 możesz też zbudować aplikację samodzielnie (zob. [Rozwój](#rozwój)):
 
 | System  | Minimum                                               | Pakiet                                    |
