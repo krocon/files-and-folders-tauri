@@ -5,6 +5,10 @@ import {
   FileActionTrigger,
 } from '../../core/fileactions/file-actions.models';
 import { FILE_ACTIONS_DE } from './file-actions-texts.de';
+import { FILE_ACTIONS_ES } from './file-actions-texts.es';
+import { FILE_ACTIONS_FR } from './file-actions-texts.fr';
+import { FILE_ACTIONS_PL } from './file-actions-texts.pl';
+import { FILE_ACTIONS_RU } from './file-actions-texts.ru';
 
 /** Texts of the double-click actions (design 072). */
 export const FILE_ACTIONS_EN = {
@@ -123,4 +127,8 @@ export const FILE_ACTIONS_EN = {
 
 export const FILE_ACTIONS_TEXTS = translatable('fileActions', FILE_ACTIONS_EN, {
   de: FILE_ACTIONS_DE,
+  fr: FILE_ACTIONS_FR,
+  es: FILE_ACTIONS_ES,
+  pl: FILE_ACTIONS_PL,
+  ru: FILE_ACTIONS_RU,
 });

@@ -1,5 +1,9 @@
 import { translatable } from '../../core/i18n/i18n';
 import { COLUMNS_DE } from './columns-texts.de';
+import { COLUMNS_ES } from './columns-texts.es';
+import { COLUMNS_FR } from './columns-texts.fr';
+import { COLUMNS_PL } from './columns-texts.pl';
+import { COLUMNS_RU } from './columns-texts.ru';
 
 /** Texts of the column choice and the view modes (design 041). */
 export const COLUMNS_EN = {
@@ -30,4 +34,10 @@ export const COLUMNS_EN = {
   },
 };
 
-export const COLUMNS_TEXTS = translatable('columns', COLUMNS_EN, { de: COLUMNS_DE });
+export const COLUMNS_TEXTS = translatable('columns', COLUMNS_EN, {
+  de: COLUMNS_DE,
+  fr: COLUMNS_FR,
+  es: COLUMNS_ES,
+  pl: COLUMNS_PL,
+  ru: COLUMNS_RU,
+});

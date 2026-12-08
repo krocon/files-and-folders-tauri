@@ -1,3 +1,5 @@
+**English** · [Deutsch](de/themes.md) · [Français](fr/themes.md) · [Español](es/themes.md) · [Polski](pl/themes.md) · [Русский](ru/themes.md)
+
 # Built-in colour schemes – origin
 
 Besides the base schemes `light`/`dark` (= `src/styles.css`), Crimson and the eight classic designs of the old
@@ -14,20 +16,20 @@ version (`legacy/`, design 019), the app ships schemes modelled on popular edito
 
 | Id | Name | Original | Licence of the original | Prompt |
 |---|---|---|---|---|
-| `one-dark` | One Dark | JetBrains plugin „One Dark theme“ by Mark Skelton (after Atom One Dark) | MIT | 062 |
-| `one-dark-vivid` | One Dark Vivid | same, „Vivid“ variant | MIT | 062 |
-| `true-dark` | True Dark | JetBrains theme „True Dark“ by Ahmed Elshaer (`ahmed3elshaer/IntelliJ-True-Black-Theme`) | MIT (README of the repo) | 063 |
-| `true-black` | True Black | same, „True Black“ | MIT | 063 |
-| `true-light` | True Light | same, „True Light“ | MIT | 063 |
+| `one-dark` | One Dark | JetBrains plugin “One Dark theme” by Mark Skelton (after Atom One Dark) | MIT | 062 |
+| `one-dark-vivid` | One Dark Vivid | same, “Vivid” variant | MIT | 062 |
+| `true-dark` | True Dark | JetBrains theme “True Dark” by Ahmed Elshaer (`ahmed3elshaer/IntelliJ-True-Black-Theme`) | MIT (README of the repo) | 063 |
+| `true-black` | True Black | same, “True Black” | MIT | 063 |
+| `true-light` | True Light | same, “True Light” | MIT | 063 |
 | `matrix` | Matrix | own scheme after a screenshot of a green VS Code theme (colours measured from the image, no theme file) | – | 064 |
-| `amber` | Amber | own scheme „Amber“ of Marc's editor *editlicious* (same author), amber monochrome monitor | MIT | – |
-| `solarized-light` | Solarized Light | VS Code built-in „Solarized (light)“ (`microsoft/vscode`, `extensions/theme-solarized-light`), palette by Ethan Schoonover | MIT (both) | 065 |
-| `mystico-c64` | Mystico – C64 | VS Code theme „Mystico C64“ by chibanti (`chibanti/mystico-c64-vscode-theme`); colours measured from screenshots. The Notepad++ port `MysticoNpp_C64.xml` (luk3Z, GPL-2) was only looked at, nothing copied | MIT | 066 |
-| `rainglow-bold` | Bold (Rainglow) | Rainglow „bold“ by Dayle Rees (`rainglow/vscode`, fork `ahmadawais/vscode-1`) | MIT | 067 |
-| `rainglow-earthsong` | Earthsong (Rainglow) | Rainglow „earthsong“ by Dayle Rees (`rainglow/vscode`, fork `ahmadawais/vscode-1`) | MIT | 067 |
-| `rainglow-legacy` | Legacy (Rainglow) | Rainglow „legacy“ by Dayle Rees (`rainglow/vscode`, fork `ahmadawais/vscode-1`) | MIT | 067 |
-| `rainglow-heroku` | Heroku (Rainglow) | Rainglow „heroku“ by Dayle Rees (`rainglow/vscode`, fork `ahmadawais/vscode-1`) | MIT | 067 |
-| `rainglow-piggy` | Piggy (Rainglow) | Rainglow „piggy“ by Dayle Rees | MIT | 068 |
+| `amber` | Amber | own scheme “Amber” of Marc's editor *editlicious* (same author), amber monochrome monitor | MIT | – |
+| `solarized-light` | Solarized Light | VS Code built-in “Solarized (light)” (`microsoft/vscode`, `extensions/theme-solarized-light`), palette by Ethan Schoonover | MIT (both) | 065 |
+| `mystico-c64` | Mystico – C64 | VS Code theme “Mystico C64” by chibanti (`chibanti/mystico-c64-vscode-theme`); colours measured from screenshots. The Notepad++ port `MysticoNpp_C64.xml` (luk3Z, GPL-2) was only looked at, nothing copied | MIT | 066 |
+| `rainglow-bold` | Bold (Rainglow) | Rainglow “bold” by Dayle Rees (`rainglow/vscode`, fork `ahmadawais/vscode-1`) | MIT | 067 |
+| `rainglow-earthsong` | Earthsong (Rainglow) | Rainglow “earthsong” by Dayle Rees (`rainglow/vscode`, fork `ahmadawais/vscode-1`) | MIT | 067 |
+| `rainglow-legacy` | Legacy (Rainglow) | Rainglow “legacy” by Dayle Rees (`rainglow/vscode`, fork `ahmadawais/vscode-1`) | MIT | 067 |
+| `rainglow-heroku` | Heroku (Rainglow) | Rainglow “heroku” by Dayle Rees (`rainglow/vscode`, fork `ahmadawais/vscode-1`) | MIT | 067 |
+| `rainglow-piggy` | Piggy (Rainglow) | Rainglow “piggy” by Dayle Rees | MIT | 068 |
 
 ## Deviations from the originals (contrast)
 
@@ -39,7 +41,7 @@ version (`legacy/`, design 019), the app ships schemes modelled on popular edito
 - Primary button `#4269b9` with white text (the accent `#568af2` only gives 3.3:1 with white); the accent stays for
   lines, focus rings and the active panel.
 - Error text `#e8848c` (Vivid `#f47a8b`) instead of `#e06c75`/`#ef596f` (4.4:1 / 4.2:1 on the list).
-- The „Islands“ variants are left out: they differ from One Dark mainly in shape (rounded islands on a darker
+- The “Islands” variants are left out: they differ from One Dark mainly in shape (rounded islands on a darker
   frame); their colours (frame `#202329`, list `#282c34`) are already those of One Dark.
 - Folder icons yellow `#e5c07b` (class colour), not blue.
 
@@ -55,7 +57,7 @@ version (`legacy/`, design 019), the app ships schemes modelled on popular edito
   too weak), marked `#96287e` (string colour `#ae3a93`, darkened for the inactive cursor `#d0d0d0`), errors
   `#c4002a`. The primary button is dark ink `#1c1a1a` with light text – the original's outlined light button cannot
   be expressed (the button border follows its background).
-- „Islands“ variants left out (same colours, only rounded shapes); their hover values went into the row hover.
+- “Islands” variants left out (same colours, only rounded shapes); their hover values went into the row hover.
 - *Follow the system* can pair True Light with True Dark/Black (any light and any dark scheme can be chosen).
 
 **Matrix (064)**
@@ -88,12 +90,12 @@ version (`legacy/`, design 019), the app ships schemes modelled on popular edito
   for folder icons); focus ring `#8f6f4c` (focusBorder `#b49471` is 2.3:1); accent as text `#7a5c00`.
 - Icons from the palette, cyan/green darkened (`#1f8a82`, `#738500`) for 3:1; diff areas lighter than suggested
   (`#fce9e2`, `#fbecdb`) so the list text keeps 4.5:1.
-- *Follow the system* offers it as light scheme; a „Solarized Dark“ would be the natural partner (own prompt).
+- *Follow the system* offers it as light scheme; a “Solarized Dark” would be the natural partner (own prompt).
 
 **Mystico – C64 (066)**
 
 - Header, tabs and status line `#695ece` instead of the C64 light blue `#7a70d3` (white on it: 4.1:1); `#7a70d3`
-  stays for the splitter between the panels, borders, scrollbar and dialog frames – the „border round the screen“.
+  stays for the splitter between the panels, borders, scrollbar and dialog frames – the “border round the screen”.
 - Cursor as C64 reverse: white with C64 blue `#3c319c`; marked yellow `#d2dc7f`, under the cursor dark olive
   `#6b5a00`; inactive cursor `#554ab2` with white.
 - Muted/hidden text `#c2bee0` (the variable colour `#8e85da` is 3.1:1, comments `#808080` 2.5:1). Selected tab of the
@@ -111,7 +113,7 @@ version (`legacy/`, design 019), the app ships schemes modelled on popular edito
   dropdown, dialogs = panel, inputs = input) and moves a weak foreground towards white or black until its pair
   passes – a one-time choice when the file is made, not a runtime correction. Further Rainglow themes (> 100) come
   in the same way; check the screenshots afterwards.
-- Names carry „(Rainglow)“, so „Legacy (Rainglow)“ is not mistaken for the classic designs.
+- Names carry “(Rainglow)”, so “Legacy (Rainglow)” is not mistaken for the classic designs.
 - The signature colour fills the **status line and button bar** of both panels (the character of these themes, as
   the VS Code status bar) and the selected tab of the active panel; the active panel line uses it too. White text
   where it reaches 4.5:1 (Heroku), else the dark title colour (Earthsong green, Legacy blue); Bold's teal
@@ -133,11 +135,12 @@ version (`legacy/`, design 019), the app ships schemes modelled on popular edito
   marked values there are therefore almost white. Under the cursor (`#fd6a5d`) marked entries are dark like the
   cursor text; the check mark in the row tells them apart (no yellow reaches 4.5:1 on that coral).
 
-## Gewählter Tab = Farbe der Liste (069)
+## Selected tab = list colour (069)
 
-In allen Schemata (seit dem Nachtrag zu 069 auch light, dark, crimson und die alten Designs) haben der gewählte Tab und die Spaltenkopf-Zeile jeder Seite die Hintergrundfarbe der Liste darunter
+In all schemes (since the addendum to 069 also `light`, `dark`, `crimson` and the classic designs), the selected tab
+and column-header row of each side share the background colour of the list below
 (`--color-tab-selected-bg` = `var(--color-list-bg)`, `--color-active-panel-tab-bg` = `var(--color-active-list-bg)`) –
-Tab und Liste wirken aus einem Guss (Marc, 02.11.2026). Vorher hatten Mystico – C64, True Dark/Black/Light und die
-Rainglow-Schemata einen farbigen Tab auf der aktiven Seite (Signaturfarbe). Die aktive Seite bleibt an der Akzentlinie
-des Tabs, dem Cursor und der Statuszeile erkennbar. `scripts/rainglow-theme.mjs` erzeugt es ebenso; eine Regel in
-`builtin-themes.spec.ts` hält es fest.
+tab and list appear as one piece (Marc, 2026-11-02). Previously Mystico – C64, True Dark/Black/Light and the
+Rainglow schemes used a coloured tab on the active side (signature colour). The active side remains clearly visible
+via the tab's accent line, the cursor and the status line. `scripts/rainglow-theme.mjs` generates it the same way;
+a rule in `builtin-themes.spec.ts` enforces it.

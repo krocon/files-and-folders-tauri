@@ -7,8 +7,10 @@ import { computed, signal } from '@angular/core';
  * `computed`s follow a language switch without a reload, and components keep
  * `readonly t = XX_TEXTS`.
  */
-export type Language = 'en' | 'de';
-export const LANGUAGES: readonly Language[] = ['en', 'de'];
+export type Language = 'en' | 'de' | 'fr' | 'es' | 'pl' | 'ru';
+export type TranslatedLanguage = Exclude<Language, 'en'>;
+export const LANGUAGES: readonly Language[] = ['en', 'de', 'fr', 'es', 'pl', 'ru'];
+export const TRANSLATED_LANGUAGES: readonly TranslatedLanguage[] = ['de', 'fr', 'es', 'pl', 'ru'];
 
 /** Same keys and signatures as the English catalog, strings widened. */
 export type Translation<T> = T extends (...args: infer A) => infer R
@@ -20,6 +22,9 @@ export type Translation<T> = T extends (...args: infer A) => infer R
       : T extends object
         ? { readonly [K in keyof T]: Translation<T[K]> }
         : T;
+
+export type TranslationMap<T> = Readonly<Record<TranslatedLanguage, Translation<T>>>;
+export type PhrasebookMap = Readonly<Record<TranslatedLanguage, Readonly<Record<string, string>>>>;
 
 const current = signal<Language>('en');
 
@@ -40,10 +45,23 @@ function systemLocales(): readonly string[] {
   return navigator.languages?.length ? navigator.languages : [navigator.language];
 }
 
-/** The language of the system: German if the first preferred language is German, else English. */
+function matchLanguage(tag: string | undefined): Language | null {
+  const base = (tag ?? '')
+    .trim()
+    .toLowerCase()
+    .split(/[-_.@]/)[0];
+  return (LANGUAGES as readonly string[]).includes(base) ? (base as Language) : null;
+}
+
+/** The language of the system: first preferred supported language, else English. */
 export function systemLanguage(locales: readonly string[] = systemLocales()): Language {
-  const first = (locales[0] ?? '').toLowerCase();
-  return first === 'de' || first.startsWith('de-') ? 'de' : 'en';
+  for (const tag of locales) {
+    const matched = matchLanguage(tag);
+    if (matched !== null) {
+      return matched;
+    }
+  }
+  return 'en';
 }
 
 /**
@@ -91,7 +109,7 @@ export const PHRASEBOOKS = new Map<
 export function translatable<T extends object>(
   name: string,
   en: T,
-  tr: { readonly de: Translation<T> },
+  tr: TranslationMap<T>,
 ): Translation<T> {
   CATALOGS.set(name, { en, tr: tr as Record<string, object> });
   return new Proxy(en, {
@@ -109,10 +127,7 @@ export function translatable<T extends object>(
 }
 
 /** Translates an English text through a phrase book (reactive); unknown texts stay English. */
-export function phrasebook(
-  name: string,
-  tr: { readonly de: Readonly<Record<string, string>> },
-): (en: string) => string {
+export function phrasebook(name: string, tr: PhrasebookMap): (en: string) => string {
   PHRASEBOOKS.set(name, tr);
   return (en) => {
     const lang = current();
@@ -122,7 +137,7 @@ export function phrasebook(
 
 const pluralRules = computed(() => new Intl.PluralRules(locale()));
 
-/** `one` / `other` (en, de) for `n` in the current language. */
+/** `one` / `few` / `many` / `other` for `n` in the current language. */
 export function plural(n: number): Intl.LDMLPluralRule {
   return pluralRules().select(n);
 }

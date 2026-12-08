@@ -1,0 +1,13 @@
+import type { Translation } from '../../core/i18n/i18n';
+import type { DIALOG_KEY_EN } from './dialog-key-texts';
+
+/** Textos en español de las teclas de diálogo (057). */
+export const DIALOG_KEY_ES: Translation<typeof DIALOG_KEY_EN> = {
+  shortcut: (keys) => `Atajo: ${keys}`,
+  inDialogs: 'En diálogos',
+  enterKey:
+    'Botón principal (el destacado a la derecha) – también desde un campo de texto o una casilla',
+  escKey: 'Cancelar o cerrar; una lista o un menú abierto en su interior se cierra primero',
+  modKey: 'Otros botones: cada uno muestra su atajo',
+  modShiftKey: 'Botones irreversibles como «Eliminar permanentemente» – nunca con Intro',
+};

@@ -726,7 +726,7 @@ mod tests {
     #[test]
     fn invalid_values_fall_back_with_a_warning_per_key() {
         let (out, w) = sanitize(map(json!({
-            "general.language": "fr",
+            "general.language": "ja",
             "view.menuBar": "yes",
             "view.density": 3,
             "search.recent": "x",

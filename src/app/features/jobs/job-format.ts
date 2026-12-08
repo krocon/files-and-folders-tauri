@@ -2,6 +2,10 @@ import { JobInfo, JobState, Progress } from '../../core/jobs/jobs.models';
 import { formatSize } from '../../shared/format';
 import { translatable } from '../../core/i18n/i18n';
 import { JOB_DE } from './job-format.de';
+import { JOB_ES } from './job-format.es';
+import { JOB_FR } from './job-format.fr';
+import { JOB_PL } from './job-format.pl';
+import { JOB_RU } from './job-format.ru';
 
 /** Job kinds with their own "Cancel …" label in the conflict dialog. */
 export type CancelKind = 'copy' | 'move' | 'delete' | 'extract' | 'pack';
@@ -343,4 +347,10 @@ export function formatDuration(seconds: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
 }
 
-export const JOB_TEXTS = translatable('jobs', JOB_EN, { de: JOB_DE });
+export const JOB_TEXTS = translatable('jobs', JOB_EN, {
+  de: JOB_DE,
+  fr: JOB_FR,
+  es: JOB_ES,
+  pl: JOB_PL,
+  ru: JOB_RU,
+});

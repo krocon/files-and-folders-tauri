@@ -1,0 +1,158 @@
+import type { Translation } from '../../core/i18n/i18n';
+import type { SI_EN } from './select-if-texts';
+
+/** Textos en español de «Seleccionar si…». */
+export const SI_ES: Translation<typeof SI_EN> = {
+  title: 'Seleccionar si…',
+  template: 'Plantilla',
+  templatePlaceholder: 'Elige un preajuste o una plantilla guardada…',
+  builtInPresets: 'Preajustes rápidos',
+  ownTemplates: 'Plantillas guardadas',
+  saveTemplate: 'Guardar plantilla…',
+  templateName: 'Nombre de la plantilla',
+  saveTemplateConfirm: 'Guardar',
+  deleteTemplate: (name) => `Eliminar «${name}»`,
+  templateSaved: (name) => `Plantilla «${name}» guardada.`,
+  templatesFull: (max) => `Se pueden guardar como máximo ${max} plantillas.`,
+  presets: {
+    moviesWithCover: 'Películas con carátula (carátula incluida)',
+    moviesWithoutCover: 'Películas sin carátula',
+    moviesWithSubtitles: 'Películas con subtítulos (subtítulos incluidos)',
+    orphanedImages: 'Imágenes huérfanas sin película',
+    rawWithoutJpeg: 'Fotos RAW sin JPEG',
+    missingInOtherPanel: 'Falta en el otro panel',
+    emptyFiles: 'Archivos vacíos (0 B)',
+  },
+  checkSection: 'Comprobar',
+  entryKind: 'Entradas',
+  entryKinds: {
+    files: 'Archivos',
+    dirs: 'Carpetas',
+    both: 'Archivos y carpetas',
+  },
+  matcherKind: 'Filtro',
+  matcherKinds: {
+    any: 'Todos',
+    category: 'Categoría',
+    glob: 'Patrón (Glob)',
+    regex: 'Expresión regular',
+  },
+  categoryLabel: 'Categoría de tipo de archivo',
+  patternLabel: 'Patrón',
+  globPlaceholder: '*.mkv *.mp4 -*muestra*',
+  regexPlaceholder: '\\(20\\d\\d\\)',
+  whenSection: 'Cuando',
+  matchModeLegend: 'Combinar condiciones',
+  matchModes: {
+    all: 'Se cumplen todas (Y)',
+    any: 'Se cumple al menos una (O)',
+  },
+  addCondition: '+ Condición',
+  removeCondition: (nr) => `Quitar condición ${nr}`,
+  conditionType: 'Criterio',
+  conditionKinds: {
+    companion: 'Archivo asociado en la misma carpeta',
+    otherPanel: 'Otro panel',
+    size: 'Tamaño',
+    modified: 'Fecha de modificación / antigüedad',
+    name: 'Patrón de nombre',
+  },
+  existenceOperators: {
+    exists: 'existe',
+    missing: 'falta',
+  },
+  partnerKind: 'Tipo de asociado',
+  partnerFilter: 'Filtro de asociado',
+  stemMatchLabel: 'Nombre base',
+  stemMatches: {
+    exact: 'Exacto (Pelicula.mkv ↔ Pelicula.jpg)',
+    prefix: 'Prefijo (incl. .es.srt, -poster)',
+  },
+  includeCompanions: 'Marcar también los archivos asociados coincidentes',
+  otherPanelCompareLabel: 'Comparar por',
+  otherPanelCompares: {
+    sameName: 'Mismo nombre',
+    sameStem: 'Mismo nombre base',
+    sameNameAndSize: 'Mismo nombre y tamaño',
+    newer: 'Mismo nombre, más reciente aquí',
+    older: 'Mismo nombre, más antiguo aquí',
+  },
+  noOtherPanelHint: 'El otro panel no muestra ninguna entrada actualmente.',
+  sizeOperators: {
+    gt: 'mayor que (>)',
+    lt: 'menor que (<)',
+    between: 'entre',
+    empty: 'vacío (0 B)',
+  },
+  sizeValue: 'Valor de tamaño',
+  sizeMax: 'Límite superior',
+  sizeUnit: 'Unidad de tamaño',
+  rangeTo: 'a',
+  modifiedOperators: {
+    withinLast: 'en los últimos',
+    olderThan: 'más antiguo que',
+    after: 'a partir de',
+    before: 'antes de',
+    between: 'entre fechas',
+  },
+  ageAmount: 'Duración',
+  ageUnits: {
+    hours: 'horas',
+    days: 'días',
+  },
+  dateFrom: 'Desde la fecha (AAAA-MM-DD)',
+  dateTo: 'Hasta la fecha (AAAA-MM-DD)',
+  datePlaceholder: 'AAAA-MM-DD',
+  nameOperators: {
+    matches: 'coincide con',
+    notMatches: 'no coincide con',
+  },
+  nameModes: {
+    glob: 'Glob',
+    regex: 'Regex',
+  },
+  effectLegend: 'Efecto sobre la selección actual',
+  combineModes: {
+    replace: 'Reemplazar',
+    add: 'Añadir',
+    remove: 'Desmarcar',
+    intersect: 'Intersecar',
+  },
+  preview: 'Vista previa',
+  showExcluded: 'Mostrar candidatos que no coinciden',
+  colNr: 'N.º',
+  colName: 'Nombre',
+  colFolder: 'Subcarpeta',
+  colRole: 'Rol',
+  colSize: 'Tamaño',
+  roles: {
+    primary: 'Coincidencia principal',
+    companion: 'Asociado',
+    excluded: 'Candidato excluido',
+    unmarkPrimary: 'Desmarcar (principal)',
+    unmarkCompanion: 'Desmarcar (asociado)',
+  },
+  summaryReplace: (marked, total, primary, companions, sizeText) =>
+    `${marked === 1 ? `Se marcará 1 entrada de ${total}` : `Se marcarán ${marked} entradas de ${total}`}` +
+    (companions > 0
+      ? ` (${primary} ${primary === 1 ? 'principal' : 'principales'} + ${companions} ${companions === 1 ? 'asociado' : 'asociados'} · ${sizeText})`
+      : ` (${sizeText})`),
+  summaryAdd: (added, resulting, total, sizeText) =>
+    `${added} ${added === 1 ? 'nueva marcada' : 'nuevas marcadas'} → ${resulting} de ${total} entradas marcadas (${sizeText})`,
+  summaryRemove: (removed, remaining, total) =>
+    `${removed === 1 ? 'Se desmarcará 1 entrada' : `Se desmarcarán ${removed} entradas`} (${remaining} de ${total} ${remaining === 1 ? 'sigue marcada' : 'siguen marcadas'})`,
+  summaryIntersect: (kept, total, sizeText) =>
+    `${kept} de ${total} ${kept === 1 ? 'entrada sigue marcada' : 'entradas siguen marcadas'} tras la intersección (${sizeText})`,
+  problems: {
+    unknownCategory: (cat) =>
+      `La categoría de tipo de archivo «${cat}» ya no existe. Elige una categoría disponible o un patrón.`,
+    emptyPattern: 'Introduce un patrón.',
+    invalidRegex: (detail) => `Expresión regular no válida: ${detail}`,
+    invalidNumber: 'Introduce un número positivo válido.',
+    invalidDate: 'Introduce una fecha válida con el formato AAAA-MM-DD.',
+    invalidRange: 'El valor mínimo no debe superar el valor máximo.',
+    noConditions: 'Añade al menos una condición.',
+  },
+  cancel: 'Cancelar',
+  apply: 'Seleccionar',
+};

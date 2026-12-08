@@ -224,7 +224,7 @@ describe('FileListController', () => {
     expect(store.marked().size).toBe(0);
   });
 
-  it('Ctrl/⌘+Enter opens the folder under the cursor in a new tab', () => {
+  it('Ctrl/⌘+Enter opens the folder under the cursor (or a result hit folder) in a new tab', () => {
     const opened: string[] = [];
     const withHooks = new FileListController(bridge, store, {
       openInNewTab: (e) => opened.push(e.path),
@@ -232,9 +232,14 @@ describe('FileListController', () => {
     bridge.focus = 0;
     expect(withHooks.openCursorInNewTab()).toBe(true);
     expect(opened).toEqual(['/h/Sub']);
-    bridge.focus = 1; // a file: not a folder
+    bridge.focus = 1; // a regular file: not a folder
     expect(withHooks.openCursorInNewTab()).toBe(false);
     expect(opened).toHaveLength(1);
+    const hit = { ...rows[1], dir: '/h' };
+    bridge.setRows([hit]);
+    bridge.focus = 0;
+    expect(withHooks.openCursorInNewTab()).toBe(true);
+    expect(opened).toEqual(['/h/Sub', '/h/a.txt']);
   });
 
   it('applies a tab table state around the cursor: columns + sort first, scroll last', () => {

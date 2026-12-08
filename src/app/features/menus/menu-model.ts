@@ -454,7 +454,37 @@ export const STARTER_POPUP: readonly MenuDef[] = ['@starter', '-', 'OPEN_STARTER
 
 /** Where a context menu was opened (design 014 E2). */
 export type ContextKind =
-  'file' | 'archiveFile' | 'folder' | 'marked' | 'empty' | 'result' | 'resultFolder' | 'archive';
+  | 'file'
+  | 'archiveFile'
+  | 'folder'
+  | 'marked'
+  | 'resultMarked'
+  | 'empty'
+  | 'result'
+  | 'resultFolder'
+  | 'archive';
+
+const MARKED_ITEMS: readonly MenuDef[] = [
+  'OPEN_COPY_DLG',
+  'OPEN_MOVE_DLG',
+  'OPEN_DELETE_DLG',
+  'COMPARE_FILES',
+  'OPEN_MULTIRENAME_DLG',
+  'OPEN_GROUPFILES_DLG',
+  'OPEN_DELETE_EMPTY_FOLDERS_DLG',
+  'OPEN_PACK_DLG',
+  'OPEN_UNPACK_DLG',
+  'OPEN_DISK_USAGE',
+  '-',
+  WITH_TOOL,
+  COPY_AS,
+  'OPEN_ATTRIBUTE_DLG',
+  'OPEN_CHANGE_ATTRIBUTES_DLG',
+  '-',
+  'DESELECT_ALL',
+  'INVERT_MARKS',
+  'OPEN_SELECT_IF_DLG',
+];
 
 const CONTEXT: Readonly<Record<ContextKind, readonly MenuDef[]>> = {
   file: [
@@ -511,27 +541,8 @@ const CONTEXT: Readonly<Record<ContextKind, readonly MenuDef[]>> = {
     'OPEN_ATTRIBUTE_DLG',
     'OPEN_CHANGE_ATTRIBUTES_DLG',
   ],
-  marked: [
-    'OPEN_COPY_DLG',
-    'OPEN_MOVE_DLG',
-    'OPEN_DELETE_DLG',
-    'COMPARE_FILES',
-    'OPEN_MULTIRENAME_DLG',
-    'OPEN_GROUPFILES_DLG',
-    'OPEN_DELETE_EMPTY_FOLDERS_DLG',
-    'OPEN_PACK_DLG',
-    'OPEN_UNPACK_DLG',
-    'OPEN_DISK_USAGE',
-    '-',
-    WITH_TOOL,
-    COPY_AS,
-    'OPEN_ATTRIBUTE_DLG',
-    'OPEN_CHANGE_ATTRIBUTES_DLG',
-    '-',
-    'DESELECT_ALL',
-    'INVERT_MARKS',
-    'OPEN_SELECT_IF_DLG',
-  ],
+  marked: MARKED_ITEMS,
+  resultMarked: ['OPEN_IN_NEW_TAB', '-', ...MARKED_ITEMS],
   empty: [
     'OPEN_MKDIR_DLG',
     'OPEN_CREATE_FILE_DLG',
@@ -552,6 +563,7 @@ const CONTEXT: Readonly<Record<ContextKind, readonly MenuDef[]>> = {
   ],
   result: [
     'GOTO_FILE',
+    'OPEN_IN_NEW_TAB',
     'NAVIGATE_OPEN',
     '@fileActions',
     'OPEN_VIEW_DLG',
@@ -605,7 +617,7 @@ const CONTEXT: Readonly<Record<ContextKind, readonly MenuDef[]>> = {
 
 /** Definitions of a context menu; `marked` > 0 adds the heading "N marked entries". */
 export function contextMenuFor(kind: ContextKind, marked = 0): readonly MenuDef[] {
-  if (kind === 'marked' || (kind === 'archive' && marked > 0)) {
+  if (kind === 'marked' || kind === 'resultMarked' || (kind === 'archive' && marked > 0)) {
     return [{ heading: T.marked(marked) }, ...CONTEXT[kind]];
   }
   return CONTEXT[kind];
@@ -626,7 +638,7 @@ export function contextKind(input: {
     return 'archive';
   }
   if (input.markedCount > 0) {
-    return 'marked';
+    return input.resultTab && input.entry !== null ? 'resultMarked' : 'marked';
   }
   if (!input.entry) {
     return 'empty';

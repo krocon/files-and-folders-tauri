@@ -1,0 +1,200 @@
+import type { Translation } from '../../core/i18n/i18n';
+import { formatCount } from '../../shared/format';
+import type { DUP_EN } from './duplicates-texts';
+
+const fr = (n: number, one: string, many: string) =>
+  `${formatCount(n)} ${n === 0 || n === 1 ? one : many}`;
+const frRaw = (n: number, one: string, many: string) => `${n} ${n === 0 || n === 1 ? one : many}`;
+
+/** Textes français de la recherche de doublons (design 016 E6, 015, 042). */
+export const DUP_FR: Translation<typeof DUP_EN> = {
+  title: 'Rechercher des doublons',
+  searchIn: 'Rechercher dans',
+  markedFolders: (n) => frRaw(n, 'dossier marqué', 'dossiers marqués'),
+  folders: (n) => frRaw(n, 'dossier', 'dossiers'),
+  compare: 'Identique signifie',
+  compareContent: 'même contenu (taille, puis SHA-256)',
+  compareSize: 'même taille uniquement (rapide, simple indice)',
+  sameName: 'et le même nom',
+  minSize: 'Ignorer les fichiers plus petits que',
+  hidden: 'Entrées cachées',
+  excludes: 'Exclure',
+  maxFiles: 'Nb max. de fichiers à comparer',
+  find: 'Rechercher',
+  cancel: 'Annuler',
+  invalidNumber: 'Veuillez saisir un nombre.',
+  tooLarge: (max) => `Au maximum ${formatCount(max)}.`,
+  noFolder: 'Il n’y a aucun dossier dans lequel rechercher.',
+  header: 'Doublons',
+  summary: (groups, files, redundant) =>
+    `${fr(groups, 'groupe', 'groupes')}, ${fr(files, 'fichier', 'fichiers')}, ${redundant} redondants`,
+  scanning: (files) => `analyse… ${fr(files, 'fichier', 'fichiers')}`,
+  hashing: (done, total) => `comparaison des contenus… ${done} sur ${total}`,
+  keep: 'Conserver :',
+  keepNewest: 'le plus récent',
+  keepOldest: 'le plus ancien',
+  keepFirst: 'le premier',
+  keepTitle:
+    'Marque tous les fichiers de chaque groupe sauf un – supprimez les marqués avec F8 (corbeille)',
+  groupColumn: 'Groupe',
+  sizeOnlyHeader: 'même taille uniquement – contenus non comparés, pas d’aide à la conservation',
+  sizeOnlyDelete:
+    'Ces fichiers ont seulement la même taille – leurs contenus n’ont pas été comparés, ils peuvent différer.',
+  wholeGroups: (n) =>
+    n === 1
+      ? 'Tous les fichiers d’1 groupe de doublons sont marqués – aucune copie n’en resterait.'
+      : `Tous les fichiers de ${n} groupes de doublons sont marqués – aucune copie n’en resterait.`,
+  mode: 'Rechercher',
+  modeExact: 'doublons exacts (même contenu)',
+  modeImages: 'images similaires',
+  modeComics: 'BD similaires (.cbz, .cbr, .cb7)',
+  names: 'Motifs de nom de fichier',
+  namesHint: 'ex. *.jpg;*.png – vide = tous',
+  paranoid: 'comparer aussi octet par octet (plus lent)',
+  similarity: 'Similarité',
+  strict: 'stricte',
+  loose: 'souple',
+  thresholdValue: (n) => `${n} bits sur 64 peuvent différer`,
+  formats: 'JPEG, PNG, GIF, WebP, BMP, TIFF – HEIC et AVIF ne sont pas pris en charge',
+  ruleSet: 'Puis marquer avec',
+  ruleSetHint: 'marque uniquement – rien n’est supprimé avant votre confirmation',
+  noRules: 'aucune règle (ne rien marquer)',
+  builtIn: {
+    copyNamesThenOldest: 'Retirer les noms de copie, sinon conserver le plus ancien',
+    oldest: 'Conserver le plus ancien',
+    newest: 'Conserver le plus récent',
+    shortestPath: 'Conserver le chemin le plus court',
+    resolution: 'Conserver la plus haute résolution, puis le plus gros fichier',
+  },
+  modeLabel: (mode) =>
+    mode === 'similarImages' ? 'images similaires' : mode === 'comics' ? 'BD similaires' : 'exact',
+  toDelete: (files, bytes) =>
+    files === 0
+      ? 'rien de marqué'
+      : `supprimer ${fr(files, 'fichier', 'fichiers')}, ${bytes} libérés`,
+  undecided: (n) => fr(n, 'groupe indécis', 'groupes indécis'),
+  withoutKeep: (n) => `${fr(n, 'groupe', 'groupes')} sans fichier à conserver`,
+  imaging: (done, total) => `lecture des images… ${formatCount(done)} sur ${formatCount(total)}`,
+  unsupported: (n) => `${formatCount(n)} HEIC/AVIF ignorés`,
+  apply: 'Appliquer',
+  applyTitle: 'Marquer les copies selon les règles choisies (remplace les marques)',
+  rulesButton: 'Règles…',
+  deleteButton: 'Supprimer…',
+  deleteTitle: 'Supprimer les copies marquées – vous confirmez d’abord (F8)',
+  ruleSetLabel: 'Jeu de règles',
+  replaceManual: 'Appliquer les règles et remplacer vos propres marques ?',
+  decisionColumn: 'Décision',
+  decision: {
+    keep: 'conserver',
+    delete: 'supprimer',
+    same: 'même fichier',
+    spare: 'lien matériel',
+    undecided: 'indécis',
+  },
+  decisionTitle: {
+    same: 'Autre nom (lien matériel) d’un fichier de ce groupe – le même fichier, jamais supprimé',
+    spare: 'Ce fichier a d’autres noms (liens matériels) – le supprimer ne libérerait rien',
+    undecided: 'Aucune règle n’a départagé ces fichiers – rien n’est marqué',
+  },
+  reasonManual: 'par vous',
+  reasonLinks: 'a des liens matériels',
+  sameFileNoMark:
+    'Même fichier qu’un autre du groupe (lien matériel) – le supprimer ne libère rien.',
+  resolutionColumn: 'Pixels',
+  pages: (n) => fr(n, 'page', 'pages'),
+  distance: (n) =>
+    n === 0 ? 'aspect identique' : `${frRaw(n, 'bit différent', 'bits différents')}`,
+  groupOf: (g, n) => `Groupe ${formatCount(g)} sur ${formatCount(n)}`,
+  groupRegion: 'Fichiers du groupe de doublons sous le curseur',
+  keepThis: 'Conserver celui-ci (Entrée)',
+  noGroup: 'Placez le curseur sur un doublon pour voir son groupe ici.',
+  rule: {
+    oldest: 'fichier le plus ancien (modifié)',
+    newest: 'fichier le plus récent (modifié)',
+    shortestName: 'nom le plus court',
+    longestName: 'nom le plus long',
+    shortestPath: 'chemin le plus court',
+    longestPath: 'chemin le plus long',
+    pathPattern: 'le chemin correspond à un motif',
+    inFolder: 'se trouve dans un dossier',
+    noCopySuffix: 'nom sans « copie » (copie, Kopie, copy, (1) …)',
+    largerResolution: 'résolution supérieure',
+    largerFile: 'fichier plus volumineux',
+    firstFound: 'trouvé en premier',
+  },
+  ruleShort: {
+    oldest: 'le plus ancien',
+    newest: 'le plus récent',
+    shortestName: 'nom le plus court',
+    longestName: 'nom le plus long',
+    shortestPath: 'chemin le plus court',
+    longestPath: 'chemin le plus long',
+    pathPattern: 'motif',
+    inFolder: 'dossier',
+    noCopySuffix: 'sans nom de copie',
+    largerResolution: 'résolution',
+    largerFile: 'plus gros fichier',
+    firstFound: 'trouvé en premier',
+  },
+  preferKeep: 'conserver ceux-ci',
+  preferDelete: 'supprimer ceux-ci',
+  glob: 'Glob',
+  regex: 'Expression régulière',
+  caseSensitive: 'Respecter la casse',
+  pattern: 'Motif',
+  folder: 'Dossier',
+  folderFromOther: 'Dossier de l’autre côté',
+  ruleErrors: {
+    emptyPattern: 'Règle {n} : saisissez un motif.',
+    badRegex: 'Règle {n} : l’expression régulière est invalide.',
+    noFolder: 'Règle {n} : choisissez un dossier.',
+  },
+  ruleError: (reason, n) =>
+    (DUP_FR.ruleErrors[reason] ?? 'La règle {n} est invalide.').replace('{n}', String(n)),
+  rulesTitle: 'Quel fichier conserver ?',
+  rulesIntro:
+    'Les règles s’appliquent dans l’ordre ; la première qui départage les fichiers d’un groupe décide, les suivantes départagent les égalités. Si aucune ne décide, le groupe reste non marqué.',
+  addRule: 'Ajouter une règle',
+  removeRule: 'Retirer',
+  moveUp: 'Monter',
+  moveDown: 'Descendre',
+  rulesPreview: (decided, undecided) =>
+    `${fr(decided, 'groupe décidé', 'groupes décidés')}, ${fr(undecided, 'indécis', 'indécis')}`,
+  presetName: 'Enregistrer sous',
+  save: 'Enregistrer',
+  deletePreset: 'Supprimer le jeu',
+  applyAndClose: 'Appliquer',
+  close: 'Fermer',
+  rulesList: 'Règles',
+  dedupeTitle: 'Supprimer les doublons',
+  dedupeSummary: (files, groups, bytes) =>
+    `${fr(files, 'copie', 'copies')} dans ${fr(groups, 'groupe', 'groupes')} · ${bytes} libérés`,
+  dedupeSkipped: (undecided, withoutKeep) =>
+    [
+      undecided > 0 ? DUP_FR.undecided(undecided) : '',
+      withoutKeep > 0 ? `${DUP_FR.withoutKeep(withoutKeep)} – rien n’y est supprimé` : '',
+    ]
+      .filter((s) => s !== '')
+      .join(' · '),
+  action: 'Que faire des copies',
+  actionTrash: 'Mettre à la corbeille',
+  actionPermanent: 'Supprimer définitivement',
+  actionMove: 'Déplacer dans un dossier',
+  moveTarget: (path) => `Vers : ${path}`,
+  noMoveTarget: 'L’autre côté n’affiche aucun dossier.',
+  verifyContent: 'Juste avant, chaque copie est comparée octet par octet au fichier conservé.',
+  verifyUnchanged:
+    'Juste avant, chaque fichier est vérifié pour s’assurer qu’il n’a pas changé depuis la recherche. Des fichiers similaires ne sont pas identiques – vérifiez les images.',
+  groupsTitle: 'Groupes',
+  groupPage: (from, to, n) => `${from}–${to} sur ${n}`,
+  previous: 'Précédent',
+  next: 'Suivant',
+  stays: 'reste',
+  goes: 'part',
+  confirm: (n) => `Supprimer ${fr(n, 'copie', 'copies')}`,
+  confirmMove: (n) => `Déplacer ${fr(n, 'copie', 'copies')}`,
+  confirmPermanent: 'Vraiment supprimer définitivement ?',
+  nothingMarked: 'Aucune copie marquée – appliquez des règles ou marquez des copies d’abord.',
+  dedupeFinished: (title, n) =>
+    `${title} : ${fr(n, 'fichier a été laissé', 'fichiers ont été laissés')} intact${n === 0 || n === 1 ? '' : 's'} – voir Tâches.`,
+};

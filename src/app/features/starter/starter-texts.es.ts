@@ -1,0 +1,78 @@
+import type { Translation } from '../../core/i18n/i18n';
+import type { STARTER_EN } from './starter-texts';
+
+/** Textos en español del menú de inicio (design 032). */
+export const STARTER_ES: Translation<typeof STARTER_EN> = {
+  category: 'Menú de inicio',
+  title: 'Cambiar menú de inicio',
+  intro:
+    'Tu propio menú de inicio rápido (menú Inicio, Alt+S): programas y scripts con parámetros, carpetas a las que saltar y submenús. Nada se ejecuta en un shell – cada palabra de parámetro es un argumento.',
+  entries: 'Entradas',
+  noEntries: 'Aún no hay entradas – añade una con los botones de abajo.',
+  listHelp: 'Alt+↑/↓ mover, Alt+→/← entrar / salir del submenú superior, Supr elimina.',
+  kinds: {
+    program: 'Programa',
+    folder: 'Carpeta',
+    submenu: 'Submenú',
+    separator: 'Separador',
+  },
+  addFolder: 'Carpeta',
+  addSubmenu: 'Submenú',
+  addSeparator: 'Separador',
+  addCurrentFolder: 'Carpeta actual',
+  addCursorFile: 'Archivo bajo el cursor',
+  addGroup: 'Añadir',
+  arrangeGroup: 'Organizar',
+  moveUp: 'Subir',
+  moveDown: 'Bajar',
+  indent: 'Dentro del submenú',
+  outdent: 'Fuera del submenú',
+  remove: 'Eliminar',
+  details: 'Entrada',
+  noSelection: 'Elige una entrada a la izquierda o añade una.',
+  label: 'Título',
+  program: 'Comando (programa o script)',
+  programHelp:
+    'Un nombre de programa en PATH (code, notepad.exe) o una ruta absoluta; ~ es tu carpeta personal. En macOS también un .app.',
+  params: 'Parámetros',
+  paramsHelp:
+    '%P%N archivo bajo el cursor (ruta completa) · %N su nombre · %O nombre sin extensión · %E extensión · %P / %T carpeta del panel activo / otro panel · %S todas las entradas marcadas · %% un signo de porcentaje. Las comillas agrupan palabras.',
+  workingDir: 'Carpeta inicial',
+  workingDirHelp: 'Vacío = carpeta del panel activo. Se permiten %P, %T y ~.',
+  terminal: 'Ejecutar en una ventana de terminal',
+  terminalHelp: 'Muestra la salida; la ventana permanece abierta después.',
+  folder: 'Carpeta',
+  folderHelp: 'Ruta absoluta o ~/… – el panel activo irá allí.',
+  shortcut: 'Atajo',
+  shortcutHelp: 'Opcional, notación de teclas como Alt+Shift+1 o Mod+Shift+E.',
+  shortcutInvalid: 'No es un atajo válido.',
+  shortcutTaken: (owner) => `Ya lo usa «${owner}».`,
+  separatorInfo: 'Una línea divisoria entre entradas.',
+  submenuInfo: 'Las entradas debajo con mayor sangría pertenecen a este submenú.',
+  newProgram: 'Nuevo programa',
+  newFolder: 'Nueva carpeta',
+  newSubmenu: 'Nuevo submenú',
+  problems: {
+    label: 'El título está vacío.',
+    program: 'El comando debe ser un nombre de programa o una ruta absoluta, sin marcadores.',
+    folder: 'La carpeta debe ser una ruta absoluta (o empezar por ~).',
+    params_quote: 'Falta cerrar unas comillas en los parámetros.',
+    params_files: '%S debe ir como una palabra de parámetro independiente.',
+    working_dir: 'La carpeta inicial debe ser absoluta (o empezar por %P, %T o ~).',
+    too_deep: 'Demasiados submenús anidados.',
+    too_long: 'Demasiados parámetros.',
+  },
+  problemCount: (n) =>
+    n === 1
+      ? '1 entrada necesita corregirse antes de guardar.'
+      : `${n} entradas necesitan corregirse antes de guardar.`,
+  file: (path) => `Guardado en ${path}`,
+  cancel: 'Cancelar',
+  save: 'Guardar',
+  saveFailed: (reason) => `Error al guardar: ${reason}`,
+  loadFailed: (reason) => `No se pudo cargar el menú de inicio: ${reason}`,
+  invalidEntry: (label, problem) => `${label}: ${problem}`,
+  started: (label, n) => (n === 1 ? `${label} iniciado` : `${label} iniciado ${n} veces`),
+  noFolder: 'No hay ninguna carpeta en el panel activo.',
+  tooMany: (max) => `Como máximo ${max} entradas.`,
+};

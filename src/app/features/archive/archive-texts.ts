@@ -1,6 +1,10 @@
 import { translatable } from '../../core/i18n/i18n';
 import { ArchiveFormat } from '../../core/fs/fs.models';
 import { ARCHIVE_DE } from './archive-texts.de';
+import { ARCHIVE_ES } from './archive-texts.es';
+import { ARCHIVE_FR } from './archive-texts.fr';
+import { ARCHIVE_PL } from './archive-texts.pl';
+import { ARCHIVE_RU } from './archive-texts.ru';
 
 /** Texts of pack/unpack (design 016); German in `archive-texts.de.ts` (design 015). */
 export const ARCHIVE_EN = {
@@ -66,4 +70,10 @@ export const ARCHIVE_EN = {
   sevenZHint: '7z with a password encrypts the file names too.',
 };
 
-export const ARCHIVE_TEXTS = translatable('archive', ARCHIVE_EN, { de: ARCHIVE_DE });
+export const ARCHIVE_TEXTS = translatable('archive', ARCHIVE_EN, {
+  de: ARCHIVE_DE,
+  fr: ARCHIVE_FR,
+  es: ARCHIVE_ES,
+  pl: ARCHIVE_PL,
+  ru: ARCHIVE_RU,
+});

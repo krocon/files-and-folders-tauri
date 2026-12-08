@@ -93,11 +93,20 @@ describe('SettingsDialog', () => {
     el.querySelector<HTMLElement>('[data-section="general"]')!.click();
     fixture.detectChanges();
     const select = el.querySelector<HTMLSelectElement>('[data-key="general.language"] select')!;
+    expect(select.options.length).toBe(7);
     select.value = 'de';
     select.dispatchEvent(new Event('change'));
     fixture.detectChanges();
     expect(el.querySelector('h2')?.textContent).toContain('Einstellungen');
     expect(el.querySelector('[data-section="view"]')?.textContent?.trim()).toBe('Ansicht');
+    select.value = 'fr';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(el.querySelector('h2')?.textContent).toContain('Paramètres');
+    select.value = 'ru';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(el.querySelector('h2')?.textContent).toContain('Настройки');
   });
 
   it('searches across the sections', async () => {

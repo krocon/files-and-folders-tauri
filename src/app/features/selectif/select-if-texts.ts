@@ -1,5 +1,9 @@
 import { translatable } from '../../core/i18n/i18n';
 import { SI_DE } from './select-if-texts.de';
+import { SI_ES } from './select-if-texts.es';
+import { SI_FR } from './select-if-texts.fr';
+import { SI_PL } from './select-if-texts.pl';
+import { SI_RU } from './select-if-texts.ru';
 
 export const SI_EN = {
   title: 'Select if…',
@@ -161,4 +165,10 @@ export const SI_EN = {
   apply: 'Select',
 };
 
-export const SI_TEXTS = translatable('selectIf', SI_EN, { de: SI_DE });
+export const SI_TEXTS = translatable('selectIf', SI_EN, {
+  de: SI_DE,
+  fr: SI_FR,
+  es: SI_ES,
+  pl: SI_PL,
+  ru: SI_RU,
+});

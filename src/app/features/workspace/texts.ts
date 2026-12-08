@@ -1,6 +1,10 @@
 import { formatCount } from '../../shared/format';
 import { localeFor, translatable } from '../../core/i18n/i18n';
 import { TEXTS_DE } from './texts.de';
+import { TEXTS_ES } from './texts.es';
+import { TEXTS_FR } from './texts.fr';
+import { TEXTS_PL } from './texts.pl';
+import { TEXTS_RU } from './texts.ru';
 /**
  * User-facing texts of the window skeleton, kept in one place so that prompt
  * 015 (i18n) can translate them.
@@ -161,4 +165,10 @@ export const TEXTS_EN = {
   },
 } as const;
 
-export const TEXTS = translatable('workspace', TEXTS_EN, { de: TEXTS_DE });
+export const TEXTS = translatable('workspace', TEXTS_EN, {
+  de: TEXTS_DE,
+  fr: TEXTS_FR,
+  es: TEXTS_ES,
+  pl: TEXTS_PL,
+  ru: TEXTS_RU,
+});

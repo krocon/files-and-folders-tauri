@@ -1,5 +1,9 @@
 import { translatable } from '../../core/i18n/i18n';
 import { TERMINAL_DE } from './terminal-texts.de';
+import { TERMINAL_ES } from './terminal-texts.es';
+import { TERMINAL_FR } from './terminal-texts.fr';
+import { TERMINAL_PL } from './terminal-texts.pl';
+import { TERMINAL_RU } from './terminal-texts.ru';
 
 /** Texts of the terminal field (design 080). */
 export const TERMINAL_EN = {
@@ -40,4 +44,10 @@ export const TERMINAL_EN = {
   announceHidden: 'Terminal hidden',
 };
 
-export const TERMINAL_TEXTS = translatable('terminal', TERMINAL_EN, { de: TERMINAL_DE });
+export const TERMINAL_TEXTS = translatable('terminal', TERMINAL_EN, {
+  de: TERMINAL_DE,
+  fr: TERMINAL_FR,
+  es: TERMINAL_ES,
+  pl: TERMINAL_PL,
+  ru: TERMINAL_RU,
+});

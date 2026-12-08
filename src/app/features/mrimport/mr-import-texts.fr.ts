@@ -1,0 +1,88 @@
+import type { Translation } from '../../core/i18n/i18n';
+import type { MR_IMPORT_EN } from './mr-import-texts';
+
+/** Textes français du design 026 (import de l'ancienne configuration). */
+export const MR_IMPORT_FR: Translation<typeof MR_IMPORT_EN> = {
+  title: 'Importer depuis Files and Folders (ancienne version)',
+  intro:
+    'Reprend ce que vous avez modifié dans l’ancienne version (files-and-folders-mr) : raccourcis clavier, boutons, types de fichiers, motifs de recherche, outils, thèmes de couleurs et deux paramètres.',
+  folder: 'Dossier de l’ancienne installation',
+  folderHelp: 'Le dossier du dépôt, apps/fnf-api/src/assets ou son dossier assets.',
+  search: 'Rechercher',
+  searching: 'Recherche…',
+  found: (root) => `Trouvé : ${root}`,
+  notFound: (path) => `Aucune configuration de l’ancienne version n’a été trouvée dans ${path}.`,
+  areasLegend: 'Éléments à importer',
+  areaNames: {
+    shortcuts: 'Raccourcis clavier',
+    buttons: 'Boutons',
+    fileTypes: 'Types de fichiers',
+    search: 'Motifs de recherche',
+    tools: 'Outils',
+    colors: 'Thèmes de couleurs',
+    setup: 'Paramètres',
+  },
+  osNames: { osx: 'macOS', windows: 'Windows', linux: 'Linux' },
+  shortcutsOf: (os) => `Raccourcis clavier (${os})`,
+  toImport: (n) => `${n} à importer`,
+  conflicts: (n) => `${n} ${Math.abs(n) <= 1 ? 'conflit' : 'conflits'}`,
+  skipped: (n) => `${n} ${Math.abs(n) <= 1 ? 'non transféré' : 'non transférés'}`,
+  unchanged: (n) => `${n} ${Math.abs(n) <= 1 ? 'inchangé' : 'inchangés'}`,
+  nothingNew: 'rien de nouveau',
+  notFoundArea: 'introuvable',
+  details: 'Détails',
+  conflictsHeading: 'Conflits',
+  skippedHeading: 'Non transférés',
+  shortcutConflict: (shortcut, from, to) => `${shortcut} : ${from} → ${to}`,
+  replaced: (name) => `${name} – votre propre entrée est remplacée`,
+  copied: (name) => `${name} – existe déjà, ajoutée comme copie`,
+  changedSetting: (name) => `${name} – votre propre valeur est remplacée`,
+  reasons: {
+    table_navigation: 'les touches de navigation appartiennent désormais à la liste des fichiers',
+    no_equivalent: 'cette fonction n’existe plus',
+    unknown_action: 'action inconnue',
+    never_fired: 'n’a jamais fonctionné dans l’ancienne version',
+    meta_key: 'utilise la touche Windows',
+    unknown_key: 'touche inconnue',
+    removed: 'supprimé dans l’ancienne version – reste tel quel',
+    too_many: 'trop d’entrées',
+    old_script: 'utilise un script de l’ancienne version',
+    invalid: 'entrée non valide',
+    not_applicable: 'inutile – les dialogues s’ouvrent dans la fenêtre principale',
+    too_big: 'le fichier est trop volumineux',
+    broken: 'le fichier n’est pas valide',
+    unreadable: 'le fichier n’a pas pu être lu',
+    invalid_shortcut: 'raccourci non valide',
+    reserved: 'raccourci réservé',
+  },
+  toolsWarning: 'Les outils lancent des programmes – vérifiez-les après l’import.',
+  modeLegend: 'En cas de conflit',
+  merge: 'Fusionner – l’import prévaut',
+  replace: 'Remplacer mes propres entrées dans les zones choisies',
+  modeHelp:
+    'Les thèmes de couleurs sont toujours ajoutés. Outils : le remplacement conserve le réglage du terminal.',
+  backupsNote: 'Une sauvegarde (.bak) est conservée à côté de chaque fichier modifié.',
+  importButton: 'Importer',
+  close: 'Fermer',
+  confirmTitle: 'Importer l’ancienne configuration ?',
+  confirmConflicts: (n) =>
+    `${Math.abs(n) <= 1 ? `${n} entrée existante sera modifiée` : `${n} entrées existantes seront modifiées`} (voir « Détails »). Des sauvegardes sont conservées à côté des fichiers.`,
+  confirmReplace:
+    'Remplacer : vos propres entrées dans les zones choisies sont supprimées. Des sauvegardes sont conservées à côté des fichiers.',
+  importing: 'Importation…',
+  done: (areas) => `Importé : ${areas}.`,
+  doneNothing: 'Rien n’a été importé.',
+  backups: (n) => `${n} ${Math.abs(n) <= 1 ? 'sauvegarde créée' : 'sauvegardes créées'}.`,
+  partFailed: (part, path) => `${part} n’a pas pu être écrit (${path}).`,
+  partSkipped: (part) =>
+    `${part} : ignoré – le fichier existant n’a pas pu être lu ou appartient à une version plus récente.`,
+  sourceChanged:
+    'Les outils n’ont pas été importés : le fichier de l’ancienne version a changé après l’aperçu – veuillez relancer la recherche.',
+  tooManyTools: 'Les outils n’ont pas été importés : il y aurait trop d’outils (200 au maximum).',
+  valueRefused: (key) =>
+    `${key} n’a pas été modifié : la valeur importée est trop grande ou non valide.`,
+  toolShortcut: (tool, shortcut, owner) =>
+    `${tool} : ${shortcut} appartient à ${owner} – l’outil ne reçoit pas de raccourci`,
+  colorFailed: (name, reason) => `${name} : ${reason}`,
+  failed: (reason) => `Échec de l’import : ${reason}`,
+};

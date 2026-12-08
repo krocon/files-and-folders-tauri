@@ -1,3 +1,5 @@
+**English** · [Deutsch](README-de.md) · [Français](README-fr.md) · [Español](README-es.md) · [Polski](README-pl.md) · [Русский](README-ru.md)
+
 <p align="center">
   <img src="docs/logo/png/ff-green-128x128.png" width="96" height="96" alt="Files and Folders logo">
 </p>
@@ -345,7 +347,7 @@ Blackboard, Coffee, Combat, Norton) plus modern light, dark, Crimson, One Dark, 
 light and a dark one. The live editor checks every colour pair for WCAG contrast; schemes can be exported and
 imported.
 
-_Configuration ▸ Theme Editor…_ · `Ctrl+Alt+Shift+T` next scheme · macOS: `⌘⌃⌥T`
+_Configuration ▸ Theme Editor…_ · `Ctrl+Alt+Shift+T` next scheme · macOS: `⌘⌃⌥T` · Origin and contrast notes: [docs/themes.md](docs/themes.md)
 
 ![The colour scheme editor with the Norton scheme selected and the contrast check passed](docs/screenshots/readme/themes.png)
 
@@ -402,10 +404,10 @@ And the bigger helpers:
 - **External tools** and _Open terminal here_ / _Show in Finder/Explorer_ – started without a shell
 - **Configurable** button bar, file types, shortcuts per OS; settings dialog with search, export and import
 - **Import from the previous version** (_files-and-folders-mr_): shortcuts, buttons, colour schemes, tools …
-- **English and German**, switchable at runtime
+- **Six languages** – English (`en`), German (`de`), French (`fr`), Spanish (`es`), Polish (`pl`) and Russian (`ru`), with automatic system language detection (`system`) and instant switching at runtime
 - Responsive with **slow and network drives** (listing cache, nothing blocks the window)
 
-The complete list with all details (in German) is in [docs/features.md](docs/features.md).
+The complete list with all details is in [docs/features.md](docs/features.md).
 
 ## Installation
 
@@ -475,7 +477,7 @@ All shortcuts can be changed in **Keyboard shortcuts…** (`Ctrl+Shift+K` / `⌘
 | Full screen                                  | `F11`                                 | `⌃⌘F` (menu _Window_) |
 | Settings                                     | `Ctrl+,`                              | `⌘,`                  |
 
-The full table is in [docs/features.md](docs/features.md#tastenkürzel-stand-prompt-002).
+The full table is in [docs/features.md](docs/features.md).
 
 ## Customization
 

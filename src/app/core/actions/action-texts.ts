@@ -1,4 +1,8 @@
 import { translatable, Translation } from '../i18n/i18n';
+import { ACTION_ES } from './action-texts.es';
+import { ACTION_FR } from './action-texts.fr';
+import { ACTION_PL } from './action-texts.pl';
+import { ACTION_RU } from './action-texts.ru';
 
 /** Messages of the action system and the keymap (design 015). */
 export const ACTION_EN = {
@@ -52,4 +56,10 @@ const ACTION_DE: Translation<typeof ACTION_EN> = {
   cancel: 'Abbrechen',
 };
 
-export const ACTION_TEXTS = translatable('actionMessages', ACTION_EN, { de: ACTION_DE });
+export const ACTION_TEXTS = translatable('actionMessages', ACTION_EN, {
+  de: ACTION_DE,
+  fr: ACTION_FR,
+  es: ACTION_ES,
+  pl: ACTION_PL,
+  ru: ACTION_RU,
+});

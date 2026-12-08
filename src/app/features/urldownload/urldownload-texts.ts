@@ -2,6 +2,10 @@ import { translatable } from '../../core/i18n/i18n';
 import { TemplateReason, ToolState, UrlReason } from '../../core/urldownload/url-download.models';
 import { BuiltinPresetId, TargetBlock } from './url-download-logic';
 import { URL_DOWNLOAD_DE } from './urldownload-texts.de';
+import { URL_DOWNLOAD_ES } from './urldownload-texts.es';
+import { URL_DOWNLOAD_FR } from './urldownload-texts.fr';
+import { URL_DOWNLOAD_PL } from './urldownload-texts.pl';
+import { URL_DOWNLOAD_RU } from './urldownload-texts.ru';
 
 /** Texts of "Download from URLs" (078); German in `urldownload-texts.de.ts`. */
 export const URL_DOWNLOAD_EN = {
@@ -164,4 +168,8 @@ export const URL_DOWNLOAD_EN = {
 
 export const URL_DOWNLOAD_TEXTS = translatable('urlDownload', URL_DOWNLOAD_EN, {
   de: URL_DOWNLOAD_DE,
+  fr: URL_DOWNLOAD_FR,
+  es: URL_DOWNLOAD_ES,
+  pl: URL_DOWNLOAD_PL,
+  ru: URL_DOWNLOAD_RU,
 });

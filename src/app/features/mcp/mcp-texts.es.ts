@@ -1,0 +1,63 @@
+import type { Translation } from '../../core/i18n/i18n';
+import type { MCP_EN } from './mcp-texts';
+
+/** Textos en español de la interfaz MCP (071). */
+export const MCP_ES: Translation<typeof MCP_EN> = {
+  pairTitle: 'Acceso mediante MCP',
+  pairQuestion: (client) => `«${client}» quiere trabajar con Files and Folders.`,
+  pairWhat:
+    'Puede ver las carpetas abiertas, pestañas y archivos marcados, buscar y comparar dentro de las carpetas permitidas, controlar la vista y proponer operaciones de archivo. Nada se copia, mueve, renombra ni elimina sin tu confirmación en esta ventana.',
+  pairName:
+    'El nombre proviene del propio programa y no se puede verificar. Deniega el acceso si no lo iniciaste tú.',
+  pairContentOn: 'Se puede leer el contenido de los archivos (Ajustes → MCP).',
+  pairContentOff: 'El contenido de los archivos no se puede leer (Ajustes → MCP).',
+  deny: 'Denegar',
+  once: 'Permitir una vez',
+  always: 'Permitir siempre',
+  indicator: (client) => `MCP: ${client}`,
+  indicatorMany: (n) => `MCP: ${n} ${n === 1 ? 'cliente' : 'clientes'}`,
+  indicatorTitle: (clients) => `Conectado por MCP: ${clients} – clic para ver el registro`,
+  logTitle: 'MCP',
+  off: 'MCP está desactivado. Nada está a la escucha. Actívalo en Ajustes → MCP.',
+  listening:
+    'MCP está activado. Solo pueden conectarse programas de tu cuenta de usuario en este equipo.',
+  notListening: (reason) => `MCP está activado, pero no escucha: ${reason}`,
+  reasons: {
+    unsupported: 'aún no está disponible en esta plataforma.',
+    in_use: 'otra instancia de Files and Folders ya está sirviendo MCP.',
+    socket_path_too_long: 'la ruta del socket es demasiado larga para este sistema.',
+    io: 'no se pudo crear el socket.',
+    not_available: 'se desconoce la carpeta personal.',
+  },
+  unknownReason: 'motivo desconocido.',
+  clients: 'Conectados',
+  noClients: 'No hay ningún cliente conectado.',
+  since: (time) => `desde ${time}`,
+  calls: (n) => (n === 1 ? '1 llamada' : `${n} llamadas`),
+  notPaired: 'aún no permitido',
+  disconnect: 'Desconectar',
+  disconnectAll: 'Desconectar todos',
+  log: 'Llamadas de esta sesión',
+  logNote: 'Solo se guarda en memoria – sin rutas, nombres ni contenidos.',
+  noCalls: 'Aún no hay llamadas.',
+  colTime: 'Hora',
+  colClient: 'Cliente',
+  colTool: 'Herramienta',
+  colCount: 'Elementos',
+  colOutcome: 'Resultado',
+  close: 'Cerrar',
+  proposalFrom: (client) => `Propuesta de «${client}».`,
+  proposalCheck: 'Revísala antes de confirmar – no ocurrirá nada hasta que lo hagas.',
+  proposalKeys: 'Confirma con un clic o Ctrl/⌘+Intro; Intro por sí solo no hace nada aquí.',
+  proposalLocked: 'Revisa primero la propuesta.',
+  changedBy: (client) => `«${client}» cambió la selección o el destino mediante MCP.`,
+  changedCheck: 'Comprueba qué haría este diálogo antes de confirmar.',
+  viewLocked: 'un cliente MCP acaba de cambiar la vista – espera un momento',
+  indicatorChanged: (client) => `MCP: ${client} cambió la vista`,
+  indicatorChangedTitle: (client) =>
+    `«${client}» cambió marcas, cursor o carpeta mediante MCP. Hasta que los cambies tú mismo, Copiar, Mover y Eliminar pedirán confirmación como en una propuesta. Clic para el registro.`,
+  pairKeys: 'Permitir requiere un clic. Esc deniega.',
+  allEntries: (n) => (n === 1 ? '1 elemento:' : `Los ${n} elementos:`),
+  renameList: 'Los nombres los fija la propuesta; las reglas no se aplican.',
+  mkdirList: 'Los nombres los fija la propuesta.',
+};

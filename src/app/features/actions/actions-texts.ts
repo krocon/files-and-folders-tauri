@@ -1,4 +1,8 @@
 import { translatable, Translation } from '../../core/i18n/i18n';
+import { ACT_ES } from './actions-texts.es';
+import { ACT_FR } from './actions-texts.fr';
+import { ACT_PL } from './actions-texts.pl';
+import { ACT_RU } from './actions-texts.ru';
 
 /** Texts of the palette, the pattern and shortcut dialogs, the Actions menu (design 015). */
 export const ACT_EN = {
@@ -210,4 +214,10 @@ const ACT_DE: Translation<typeof ACT_EN> = {
   resetFor: (label) => `${label} zurücksetzen`,
 };
 
-export const ACT_TEXTS = translatable('actionsUi', ACT_EN, { de: ACT_DE });
+export const ACT_TEXTS = translatable('actionsUi', ACT_EN, {
+  de: ACT_DE,
+  fr: ACT_FR,
+  es: ACT_ES,
+  pl: ACT_PL,
+  ru: ACT_RU,
+});

@@ -1,6 +1,10 @@
 import { Danger } from '../../core/fs/fs.models';
 import { locale, translatable } from '../../core/i18n/i18n';
 import { OPS_DE } from './ops-texts.de';
+import { OPS_ES } from './ops-texts.es';
+import { OPS_FR } from './ops-texts.fr';
+import { OPS_PL } from './ops-texts.pl';
+import { OPS_RU } from './ops-texts.ru';
 
 /** A count with the thousands separator of the current language (058). */
 export const num = (n: number): string => n.toLocaleString(locale());
@@ -100,4 +104,10 @@ export const OPS_EN = {
   linkFromArchive: 'Entries inside an archive cannot be linked – unpack them first.',
 } as const;
 
-export const OPS_TEXTS = translatable('ops', OPS_EN, { de: OPS_DE });
+export const OPS_TEXTS = translatable('ops', OPS_EN, {
+  de: OPS_DE,
+  fr: OPS_FR,
+  es: OPS_ES,
+  pl: OPS_PL,
+  ru: OPS_RU,
+});

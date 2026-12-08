@@ -1,6 +1,10 @@
 import { translatable } from '../../core/i18n/i18n';
 import { formatCount } from '../../shared/format';
 import { USAGE_DE } from './disk-usage-texts.de';
+import { USAGE_ES } from './disk-usage-texts.es';
+import { USAGE_FR } from './disk-usage-texts.fr';
+import { USAGE_PL } from './disk-usage-texts.pl';
+import { USAGE_RU } from './disk-usage-texts.ru';
 
 /** Texts of the disk-usage view (design 033); German in `disk-usage-texts.de.ts`. */
 export const USAGE_EN = {
@@ -75,4 +79,10 @@ export const USAGE_EN = {
   cancelled: 'The scan was stopped before it started.',
 };
 
-export const USAGE_TEXTS = translatable('diskUsage', USAGE_EN, { de: USAGE_DE });
+export const USAGE_TEXTS = translatable('diskUsage', USAGE_EN, {
+  de: USAGE_DE,
+  fr: USAGE_FR,
+  es: USAGE_ES,
+  pl: USAGE_PL,
+  ru: USAGE_RU,
+});

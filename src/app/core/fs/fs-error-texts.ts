@@ -1,4 +1,8 @@
 import { translatable, Translation } from '../i18n/i18n';
+import { FS_ERROR_ES } from './fs-error-texts.es';
+import { FS_ERROR_FR } from './fs-error-texts.fr';
+import { FS_ERROR_PL } from './fs-error-texts.pl';
+import { FS_ERROR_RU } from './fs-error-texts.ru';
 import { FsErrorCode } from './fs.models';
 
 /** User-facing description per error code; Rust's `message` stays technical. */
@@ -182,4 +186,10 @@ const FS_ERROR_DE: Translation<typeof FS_ERROR_EN> = {
   unknown: 'Lese- oder Schreibfehler.',
 };
 
-export const FS_ERROR_TEXTS = translatable('fsErrors', FS_ERROR_EN, { de: FS_ERROR_DE });
+export const FS_ERROR_TEXTS = translatable('fsErrors', FS_ERROR_EN, {
+  de: FS_ERROR_DE,
+  fr: FS_ERROR_FR,
+  es: FS_ERROR_ES,
+  pl: FS_ERROR_PL,
+  ru: FS_ERROR_RU,
+});

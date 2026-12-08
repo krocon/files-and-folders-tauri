@@ -8,6 +8,10 @@ import {
 import { Side } from '../../core/session/session.models';
 import { translatable } from '../../core/i18n/i18n';
 import { DND_DE } from './dnd-texts.de';
+import { DND_ES } from './dnd-texts.es';
+import { DND_FR } from './dnd-texts.fr';
+import { DND_PL } from './dnd-texts.pl';
+import { DND_RU } from './dnd-texts.ru';
 
 /** Copy, move or link (design 012 E5, link: job kind `link`, design 031 E7). */
 export type DragKind = 'copy' | 'move' | 'link';
@@ -214,4 +218,10 @@ export const DND_EN = {
   missingDropped: (n: number) => `${n} dropped item(s) do not exist and were left out.`,
 };
 
-export const DND_TEXTS = translatable('dnd', DND_EN, { de: DND_DE });
+export const DND_TEXTS = translatable('dnd', DND_EN, {
+  de: DND_DE,
+  fr: DND_FR,
+  es: DND_ES,
+  pl: DND_PL,
+  ru: DND_RU,
+});

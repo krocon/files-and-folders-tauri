@@ -1,6 +1,10 @@
 import { translatable } from '../../core/i18n/i18n';
 import type { SeriesTarget } from './series-engine';
 import { SG_DE } from './series-texts.de';
+import { SG_ES } from './series-texts.es';
+import { SG_FR } from './series-texts.fr';
+import { SG_PL } from './series-texts.pl';
+import { SG_RU } from './series-texts.ru';
 
 const files = (n: number) => (n === 1 ? '1 file' : `${n} files`);
 const episodes = (n: number) => (n === 1 ? '1 episode' : `${n} episodes`);
@@ -65,4 +69,10 @@ export const SG_EN = {
   done: (n: number) => `Series grouped: ${files(n)}`,
 };
 
-export const SG_TEXTS = translatable('seriesgroup', SG_EN, { de: SG_DE });
+export const SG_TEXTS = translatable('seriesgroup', SG_EN, {
+  de: SG_DE,
+  fr: SG_FR,
+  es: SG_ES,
+  pl: SG_PL,
+  ru: SG_RU,
+});

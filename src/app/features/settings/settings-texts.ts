@@ -1,4 +1,8 @@
 import { translatable, Translation } from '../../core/i18n/i18n';
+import { SETTINGS_ES } from './settings-texts.es';
+import { SETTINGS_FR } from './settings-texts.fr';
+import { SETTINGS_PL } from './settings-texts.pl';
+import { SETTINGS_RU } from './settings-texts.ru';
 
 /** Texts of the settings dialog (design 015 E6). */
 export const SETTINGS_EN = {
@@ -31,7 +35,7 @@ export const SETTINGS_EN = {
     'general.language': {
       label: 'Language',
       help: 'Language of the user interface; dates and numbers follow it.',
-      keywords: 'locale deutsch english',
+      keywords: 'locale deutsch english français español polski русский',
     },
     'general.startFolder': {
       label: 'At start',
@@ -318,6 +322,10 @@ export const SETTINGS_EN = {
     system: 'System',
     en: 'English',
     de: 'Deutsch',
+    fr: 'Français',
+    es: 'Español',
+    pl: 'Polski',
+    ru: 'Русский',
     session: 'Restore the tabs',
     home: 'Home folder',
     binary: 'Binary (KB)',
@@ -493,7 +501,7 @@ const SETTINGS_DE: Translation<typeof SETTINGS_EN> = {
     'general.language': {
       label: 'Sprache',
       help: 'Sprache der Oberfläche; Datum und Zahlen folgen ihr.',
-      keywords: 'locale deutsch english sprache',
+      keywords: 'locale deutsch english français español polski русский sprache',
     },
     'general.startFolder': {
       label: 'Beim Start',
@@ -782,6 +790,10 @@ const SETTINGS_DE: Translation<typeof SETTINGS_EN> = {
     system: 'System',
     en: 'English',
     de: 'Deutsch',
+    fr: 'Français',
+    es: 'Español',
+    pl: 'Polski',
+    ru: 'Русский',
     session: 'Tabs wiederherstellen',
     home: 'Home-Ordner',
     binary: 'Binär (KB)',
@@ -920,4 +932,10 @@ const SETTINGS_DE: Translation<typeof SETTINGS_EN> = {
   saveFailed: (msg) => `Die Einstellungen konnten nicht gespeichert werden: ${msg}`,
 };
 
-export const SETTINGS_TEXTS = translatable('settings', SETTINGS_EN, { de: SETTINGS_DE });
+export const SETTINGS_TEXTS = translatable('settings', SETTINGS_EN, {
+  de: SETTINGS_DE,
+  fr: SETTINGS_FR,
+  es: SETTINGS_ES,
+  pl: SETTINGS_PL,
+  ru: SETTINGS_RU,
+});

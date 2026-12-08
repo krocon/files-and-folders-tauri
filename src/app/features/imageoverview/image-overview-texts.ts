@@ -1,6 +1,10 @@
 import { translatable } from '../../core/i18n/i18n';
 import { formatCount } from '../../shared/format';
 import { IMAGE_OVERVIEW_DE } from './image-overview-texts.de';
+import { IMAGE_OVERVIEW_ES } from './image-overview-texts.es';
+import { IMAGE_OVERVIEW_FR } from './image-overview-texts.fr';
+import { IMAGE_OVERVIEW_PL } from './image-overview-texts.pl';
+import { IMAGE_OVERVIEW_RU } from './image-overview-texts.ru';
 
 const images = (n: number) => (n === 1 ? '1 image' : `${formatCount(n)} images`);
 
@@ -58,4 +62,8 @@ export const IMAGE_OVERVIEW_EN = {
 
 export const IMAGE_OVERVIEW_TEXTS = translatable('imageOverview', IMAGE_OVERVIEW_EN, {
   de: IMAGE_OVERVIEW_DE,
+  fr: IMAGE_OVERVIEW_FR,
+  es: IMAGE_OVERVIEW_ES,
+  pl: IMAGE_OVERVIEW_PL,
+  ru: IMAGE_OVERVIEW_RU,
 });

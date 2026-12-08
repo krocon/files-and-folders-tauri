@@ -233,10 +233,14 @@ export class FileListController {
     return true;
   }
 
-  /** Strg/⌘+Enter: open the folder under the cursor in a new tab. */
+  /** Strg/⌘+Enter: open the folder under the cursor (or a result hit's folder) in a new tab. */
   openCursorInNewTab(): boolean {
     const row = this.cursorRow();
-    if (!row || !isNavigableDir(row) || row.lossyName || !this.hooks.openInNewTab) {
+    if (!row || !this.hooks.openInNewTab) {
+      return false;
+    }
+    const dir = isNavigableDir(row);
+    if (dir ? row.lossyName : !hitDir(row)) {
       return false;
     }
     this.hooks.openInNewTab(row);
@@ -477,4 +481,9 @@ export class FileListController {
     this.typed = '';
     this.typedAt = 0;
   }
+}
+
+function hitDir(entry: DirEntry): string | null {
+  const dir = (entry as { readonly dir?: string }).dir;
+  return typeof dir === 'string' && dir.length > 0 ? dir : null;
 }

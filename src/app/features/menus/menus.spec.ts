@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { afterEach } from 'vitest';
 import { ActionService } from '../../core/actions/action.service';
 import { KeymapApi } from '../../core/actions/keymap-api';
 import { FsApi } from '../../core/fs/fs-api';
+import { setLanguage } from '../../core/i18n/i18n';
 import { SessionApi } from '../../core/session/session-api';
 import { MenuApi } from '../../core/menu/menu-api';
 import { DialogService } from '../../shared/dialog/dialog.service';
@@ -44,6 +46,10 @@ describe('menus', () => {
       RELOAD_DIR: h('RELOAD_DIR'),
       NAVIGATE_OPEN: h('NAVIGATE_OPEN'),
     });
+  });
+
+  afterEach(() => {
+    setLanguage('en');
   });
 
   /** A panel with a store and a fake controller showing `rows`. */
@@ -125,6 +131,29 @@ describe('menus', () => {
     TestBed.inject(DialogService).show('palette');
     api.emit('OPEN_COPY_DLG');
     expect(ran).toEqual(['RELOAD_DIR']);
+  });
+
+  it('native: rebuilds and resends the spec immediately when the language changes', async () => {
+    api.native = true;
+    menus.init();
+    TestBed.tick();
+    await new Promise((r) => setTimeout(r, 10));
+    expect(api.specs.length).toBe(1);
+    const firstLabel = () => {
+      const top = api.specs.at(-1)?.menus[0];
+      return top && top.kind === 'submenu' ? top.label : '';
+    };
+    expect(firstLabel()).toBe('File');
+    setLanguage('fr');
+    TestBed.tick();
+    await new Promise((r) => setTimeout(r, NATIVE_DEBOUNCE_MS + 20));
+    expect(api.specs.length).toBe(2);
+    expect(firstLabel()).not.toBe('File');
+    setLanguage('ru');
+    TestBed.tick();
+    await new Promise((r) => setTimeout(r, NATIVE_DEBOUNCE_MS + 20));
+    expect(api.specs.length).toBe(3);
+    expect(firstLabel()).not.toBe('File');
   });
 
   it('html: the menu bar opens with ↓, moves with →, closes with Esc; FOCUS_MENU_BAR focuses it', async () => {

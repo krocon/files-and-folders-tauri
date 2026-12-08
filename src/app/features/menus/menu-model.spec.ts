@@ -1,6 +1,6 @@
 import { afterEach } from 'vitest';
 import { HIT_ACTION_IDS } from '../palette/palette-actions';
-import { setLanguage } from '../../core/i18n/i18n';
+import { LANGUAGES, setLanguage } from '../../core/i18n/i18n';
 import { MENU_TEXTS } from './menu-texts';
 import { ACTION_IDS, ACTIONS, ActionId } from '../../core/actions/action-catalog';
 import { ActionState, ExtraAction } from '../../core/actions/action.service';
@@ -85,7 +85,7 @@ describe('menu model', () => {
     const inActions = ACTIONS_MENU_COLUMNS.flat().filter(
       (id): id is ActionId => id !== '-' && id !== '@tools',
     );
-    for (const lang of ['en', 'de'] as const) {
+    for (const lang of LANGUAGES) {
       setLanguage(lang);
       const shown = new Map<string, string>();
       const walk = (items: readonly MenuItem[]) =>
@@ -130,6 +130,8 @@ describe('menu model', () => {
     expect(contextKind({ resultTab: false, markedCount: 2, entry: file })).toBe('marked');
     expect(contextKind({ resultTab: false, markedCount: 0, entry: null })).toBe('empty');
     expect(contextKind({ resultTab: true, markedCount: 0, entry: file })).toBe('result');
+    expect(contextKind({ resultTab: true, markedCount: 3, entry: file })).toBe('resultMarked');
+    expect(contextKind({ resultTab: true, markedCount: 3, entry: null })).toBe('marked');
     // 060: a folder in a result tab can open as a normal folder tab next to it
     expect(contextKind({ resultTab: true, markedCount: 0, entry: { kind: 'directory' } })).toBe(
       'resultFolder',
@@ -140,8 +142,18 @@ describe('menu model', () => {
       'GOTO_FILE',
     ]);
     expect(contextMenuFor('resultFolder')).not.toContain('OPEN_VIEW_DLG');
-    expect(contextMenuFor('result')).not.toContain('OPEN_IN_NEW_TAB');
+    expect(contextMenuFor('result').slice(0, 3)).toEqual([
+      'GOTO_FILE',
+      'OPEN_IN_NEW_TAB',
+      'NAVIGATE_OPEN',
+    ]);
+    expect(contextMenuFor('resultMarked', 3).slice(0, 3)).toEqual([
+      { heading: '3 marked entries' },
+      'OPEN_IN_NEW_TAB',
+      '-',
+    ]);
     expect(contextMenuFor('marked', 3)[0]).toEqual({ heading: '3 marked entries' });
+    expect(ids(contextMenuFor('marked')).has('OPEN_IN_NEW_TAB')).toBe(false);
     expect(ids(contextMenuFor('folder')).has('OPEN_IN_NEW_TAB')).toBe(true);
     // clean folders judges the folder under the cursor or the marked ones (design 077 E5)
     for (const kind of ['folder', 'marked'] as const) {

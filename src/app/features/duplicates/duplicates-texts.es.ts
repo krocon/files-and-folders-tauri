@@ -1,0 +1,200 @@
+import type { Translation } from '../../core/i18n/i18n';
+import { formatCount } from '../../shared/format';
+import type { DUP_EN } from './duplicates-texts';
+
+const es = (n: number, one: string, many: string) => `${formatCount(n)} ${n === 1 ? one : many}`;
+const esRaw = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** Textos en español de la búsqueda de duplicados (design 016 E6, 015, 042). */
+export const DUP_ES: Translation<typeof DUP_EN> = {
+  title: 'Buscar duplicados',
+  searchIn: 'Buscar en',
+  markedFolders: (n) => esRaw(n, 'carpeta marcada', 'carpetas marcadas'),
+  folders: (n) => esRaw(n, 'carpeta', 'carpetas'),
+  compare: 'Igual significa',
+  compareContent: 'mismo contenido (tamaño y luego SHA-256)',
+  compareSize: 'solo mismo tamaño (rápido, solo orientativo)',
+  sameName: 'y el mismo nombre',
+  minSize: 'Ignorar archivos menores de',
+  hidden: 'Elementos ocultos',
+  excludes: 'Excluir',
+  maxFiles: 'Máx. de archivos a comparar',
+  find: 'Buscar',
+  cancel: 'Cancelar',
+  invalidNumber: 'Introduce un número.',
+  tooLarge: (max) => `Como máximo ${formatCount(max)}.`,
+  noFolder: 'No hay ninguna carpeta en la que buscar.',
+  header: 'Duplicados',
+  summary: (groups, files, redundant) =>
+    `${es(groups, 'grupo', 'grupos')}, ${es(files, 'archivo', 'archivos')}, ${redundant} redundantes`,
+  scanning: (files) => `examinando… ${es(files, 'archivo', 'archivos')}`,
+  hashing: (done, total) => `comparando contenidos… ${done} de ${total}`,
+  keep: 'Conservar:',
+  keepNewest: 'más reciente',
+  keepOldest: 'más antiguo',
+  keepFirst: 'primero',
+  keepTitle:
+    'Marca todos los archivos de cada grupo salvo uno – elimina los marcados con F8 (papelera)',
+  groupColumn: 'Grupo',
+  sizeOnlyHeader: 'solo mismo tamaño – contenidos sin comparar, sin ayudas para conservar',
+  sizeOnlyDelete:
+    'Estos archivos solo tienen el mismo tamaño – no se compararon sus contenidos, podrían ser distintos.',
+  wholeGroups: (n) =>
+    n === 1
+      ? 'Están marcados todos los archivos de 1 grupo de duplicados – no quedaría ninguna copia.'
+      : `Están marcados todos los archivos de ${n} grupos de duplicados – no quedaría ninguna copia.`,
+  mode: 'Buscar',
+  modeExact: 'duplicados exactos (mismo contenido)',
+  modeImages: 'imágenes similares',
+  modeComics: 'cómics similares (.cbz, .cbr, .cb7)',
+  names: 'Patrones de nombre de archivo',
+  namesHint: 'p. ej. *.jpg;*.png – vacío = todos',
+  paranoid: 'comparar también byte a byte (más lento)',
+  similarity: 'Similitud',
+  strict: 'estricta',
+  loose: 'amplia',
+  thresholdValue: (n) => `pueden diferir ${n} de 64 bits`,
+  formats: 'JPEG, PNG, GIF, WebP, BMP, TIFF – HEIC y AVIF no son compatibles',
+  ruleSet: 'Luego marcar con',
+  ruleSetHint: 'solo marca – no se elimina nada hasta que confirmes',
+  noRules: 'sin reglas (no marcar nada)',
+  builtIn: {
+    copyNamesThenOldest: 'Quitar nombres de copia; si no, conservar el más antiguo',
+    oldest: 'Conservar el más antiguo',
+    newest: 'Conservar el más reciente',
+    shortestPath: 'Conservar la ruta más corta',
+    resolution: 'Conservar la mayor resolución y luego el archivo más grande',
+  },
+  modeLabel: (mode) =>
+    mode === 'similarImages'
+      ? 'imágenes similares'
+      : mode === 'comics'
+        ? 'cómics similares'
+        : 'exactos',
+  toDelete: (files, bytes) =>
+    files === 0 ? 'nada marcado' : `eliminar ${es(files, 'archivo', 'archivos')}, ${bytes} libres`,
+  undecided: (n) => es(n, 'grupo sin decidir', 'grupos sin decidir'),
+  withoutKeep: (n) => `${es(n, 'grupo', 'grupos')} sin archivo a conservar`,
+  imaging: (done, total) => `leyendo imágenes… ${formatCount(done)} de ${formatCount(total)}`,
+  unsupported: (n) => `${formatCount(n)} HEIC/AVIF omitidos`,
+  apply: 'Aplicar',
+  applyTitle: 'Marcar las copias según las reglas elegidas (reemplaza las marcas)',
+  rulesButton: 'Reglas…',
+  deleteButton: 'Eliminar…',
+  deleteTitle: 'Eliminar las copias marcadas – confirmas primero (F8)',
+  ruleSetLabel: 'Conjunto de reglas',
+  replaceManual: '¿Aplicar las reglas y reemplazar tus propias marcas?',
+  decisionColumn: 'Decisión',
+  decision: {
+    keep: 'conservar',
+    delete: 'eliminar',
+    same: 'mismo archivo',
+    spare: 'enlace duro',
+    undecided: 'sin decidir',
+  },
+  decisionTitle: {
+    same: 'Otro nombre (enlace duro) de un archivo de este grupo – es el mismo archivo, nunca se elimina',
+    spare: 'Este archivo tiene otros nombres (enlaces duros) – eliminarlo no liberaría espacio',
+    undecided: 'Ninguna regla diferenció estos archivos – no se ha marcado nada',
+  },
+  reasonManual: 'por ti',
+  reasonLinks: 'tiene enlaces duros',
+  sameFileNoMark:
+    'Es el mismo archivo que otro del grupo (enlace duro) – eliminarlo no libera espacio.',
+  resolutionColumn: 'Píxeles',
+  pages: (n) => es(n, 'página', 'páginas'),
+  distance: (n) => (n === 0 ? 'aspecto idéntico' : `${esRaw(n, 'bit distinto', 'bits distintos')}`),
+  groupOf: (g, n) => `Grupo ${formatCount(g)} de ${formatCount(n)}`,
+  groupRegion: 'Archivos del grupo de duplicados bajo el cursor',
+  keepThis: 'Conservar este (Intro)',
+  noGroup: 'Coloca el cursor sobre un duplicado para ver aquí su grupo.',
+  rule: {
+    oldest: 'archivo más antiguo (modificado)',
+    newest: 'archivo más reciente (modificado)',
+    shortestName: 'nombre más corto',
+    longestName: 'nombre más largo',
+    shortestPath: 'ruta más corta',
+    longestPath: 'ruta más larga',
+    pathPattern: 'la ruta coincide con un patrón',
+    inFolder: 'está en una carpeta',
+    noCopySuffix: 'nombre sin «copia» (copia, Kopie, copy, (1) …)',
+    largerResolution: 'mayor resolución',
+    largerFile: 'archivo más grande',
+    firstFound: 'encontrado primero',
+  },
+  ruleShort: {
+    oldest: 'más antiguo',
+    newest: 'más reciente',
+    shortestName: 'nombre más corto',
+    longestName: 'nombre más largo',
+    shortestPath: 'ruta más corta',
+    longestPath: 'ruta más larga',
+    pathPattern: 'patrón',
+    inFolder: 'carpeta',
+    noCopySuffix: 'sin nombre de copia',
+    largerResolution: 'resolución',
+    largerFile: 'archivo más grande',
+    firstFound: 'encontrado primero',
+  },
+  preferKeep: 'conservar estos',
+  preferDelete: 'eliminar estos',
+  glob: 'Glob',
+  regex: 'Expresión regular',
+  caseSensitive: 'Distinguir mayúsculas',
+  pattern: 'Patrón',
+  folder: 'Carpeta',
+  folderFromOther: 'Carpeta del otro lado',
+  ruleErrors: {
+    emptyPattern: 'Regla {n}: introduce un patrón.',
+    badRegex: 'Regla {n}: la expresión regular no es válida.',
+    noFolder: 'Regla {n}: elige una carpeta.',
+  },
+  ruleError: (reason, n) =>
+    (DUP_ES.ruleErrors[reason] ?? 'La regla {n} no es válida.').replace('{n}', String(n)),
+  rulesTitle: '¿Qué archivo se queda?',
+  rulesIntro:
+    'Las reglas se aplican en orden; decide la primera que distinga los archivos de un grupo y las siguientes desempatan. Si ninguna lo hace, el grupo queda sin marcar.',
+  addRule: 'Añadir regla',
+  removeRule: 'Quitar',
+  moveUp: 'Subir',
+  moveDown: 'Bajar',
+  rulesPreview: (decided, undecided) =>
+    `${es(decided, 'grupo decidido', 'grupos decididos')}, ${formatCount(undecided)} sin decidir`,
+  presetName: 'Guardar como',
+  save: 'Guardar',
+  deletePreset: 'Eliminar conjunto',
+  applyAndClose: 'Aplicar',
+  close: 'Cerrar',
+  rulesList: 'Reglas',
+  dedupeTitle: 'Eliminar duplicados',
+  dedupeSummary: (files, groups, bytes) =>
+    `${es(files, 'copia', 'copias')} de ${es(groups, 'grupo', 'grupos')} · se liberan ${bytes}`,
+  dedupeSkipped: (undecided, withoutKeep) =>
+    [
+      undecided > 0 ? DUP_ES.undecided(undecided) : '',
+      withoutKeep > 0 ? `${DUP_ES.withoutKeep(withoutKeep)} – no se elimina nada de ellos` : '',
+    ]
+      .filter((s) => s !== '')
+      .join(' · '),
+  action: 'Qué hacer con las copias',
+  actionTrash: 'A la papelera',
+  actionPermanent: 'Eliminar permanentemente',
+  actionMove: 'Mover a una carpeta',
+  moveTarget: (path) => `A: ${path}`,
+  noMoveTarget: 'El otro lado no muestra ninguna carpeta.',
+  verifyContent: 'Justo antes, cada copia se compara byte a byte con el archivo que se conserva.',
+  verifyUnchanged:
+    'Justo antes, se comprueba que ningún archivo haya cambiado desde la búsqueda. Los archivos similares no son idénticos – revisa las imágenes.',
+  groupsTitle: 'Grupos',
+  groupPage: (from, to, n) => `${from}–${to} de ${n}`,
+  previous: 'Anterior',
+  next: 'Siguiente',
+  stays: 'se queda',
+  goes: 'se va',
+  confirm: (n) => `Eliminar ${es(n, 'copia', 'copias')}`,
+  confirmMove: (n) => `Mover ${es(n, 'copia', 'copias')}`,
+  confirmPermanent: '¿Eliminar permanentemente de verdad?',
+  nothingMarked: 'No hay copias marcadas – aplica reglas o marca copias primero.',
+  dedupeFinished: (title, n) =>
+    `${title}: ${n === 1 ? '1 archivo quedó' : `${formatCount(n)} archivos quedaron`} sin tocar – ver Tareas.`,
+};

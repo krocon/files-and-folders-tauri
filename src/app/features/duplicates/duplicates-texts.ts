@@ -1,6 +1,10 @@
 import { translatable } from '../../core/i18n/i18n';
 import { formatCount } from '../../shared/format';
 import { DUP_DE } from './duplicates-texts.de';
+import { DUP_ES } from './duplicates-texts.es';
+import { DUP_FR } from './duplicates-texts.fr';
+import { DUP_PL } from './duplicates-texts.pl';
+import { DUP_RU } from './duplicates-texts.ru';
 
 /** Texts of the duplicate search (design 016 E6); German in `duplicates-texts.de.ts` (015). */
 export const DUP_EN = {
@@ -203,4 +207,10 @@ export const DUP_EN = {
     `${title}: ${formatCount(n)} ${n === 1 ? 'file was' : 'files were'} left alone – see Tasks.`,
 };
 
-export const DUP_TEXTS = translatable('duplicates', DUP_EN, { de: DUP_DE });
+export const DUP_TEXTS = translatable('duplicates', DUP_EN, {
+  de: DUP_DE,
+  fr: DUP_FR,
+  es: DUP_ES,
+  pl: DUP_PL,
+  ru: DUP_RU,
+});

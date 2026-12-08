@@ -1,5 +1,9 @@
 import { translatable } from '../../core/i18n/i18n';
 import { THEME_DE } from './theme-texts.de';
+import { THEME_ES } from './theme-texts.es';
+import { THEME_FR } from './theme-texts.fr';
+import { THEME_PL } from './theme-texts.pl';
+import { THEME_RU } from './theme-texts.ru';
 /** Texts of the colour scheme dialog and menu (design 013; i18n with prompt 015). */
 export const THEME_EN = {
   heading: 'Colour schemes',
@@ -72,4 +76,10 @@ export const THEME_EN = {
   cancel: 'Cancel',
 } as const;
 
-export const THEME_TEXTS = translatable('themes', THEME_EN, { de: THEME_DE });
+export const THEME_TEXTS = translatable('themes', THEME_EN, {
+  de: THEME_DE,
+  fr: THEME_FR,
+  es: THEME_ES,
+  pl: THEME_PL,
+  ru: THEME_RU,
+});

@@ -33,7 +33,7 @@ import { ConfirmService } from '../../shared/dialog/confirm.service';
 import { JobsStore } from '../../core/jobs/jobs.store';
 import { WatchService } from '../../core/watch/watch.service';
 import { WatchEvent } from '../../core/watch/watch.models';
-import { DirEntry, DirectoryListing, PathSegment } from '../../core/fs/fs.models';
+import { DirEntry, DirectoryListing, isNavigableDir, PathSegment } from '../../core/fs/fs.models';
 import { EntryActivator } from '../browser/entry-activator';
 import { McpGuardService } from '../../core/mcp/mcp-guard.service';
 import { DialogService } from '../../shared/dialog/dialog.service';
@@ -860,7 +860,14 @@ export class FilePanel implements OnInit {
   }
 
   protected openInNewTab(entry: DirEntry): void {
-    this.ws.openInNewTab(this.side(), entry.path, entry.name);
+    if (isNavigableDir(entry)) {
+      this.ws.openInNewTab(this.side(), entry.path, entry.name);
+      return;
+    }
+    const dir = (entry as { readonly dir?: string }).dir;
+    if (dir) {
+      this.ws.openInNewTab(this.side(), dir, '', entry.path);
+    }
   }
 
   /** Header of a result tab: double click opens the search with its values (ui-layout). */

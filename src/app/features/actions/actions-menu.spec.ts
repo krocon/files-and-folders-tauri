@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ActionService } from '../../core/actions/action.service';
 import { KeymapApi } from '../../core/actions/keymap-api';
-import { setLanguage } from '../../core/i18n/i18n';
+import { LANGUAGES, setLanguage } from '../../core/i18n/i18n';
 import { FakeKeymapApi } from '../../../testing/fake-keymap-api';
 import { ActionsMenu } from './actions-menu';
 import { ACTIONS_MENU_COLUMNS, OPENS_DIALOG } from './actions-menu-def';
@@ -141,7 +141,7 @@ describe('Actions menu ▴ (design 020)', () => {
   it('„…“ exactly where a dialog opens or an input is asked (055), never "..."', async () => {
     const { fixture, el } = await render();
     const ids = ACTIONS_MENU_COLUMNS.flat().filter((id) => id !== '-' && id !== '@tools');
-    for (const lang of ['en', 'de'] as const) {
+    for (const lang of LANGUAGES) {
       setLanguage(lang);
       fixture.detectChanges();
       const wrong = ids

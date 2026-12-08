@@ -110,11 +110,11 @@ describe('SettingsStore', () => {
 
   it('switches the language (system resolves via navigator)', async () => {
     await store.init();
-    store.set('general.language', 'de');
-    expect(language()).toBe('de');
-    expect(document.documentElement.lang).toBe('de');
-    store.set('general.language', 'en');
-    expect(language()).toBe('en');
+    for (const lang of ['de', 'fr', 'es', 'pl', 'ru', 'en'] as const) {
+      store.set('general.language', lang);
+      expect(language()).toBe(lang);
+      expect(document.documentElement.lang).toBe(lang);
+    }
   });
 
   it('does not write when the file must not be overwritten', async () => {

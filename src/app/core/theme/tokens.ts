@@ -5,6 +5,10 @@
  */
 import { phrasebook } from '../i18n/i18n';
 import { THEME_LABELS_DE } from './theme-labels.de';
+import { THEME_LABELS_ES } from './theme-labels.es';
+import { THEME_LABELS_FR } from './theme-labels.fr';
+import { THEME_LABELS_PL } from './theme-labels.pl';
+import { THEME_LABELS_RU } from './theme-labels.ru';
 
 export type TokenGroup =
   | 'general'
@@ -30,7 +34,13 @@ export interface TokenDef {
 }
 
 /** Token, group and contrast labels by their English text (design 015). */
-export const themeLabel = phrasebook('themeLabels', { de: THEME_LABELS_DE });
+export const themeLabel = phrasebook('themeLabels', {
+  de: THEME_LABELS_DE,
+  fr: THEME_LABELS_FR,
+  es: THEME_LABELS_ES,
+  pl: THEME_LABELS_PL,
+  ru: THEME_LABELS_RU,
+});
 
 const GROUP_LABELS_EN: Readonly<Record<TokenGroup, string>> = {
   general: 'General',

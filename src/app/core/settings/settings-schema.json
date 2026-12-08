@@ -1,5 +1,9 @@
 {
-  "general.language": { "type": "enum", "values": ["system", "en", "de"], "default": "system" },
+  "general.language": {
+    "type": "enum",
+    "values": ["system", "en", "de", "fr", "es", "pl", "ru"],
+    "default": "system"
+  },
   "general.startFolder": { "type": "enum", "values": ["session", "home"], "default": "session" },
   "general.checkForUpdates": { "type": "bool", "default": false },
   "general.diskAccessHint": { "type": "bool", "default": true },

@@ -1,5 +1,9 @@
 import { translatable } from '../../core/i18n/i18n';
 import { DIFF_DE } from './diff-texts.de';
+import { DIFF_ES } from './diff-texts.es';
+import { DIFF_FR } from './diff-texts.fr';
+import { DIFF_PL } from './diff-texts.pl';
+import { DIFF_RU } from './diff-texts.ru';
 
 /** Texts of "Compare files" (design 037). */
 export const DIFF_EN = {
@@ -32,4 +36,10 @@ export const DIFF_EN = {
   same: 'That is the same file',
 };
 
-export const DIFF_TEXTS = translatable('diff', DIFF_EN, { de: DIFF_DE });
+export const DIFF_TEXTS = translatable('diff', DIFF_EN, {
+  de: DIFF_DE,
+  fr: DIFF_FR,
+  es: DIFF_ES,
+  pl: DIFF_PL,
+  ru: DIFF_RU,
+});

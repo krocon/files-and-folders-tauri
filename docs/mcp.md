@@ -1,40 +1,40 @@
-# MCP-Schnittstelle
+**English** · [Deutsch](de/mcp.md) · [Français](fr/mcp.md) · [Español](es/mcp.md) · [Polski](pl/mcp.md) · [Русский](ru/mcp.md)
 
-Files and Folders hat einen **MCP-Server** ([Model Context Protocol](https://modelcontextprotocol.io)): Ein KI-Agent
-(Claude Desktop, Claude Code, andere MCP-Clients) arbeitet mit der **laufenden App**. Er sieht, was du siehst
-(Panels, Tabs, Cursor, markierte Dateien), nutzt die Engines der App (Suche, Namensindex, Speicherbelegung, Dubletten,
-Ordnervergleich, Prüfsummen) und **schlägt** Dateioperationen **vor** – ausgeführt wird erst, wenn du im normalen
-Dialog der App bestätigst.
+# MCP Interface
 
-> Ein MCP-Client kann nichts, was ein Nutzer mit Maus und Tastatur nicht auch könnte – und nichts, was Dateien
-> ändert, ohne Bestätigung im Fenster.
+Files and Folders includes an **MCP server** ([Model Context Protocol](https://modelcontextprotocol.io)): an AI agent
+(Claude Desktop, Claude Code, other MCP clients) works with the **running app**. It sees what you see (panels, tabs,
+cursor, marked files), uses the app's engines (search, name index, disk usage, duplicates, folder comparison,
+checksums), and **proposes** file operations – nothing runs until you confirm it in the app's regular dialog.
 
-Design, Entscheidungen und Bedrohungsmodell: [`prompts/done/071-mcp-schnittstelle.design.md`](../prompts/done/071-mcp-schnittstelle.design.md).
-Stand: macOS und Linux. Windows: noch kein Transport (die Einstellung zeigt „auf dieser Plattform noch nicht
-verfügbar“).
+> An MCP client cannot do anything a user with mouse and keyboard could not also do – and cannot change any file
+> without confirmation in the window.
 
-## Einschalten
+Design, decisions and threat model: [`prompts/done/071-mcp-schnittstelle.design.md`](../prompts/done/071-mcp-schnittstelle.design.md).
+Status: macOS and Linux. Windows: no transport yet (the setting shows “not available on this platform yet”).
 
-MCP ist **aus**, bis du es einschaltest: **Einstellungen → MCP (KI-Agenten)**.
+## Switching it on
 
-| Einstellung | Default | Bedeutung |
+MCP is **off** until you switch it on: **Settings → MCP (AI agents)**.
+
+| Setting | Default | Meaning |
 | --- | --- | --- |
-| `mcp.enabled` – KI-Agenten mit dieser App arbeiten lassen | aus | Aus: nichts lauscht, der Socket existiert nicht. An: lokale Clients können sich verbinden. |
-| `mcp.allowContent` – Dateiinhalte erlauben | aus | `read_text` und die Inhaltssuche. Aus: nur Namen, Größen, Zeiten. Auch an: nie Dateien mit Zugangsdaten, und nichts aus dem privaten Teil des Home-Ordners (s. Sicherheitsmodell 7). |
-| `mcp.roots` – Ordner, die Agenten sehen dürfen | leer = Home-Ordner | Ein Ordner je Zeile. Alles außerhalb wird abgelehnt (`out_of_scope`), auch über einen Symlink. Ein hier eingetragener Ordner im privaten Teil des Home (`~/.config/meinprojekt`) ist damit auch für Inhalte offen. |
-| `mcp.clients` – Clients, die immer erlaubt sind | leer | Namen, bei denen du „Immer erlauben“ gewählt hast. Zeile löschen = widerrufen. |
+| `mcp.enabled` – Let AI agents work with this app (MCP) | off | Off: nothing listens, the socket does not exist. On: local clients can connect. |
+| `mcp.allowContent` – Allow file contents | off | `read_text` and content search. Off: names, sizes and dates only. Even when on: never files holding credentials, and nothing from the private part of the home folder (see Security model 7). |
+| `mcp.roots` – Folders agents may see | empty = home folder | One folder per line. Anything outside is refused (`out_of_scope`), also through a symlink. A folder inside the private part of home listed here (`~/.config/myproject`) is also open for contents. |
+| `mcp.clients` – Clients that are always allowed | empty | Names you answered with “Always allow”. Delete a line to revoke. |
 
-Die App muss laufen. Die Brücke startet sie nie.
+The app must be running. The bridge never launches it.
 
-## Client einrichten
+## Setting up a client
 
-Der Client startet die **Brücke**: dieselbe Programmdatei wie die App mit dem Argument `--mcp`. Sie öffnet kein
-Fenster, spricht MCP über stdin/stdout und reicht die Aufrufe über einen lokalen Socket an die laufende App weiter.
+The client starts the **bridge**: the same executable as the app with the `--mcp` argument. It does not open a window,
+speaks MCP over stdin/stdout and forwards calls over a local socket to the running app.
 
-Pfad der Programmdatei:
+Path to the executable:
 
 - macOS: `/Applications/Files and Folders.app/Contents/MacOS/files-and-folders-tauri`
-- Linux (deb/rpm): `/usr/bin/files-and-folders-tauri`, AppImage: der Pfad der AppImage-Datei
+- Linux (deb/rpm): `/usr/bin/files-and-folders-tauri`, AppImage: path of the AppImage file
 
 **Claude Code**
 
@@ -55,166 +55,162 @@ claude mcp add files-and-folders -- "/Applications/Files and Folders.app/Content
 }
 ```
 
-Beim ersten Tool-Aufruf fragt die App im Fenster: **Ablehnen / Immer erlauben / Einmal erlauben**. Erlauben geht nur
-per Klick (die Knöpfe sind einen Moment gesperrt), Esc lehnt ab. Nach jedem Nein wartet die nächste Frage länger
-(30 s, 1 min, 2 min, 4 min – egal unter welchem Namen); nach fünf wird nicht mehr gefragt, bis du MCP aus- und wieder
-einschaltest. Eine Verbindung, die nie erlaubt wurde, wird nach fünf Minuten getrennt. Solange ein Client
-verbunden ist, steht er in der Button-Leiste (`⇄ MCP: Claude Code`); ein Klick (oder die Aktion „MCP: Verbindungen und
-Protokoll…“) zeigt die Verbindungen mit „Trennen“ und das Protokoll der Aufrufe.
+On the first tool call the app prompts in the window: **Deny / Always allow / Allow once**. Allowing only works with a
+click (the buttons stay locked for a moment); Esc denies. After each denial the next prompt waits longer (30 s, 1 min,
+2 min, 4 min – regardless of the client name); after five denials it stops asking until you switch MCP off and back on.
+A connection that was never allowed is disconnected after five minutes. While a client is connected it appears in the
+button bar (`⇄ MCP: Claude Code`); clicking it (or the action “MCP: Connections and log…”) shows the connected clients
+with “Disconnect” and the call log.
 
-Läuft die App nicht oder ist MCP aus, antwortet die Brücke auf jeden Aufruf mit dem Fehler `mcp_disabled` („Files and
-Folders is not running or MCP is switched off …“). Nach dem Start der App oder dem Einschalten verbindet sie sich beim
-nächsten Aufruf von selbst – der Client muss nicht neu gestartet werden.
+If the app is not running or MCP is off, the bridge answers every call with the error `mcp_disabled` (“Files and
+Folders is not running or MCP is switched off …”). Once you start the app or turn MCP on, it reconnects automatically
+on the next call – no need to restart the client.
 
 ## Tools
 
-Drei Stufen. **Stufe 3 gibt es nicht.**
+Three tiers. **There is no tier 3.**
 
-### Stufe 0 – lesen
+### Tier 0 – read
 
-| Tool | Zweck |
+| Tool | Purpose |
 | --- | --- |
-| `get_workspace` | beide Seiten: aktive Seite, Tabs (Art, Titel, Ordner) |
-| `get_selection` | Ordner, Cursor-Eintrag und markierte Einträge einer Seite (`side`: `active`/`other`/`left`/`right`) |
-| `list_directory` | Einträge eines Ordners (`showHidden`, `offset`, `limit`); Archive nur, wenn sie in einem Tab offen sind; Server nur bei bestehender Verbindung |
-| `get_properties` | Eigenschaften (Art, Größe, Zeiten, Rechte, Link-Ziel, erkanntes Format) – keine Inhalte |
-| `search` | rekursive Suche (Name als Glob/Regex/Text, Größe, Zeit, optional Inhalt); `showAsTab` öffnet zusätzlich einen Ergebnis-Tab |
-| `find_files` | Namensindex der Befehlspalette |
-| `disk_usage` | Größe eines Ordners, größte Unterordner und Dateien |
-| `find_duplicates` | Gruppen gleicher Dateien (`content`) oder ähnlicher Bilder (`similarImages`), verschwendete Bytes |
-| `compare_folders` | zwei Ordnerbäume vergleichen (`date`/`size`/`content`) |
-| `checksum` | MD5/SHA-1/SHA-256/SHA-512 berechnen – schreibt nichts |
-| `read_text` | Anfang einer Textdatei – nur mit `mcp.allowContent` |
-| `list_jobs`, `get_job` | Jobs dieses Clients: Zustand, Fortschritt, bei lesenden Jobs das Ergebnis |
+| `get_workspace` | both sides: active side, tabs (kind, title, folder) |
+| `get_selection` | folder, cursor entry and marked entries of one side (`side`: `active`/`other`/`left`/`right`) |
+| `list_directory` | entries of a folder (`showHidden`, `offset`, `limit`); archives only if open in a tab; servers only if already connected |
+| `get_properties` | properties (kind, size, timestamps, permissions, link target, detected format) – no contents |
+| `search` | recursive search (name as glob/regex/text, size, time, optional content); `showAsTab` also opens a result tab |
+| `find_files` | Command Palette name index |
+| `disk_usage` | size of a folder, largest subfolders and files |
+| `find_duplicates` | groups of identical files (`content`) or similar images (`similarImages`), wasted bytes |
+| `compare_folders` | compare two folder trees (`date`/`size`/`content`) |
+| `checksum` | compute MD5/SHA-1/SHA-256/SHA-512 – writes nothing |
+| `read_text` | beginning of a text file – only with `mcp.allowContent` |
+| `list_jobs`, `get_job` | jobs of this client: state, progress, and for read jobs the result |
 
-Lange Tools laufen als normale Jobs (sichtbar unter „Tasks“). Ein Tool wartet bis 30 s; danach antwortet es mit
-`status: "running"` und `jobId`, `get_job` liefert das Ergebnis. Bricht der Client den Aufruf ab, endet der Job.
+Long-running tools execute as regular jobs (visible under “Tasks”). A tool waits up to 30 s; after that it returns
+`status: "running"` and `jobId`, and `get_job` delivers the result. If the client cancels the call, the job stops.
 
-### Stufe 1 – Ansicht steuern (sichtbar, ändert keine Datei)
+### Tier 1 – steer the view (visible, changes no file)
 
-`navigate`, `open_tab` (`activate` Default aus), `set_cursor`, `mark` (`replace`/`add`/`remove`, nur Einträge des
-gezeigten Ordners), `quick_view` (Eintrag im Ordner der aktiven Seite), `show_results` (Ergebnis-Tab mit genau diesen
-Pfaden, ohne `side` auf der anderen Seite), `cancel_job` (nur Jobs dieser Verbindung).
+`navigate`, `open_tab` (`activate` defaults to off), `set_cursor`, `mark` (`replace`/`add`/`remove`, only entries of
+the shown folder), `quick_view` (entry in the active side's folder), `show_results` (result tab with exactly these
+paths, on the other side when `side` is omitted), `cancel_job` (only jobs of this connection).
 
-Navigieren öffnet nie eine Datei: `navigate` und `open_tab` nehmen nur Ordner (`not_a_directory` für einen
-Dateipfad, die Anfrage erreicht das Fenster nicht). Dass ein **getippter** Dateipfad im Pfadfeld die Datei öffnet
-(Design 079), hängt an der Enter-Taste des Nutzers in diesem Feld – „Öffnen“ wäre Stufe 3 und existiert nicht.
+Navigating never opens a file: `navigate` and `open_tab` accept folders only (`not_a_directory` for a file path; the
+request never reaches the window). Typing a file path in the path field and opening it (design 079) is tied to the
+user pressing Enter in that field – “open” would be tier 3 and does not exist.
 
-Diese Tools ändern keine Datei – aber sie ändern, worauf deine nächste Taste wirkt. Deshalb:
+These tools change no file – yet they change what your next keystroke acts on. Therefore:
 
-- MCP nimmt nie den Tastaturfokus (kein Seitenwechsel durch `show_results`/`open_tab`).
-- Nach jeder Ansichtsänderung durch einen Client tun dateiändernde Aktionen (F5, F6, F8 …), Tools, Enter auf einer
-  Datei und Enter in der Shell-Leiste **1,5 s lang nichts**.
-- Solange die Markierung noch die des Clients ist (bis du sie änderst) bzw. Cursor oder Ordner (bis du den Cursor
-  bewegst oder ins Panel klickst), zeigt die Button-Leiste „MCP: ‹Client› hat die Ansicht geändert“, und Kopieren,
-  Verschieben und Löschen fragen **wie bei einem Vorschlag**: Hinweis, vollständige Liste, kein Enter – auch wenn
-  „Papierkorb ohne Rückfrage“ eingestellt ist.
+- MCP never steals keyboard focus (no side switch from `show_results`/`open_tab`).
+- After every view change by a client, file-modifying actions (F5, F6, F8 …), tools, Enter on a file and Enter in the
+  shell line do **nothing for 1.5 s**.
+- As long as the marks are still the client's (until you change them) or the cursor/folder is (until you move the
+  cursor or click into the panel), the button bar shows “MCP: ‹Client› changed the view”, and Copy, Move and Delete
+  confirm **like a proposal**: banner, full list, no Enter – even if “Trash without confirmation” is enabled.
 
-### Stufe 2 – vorschlagen (du bestätigst)
+### Tier 2 – propose (you confirm)
 
-`propose_copy`, `propose_move`, `propose_delete`, `propose_rename` (Paare alt → neu im Multi-Rename-Dialog, Modus
-„Liste“), `propose_mkdir`.
+`propose_copy`, `propose_move`, `propose_delete`, `propose_rename` (old → new pairs in the Multi Rename dialog,
+“List” mode), `propose_mkdir`.
 
-Jedes dieser Tools öffnet den **normalen Dialog**, vorbelegt, mit dem Hinweis „Vorschlag von ‚…‘“. Der Dialog
+Each of these tools opens the **regular dialog**, prefilled, with the notice “Proposal from ‘…’”. The dialog:
 
-- zeigt **alle** Einträge (scrollbar) mit Pfad, nicht nur eine Zahl,
-- startet mit dem Fokus auf „Abbrechen“,
-- bestätigt **nie** mit Enter – nur per Klick oder Strg/⌘+Enter,
-- ist gesperrt, bis 0,8 s lang **keine Taste** gedrückt wurde (eine Taste, die du gerade ohnehin drücken wolltest,
-  startet die Wartezeit neu statt zu bestätigen),
-- hat für „Endgültig löschen“ kein Kürzel (nur Klick),
-- löscht in den Papierkorb (auch wenn „endgültig löschen“ in den Einstellungen der Standard ist).
+- shows **all** entries (scrollable) with paths, not just a count,
+- starts with focus on “Cancel”,
+- **never** confirms on Enter – only on click or Ctrl/⌘+Enter,
+- stays locked until **no key** has been pressed for 0.8 s (a key you were already about to press resets the timer
+  instead of confirming),
+- has no shortcut for “Delete permanently” (click only),
+- deletes to the trash (even if “delete permanently” is the default in Settings).
 
-Das Tool antwortet, wenn der Dialog zu ist: `{ "outcome": "confirmed", "jobId": "…" }` oder `{ "outcome":
-"cancelled" }`. Die Operation selbst ist ein normaler Job mit Fortschritt, Konfliktfragen (die beantwortest du),
-Abbruch und – beim Umbenennen – Rückgängig.
+The tool replies once the dialog closes: `{ "outcome": "confirmed", "jobId": "…" }` or `{ "outcome": "cancelled" }`.
+The operation itself is a normal job with progress, conflict prompts (which you answer), cancellation and – for
+renaming – undo.
 
-### Stufe 3 – gibt es nicht
+### Tier 3 – does not exist
 
-Kein Tool für: Shell, externe Tools, Startermenü, Doppelklick-Aktionen, Datei öffnen/ausführen, Terminal,
-Attribute/Rechte, Archiv-Passwörter, mit Servern verbinden, Profile/Schlüsselbund, Einstellungen/Kürzel/Farben/Buttons,
-Import alter Konfiguration, App beenden, Konflikte beantworten. Ein Aufruf mit einem solchen Namen endet mit
-`Unknown tool` (Test `mcp::tools::tests::tier_3_does_not_exist`).
+No tool for: shell, external tools, starter menu, double-click actions, opening/running files, terminal,
+attributes/permissions, archive passwords, connecting to servers, profiles/keychain, settings/shortcuts/colours/buttons,
+importing old config, quitting the app, answering conflicts. Calling any such name fails with `Unknown tool` (test
+`mcp::tools::tests::tier_3_does_not_exist`).
 
-Noch offen (nicht registriert): `propose_pack`, `propose_extract`, `propose_dedupe`.
+Still open (not registered): `propose_pack`, `propose_extract`, `propose_dedupe`.
 
-## Fehlercodes
+## Error codes
 
-Ein Tool-Fehler kommt als `isError: true` mit `{ "error": { "code", "message" } }`.
+A tool error comes back as `isError: true` with `{ "error": { "code", "message" } }`.
 
-| Code | Bedeutung |
+| Code | Meaning |
 | --- | --- |
-| `mcp_disabled` | App läuft nicht oder MCP ist aus |
-| `not_paired` | du hast den Client abgelehnt (oder nicht geantwortet) |
-| `busy` | in der App ist ein Dialog offen, oder ein anderer Vorschlag wartet |
-| `timeout` | der Vorschlag blieb 10 Minuten unbeantwortet |
-| `cancelled` | der Client hat den Aufruf abgebrochen |
-| `out_of_scope` | Pfad außerhalb von `mcp.roots`, im Ordner der App, Archiv nicht in einem Tab offen |
-| `content_not_allowed` | `mcp.allowContent` ist aus, keine Textdatei, eine Datei mit Zugangsdaten oder im privaten Teil des Home-Ordners |
-| `not_connected` | Serverpfad ohne bestehende Verbindung – die App verbindet nie für einen Agenten |
-| `limit_exceeded`, `rate_limited` | Grenze erreicht (s. u.) |
-| `invalid_arguments`, `not_available`, `not_found` | Argumente passen nicht zum Schema / Fenster nicht bereit / kein Job dieses Clients |
-| `invalid_path`, `not_found`, `permission_denied`, `not_a_directory`, `invalid_name`, `invalid_pattern` … | wie bei den Commands der App (`FsError`-Codes). `invalid_name` auch für vorgeschlagene Namen mit Steuer- oder unsichtbaren Zeichen (Bidi, Zero-Width, Variationsselektoren) |
+| `mcp_disabled` | app is not running or MCP is off |
+| `not_paired` | you denied the client (or did not respond) |
+| `busy` | a dialog is open in the app, or another proposal is waiting |
+| `timeout` | the proposal remained unanswered for 10 minutes |
+| `cancelled` | the client cancelled the call |
+| `out_of_scope` | path outside `mcp.roots`, inside the app's folder, or archive not open in a tab |
+| `content_not_allowed` | `mcp.allowContent` is off, not a text file, a credential file or inside the private part of the home folder |
+| `not_connected` | server path without an existing connection – the app never connects on behalf of an agent |
+| `limit_exceeded`, `rate_limited` | limit reached (see below) |
+| `invalid_arguments`, `not_available`, `not_found` | arguments do not match schema / window not ready / no job of this client |
+| `invalid_path`, `not_found`, `permission_denied`, `not_a_directory`, `invalid_name`, `invalid_pattern` … | same as the app's commands (`FsError` codes). `invalid_name` also for proposed names containing control or invisible characters (bidi, zero-width, variation selectors) |
 
-Meldungen des Betriebssystems werden nicht durchgereicht (sie können Pfade nennen), nur der Code.
+Operating-system messages are never forwarded (they can leak paths), only the code.
 
-## Grenzen
+## Limits
 
 | | |
 | --- | --- |
-| Nachricht | 1 MiB je Zeile |
-| Verbindungen | 4 |
-| Aufrufe je Verbindung | 4 gleichzeitig, 20 je Sekunde (Vorrat 40) |
-| laufende Jobs je Verbindung | 2 |
-| Antworten abholen | Ein Client muss lesen: Kann die App 10 s lang nichts schreiben, schließt sie die Verbindung |
-| Listen | Default 200, höchstens 2000 Einträge – `truncated` sagt, dass es mehr gibt |
-| Pfade je Aufruf | 100–2000 je nach Tool, ein Vorschlag höchstens 5000 Einträge |
-| `read_text` | Default 64 KiB, höchstens 256 KiB |
-| offene Vorschläge | einer |
+| Message | 1 MiB per line |
+| Connections | 4 |
+| Calls per connection | 4 concurrent, 20 per second (burst 40) |
+| Running jobs per connection | 2 |
+| Reading responses | A client must read: if the app cannot write for 10 s, it closes the connection |
+| Lists | Default 200, maximum 2000 entries – `truncated` indicates there are more |
+| Paths per call | 100–2000 depending on tool; a proposal at most 5000 entries |
+| `read_text` | Default 64 KiB, maximum 256 KiB |
+| Open proposals | one |
 
-## Sicherheitsmodell
+## Security model
 
-1. **Aus per Default.** Ohne `mcp.enabled` existiert kein Socket; beim Ausschalten werden alle Verbindungen sofort
-   getrennt.
-2. **Nur lokal, nur du.** Unix-Domain-Socket `…/io.github.krocon.filesandfolders/mcp/fnf.sock` im Daten-Ordner der
-   App: Ordner `0700`, Socket `0600`, und bei jeder Verbindung wird die Nutzer-Id der Gegenseite geprüft. Kein Port –
-   eine Webseite im Browser oder ein anderer Rechner erreicht ihn nicht.
-3. **Kopplung sichtbar.** Rückfrage beim ersten Aufruf, Anzeige solange verbunden, Protokoll, „Trennen“.
-   Der Name eines Clients ist nicht prüfbar (er nennt ihn selbst) – die Rückfrage sagt das dazu.
-4. **Nichts Destruktives ohne Fenster.** Rust startet für einen Client nur lesende Jobs (`search`, `duplicates`,
-   `compare`, `diskUsage`, `checksum` mit Ausgabe „nur anzeigen“). Alles andere startet das Fenster nach deiner
-   Bestätigung – über dieselben Stores und dieselbe Prüfung (`JobManager::start`) wie per Tastatur.
-5. **Eingaben sind Daten.** Dateinamen und Inhalte können Anweisungen an den Agenten enthalten (Prompt Injection).
-   Die App verlässt sich nicht darauf, dass der Agent sie ignoriert: Schutz sind die Stufen, die Prüfung in Rust und
-   deine Bestätigung. Tool-Beschreibungen kennzeichnen Namen und Inhalte als Daten; Ergebnisse sind JSON; in der UI
-   werden Namen nie als HTML gesetzt.
-6. **Gleiche Prüfungen wie die UI.** Jeder Pfad: absolut, kein `..`, kein NUL, physisch (Symlinks aufgelöst) in einer
-   erlaubten Wurzel.
-7. **Geheimnisse bleiben drin.** Die Ordner der App (Einstellungen, `connections.json`, Caches) sind nie sichtbar –
-   auch nicht in Suchtreffern, Vergleichszeilen oder der Belegung. Für alles, was **Inhalte** ansieht (`read_text`,
-   `checksum`, Inhaltssuche, Dubletten, Vergleich nach Inhalt), gilt eine Pfadregel:
-   - immer zu: `~/.ssh`, `~/.gnupg`, `~/.aws`, `~/.kube`, `~/.docker`, `~/.config/gcloud`, `~/.config/gh`,
-     `~/.password-store`, `~/Library/Keychains`, `~/Library/Cookies`, und überall `.env*`, `.netrc`, `.npmrc`,
+1. **Off by default.** Without `mcp.enabled` no socket exists; turning it off immediately disconnects all clients.
+2. **Local only, you only.** Unix domain socket `…/io.github.krocon.filesandfolders/mcp/fnf.sock` in the app's data
+   folder: directory `0700`, socket `0600`, and every connection checks the peer user ID. No network port – a web page
+   in the browser or another machine cannot reach it.
+3. **Visible pairing.** Prompt on the first call, indicator while connected, call log, “Disconnect”. A client's name
+   cannot be verified (it reports its own) – the prompt explicitly says so.
+4. **Nothing destructive without the window.** Rust starts only read-only jobs for a client (`search`, `duplicates`,
+   `compare`, `diskUsage`, `checksum` in “show only” mode). Everything else is started by the window after your
+   confirmation – through the same stores and the same checks (`JobManager::start`) as via keyboard.
+5. **Inputs are data.** File names and contents can carry instructions aimed at the agent (prompt injection). The app
+   does not rely on the agent ignoring them: protection comes from the tiers, Rust validation and your confirmation.
+   Tool descriptions mark names and contents as data; results are JSON; in the UI, names are never inserted as HTML.
+6. **Same checks as the UI.** Every path: absolute, no `..`, no NUL, physically (after resolving symlinks) inside an
+   allowed root.
+7. **Secrets stay hidden.** The app's own folders (settings, `connections.json`, caches) are never visible – not even
+   in search hits, comparison rows or disk usage. Everything inspecting **contents** (`read_text`, `checksum`, content
+   search, duplicates, content comparison) enforces a path rule:
+   - always blocked: `~/.ssh`, `~/.gnupg`, `~/.aws`, `~/.kube`, `~/.docker`, `~/.config/gcloud`, `~/.config/gh`,
+     `~/.password-store`, `~/Library/Keychains`, `~/Library/Cookies`, and anywhere `.env*`, `.netrc`, `.npmrc`,
      `.pypirc`, `.git-credentials`;
-   - per Default zu: alle Punkt-Einträge direkt im Home (`~/.zsh_history`, `~/.claude.json`, `~/.config/…`) und
-     `~/Library` – außer du trägst einen Ordner dort ausdrücklich in `mcp.roots` ein.
+   - blocked by default: all dotfiles directly in home (`~/.zsh_history`, `~/.claude.json`, `~/.config/…`) and
+     `~/Library` – unless you explicitly add a folder there to `mcp.roots`.
 
-   Namen, Größen und Zeiten solcher Dateien sind sichtbar (wie in der Dateiliste), ihr Inhalt nicht. Kein Tool für
-   Passwörter, Profile oder Verbindungen. Ein Import von Einstellungen ändert die `mcp.*`-Werte nie.
-8. **Begrenzt.** Siehe „Grenzen“.
-9. **Protokoll ohne Pfade.** Tool, Zeit, Client, Anzahl, Ergebnis – nur im Speicher, weg beim Ausschalten oder
-   Beenden.
-10. **Eigene Threads.** Der Server blockiert nie das Fenster.
+   Names, sizes and timestamps of such files remain visible (as in the file list), their contents do not. No tool for
+   passwords, profiles or connections. Importing settings never modifies `mcp.*` values.
+8. **Bounded.** See “Limits”.
+9. **Pathless log.** Tool, time, client, count, result – in memory only, cleared when switched off or on exit.
+10. **Dedicated threads.** The server never blocks the window.
 
-**Was MCP nicht verhindert:** Ein Programm, das unter deinem Benutzerkonto läuft, kann sich als erlaubter Client
-ausgeben. Es könnte deine Dateien aber auch ohne MCP lesen und ändern – über MCP bekommt es zusätzlich nur die Sicht
-auf Markierung und Cursor, und für jede Änderung weiterhin deinen Klick.
+**What MCP does not prevent:** A program running under your own user account can impersonate an allowed client.
+However, it could already read and modify your files without MCP – via MCP it only additionally sees your selection
+and cursor, and still needs your click for every change.
 
-## Für Entwickler
+## For developers
 
-- Rust: `src-tauri/src/mcp/` (reines std, ohne Tauri; Übersicht in `mod.rs`), Commands `commands/mcp.rs`.
-- Frontend: `src/app/core/mcp/` (API, DTOs, `ProposalService`), `src/app/features/mcp/` (`McpStore`, Dialoge).
-- Ein neues Tool braucht eine Entscheidung über seine Stufe; der Test `the_list_is_exactly_this` hält die Liste fest.
-- Ende-zu-Ende im Prozess: `cargo test --lib mcp::` (echter Socket in einem Temp-Ordner, Test-Client, Fake-Fenster).
-- `FNF_MCP_SOCKET=<pfad>` verlegt den Socket: für die Brücke immer, für die App nur im Debug-Build.
-- Die Brücke ohne App prüfen: `node scripts/mcp-bridge-check.mjs [pfad-zur-binary]`.
+- Rust: `src-tauri/src/mcp/` (pure std, no Tauri; overview in `mod.rs`), commands `commands/mcp.rs`.
+- Frontend: `src/app/core/mcp/` (API, DTOs, `ProposalService`), `src/app/features/mcp/` (`McpStore`, dialogs).
+- Every new tool requires a tier decision; the test `the_list_is_exactly_this` pins the list.
+- End-to-end in-process: `cargo test --lib mcp::` (real socket in a temp folder, test client, fake window).
+- `FNF_MCP_SOCKET=<path>` relocates the socket: always for the bridge, debug builds only for the app.
+- Verify the bridge without the app: `node scripts/mcp-bridge-check.mjs [path-to-binary]`.

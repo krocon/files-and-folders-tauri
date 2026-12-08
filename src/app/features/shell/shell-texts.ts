@@ -1,5 +1,9 @@
 import { translatable } from '../../core/i18n/i18n';
 import { SHELL_DE } from './shell-texts.de';
+import { SHELL_ES } from './shell-texts.es';
+import { SHELL_FR } from './shell-texts.fr';
+import { SHELL_PL } from './shell-texts.pl';
+import { SHELL_RU } from './shell-texts.ru';
 
 /** Texts of the shell bar (design 021). */
 export const SHELL_EN = {
@@ -59,4 +63,10 @@ export const SHELL_EN = {
     `Login PATH: not read from ${shell} (${mode}): ${reason}, after ${ms} ms. Commands use the app’s PATH plus standard locations.`,
 };
 
-export const SHELL_TEXTS = translatable('shell', SHELL_EN, { de: SHELL_DE });
+export const SHELL_TEXTS = translatable('shell', SHELL_EN, {
+  de: SHELL_DE,
+  fr: SHELL_FR,
+  es: SHELL_ES,
+  pl: SHELL_PL,
+  ru: SHELL_RU,
+});

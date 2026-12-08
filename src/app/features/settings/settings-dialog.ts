@@ -161,7 +161,11 @@ const LINE_LISTS: ReadonlySet<SettingKey> = new Set<SettingKey>([
                 <span>{{ label(key) }}</span>
                 <select [attr.aria-describedby]="helpId(key)" (change)="setEnum(key, $event)">
                   @for (v of valuesOf(key); track v) {
-                    <option [value]="v" [selected]="value(key) === v">
+                    <option
+                      [value]="v"
+                      [attr.lang]="key === 'general.language' && v !== 'system' ? v : null"
+                      [selected]="value(key) === v"
+                    >
                       {{ t.values[v] ?? v }}
                     </option>
                   }

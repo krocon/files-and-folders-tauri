@@ -1,141 +1,141 @@
-# Release und Distribution
+**English** · [Deutsch](de/release.md) · [Français](fr/release.md) · [Español](es/release.md) · [Polski](pl/release.md) · [Русский](ru/release.md)
 
-> Portale, Paketquellen, kuratierte Listen und ein Browser-Prompt dafür: [`distribution.md`](distribution.md).
+# Release and Distribution
 
-> Stand: Prompt 017 (Design: `prompts/done/017-release-distribution.design.md`). **Releases, Tags, Signierung und
-> Veröffentlichung nur mit Marcs ausdrücklicher Freigabe.** Lizenz: **MIT** (`LICENSE`, `license` in
+> Portals, package repositories, curated lists and a browser prompt for them: [`distribution.md`](distribution.md).
+
+> Status: Prompt 017 (design: `prompts/done/017-release-distribution.design.md`). **Releases, tags, signing and
+> publication only with Marc's explicit approval.** Licence: **MIT** (`LICENSE`, `license` in
 > `Cargo.toml`/`package.json`, `bundle.license` in `tauri.conf.json`).
 
-## Version – eine Quelle
+## Version – single source
 
-| Datei | Version |
+| File | Version |
 |---|---|
-| `package.json` | **Quelle** (`"version"`) |
-| `src-tauri/tauri.conf.json` | `"version": "../package.json"` – Tauri liest sie dort (App, Pakete, About) |
-| `src-tauri/Cargo.toml`, `Cargo.lock` | Kopie, gesetzt von `scripts/version.mjs` |
+| `package.json` | **Source** (`"version"`) |
+| `src-tauri/tauri.conf.json` | `"version": "../package.json"` – Tauri reads it from there (app, packages, About) |
+| `src-tauri/Cargo.toml`, `Cargo.lock` | Copy, updated by `scripts/version.mjs` |
 
 ```bash
-pnpm version:set 0.2.0      # schreibt package.json, Cargo.toml, Cargo.lock (kein Commit, kein Tag)
-pnpm version:check          # Teil von `pnpm check` und der CI; Rust-Test `about::tests` prüft dasselbe
+pnpm version:set 0.2.0      # writes package.json, Cargo.toml, Cargo.lock (no commit, no tag)
+pnpm version:check          # part of `pnpm check` and CI; Rust test `about::tests` checks the same
 ```
 
-Sichtbar ist die Version im Dialog **About** (Aktion `OPEN_ABOUT_DLG`, Menü Hilfe bzw. unter macOS das native
-„Über …“) inkl. Build-Art, Plattform und Tauri-Version; „Copy“ legt den Text für Fehlerberichte in die
-Zwischenablage.
+The version is shown in the **About** dialog (action `OPEN_ABOUT_DLG`, Help menu or the native “About …” on macOS)
+including build type, platform and Tauri version; “Copy” puts the text into the clipboard for bug reports.
 
-## Ablauf eines Releases (Checkliste)
+## Release workflow (checklist)
 
-1. `main` ist grün (CI auf allen drei OS).
-2. `pnpm version:set X.Y.Z`, die Versionsangabe im Text nachziehen (`README.md`: Alt-Text des Release-Badges,
-   „Version X.Y.Z is available“ oben und unter „Installation“; `site/index.html`: zweimal „Version X.Y.Z“ – suchen
-   mit `grep -n "Version [0-9]\|Release: v" README.md site/index.html`), `pnpm check`, Commit `chore: release X.Y.Z`.
-3. Release Notes: `pnpm release:notes` (Conventional Commits seit dem letzten Tag, gruppiert: Breaking, Features,
-   Fixes, Performance, Doku; `chore`/`test`/`ci` ausgeblendet).
-4. Tag `vX.Y.Z` pushen **oder** Actions → Release → Run workflow. Der Workflow legt einen **Entwurf** an.
-5. Pakete aus dem Entwurf auf je einem Rechner pro OS-Familie installieren und starten (s. „Prüfen“), Notes
-   einfügen, Entwurf veröffentlichen.
+1. `main` is green (CI on all three OSes).
+2. `pnpm version:set X.Y.Z`, update version numbers in prose (`README.md`: alt text of the release badge, “Version
+   X.Y.Z is available” near the top and under “Installation”; `site/index.html`: twice “Version X.Y.Z” – search with
+   `grep -n "Version [0-9]\|Release: v" README.md site/index.html`), `pnpm check`, commit `chore: release X.Y.Z`.
+3. Release notes: `pnpm release:notes` (Conventional Commits since the last tag, grouped: Breaking, Features, Fixes,
+   Performance, Docs; `chore`/`test`/`ci` omitted).
+4. Push tag `vX.Y.Z` **or** Actions → Release → Run workflow. The workflow creates a **draft**.
+5. Install and launch packages from the draft on one machine per OS family (see “Verification”), paste the notes and
+   publish the draft.
 
-## Pakete je OS (`tauri.conf.json` → `bundle`)
+## Packages per OS (`tauri.conf.json` → `bundle`)
 
-| OS | Pakete | Einstellungen |
+| OS | Packages | Settings |
 |---|---|---|
-| macOS | `.app`, `.dmg` (universal: Apple Silicon + Intel) | `minimumSystemVersion` **12.0** (WKWebView ≥ Safari 17 für Angular 22), `hardenedRuntime`, Kategorie `Utility` (→ `public.app-category.utilities`), DMG-Fenster 660×400 |
-| Windows | `.msi` (WiX), `-setup.exe` (NSIS) | NSIS `installMode: currentUser` (keine Admin-Rechte), Sprachen Englisch/Deutsch; WebView2 per Bootstrapper; feste WiX-`upgradeCode` (Updates ersetzen die alte Version); SHA-256 + Zeitstempel beim Signieren |
-| Linux | `.deb`, `.rpm`, `.AppImage` | Abhängigkeiten (`libwebkit2gtk-4.1-0`, `libgtk-3-0`) ergänzt Tauri; Abschnitt `utils`; AppImage ohne GStreamer (keine Medienwiedergabe nötig) |
+| macOS | `.app`, `.dmg` (universal: Apple Silicon + Intel) | `minimumSystemVersion` **12.0** (WKWebView ≥ Safari 17 for Angular 22), `hardenedRuntime`, category `Utility` (→ `public.app-category.utilities`), DMG window 660×400 |
+| Windows | `.msi` (WiX), `-setup.exe` (NSIS) | NSIS `installMode: currentUser` (no admin rights), languages English/German; WebView2 via bootstrapper; fixed WiX `upgradeCode` (updates replace the old version); SHA-256 + timestamp when signing |
+| Linux | `.deb`, `.rpm`, `.AppImage` | dependencies (`libwebkit2gtk-4.1-0`, `libgtk-3-0`) added by Tauri; section `utils`; AppImage without GStreamer (no media playback needed) |
 
-Gebaut im Container (Linux x86_64, 2026-10-18): siehe Design 017 „Fortschritt“ (Größen, Prüfung).
+Built in a container (Linux x86_64, 2026-10-18): see design 017 “Progress” (sizes, verification).
 
-## Signierung und Notarisierung (vorbereitet, nicht eingerichtet)
+## Signing and notarisation (prepared, not configured)
 
-Ohne Secrets baut `release.yml` **unsignierte** Pakete. Folgen für Nutzer: README „Installation“.
+Without secrets `release.yml` builds **unsigned** packages. Effect on users: README “Installation”.
 
-### macOS – Developer ID + Notarisierung
+### macOS – Developer ID + notarisation
 
-Voraussetzung: Apple Developer Program (Team), Zertifikat **Developer ID Application**.
+Prerequisite: Apple Developer Program (Team), **Developer ID Application** certificate.
 
-Schritt-für-Schritt (Zertifikat, API-Schlüssel, lokaler Build, Prüfung mit `spctl`/`stapler`, Browser-Prompt):
+Step-by-step guide (certificate, API key, local build, verification with `spctl`/`stapler`, browser prompt):
 **[macos-signing.md](macos-signing.md)** (Prompt 031).
 
-| Secret | Inhalt |
+| Secret | Contents |
 |---|---|
-| `APPLE_CERTIFICATE` | `.p12` des Developer-ID-Zertifikats, base64 (`base64 -i cert.p12`) |
-| `APPLE_CERTIFICATE_PASSWORD` | Passwort des `.p12` |
-| `APPLE_SIGNING_IDENTITY` | z. B. `Developer ID Application: GUI Expert GmbH (TEAMID)` |
-| `APPLE_ID` | Apple-ID für die Notarisierung |
-| `APPLE_PASSWORD` | app-spezifisches Passwort dieser Apple-ID |
-| `APPLE_TEAM_ID` | Team-ID |
-| `APPLE_API_ISSUER`, `APPLE_API_KEY`, `APPLE_API_PRIVATE_KEY` | statt Apple-ID (empfohlen): App-Store-Connect-API-Schlüssel – Issuer-ID, Schlüssel-ID, Inhalt der `.p8` |
+| `APPLE_CERTIFICATE` | `.p12` of the Developer ID certificate, base64 (`base64 -i cert.p12`) |
+| `APPLE_CERTIFICATE_PASSWORD` | password of the `.p12` |
+| `APPLE_SIGNING_IDENTITY` | e.g. `Developer ID Application: GUI Expert GmbH (TEAMID)` |
+| `APPLE_ID` | Apple ID for notarisation |
+| `APPLE_PASSWORD` | app-specific password of that Apple ID |
+| `APPLE_TEAM_ID` | Team ID |
+| `APPLE_API_ISSUER`, `APPLE_API_KEY`, `APPLE_API_PRIVATE_KEY` | instead of Apple ID (recommended): App Store Connect API key – issuer ID, key ID, contents of the `.p8` |
 
-Tauri signiert mit Hardened Runtime und reicht bei gesetzten `APPLE_ID`/`APPLE_PASSWORD`/`APPLE_TEAM_ID` zur
-Notarisierung ein (statt Apple-ID geht auch ein App-Store-Connect-API-Schlüssel: `APPLE_API_KEY`,
-`APPLE_API_ISSUER`, `APPLE_API_KEY_PATH`). Entitlements braucht die App derzeit nicht (keine Sandbox, kein JIT
-außer dem der WebView). **Hinweis:** Volle Festplattenzugriffe (`~/Library/…`, andere Volumes) fragt macOS je
-Ordner ab; das ist unabhängig von der Signatur.
+Tauri signs with Hardened Runtime and submits for notarisation when `APPLE_ID`/`APPLE_PASSWORD`/`APPLE_TEAM_ID` are
+set (an App Store Connect API key also works instead of Apple ID: `APPLE_API_KEY`, `APPLE_API_ISSUER`,
+`APPLE_API_KEY_PATH`). The app does not need entitlements at present (no sandbox, no JIT other than the WebView's).
+**Note:** macOS prompts per folder for protected disk locations (`~/Library/…`, other volumes); this is independent of
+code signing.
 
 ### Windows – Code Signing
 
-Variante A (klassisch, in `release.yml` vorbereitet): OV-/EV-Zertifikat als `.pfx`.
+Option A (classic, prepared in `release.yml`): OV/EV certificate as `.pfx`.
 
-| Secret | Inhalt |
+| Secret | Contents |
 |---|---|
 | `WINDOWS_CERTIFICATE` | `.pfx`, base64 |
-| `WINDOWS_CERTIFICATE_PASSWORD` | Passwort des `.pfx` |
+| `WINDOWS_CERTIFICATE_PASSWORD` | password of the `.pfx` |
 
-Der Workflow importiert es und setzt `bundle.windows.certificateThumbprint`; Tauri signiert `.exe`, `.msi` und
-den NSIS-Installer (SHA-256, Zeitstempel `http://timestamp.digicert.com`). Seit 2023 liegen neue OV/EV-Schlüssel
-meist auf Hardware/HSM – dann **Variante B**: Azure Trusted Signing o. ä. über `bundle.windows.signCommand`
-(Befehl als Argument-Array, z. B. `trusted-signing-cli`); Secrets dann `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`,
-`AZURE_TENANT_ID`. Entscheidung offen (Kosten, Firma).
+The workflow imports it and sets `bundle.windows.certificateThumbprint`; Tauri signs `.exe`, `.msi` and the NSIS
+installer (SHA-256, timestamp `http://timestamp.digicert.com`). Since 2023 new OV/EV keys usually live on
+hardware/HSM – in that case **Option B**: Azure Trusted Signing or similar via `bundle.windows.signCommand` (command as
+an argument array, e.g. `trusted-signing-cli`); secrets then `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`,
+`AZURE_TENANT_ID`. Decision still open (cost, company setup).
 
 ### Linux
 
-Keine Signatur nötig. Optional: Prüfsummen (`SHA256SUMS`) zum Release, GPG-Signatur der Datei.
+No signature required. Optional: checksums (`SHA256SUMS`) with the release, GPG signature of that file.
 
-### Schlüsselbund und Signatur (Server-Verbindungen, 034)
+### Keychain and code signature (server connections, 034)
 
-Gespeicherte Server-Passwörter liegen im Schlüsselbund des Systems (Dienst `io.github.krocon.filesandfolders`). Die
-macOS-Keychain bindet den Zugriff an die **Code-Signatur**: ein unsignierter oder ad-hoc signierter Build fragt nach
-jedem neuen Build einmal „… möchte auf den Schlüsselbund zugreifen“ („Immer erlauben“ gilt nur bis zum nächsten
-Build). Mit Developer-ID-Signatur bleibt die Erlaubnis über Updates erhalten. Windows (Credential Manager) und Linux
-(Secret Service) prüfen keine Signatur.
+Saved server passwords are stored in the system keychain (service `io.github.krocon.filesandfolders`). The macOS
+Keychain binds access to the **code signature**: an unsigned or ad-hoc signed build asks once after every new build
+“… wants to access the keychain” (“Always Allow” lasts only until the next build). With a Developer ID signature,
+permission persists across updates. Windows (Credential Manager) and Linux (Secret Service) do not check signatures.
 
-## Nach Updates suchen (075) – umgesetzt, ohne Updater
+## Check for updates (075) – implemented, without updater
 
-Die App fragt `api.github.com/repos/krocon/files-and-folders-tauri/releases/latest` (manuell über „Nach Updates
-suchen…“, automatisch nur mit `general.checkForUpdates`) und verlinkt die Release-Seite. **Erkannt werden nur
-veröffentlichte Releases**: Entwürfe (Schritt 4 oben) und Pre-Releases liefert GitHub dort nicht – ein neues Release
-erreicht die Nutzer also erst mit „Veröffentlichen“. Der Tag muss SemVer sein (`vX.Y.Z`, wie `pnpm version:set`).
-Herunterladen und Installieren bleibt beim Nutzer; der echte Updater (unten) bleibt offen.
+The app queries `api.github.com/repos/krocon/files-and-folders-tauri/releases/latest` (manually via “Check for
+updates…”, automatically only with `general.checkForUpdates`) and links to the release page. **Only published releases
+are detected**: drafts (step 4 above) and pre-releases are not returned by GitHub there – so a new release reaches
+users only once published. The tag must be SemVer (`vX.Y.Z`, matching `pnpm version:set`). Downloading and installing
+stays with the user; a full updater (below) remains open.
 
-## Updater (`tauri-plugin-updater`) – bewertet, **nicht aktiviert**
+## Updater (`tauri-plugin-updater`) – evaluated, **not enabled**
 
-| Punkt | Bewertung |
+| Aspect | Assessment |
 |---|---|
-| Nutzen | Updates ohne erneuten Download; Windows/macOS/AppImage (deb/rpm nicht – dort Paketverwaltung) |
-| Voraussetzung | eigenes Schlüsselpaar (`pnpm tauri signer generate`), öffentlicher Schlüssel in `tauri.conf.json` (`plugins.updater.pubkey`), privater als Secret `TAURI_SIGNING_PRIVATE_KEY` (+ `_PASSWORD`); `bundle.createUpdaterArtifacts: true`; Endpunkt (`latest.json` der GitHub-Releases, von `tauri-action` erzeugt) |
-| Sicherheit | Signaturprüfung im Plugin; neue Capability `updater:default` – schmal, passt zu CLAUDE.md §4. **Schlüsselverlust = keine Updates mehr** für installierte Versionen (Schlüssel sicher verwahren) |
-| macOS | Updates nur sinnvoll mit signierter + notarisierter App |
-| Empfehlung | erst nach Lizenz, Signierung und dem ersten öffentlichen Release; bis dahin GitHub-Releases manuell. Keine Schlüssel erzeugt. |
+| Benefit | Updates without manual re-download; Windows/macOS/AppImage (not deb/rpm – handled by package managers) |
+| Prerequisites | own key pair (`pnpm tauri signer generate`), public key in `tauri.conf.json` (`plugins.updater.pubkey`), private key as secret `TAURI_SIGNING_PRIVATE_KEY` (+ `_PASSWORD`); `bundle.createUpdaterArtifacts: true`; endpoint (`latest.json` of GitHub releases, generated by `tauri-action`) |
+| Security | Signature check inside the plugin; new capability `updater:default` – narrow, fits CLAUDE.md §4. **Losing the key = no more updates** for installed versions (store the key safely) |
+| macOS | Updates only make sense with a signed + notarised app |
+| Recommendation | Only after licensing, code signing and the first public release; until then use GitHub releases manually. No keys generated. |
 
-## Prüfen (Akzeptanz)
+## Verification (acceptance)
 
-| OS | Was | Stand 017 |
+| OS | What to check | Status 017 |
 |---|---|---|
-| Linux | `.deb` installieren (`apt install ./…deb`), starten, About zeigt die Version; AppImage starten | im Container gebaut, s. Design 017 |
-| macOS | `.dmg` öffnen, App nach Programme ziehen, starten (unsigniert: Rechtsklick → Öffnen) | **offen** (kein macOS im Container) |
-| Windows | `-setup.exe` ohne Admin installieren, starten; `.msi` installieren/deinstallieren | **offen** (kein Windows im Container) |
+| Linux | install `.deb` (`apt install ./…deb`), launch, About shows the version; launch AppImage | built in container, see design 017 |
+| macOS | open `.dmg`, drag app to Applications, launch (unsigned: right-click → Open) | **open** (no macOS in container) |
+| Windows | install `-setup.exe` without admin, launch; install/uninstall `.msi` | **open** (no Windows in container) |
 
-## Lizenzen der Abhängigkeiten
+## Dependency licences
 
-Bericht: [`licenses.md`](licenses.md) (`pnpm licenses:report > docs/licenses.md`). Stand 017: alle npm-Laufzeit-
-abhängigkeiten permissiv (MIT, Apache-2.0, 0BSD); Rust: fast alles MIT/Apache/BSD/ISC/Zlib/Unicode, dazu
-**MPL-2.0** in 5 Crates (`cssparser`, `cssparser-macros`, `dtoa-short`, `selectors` – über Tauris HTML-Verarbeitung
-zur Build-Zeit; `option-ext` – über `dirs`). MPL-2.0 ist eine Copyleft-Lizenz auf Dateiebene: bei unveränderter
-Nutzung genügt der Hinweis samt Bezugsquelle; sie verträgt sich mit jeder eigenen Lizenz (auch proprietär).
-Drittlizenz-Hinweise: **`THIRD-PARTY-NOTICES.txt`** im Repo-Wurzelordner, erzeugt mit `pnpm notices`
-(`scripts/notices.mjs`, ohne `cargo about`): die Lizenztexte aller ausgelieferten Teile – Rust-Crates über normale
-Abhängigkeiten aller Zielplattformen (`cargo metadata`), npm-Laufzeitpakete, Font Awesome (OFL 1.1 + MIT,
-`scripts/notices/`) und der UnRAR-Lizenztext. Gleiche Texte stehen einmal mit allen Komponenten; Crates ohne
-Lizenzdatei bekommen den Standardtext einer angebotenen Lizenz (MIT/BSD mit den Autoren aus `Cargo.toml`). Die
-Datei liegt in jedem Paket (`bundle.resources` in `tauri.conf.json`); `pnpm check` und die Release-Vorlage prüfen
-mit `pnpm notices:check`, dass sie aktuell ist – nach Änderungen an Abhängigkeiten `pnpm notices` ausführen.
+Report: [`licenses.md`](licenses.md) (`pnpm licenses:report > docs/licenses.md`). Status 017: all npm runtime
+dependencies are permissive (MIT, Apache-2.0, 0BSD); Rust: nearly everything MIT/Apache/BSD/ISC/Zlib/Unicode, plus
+**MPL-2.0** in 5 crates (`cssparser`, `cssparser-macros`, `dtoa-short`, `selectors` – via Tauri's build-time HTML
+processing; `option-ext` – via `dirs`). MPL-2.0 is a file-level copyleft licence: for unmodified use, attribution and
+source link suffice; it is compatible with any own licence (including proprietary).
+Third-party notices: **`THIRD-PARTY-NOTICES.txt`** in the repository root, generated with `pnpm notices`
+(`scripts/notices.mjs`, without `cargo about`): the licence texts of all shipped components – Rust crates across normal
+dependencies of all target platforms (`cargo metadata`), npm runtime packages, Font Awesome (OFL 1.1 + MIT,
+`scripts/notices/`) and the UnRAR licence text. Identical texts appear once with all components listed; crates without
+a licence file receive the standard text of an offered licence (MIT/BSD with the authors from `Cargo.toml`). The file
+is bundled in every package (`bundle.resources` in `tauri.conf.json`); `pnpm check` and the release workflow verify
+that it is up to date via `pnpm notices:check` – run `pnpm notices` after dependency changes.

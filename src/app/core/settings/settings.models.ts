@@ -1,11 +1,12 @@
 import schemaJson from './settings-schema.json';
+import { Language } from '../i18n/i18n';
 
 /**
  * Settings DTOs and schema (design 015 E2). The schema JSON is shared with Rust
  * (`settings.rs` includes it); keep `SettingsValues` in sync with it (spec).
  */
 export interface SettingsValues {
-  'general.language': 'system' | 'en' | 'de';
+  'general.language': 'system' | Language;
   'general.startFolder': 'session' | 'home';
   'general.checkForUpdates': boolean;
   /** macOS: show the hint while Full Disk Access is off. */

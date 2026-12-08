@@ -1,5 +1,9 @@
 import { translatable } from '../../core/i18n/i18n';
 import { DISK_ACCESS_DE } from './disk-access-texts.de';
+import { DISK_ACCESS_ES } from './disk-access-texts.es';
+import { DISK_ACCESS_FR } from './disk-access-texts.fr';
+import { DISK_ACCESS_PL } from './disk-access-texts.pl';
+import { DISK_ACCESS_RU } from './disk-access-texts.ru';
 
 /** Texts for Full Disk Access on macOS; German in `disk-access-texts.de.ts`. */
 export const DISK_ACCESS_EN = {
@@ -28,4 +32,8 @@ export const DISK_ACCESS_EN = {
 
 export const DISK_ACCESS_TEXTS = translatable('diskAccess', DISK_ACCESS_EN, {
   de: DISK_ACCESS_DE,
+  fr: DISK_ACCESS_FR,
+  es: DISK_ACCESS_ES,
+  pl: DISK_ACCESS_PL,
+  ru: DISK_ACCESS_RU,
 });

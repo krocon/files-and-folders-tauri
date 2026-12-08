@@ -1,6 +1,10 @@
 import { translatable } from '../../core/i18n/i18n';
 import { StarterKind, StarterProblemCode } from '../../core/starter/starter.models';
 import { STARTER_DE } from './starter-texts.de';
+import { STARTER_ES } from './starter-texts.es';
+import { STARTER_FR } from './starter-texts.fr';
+import { STARTER_PL } from './starter-texts.pl';
+import { STARTER_RU } from './starter-texts.ru';
 
 /** Texts of the starter menu (design 032). */
 export const STARTER_EN = {
@@ -77,4 +81,10 @@ export const STARTER_EN = {
   tooMany: (max: number) => `At most ${max} entries.`,
 };
 
-export const STARTER_TEXTS = translatable('starter', STARTER_EN, { de: STARTER_DE });
+export const STARTER_TEXTS = translatable('starter', STARTER_EN, {
+  de: STARTER_DE,
+  fr: STARTER_FR,
+  es: STARTER_ES,
+  pl: STARTER_PL,
+  ru: STARTER_RU,
+});

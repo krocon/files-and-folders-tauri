@@ -1,0 +1,88 @@
+import type { Translation } from '../../core/i18n/i18n';
+import type { MR_IMPORT_EN } from './mr-import-texts';
+
+/** Textos en español del diseño 026 (importación de la configuración antigua). */
+export const MR_IMPORT_ES: Translation<typeof MR_IMPORT_EN> = {
+  title: 'Importar desde Files and Folders (versión anterior)',
+  intro:
+    'Incorpora lo que modificaste en la versión anterior (files-and-folders-mr): atajos de teclado, botones, tipos de archivo, patrones de búsqueda, herramientas, esquemas de colores y dos ajustes.',
+  folder: 'Carpeta de la instalación anterior',
+  folderHelp: 'La carpeta del repositorio, apps/fnf-api/src/assets o su carpeta assets.',
+  search: 'Buscar',
+  searching: 'Buscando…',
+  found: (root) => `Encontrado: ${root}`,
+  notFound: (path) => `No se encontró ninguna configuración de la versión anterior en ${path}.`,
+  areasLegend: 'Qué importar',
+  areaNames: {
+    shortcuts: 'Atajos de teclado',
+    buttons: 'Botones',
+    fileTypes: 'Tipos de archivo',
+    search: 'Patrones de búsqueda',
+    tools: 'Herramientas',
+    colors: 'Esquemas de colores',
+    setup: 'Ajustes',
+  },
+  osNames: { osx: 'macOS', windows: 'Windows', linux: 'Linux' },
+  shortcutsOf: (os) => `Atajos de teclado (${os})`,
+  toImport: (n) => `${n} para importar`,
+  conflicts: (n) => (n === 1 ? '1 conflicto' : `${n} conflictos`),
+  skipped: (n) => `${n} ${n === 1 ? 'no transferido' : 'no transferidos'}`,
+  unchanged: (n) => `${n} sin cambios`,
+  nothingNew: 'nada nuevo',
+  notFoundArea: 'no encontrado',
+  details: 'Detalles',
+  conflictsHeading: 'Conflictos',
+  skippedHeading: 'No transferidos',
+  shortcutConflict: (shortcut, from, to) => `${shortcut}: ${from} → ${to}`,
+  replaced: (name) => `${name} – se reemplaza tu propia entrada`,
+  copied: (name) => `${name} – ya existe, se añade como copia`,
+  changedSetting: (name) => `${name} – se reemplaza tu propio valor`,
+  reasons: {
+    table_navigation: 'las teclas de navegación ahora pertenecen a la lista de archivos',
+    no_equivalent: 'esta función ya no existe',
+    unknown_action: 'acción desconocida',
+    never_fired: 'nunca funcionó en la versión anterior',
+    meta_key: 'usa la tecla de Windows',
+    unknown_key: 'tecla desconocida',
+    removed: 'eliminado en la versión anterior – queda como está',
+    too_many: 'demasiadas entradas',
+    old_script: 'usa un script de la versión anterior',
+    invalid: 'entrada no válida',
+    not_applicable: 'no es necesario – los diálogos se abren en la ventana principal',
+    too_big: 'el archivo es demasiado grande',
+    broken: 'el archivo no es válido',
+    unreadable: 'no se pudo leer el archivo',
+    invalid_shortcut: 'atajo no válido',
+    reserved: 'atajo reservado',
+  },
+  toolsWarning: 'Las herramientas ejecutan programas – revísalas después de importar.',
+  modeLegend: 'En caso de conflicto',
+  merge: 'Combinar – prevalece la importación',
+  replace: 'Reemplazar mis propias entradas en las áreas elegidas',
+  modeHelp:
+    'Los esquemas de colores siempre se añaden. Herramientas: reemplazar conserva la configuración del terminal.',
+  backupsNote: 'Se guarda una copia de seguridad (.bak) junto a cada archivo modificado.',
+  importButton: 'Importar',
+  close: 'Cerrar',
+  confirmTitle: '¿Importar la configuración anterior?',
+  confirmConflicts: (n) =>
+    `${n === 1 ? '1 entrada existente cambiará' : `${n} entradas existentes cambiarán`} (consulta «Detalles»). Se conservan copias de seguridad junto a los archivos.`,
+  confirmReplace:
+    'Reemplazar: se descartarán tus propias entradas en las áreas elegidas. Se conservan copias de seguridad junto a los archivos.',
+  importing: 'Importando…',
+  done: (areas) => `Importado: ${areas}.`,
+  doneNothing: 'No se importó nada.',
+  backups: (n) => (n === 1 ? '1 copia de seguridad creada.' : `${n} copias de seguridad creadas.`),
+  partFailed: (part, path) => `No se pudo escribir ${part} (${path}).`,
+  partSkipped: (part) =>
+    `Se omitió ${part}: no se pudo leer el archivo existente o pertenece a una versión más reciente.`,
+  sourceChanged:
+    'No se importaron las herramientas: el archivo de la versión anterior cambió tras la vista previa – busca de nuevo.',
+  tooManyTools: 'No se importaron las herramientas: habría demasiadas herramientas (máximo 200).',
+  valueRefused: (key) =>
+    `No se modificó ${key}: el valor importado es demasiado grande o no es válido.`,
+  toolShortcut: (tool, shortcut, owner) =>
+    `${tool}: ${shortcut} pertenece a ${owner} – la herramienta no recibe atajo`,
+  colorFailed: (name, reason) => `${name}: ${reason}`,
+  failed: (reason) => `Error al importar: ${reason}`,
+};

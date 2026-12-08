@@ -1,6 +1,10 @@
 import { translatable } from '../../core/i18n/i18n';
 import type { FlagName, Special, TimeName, What, Who } from './attributes-logic';
 import { AT_DE } from './attributes-texts.de';
+import { AT_ES } from './attributes-texts.es';
+import { AT_FR } from './attributes-texts.fr';
+import { AT_PL } from './attributes-texts.pl';
+import { AT_RU } from './attributes-texts.ru';
 
 const entries = (n: number) => (n === 1 ? '1 entry' : `${n} entries`);
 
@@ -68,4 +72,10 @@ export const AT_EN = {
     }`,
 };
 
-export const AT_TEXTS = translatable('attributes', AT_EN, { de: AT_DE });
+export const AT_TEXTS = translatable('attributes', AT_EN, {
+  de: AT_DE,
+  fr: AT_FR,
+  es: AT_ES,
+  pl: AT_PL,
+  ru: AT_RU,
+});

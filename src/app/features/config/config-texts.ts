@@ -3,6 +3,10 @@ import { ConfigWarning } from '../../core/config/config.models';
 import { translatable } from '../../core/i18n/i18n';
 import { ModifierSet } from '../workspace/button-bar/button-config';
 import { CONFIG_DE } from './config-texts.de';
+import { CONFIG_ES } from './config-texts.es';
+import { CONFIG_FR } from './config-texts.fr';
+import { CONFIG_PL } from './config-texts.pl';
+import { CONFIG_RU } from './config-texts.ru';
 
 export type ConfigFileId = 'buttons' | 'fileTypes';
 
@@ -141,7 +145,13 @@ export const CONFIG_FILE_NAMES: Readonly<Record<ConfigFileId, string>> = {
   fileTypes: 'filetypes.json',
 };
 
-export const CONFIG_TEXTS = translatable('config', CONFIG_EN, { de: CONFIG_DE });
+export const CONFIG_TEXTS = translatable('config', CONFIG_EN, {
+  de: CONFIG_DE,
+  fr: CONFIG_FR,
+  es: CONFIG_ES,
+  pl: CONFIG_PL,
+  ru: CONFIG_RU,
+});
 
 /** A built-in category in the current language; the user's names stay as they are. */
 export function fileTypeLabel(label: string): string {

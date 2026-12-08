@@ -1,5 +1,9 @@
 import { translatable } from '../../core/i18n/i18n';
 import { ABOUT_DE } from './about-texts.de';
+import { ABOUT_ES } from './about-texts.es';
+import { ABOUT_FR } from './about-texts.fr';
+import { ABOUT_PL } from './about-texts.pl';
+import { ABOUT_RU } from './about-texts.ru';
 
 /** Texts of the About dialog (017); German in `about-texts.de.ts` (015). */
 export const ABOUT_EN = {
@@ -25,4 +29,10 @@ export const ABOUT_EN = {
   os: { macos: 'macOS', windows: 'Windows', linux: 'Linux' } as Record<string, string>,
 };
 
-export const ABOUT_TEXTS = translatable('about', ABOUT_EN, { de: ABOUT_DE });
+export const ABOUT_TEXTS = translatable('about', ABOUT_EN, {
+  de: ABOUT_DE,
+  fr: ABOUT_FR,
+  es: ABOUT_ES,
+  pl: ABOUT_PL,
+  ru: ABOUT_RU,
+});

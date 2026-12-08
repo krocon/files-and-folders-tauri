@@ -1,5 +1,9 @@
 import { translatable } from '../../core/i18n/i18n';
 import { SYNC_DE } from './sync-texts.de';
+import { SYNC_ES } from './sync-texts.es';
+import { SYNC_FR } from './sync-texts.fr';
+import { SYNC_PL } from './sync-texts.pl';
+import { SYNC_RU } from './sync-texts.ru';
 
 const files = (n: number) => (n === 1 ? '1 entry' : `${n} entries`);
 
@@ -97,4 +101,10 @@ export const SYNC_EN = {
   compareFailed: (reason: string) => `Comparing failed: ${reason}`,
 };
 
-export const SYNC_TEXTS = translatable('sync', SYNC_EN, { de: SYNC_DE });
+export const SYNC_TEXTS = translatable('sync', SYNC_EN, {
+  de: SYNC_DE,
+  fr: SYNC_FR,
+  es: SYNC_ES,
+  pl: SYNC_PL,
+  ru: SYNC_RU,
+});

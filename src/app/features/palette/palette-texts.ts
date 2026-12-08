@@ -1,7 +1,11 @@
 import { translatable, Translation } from '../../core/i18n/i18n';
+import { PALETTE_ES } from './palette-texts.es';
+import { PALETTE_FR } from './palette-texts.fr';
+import { PALETTE_PL } from './palette-texts.pl';
+import { PALETTE_RU } from './palette-texts.ru';
 
 /** Texts of the universal palette (design 043). */
-const PALETTE_EN = {
+export const PALETTE_EN = {
   placeholder: 'Files, folders, actions… (> actions only, ~/ path, ext:pdf, in:, size>, modified:)',
   placeholderGo: 'Files and folders… (~/ path, ext:pdf, in:, size>, modified:)',
   groupActions: 'Actions',
@@ -84,4 +88,10 @@ const PALETTE_DE: Translation<typeof PALETTE_EN> = {
   similarLabel: (name) => `Wie ${name}`,
 };
 
-export const PALETTE_TEXTS = translatable('palette', PALETTE_EN, { de: PALETTE_DE });
+export const PALETTE_TEXTS = translatable('palette', PALETTE_EN, {
+  de: PALETTE_DE,
+  fr: PALETTE_FR,
+  es: PALETTE_ES,
+  pl: PALETTE_PL,
+  ru: PALETTE_RU,
+});

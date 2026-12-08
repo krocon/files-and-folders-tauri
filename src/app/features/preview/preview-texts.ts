@@ -1,6 +1,10 @@
 import { formatCount, formatSize } from '../../shared/format';
 import { translatable } from '../../core/i18n/i18n';
 import { PV_DE } from './preview-texts.de';
+import { PV_ES } from './preview-texts.es';
+import { PV_FR } from './preview-texts.fr';
+import { PV_PL } from './preview-texts.pl';
+import { PV_RU } from './preview-texts.ru';
 
 /** Texts of the viewer, quick view and properties (central, i18n in 015). */
 export const PV_EN = {
@@ -82,4 +86,10 @@ export const PV_EN = {
   changeAttributesHint: 'Change permissions, attributes and times (design 024)',
 } as const;
 
-export const PV_TEXTS = translatable('preview', PV_EN, { de: PV_DE });
+export const PV_TEXTS = translatable('preview', PV_EN, {
+  de: PV_DE,
+  fr: PV_FR,
+  es: PV_ES,
+  pl: PV_PL,
+  ru: PV_RU,
+});

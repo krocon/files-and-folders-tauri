@@ -2,6 +2,10 @@ import { formatSize } from '../../shared/format';
 import { Volume } from '../../core/os/os.models';
 import { translatable } from '../../core/i18n/i18n';
 import { OS_DE } from './os-texts.de';
+import { OS_ES } from './os-texts.es';
+import { OS_FR } from './os-texts.fr';
+import { OS_PL } from './os-texts.pl';
+import { OS_RU } from './os-texts.ru';
 
 /** Texts of design 011 (central for prompt 015). */
 export const OS_EN = {
@@ -60,4 +64,10 @@ export function volumeLabel(v: Volume): string {
   return detail ? `${name}  (${detail})` : name;
 }
 
-export const OS_TEXTS = translatable('os', OS_EN, { de: OS_DE });
+export const OS_TEXTS = translatable('os', OS_EN, {
+  de: OS_DE,
+  fr: OS_FR,
+  es: OS_ES,
+  pl: OS_PL,
+  ru: OS_RU,
+});

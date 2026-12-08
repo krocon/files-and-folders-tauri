@@ -1,6 +1,10 @@
 import { translatable } from '../../core/i18n/i18n';
 import { AuthKind, NameEncoding, RemoteKind } from '../../core/remote/remote.models';
 import { REMOTE_DE } from './remote-texts.de';
+import { REMOTE_ES } from './remote-texts.es';
+import { REMOTE_FR } from './remote-texts.fr';
+import { REMOTE_PL } from './remote-texts.pl';
+import { REMOTE_RU } from './remote-texts.ru';
 
 /** Texts of the server connections (design 034). */
 export const REMOTE_EN = {
@@ -138,4 +142,10 @@ export const REMOTE_EN = {
   loadFailed: (reason: string) => `The connections could not be loaded: ${reason}`,
 };
 
-export const REMOTE_TEXTS = translatable('remote', REMOTE_EN, { de: REMOTE_DE });
+export const REMOTE_TEXTS = translatable('remote', REMOTE_EN, {
+  de: REMOTE_DE,
+  fr: REMOTE_FR,
+  es: REMOTE_ES,
+  pl: REMOTE_PL,
+  ru: REMOTE_RU,
+});

@@ -1,6 +1,10 @@
 import { translatable } from '../../core/i18n/i18n';
 import { MrScan, MrSkipReason } from '../../core/mrimport/mr-import.models';
 import { MR_IMPORT_DE } from './mr-import-texts.de';
+import { MR_IMPORT_ES } from './mr-import-texts.es';
+import { MR_IMPORT_FR } from './mr-import-texts.fr';
+import { MR_IMPORT_PL } from './mr-import-texts.pl';
+import { MR_IMPORT_RU } from './mr-import-texts.ru';
 import { MrAreaId } from './mr-import-logic';
 
 /** Texts of design 026 (import of the old configuration). */
@@ -90,4 +94,10 @@ export const MR_IMPORT_EN = {
   failed: (reason: string) => `The import failed: ${reason}`,
 };
 
-export const MR_IMPORT_TEXTS = translatable('mrImport', MR_IMPORT_EN, { de: MR_IMPORT_DE });
+export const MR_IMPORT_TEXTS = translatable('mrImport', MR_IMPORT_EN, {
+  de: MR_IMPORT_DE,
+  fr: MR_IMPORT_FR,
+  es: MR_IMPORT_ES,
+  pl: MR_IMPORT_PL,
+  ru: MR_IMPORT_RU,
+});

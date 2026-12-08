@@ -1,5 +1,9 @@
 import { translatable } from '../../core/i18n/i18n';
 import { CL_DE } from './clean-texts.de';
+import { CL_ES } from './clean-texts.es';
+import { CL_FR } from './clean-texts.fr';
+import { CL_PL } from './clean-texts.pl';
+import { CL_RU } from './clean-texts.ru';
 
 const dirs = (n: number) => (n === 1 ? '1 folder' : `${n} folders`);
 const files = (n: number) => (n === 1 ? '1 file' : `${n} files`);
@@ -120,4 +124,10 @@ export const CL_EN = {
   donePermanent: (n: number, size: string) => `Cleaned up ${entries(n)} – ${size} freed`,
 };
 
-export const CL_TEXTS = translatable('cleanfolders', CL_EN, { de: CL_DE });
+export const CL_TEXTS = translatable('cleanfolders', CL_EN, {
+  de: CL_DE,
+  fr: CL_FR,
+  es: CL_ES,
+  pl: CL_PL,
+  ru: CL_RU,
+});
