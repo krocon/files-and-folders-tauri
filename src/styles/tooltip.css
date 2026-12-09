@@ -1,0 +1,32 @@
+/* Floating tooltip of `[appTips]` (app/shared/tooltip/tips.ts). The element lives in <body>: */
+/* above dialogs (200) and menus (99999/199999). */
+.fnf-tip {
+  position: fixed;
+  z-index: 200000;
+  box-sizing: border-box;
+  max-width: min(48rem, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow: hidden;
+  padding: var(--spacing-1) var(--spacing-2);
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  color: var(--color-tooltip-text);
+  background: var(--color-tooltip-bg);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-popup);
+  /* lines of the text are lines of the tooltip; a long path breaks anywhere */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.fnf-tip-head {
+  font-weight: 600;
+}
+
+/* what the heading is about, one entry per line (paths) */
+.fnf-tip-body {
+  margin-top: var(--spacing-1);
+  font-family: var(--font-mono);
+}

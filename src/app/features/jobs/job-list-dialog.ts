@@ -16,7 +16,8 @@ import { ConfirmService } from '../../shared/dialog/confirm.service';
 import { MultiRenameStore } from '../multirename/multirename.store';
 import { Modal } from '../../shared/dialog/modal';
 import { DialogKey } from '../../shared/dialog/dialog-key';
-import { JOB_TEXTS, jobTitle } from './job-format';
+import { Tips } from '../../shared/tooltip/tips';
+import { JOB_TEXTS, jobTitle, jobTooltip } from './job-format';
 import { JobAct, jobRows } from './job-rows';
 import { JobTable } from './job-table';
 
@@ -31,7 +32,7 @@ const TOAST_MS = 2000;
  */
 @Component({
   selector: 'app-job-list-dialog',
-  imports: [Modal, DialogKey, JobTable],
+  imports: [Modal, DialogKey, JobTable, Tips],
   template: `
     <app-modal [heading]="t.jobsTitle" width="96vw" [fill]="true" (closed)="dialogs.close()">
       <!-- only finished counts are announced, not the progress (10×/s) -->
@@ -43,9 +44,13 @@ const TOAST_MS = 2000;
         (rowClick)="selected.set($event)"
       />
       <!-- the chosen task: errors, why it paused, what failed -->
-      <section class="detail" [attr.aria-label]="detail() ? t.detailsOf(detailTitle()) : null">
+      <section
+        class="detail"
+        appTips
+        [attr.aria-label]="detail() ? t.detailsOf(detailTitle()) : null"
+      >
         @if (detail(); as job) {
-          <h3 class="detail-title" [attr.title]="detailTitle()">{{ detailTitle() }}</h3>
+          <h3 class="detail-title" [attr.data-tip]="detailTooltip()">{{ detailTitle() }}</h3>
           @if (job.pauseReason; as reason) {
             <p class="error" role="alert">{{ describe(reason) }} {{ t.diskFullHint }}</p>
           }
@@ -77,7 +82,7 @@ const TOAST_MS = 2000;
                   type="button"
                   class="copy-error"
                   appDialogKey=""
-                  [attr.title]="t.copyError"
+                  [attr.data-tip]="t.copyError"
                   (click)="copyError(describe(e) + ' ' + e.message)"
                 >
                   {{ describe(e) }} {{ e.message }}
@@ -93,7 +98,7 @@ const TOAST_MS = 2000;
                       type="button"
                       class="copy-error"
                       appDialogKey=""
-                      [attr.title]="t.copyError"
+                      [attr.data-tip]="t.copyError"
                       (click)="
                         copyError(e.path + ' – ' + describe(e.error) + ' (' + e.error.message + ')')
                       "
@@ -175,6 +180,11 @@ export class JobListDialog {
   protected readonly detailTitle = computed(() => {
     const d = this.detail();
     return d ? jobTitle(d) : '';
+  });
+  /** The title plus the paths the task works on (as in the table). */
+  protected readonly detailTooltip = computed(() => {
+    const d = this.detail();
+    return d ? jobTooltip(d) : '';
   });
   protected readonly hasFinished = computed(() => this.rows().some((r) => r.finished));
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

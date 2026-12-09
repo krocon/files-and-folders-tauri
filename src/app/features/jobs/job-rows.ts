@@ -1,5 +1,13 @@
 import { isFinished, JobInfo, JobState } from '../../core/jobs/jobs.models';
-import { amountText, fraction, JOB_TEXTS, jobTitle, speedText, stateLabel } from './job-format';
+import {
+  amountText,
+  fraction,
+  JOB_TEXTS,
+  jobTitle,
+  jobTooltip,
+  speedText,
+  stateLabel,
+} from './job-format';
 
 /** What a button in the last column does. */
 export type JobAct =
@@ -36,6 +44,8 @@ export interface JobRow {
   readonly percent: number | null;
   /** Column 4: "Move /home/marc/Downloads/setup.exe → /home/marc/Documents". */
   readonly action: string;
+  /** Tooltip of the task: the title plus the paths it works on, one per line. */
+  readonly tooltip: string;
   /** Column 4, second line: the current file while running. */
   readonly current: string;
   readonly buttons: readonly JobButton[];
@@ -113,6 +123,7 @@ export function jobRows(jobs: readonly JobInfo[]): JobRow[] {
           ? null
           : Math.round(f * 100),
       action: title,
+      tooltip: jobTooltip(job),
       current: finished ? '' : (job.progress.current ?? ''),
       buttons: buttonsOf(job, title),
     };

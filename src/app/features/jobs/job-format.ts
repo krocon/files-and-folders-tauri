@@ -285,6 +285,63 @@ export function jobTitle(job: JobInfo): string {
   }
 }
 
+/** A tooltip lists at most this many paths; the rest is counted ("… and 12 more"). */
+export const TOOLTIP_PATHS = 20;
+
+/**
+ * What a task works on, one line each – only where the title does not already say it
+ * (a single path is part of the title). URLs of a download stay out (design 078 E-k).
+ */
+export function jobPaths(job: JobInfo): string[] {
+  const spec = job.spec;
+  const many = (list: readonly string[]): string[] => (list.length > 1 ? [...list] : []);
+  switch (spec.kind) {
+    case 'copy':
+    case 'move':
+    case 'link':
+    case 'pack':
+    case 'archiveAdd':
+      return many(spec.sources);
+    case 'delete':
+    case 'checksum':
+    case 'count':
+    case 'attributes':
+    case 'archiveDelete':
+      return many(spec.paths);
+    case 'rename':
+      return many(spec.items.map((i) => `${i.path} → ${i.newName}`));
+    case 'group':
+      return many(spec.items.map((i) => `${i.path} → ${i.group}`));
+    case 'clean':
+      // the title names the folder, not what goes
+      return spec.items.map((i) => i.path);
+    case 'extract':
+      return many(spec.entries);
+    case 'dedupe':
+      return spec.groups.flatMap((g) => g.remove.map((r) => r.path));
+    case 'search':
+    case 'duplicates':
+      return many(spec.criteria.roots);
+    case 'diskUsage':
+      return spec.volume ? [] : many(spec.roots);
+    default:
+      return [];
+  }
+}
+
+/**
+ * The tooltip of a task: its title, then what exactly it deletes/moves/… – one path per
+ * line, cut after `TOOLTIP_PATHS`. Plain text (paths are user data).
+ */
+export function jobTooltip(job: JobInfo): string {
+  const paths = jobPaths(job);
+  const lines = [jobTitle(job), ...paths.slice(0, TOOLTIP_PATHS)];
+  if (paths.length > TOOLTIP_PATHS) {
+    lines.push(JOB_TEXTS.moreErrors(paths.length - TOOLTIP_PATHS));
+  }
+  return lines.join('\n');
+}
+
 /** 0 … 1, or null if the total is not known yet. */
 export function fraction(p: Progress): number | null {
   if (p.bytesTotal > 0) {

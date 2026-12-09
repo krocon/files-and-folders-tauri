@@ -100,7 +100,8 @@ src/                         Angular 22 (zoneless, Signals, OnPush, Standalone)
                              Dialogeingaben: shared/dialog-memory.ts + shared/restore-fields.ts
   app/core/jobs/             Job-DTOs, JobsApi (ein Ereigniskanal), JobsStore (Root: alle Jobs, Konflikte, Waiter)
   app/core/rename/           Multi-Rename-DTOs, RenameApi (plan_rename, undo_rename, Vorlagen)
-  app/features/jobs/         Task-Liste (GuiExpert Table `job-table.ts`, Zeilen rein in `job-rows.ts`, Details darunter),
+  app/features/jobs/         Task-Liste (GuiExpert Table `job-table.ts`, Zeilen rein in `job-rows.ts`, Details darunter;
+                             Tooltip der Task-Spalte = Titel + Pfade, `jobTooltip` in `job-format.ts`),
                              Konfliktdialog (auch „schreibgeschützt“), Aktion Tasks
   app/features/ops/          Dateioperationen: OpsStore (Auswahl, Ziele, Ausführung), Dialoge Kopieren/Verschieben,
                              Löschen, Name (Ordner/Datei anlegen, Umbenennen), Aktionen F2/F5–F8
@@ -240,11 +241,14 @@ src/                         Angular 22 (zoneless, Signals, OnPush, Standalone)
                              (Root: Tabs ziehen) + tab-drag-logic.ts (rein, 031),
                              FilePanel (eine Seite), TabBar, ContextMenu, ButtonBar (+ buttons.json), Texte
   app/shared/                Formatierung (Größe, Datum), dialog/ (DialogService, Modal mit Fokusfalle,
-                             tool-dialog.css), preview-grid/ (GuiExpert Table für Vorschauen)
+                             tool-dialog.css), preview-grid/ (GuiExpert Table für Vorschauen), tooltip/ (`Tips`:
+                             `[appTips]` zeigt `data-tip` der Elemente darin als schwebenden Tooltip – auch für Zellen
+                             aus Table-Renderern; kein natives `title` für mehrzeilige/gestaltete Hinweise)
   assets/                    font-awesome-4.5.0/ (Font Awesome 4.5.0 Fonts + CSS)
   testing/                   Fixtures, FakeFsApi, FakeSessionApi, FakeTableBridge, Fake{Config,Archive,MrImport}Api (nie im Produktivcode importieren)
   styles.css                 Design-Tokens, Font-Awesome-Import (@import assets/font-awesome-4.5.0/...)
   styles/ge-table-theme.css  GuiExpert-Brücke: einzige Stelle mit `--ge-table-*`
+  styles/tooltip.css         `.fnf-tip` (Tooltip von `Tips`, liegt in `<body>` über Dialogen und Menüs)
   styles/controls.css        `.btn` + Eingabefelder/Selects/Checkboxen in Dialogen (eine Höhe `--control-height`);
                              Dialog-CSS setzt nur Breite/Schrift, nie Rahmen/Padding/Farben von Controls
 src-tauri/                   Rust (Tauri 2)

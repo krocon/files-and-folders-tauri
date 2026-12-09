@@ -2,6 +2,7 @@
 @import './styles/ge-table-theme.css';
 @import './styles/file-grid.css';
 @import './styles/controls.css';
+@import './styles/tooltip.css';
 
 /*
  * Design tokens (design 013 §3). Components use these variables instead of literal values.

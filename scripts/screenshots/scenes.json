@@ -556,6 +556,27 @@
       }
     },
     {
+      "name": "task-tooltip",
+      "steps": [
+        {
+          "action": "OPEN_TASK_DLG"
+        },
+        {
+          "hover": "app-job-table .fnf-job-l1[data-tip*='Pictures']",
+          "position": {
+            "x": 120,
+            "y": 8
+          }
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "mock": {
+        "jobs": true
+      }
+    },
+    {
       "name": "shell",
       "steps": [
         {

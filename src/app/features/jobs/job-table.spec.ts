@@ -13,6 +13,7 @@ const row = (amount: string): JobRow => ({
   speed: '',
   percent: null,
   action: 'Delete',
+  tooltip: 'Delete',
   current: '',
   buttons: [],
 });

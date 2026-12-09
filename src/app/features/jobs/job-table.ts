@@ -29,6 +29,7 @@ import {
   TableOptions,
   TableOptionsIf,
 } from '@guiexpert/table';
+import { TIP_ATTR, Tips } from '../../shared/tooltip/tips';
 import { JOB_TEXTS } from './job-format';
 import { JobAct, JobRow } from './job-rows';
 
@@ -40,11 +41,18 @@ function rowAt(areaModel: AreaModelIf, rowIndex: number): JobRow | undefined {
   return areaModel.getRowByIndex(rowIndex) as JobRow | undefined;
 }
 
-function line(dom: DomServiceIf, parent: HTMLElement, text: string, clazz: string): void {
+/** One line of a cell; `tip` is its tooltip (`Tips` shows it – not where the line says it all). */
+function line(
+  dom: DomServiceIf,
+  parent: HTMLElement,
+  text: string,
+  clazz: string,
+  tip = text,
+): void {
   const span = dom.createElement<HTMLSpanElement>('span');
   dom.addClass(span, clazz);
   dom.appendChild(span, dom.createText(text));
-  dom.setAttribute(span, 'title', text);
+  dom.setAttribute(span, TIP_ATTR, tip);
   dom.appendChild(parent, span);
 }
 
@@ -79,6 +87,8 @@ class TwoLineRenderer implements CellRendererIf {
     private readonly first: (r: JobRow) => string,
     private readonly second: (r: JobRow) => string,
     private readonly mono = false,
+    /** Tooltip of the first line (and of an empty second one); default: the line itself. */
+    private readonly tip?: (r: JobRow) => string,
   ) {}
 
   render(
@@ -96,12 +106,17 @@ class TwoLineRenderer implements CellRendererIf {
     if (!row) {
       return undefined;
     }
-    line(dom, cellDiv, this.first(row), 'fnf-job-l1');
+    const first = this.first(row);
+    const tip = this.tip?.(row) ?? first;
+    line(dom, cellDiv, first, 'fnf-job-l1', tip);
     // a running task keeps its second line when there is nothing to say for a moment
     // (no rate yet, between two files): the first line must not jump to the middle
-    const second = this.second(row) || (row.finished ? '' : '\u00a0');
+    const said = this.second(row);
+    const second = said || (row.finished ? '' : '\u00a0');
     if (second) {
-      line(dom, cellDiv, second, this.mono ? 'fnf-job-l2 fnf-job-mono' : 'fnf-job-l2');
+      const clazz = this.mono ? 'fnf-job-l2 fnf-job-mono' : 'fnf-job-l2';
+      // the placeholder line belongs to the first one: same tooltip, no gap under the pointer
+      line(dom, cellDiv, second, clazz, said ? second : tip);
     }
     return undefined;
   }
@@ -242,6 +257,7 @@ class JobBodyModel extends AreaModelObjectArrayWithColumndefs<JobRow> {
  * The task list as a GuiExpert Table (Marc, 2026-10-24): status | amount + speed |
  * progress bar | task + current file | buttons. Rows are swapped in with `setRows`
  * (10×/s while copying); a focused button gets its focus back after each repaint.
+ * The task column's tooltip lists what the task works on (`JobRow.tooltip`).
  * A repaint rebuilds all cells, and a button replaced between press and release gets no
  * `click` – so new rows wait while a button is held (`holdWhilePressed`).
  */
@@ -262,6 +278,8 @@ class JobBodyModel extends AreaModelObjectArrayWithColumndefs<JobRow> {
   // the cells are built by the table core: component styles would not reach them
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // the cells' `data-tip` as floating tooltips that survive the repaints
+  hostDirectives: [Tips],
 })
 export class JobTable {
   readonly rows = input.required<readonly JobRow[]>();
@@ -321,6 +339,7 @@ export class JobTable {
           (r) => r.action,
           (r) => r.current,
           true,
+          (r) => r.tooltip,
         ),
         headerClasses: start,
         bodyClasses: start,
