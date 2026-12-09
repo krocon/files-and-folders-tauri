@@ -14,7 +14,7 @@
 <p align="center">
   <img alt="Лицензия: MIT" src="https://img.shields.io/badge/license-MIT-green">
   <img alt="Платформы: macOS | Windows | Linux" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-blue">
-  <a href="https://github.com/krocon/files-and-folders-tauri/releases"><img alt="Релиз: v1.11.0" src="https://img.shields.io/github/v/release/krocon/files-and-folders-tauri?label=release"></a>
+  <a href="https://github.com/krocon/files-and-folders-tauri/releases"><img alt="Релиз: v1.12.0" src="https://img.shields.io/github/v/release/krocon/files-and-folders-tauri?label=release"></a>
 </p>
 
 ![Files and Folders в классической цветовой схеме Norton: две панели с вкладками, четыре отмеченные фотографии и панель кнопок](docs/screenshots/readme/two-panels.png)
@@ -25,7 +25,7 @@
 сотни файлов за раз, ищите дубликаты, заглядывайте в архивы и на серверы — не тянувшись к мыши.
 
 > [!NOTE]
-> **Доступна версия 1.11.0** — пакеты для macOS, Windows и Linux на [странице релизов GitHub](https://github.com/krocon/files-and-folders-tauri/releases)
+> **Доступна версия 1.12.0** — пакеты для macOS, Windows и Linux на [странице релизов GitHub](https://github.com/krocon/files-and-folders-tauri/releases)
 > (см. [Установка](#установка)).
 > Автоматические тесты проходят на Linux, macOS и Windows, но некоторые особенности платформ (корзина для каждого диска
 > в Windows, атрибуты, ссылки) всё ещё требуют проверки на реальных машинах с macOS и Windows. Делайте резервные копии
@@ -421,7 +421,7 @@ _Настройка ▸ Редактор тем…_ · `Ctrl+Alt+Shift+T` сле
 
 ## Установка
 
-**Версия 1.11.0** доступна на [странице релизов GitHub](https://github.com/krocon/files-and-folders-tauri/releases);
+**Версия 1.12.0** доступна на [странице релизов GitHub](https://github.com/krocon/files-and-folders-tauri/releases);
 приложение также можно собрать самостоятельно (см. [Разработка](#разработка)):
 
 | ОС      | Минимум                                               | Пакет                                     |

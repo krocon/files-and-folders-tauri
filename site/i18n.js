@@ -32,7 +32,7 @@
       'hero.ctaReleases': 'Releases on GitHub',
       'hero.ctaSource': 'Source on GitHub',
       'hero.note': [
-        'Free and open source (MIT). Version 1.11.0 is available – ',
+        'Free and open source (MIT). Version 1.12.0 is available – ',
         link('releases', 'download it from GitHub'),
         ' for macOS, Windows and Linux.',
       ],
@@ -302,7 +302,7 @@
         'Yes. Files and Folders is open source under the MIT license – use it at home and at work, read the code, change it.',
       'faq.q2': 'Where can I download it?',
       'faq.a2': [
-        'Version 1.11.0 is on the ',
+        'Version 1.12.0 is on the ',
         link('releases', 'GitHub releases page'),
         ': a .dmg for macOS, an installer or .msi for Windows, and .deb, .rpm or AppImage for Linux. You can also build the app from source with Node.js, pnpm and Rust – the steps are in the ',
         link('readme', 'README'),
@@ -342,7 +342,7 @@
       'hero.ctaReleases': 'Releases auf GitHub',
       'hero.ctaSource': 'Quellcode auf GitHub',
       'hero.note': [
-        'Kostenlos und Open Source (MIT). Version 1.11.0 ist verfügbar – ',
+        'Kostenlos und Open Source (MIT). Version 1.12.0 ist verfügbar – ',
         link('releases', 'auf GitHub herunterladen'),
         ' für macOS, Windows und Linux.',
       ],
@@ -617,7 +617,7 @@
         'Ja. Files and Folders ist Open Source unter der MIT-Lizenz – privat und beruflich nutzbar, Code lesen, anpassen.',
       'faq.q2': 'Wo kann ich es herunterladen?',
       'faq.a2': [
-        'Version 1.11.0 gibt es auf der ',
+        'Version 1.12.0 gibt es auf der ',
         link('releases', 'GitHub-Releases-Seite'),
         ': als .dmg für macOS, als Installer oder .msi für Windows sowie als .deb, .rpm oder AppImage für Linux. Du kannst die App auch mit Node.js, pnpm und Rust selbst bauen – die Schritte stehen in der ',
         link('readme', 'README'),
@@ -657,7 +657,7 @@
       'hero.ctaReleases': 'Versions sur GitHub',
       'hero.ctaSource': 'Code source sur GitHub',
       'hero.note': [
-        'Gratuit et open source (MIT). La version 1.11.0 est disponible – ',
+        'Gratuit et open source (MIT). La version 1.12.0 est disponible – ',
         link('releases', 'téléchargez-la sur GitHub'),
         ' pour macOS, Windows et Linux.',
       ],
@@ -932,7 +932,7 @@
         'Oui. Files and Folders est open source sous licence MIT – utilisez-le chez vous et au travail, lisez le code, modifiez-le.',
       'faq.q2': 'Où puis-je le télécharger ?',
       'faq.a2': [
-        'La version 1.11.0 est sur la ',
+        'La version 1.12.0 est sur la ',
         link('releases', 'page des versions GitHub'),
         ' : un .dmg pour macOS, un installeur ou .msi pour Windows et .deb, .rpm ou AppImage pour Linux. Vous pouvez aussi compiler l’application depuis les sources avec Node.js, pnpm et Rust – les étapes figurent dans le ',
         link('readme', 'README'),
@@ -972,7 +972,7 @@
       'hero.ctaReleases': 'Versiones en GitHub',
       'hero.ctaSource': 'Código en GitHub',
       'hero.note': [
-        'Gratis y de código abierto (MIT). La versión 1.11.0 está disponible – ',
+        'Gratis y de código abierto (MIT). La versión 1.12.0 está disponible – ',
         link('releases', 'descárgala desde GitHub'),
         ' para macOS, Windows y Linux.',
       ],
@@ -1247,7 +1247,7 @@
         'Sí. Files and Folders es código abierto bajo licencia MIT – úsalo en casa y en el trabajo, lee el código, modifícalo.',
       'faq.q2': '¿Dónde puedo descargarlo?',
       'faq.a2': [
-        'La versión 1.11.0 está en la ',
+        'La versión 1.12.0 está en la ',
         link('releases', 'página de versiones de GitHub'),
         ': un .dmg para macOS, un instalador o .msi para Windows y .deb, .rpm o AppImage para Linux. También puedes compilarla desde el código fuente con Node.js, pnpm y Rust – los pasos están en el ',
         link('readme', 'README'),
@@ -1287,7 +1287,7 @@
       'hero.ctaReleases': 'Wydania na GitHubie',
       'hero.ctaSource': 'Kod na GitHubie',
       'hero.note': [
-        'Darmowy i open source (MIT). Wersja 1.11.0 jest dostępna – ',
+        'Darmowy i open source (MIT). Wersja 1.12.0 jest dostępna – ',
         link('releases', 'pobierz ją z GitHuba'),
         ' dla macOS, Windows i Linux.',
       ],
@@ -1562,7 +1562,7 @@
         'Tak. Files and Folders to oprogramowanie open source na licencji MIT – używaj go w domu i w pracy, czytaj kod, modyfikuj.',
       'faq.q2': 'Skąd mogę to pobrać?',
       'faq.a2': [
-        'Wersja 1.11.0 jest na ',
+        'Wersja 1.12.0 jest na ',
         link('releases', 'stronie wydań na GitHubie'),
         ': .dmg dla macOS, instalator lub .msi dla Windows oraz .deb, .rpm lub AppImage dla Linuxa. Możesz też zbudować aplikację ze źródeł za pomocą Node.js, pnpm i Rusta – instrukcja jest w ',
         link('readme', 'README'),
@@ -1602,7 +1602,7 @@
       'hero.ctaReleases': 'Релизы на GitHub',
       'hero.ctaSource': 'Исходный код на GitHub',
       'hero.note': [
-        'Бесплатно и с открытым исходным кодом (MIT). Доступна версия 1.11.0 – ',
+        'Бесплатно и с открытым исходным кодом (MIT). Доступна версия 1.12.0 – ',
         link('releases', 'скачайте её на GitHub'),
         ' для macOS, Windows и Linux.',
       ],
@@ -1877,7 +1877,7 @@
         'Да. Files and Folders распространяется с открытым исходным кодом под лицензией MIT – пользуйтесь дома и на работе, читайте код, изменяйте его.',
       'faq.q2': 'Где скачать?',
       'faq.a2': [
-        'Версия 1.11.0 выложена на ',
+        'Версия 1.12.0 выложена на ',
         link('releases', 'странице релизов GitHub'),
         ': .dmg для macOS, установщик или .msi для Windows и .deb, .rpm или AppImage для Linux. Приложение также можно собрать из исходников с помощью Node.js, pnpm и Rust – шаги описаны в ',
         link('readme', 'README'),

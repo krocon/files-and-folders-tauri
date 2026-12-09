@@ -14,7 +14,7 @@
 <p align="center">
   <img alt="Licencia: MIT" src="https://img.shields.io/badge/license-MIT-green">
   <img alt="Plataformas: macOS | Windows | Linux" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-blue">
-  <a href="https://github.com/krocon/files-and-folders-tauri/releases"><img alt="Versión: v1.11.0" src="https://img.shields.io/github/v/release/krocon/files-and-folders-tauri?label=release"></a>
+  <a href="https://github.com/krocon/files-and-folders-tauri/releases"><img alt="Versión: v1.12.0" src="https://img.shields.io/github/v/release/krocon/files-and-folders-tauri?label=release"></a>
 </p>
 
 ![Files and Folders en el esquema de colores clásico Norton: dos paneles con pestañas, cuatro fotos marcadas y la barra de botones](docs/screenshots/readme/two-panels.png)
@@ -26,7 +26,7 @@ renombra cientos de archivos de una vez, busca duplicados, explora archivos comp
 ratón.
 
 > [!NOTE]
-> **La versión 1.11.0 está disponible** – paquetes para macOS, Windows y Linux en la [página de lanzamientos de GitHub](https://github.com/krocon/files-and-folders-tauri/releases)
+> **La versión 1.12.0 está disponible** – paquetes para macOS, Windows y Linux en la [página de lanzamientos de GitHub](https://github.com/krocon/files-and-folders-tauri/releases)
 > (véase [Instalación](#instalación)).
 > Las pruebas automatizadas se ejecutan en Linux, macOS y Windows, pero algunos detalles específicos de cada plataforma
 > (la papelera por unidad en Windows, atributos, enlaces) aún necesitan pruebas en equipos macOS y Windows reales. Haz
@@ -425,7 +425,7 @@ La lista completa con todos los detalles está en [docs/es/features.md](docs/es/
 
 ## Instalación
 
-**La versión 1.11.0** está disponible en la [página de lanzamientos de GitHub](https://github.com/krocon/files-and-folders-tauri/releases);
+**La versión 1.12.0** está disponible en la [página de lanzamientos de GitHub](https://github.com/krocon/files-and-folders-tauri/releases);
 también puedes compilar la aplicación tú mismo (véase [Desarrollo](#desarrollo)):
 
 | SO      | Mínimo                                                | Paquete                                     |

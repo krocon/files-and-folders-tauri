@@ -14,7 +14,7 @@
 <p align="center">
   <img alt="Licence : MIT" src="https://img.shields.io/badge/license-MIT-green">
   <img alt="Plateformes : macOS | Windows | Linux" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-blue">
-  <a href="https://github.com/krocon/files-and-folders-tauri/releases"><img alt="Version : v1.11.0" src="https://img.shields.io/github/v/release/krocon/files-and-folders-tauri?label=release"></a>
+  <a href="https://github.com/krocon/files-and-folders-tauri/releases"><img alt="Version : v1.12.0" src="https://img.shields.io/github/v/release/krocon/files-and-folders-tauri?label=release"></a>
 </p>
 
 ![Files and Folders dans le thème classique Norton : deux panneaux avec onglets, quatre photos sélectionnées et la barre de boutons](docs/screenshots/readme/two-panels.png)
@@ -26,7 +26,7 @@ continuez à travailler. Copier, déplacer, renommer des centaines de fichiers d
 des archives et des serveurs – sans jamais toucher la souris.
 
 > [!NOTE]
-> **La version 1.11.0 est disponible** – paquets pour macOS, Windows et Linux sur la [page des versions GitHub](https://github.com/krocon/files-and-folders-tauri/releases)
+> **La version 1.12.0 est disponible** – paquets pour macOS, Windows et Linux sur la [page des versions GitHub](https://github.com/krocon/files-and-folders-tauri/releases)
 > (voir [Installation](#installation)).
 > Les tests automatisés tournent sur Linux, macOS et Windows, mais certaines spécificités de plateforme (corbeille par
 > lecteur sous Windows, attributs, liens) nécessitent encore des tests sur de vraies machines macOS et Windows.
@@ -431,7 +431,7 @@ La liste complète avec tous les détails se trouve dans [docs/fr/features.md](d
 
 ## Installation
 
-**La version 1.11.0** est disponible sur la [page des versions GitHub](https://github.com/krocon/files-and-folders-tauri/releases) ;
+**La version 1.12.0** est disponible sur la [page des versions GitHub](https://github.com/krocon/files-and-folders-tauri/releases) ;
 vous pouvez aussi compiler l'application vous-même (voir [Développement](#développement)) :
 
 | OS      | Minimum                                               | Paquet                                       |
