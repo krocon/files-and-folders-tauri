@@ -639,3 +639,13 @@ prompts/                     Feature-Prompts (s. o.)
   `node:fs` lesen (`// @ts-expect-error` am Import, s. `builtin-themes.spec.ts`).
 - Bekannte Fakten: `FileBrowserStore.markedEntries` hat die Reihenfolge des Listings aus Rust, **nicht** die
   aktuelle Sortierung der Table. `DirectoryListing.segments` beginnt mit der Wurzel (Name = Wurzelpfad, z. B. `/`).
+
+## 10. Promo-Webseite (`site/`) synchronisieren
+
+- Die Promo-Webseite liegt in diesem Repo unter `site/` (`pnpm site` baut `site/dist/`) und wird auf `krocon.de` über
+  das lokale Astro-CV-Projekt unter `/Users/marckronberg/dev.nosync/astro-krocon-de/public/products/fnf/` ausgeliefert
+  (Achtung: Ziel-Slug `fnf`).
+- **Pflicht bei jeder Änderung an `site/`:** Nach Änderungen an der Webseite `pnpm site` ausführen und den Inhalt von
+  `site/dist/` als Kopie nach `/Users/marckronberg/dev.nosync/astro-krocon-de/public/products/fnf/` synchronisieren
+  (sofern der Zielpfad lokal vorhanden ist), z. B. mit
+  `rsync -a --delete site/dist/ /Users/marckronberg/dev.nosync/astro-krocon-de/public/products/fnf/`.
