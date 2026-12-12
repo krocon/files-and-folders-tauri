@@ -310,7 +310,7 @@
       ],
       'faq.q3': 'Are the packages signed?',
       'faq.a3':
-        'Not yet. The packages are unsigned for now: on macOS open the app with right-click, Open; on Windows choose More info, Run anyway in SmartScreen.',
+        'Partly. The macOS app is signed with an Apple Developer ID and notarized by Apple. The Windows installers are not signed yet: choose More info, Run anyway in SmartScreen.',
       'faq.q4': 'What happens with my data?',
       'faq.a4':
         'It stays on your computer. The app has no account, no telemetry and does not phone home. Server passwords are kept in the keychain of your system, archive passwords only in memory.',
@@ -625,7 +625,7 @@
       ],
       'faq.q3': 'Sind die Pakete signiert?',
       'faq.a3':
-        'Noch nicht. Die Pakete sind derzeit unsigniert: unter macOS per Rechtsklick und „Öffnen“ starten; unter Windows in SmartScreen „Weitere Informationen“ und „Trotzdem ausführen“ wählen.',
+        'Teilweise. Die macOS-App ist mit einer Apple Developer ID signiert und von Apple notarisiert. Die Windows-Installer sind noch nicht signiert: in SmartScreen „Weitere Informationen“ und „Trotzdem ausführen“ wählen.',
       'faq.q4': 'Was passiert mit meinen Daten?',
       'faq.a4':
         'Sie bleiben auf deinem Rechner. Die App hat kein Konto, keine Telemetrie und telefoniert nicht nach Hause. Server-Passwörter liegen im Schlüsselbund deines Systems, Archiv-Passwörter nur im Arbeitsspeicher.',
@@ -940,7 +940,7 @@
       ],
       'faq.q3': 'Les paquets sont-ils signés ?',
       'faq.a3':
-        'Pas encore. Les paquets ne sont pas encore signés : sur macOS, ouvrez l’application par clic droit puis Ouvrir ; sur Windows, choisissez Informations complémentaires puis Exécuter quand même dans SmartScreen.',
+        'En partie. L’application macOS est signée avec un Apple Developer ID et notarisée par Apple. Les installeurs Windows ne sont pas encore signés : choisissez Informations complémentaires puis Exécuter quand même dans SmartScreen.',
       'faq.q4': 'Qu’advient-il de mes données ?',
       'faq.a4':
         'Elles restent sur votre ordinateur. L’application n’a ni compte, ni télémétrie et ne contacte aucun serveur distant. Les mots de passe de serveur restent dans le trousseau du système, ceux des archives uniquement en mémoire.',
@@ -1255,7 +1255,7 @@
       ],
       'faq.q3': '¿Están firmados los paquetes?',
       'faq.a3':
-        'Todavía no. De momento los paquetes no están firmados: en macOS abre la aplicación con clic derecho y Abrir; en Windows elige Más información y Ejecutar de todas formas en SmartScreen.',
+        'En parte. La aplicación de macOS está firmada con un Apple Developer ID y notarizada por Apple. Los instaladores de Windows todavía no están firmados: elige Más información y Ejecutar de todas formas en SmartScreen.',
       'faq.q4': '¿Qué ocurre con mis datos?',
       'faq.a4':
         'Se quedan en tu ordenador. La aplicación no tiene cuenta ni telemetría y no envía nada a casa. Las contraseñas de servidor se guardan en el llavero del sistema y las de archivos comprimidos solo en memoria.',
@@ -1570,7 +1570,7 @@
       ],
       'faq.q3': 'Czy pakiety są podpisane?',
       'faq.a3':
-        'Jeszcze nie. Pakiety są na razie niepodpisane: na macOS otwórz aplikację prawym przyciskiem i wybierz Otwórz; w Windows kliknij Więcej informacji, a potem Uruchom mimo to w SmartScreen.',
+        'Częściowo. Aplikacja dla macOS jest podpisana certyfikatem Apple Developer ID i notaryzowana przez Apple. Instalatory dla Windows nie są jeszcze podpisane: kliknij Więcej informacji, a potem Uruchom mimo to w SmartScreen.',
       'faq.q4': 'Co się dzieje z moimi danymi?',
       'faq.a4':
         'Zostają na Twoim komputerze. Aplikacja nie wymaga konta, nie zbiera telemetrii i nigdzie nie dzwoni. Hasła serwerów trafiają do systemowego pęku kluczy, a hasła archiwów pozostają wyłącznie w pamięci.',
@@ -1885,7 +1885,7 @@
       ],
       'faq.q3': 'Подписаны ли пакеты?',
       'faq.a3':
-        'Пока нет. Сейчас пакеты не подписаны: в macOS откройте приложение через правый клик и «Открыть»; в Windows выберите «Подробнее» и «Выполнить в любом случае» в SmartScreen.',
+        'Частично. Приложение для macOS подписано сертификатом Apple Developer ID и нотаризовано Apple. Установщики для Windows пока не подписаны: выберите «Подробнее» и «Выполнить в любом случае» в SmartScreen.',
       'faq.q4': 'Что происходит с моими данными?',
       'faq.a4':
         'Они остаются на вашем компьютере. В приложении нет учётной записи, нет телеметрии и оно никуда не отправляет данные. Пароли серверов хранятся в системной связке ключей, пароли архивов – только в памяти.',

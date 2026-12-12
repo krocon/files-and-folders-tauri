@@ -431,18 +431,8 @@ możesz też zbudować aplikację samodzielnie (zob. [Rozwój](#rozwój)):
 | Windows | 10 / 11 (x64)                                         | `-setup.exe` (bez admina) lub `.msi`      |
 | Linux   | WebKitGTK 4.1 – Ubuntu 22.04+, Debian 12+, Fedora 36+ | `.deb`, `.rpm`, `.AppImage`               |
 
-Pakiety **nie są jeszcze podpisane**: w macOS kliknij aplikację prawym przyciskiem → _Otwórz_; w Windows SmartScreen
-wybierz _Więcej informacji_ → _Uruchom mimo to_.
-
-Jeśli macOS nadal odmawia uruchomienia aplikacji („jest uszkodzona” lub „nie można otworzyć”), usuń atrybut kwarantanny
-dodany przy pobieraniu – raz na pobraną kopię, z `sudo` z przodu, jeśli pojawi się „Operation not permitted”:
-
-```bash
-xattr -dr com.apple.quarantine "/Applications/Files and Folders.app"
-```
-
-`xattr -l "/Applications/Files and Folders.app"` pokazuje, czy znacznik nadal tam jest (pozostający
-`com.apple.provenance` jest nieszkodliwy).
+Aplikacja dla macOS jest podpisana certyfikatem Apple Developer ID i notaryzowana przez Apple. Instalatory dla Windows
+**nie są jeszcze podpisane**: w SmartScreen wybierz _Więcej informacji_ → _Uruchom mimo to_.
 
 ## Skróty klawiszowe (wybór)
 

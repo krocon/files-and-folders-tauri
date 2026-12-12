@@ -420,18 +420,8 @@ yourself (see [Development](#development)):
 | Windows | 10 / 11 (x64)                                         | `-setup.exe` (no admin needed) or `.msi` |
 | Linux   | WebKitGTK 4.1 – Ubuntu 22.04+, Debian 12+, Fedora 36+ | `.deb`, `.rpm`, `.AppImage`              |
 
-The packages are **not signed yet**: on macOS right-click the app → _Open_; on Windows SmartScreen choose
-_More info_ → _Run anyway_.
-
-If macOS still refuses to start the app ("is damaged" or "cannot be opened"), remove the quarantine mark that the
-download set – once per downloaded copy, with `sudo` in front if it answers "Operation not permitted":
-
-```bash
-xattr -dr com.apple.quarantine "/Applications/Files and Folders.app"
-```
-
-`xattr -l "/Applications/Files and Folders.app"` shows whether the mark is still there (a remaining
-`com.apple.provenance` is harmless).
+The macOS app is signed with an Apple Developer ID and notarized by Apple. The Windows installers are
+**not signed yet**: in SmartScreen choose _More info_ → _Run anyway_.
 
 ## Keyboard shortcuts (selection)
 

@@ -440,19 +440,8 @@ vous pouvez aussi compiler l'application vous-même (voir [Développement](#dév
 | Windows | 10 / 11 (x64)                                         | `-setup.exe` (sans droits admin) ou `.msi`   |
 | Linux   | WebKitGTK 4.1 – Ubuntu 22.04+, Debian 12+, Fedora 36+ | `.deb`, `.rpm`, `.AppImage`                  |
 
-Les paquets ne sont **pas encore signés** : sous macOS, clic droit sur l'application → _Ouvrir_ ; sous Windows, dans
-SmartScreen choisissez _Informations complémentaires_ → _Exécuter quand même_.
-
-Si macOS refuse encore de lancer l'application (« est endommagé » ou « ne peut pas être ouvert »), retirez l'attribut de
-quarantaine posé par le téléchargement – une fois par copie téléchargée, avec `sudo` devant si le système répond
-« Operation not permitted » :
-
-```bash
-xattr -dr com.apple.quarantine "/Applications/Files and Folders.app"
-```
-
-`xattr -l "/Applications/Files and Folders.app"` indique si le marqueur est toujours présent (un attribut
-`com.apple.provenance` résiduel est sans conséquence).
+L'application macOS est signée avec un Apple Developer ID et notarisée par Apple. Les installeurs Windows ne sont
+**pas encore signés** : dans SmartScreen, choisissez _Informations complémentaires_ → _Exécuter quand même_.
 
 ## Raccourcis clavier (sélection)
 

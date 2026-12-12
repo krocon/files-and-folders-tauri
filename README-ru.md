@@ -430,19 +430,8 @@ _Настройка ▸ Редактор тем…_ · `Ctrl+Alt+Shift+T` сле
 | Windows | 10 / 11 (x64)                                         | `-setup.exe` (без прав админа) или `.msi` |
 | Linux   | WebKitGTK 4.1 — Ubuntu 22.04+, Debian 12+, Fedora 36+ | `.deb`, `.rpm`, `.AppImage`               |
 
-Пакеты **пока не подписаны**: на macOS кликните правой кнопкой по приложению → _Открыть_; в Windows SmartScreen
-выберите _Подробнее_ → _Выполнить в любом случае_.
-
-Если macOS всё равно отказывается запускать приложение («файл повреждён» или «не удаётся открыть»), снимите атрибут
-карантина, добавленный при скачивании — один раз на скачанную копию, добавив `sudo` впереди при ответе «Operation not
-permitted»:
-
-```bash
-xattr -dr com.apple.quarantine "/Applications/Files and Folders.app"
-```
-
-`xattr -l "/Applications/Files and Folders.app"` показывает, осталась ли отметка (остающийся `com.apple.provenance`
-безопасен).
+Приложение для macOS подписано сертификатом Apple Developer ID и нотаризовано Apple. Установщики для Windows
+**пока не подписаны**: в SmartScreen выберите _Подробнее_ → _Выполнить в любом случае_.
 
 ## Горячие клавиши (выборка)
 

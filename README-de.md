@@ -434,19 +434,8 @@ du kannst die App auch selbst bauen (siehe [Entwicklung](#entwicklung)):
 | Windows | 10 / 11 (x64)                                         | `-setup.exe` (ohne Admin) oder `.msi`     |
 | Linux   | WebKitGTK 4.1 – Ubuntu 22.04+, Debian 12+, Fedora 36+ | `.deb`, `.rpm`, `.AppImage`               |
 
-Die Pakete sind **noch nicht signiert**: unter macOS Rechtsklick auf die App → _Öffnen_; unter Windows bei SmartScreen
-_Weitere Informationen_ → _Trotzdem ausführen_.
-
-Falls macOS den Start trotzdem verweigert („ist beschädigt“ oder „kann nicht geöffnet werden“), entferne das
-Quarantäne-Attribut, das der Download gesetzt hat – einmal pro heruntergeladener Kopie, mit `sudo` davor, falls
-„Operation not permitted“ kommt:
-
-```bash
-xattr -dr com.apple.quarantine "/Applications/Files and Folders.app"
-```
-
-`xattr -l "/Applications/Files and Folders.app"` zeigt, ob die Markierung noch da ist (ein verbleibendes
-`com.apple.provenance` ist harmlos).
+Die macOS-App ist mit einer Apple Developer ID signiert und von Apple notarisiert. Die Windows-Installer sind
+**noch nicht signiert**: bei SmartScreen _Weitere Informationen_ → _Trotzdem ausführen_.
 
 ## Tastenkürzel (Auswahl)
 

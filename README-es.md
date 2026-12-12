@@ -434,18 +434,8 @@ también puedes compilar la aplicación tú mismo (véase [Desarrollo](#desarrol
 | Windows | 10 / 11 (x64)                                         | `-setup.exe` (sin administrador) o `.msi`   |
 | Linux   | WebKitGTK 4.1 – Ubuntu 22.04+, Debian 12+, Fedora 36+ | `.deb`, `.rpm`, `.AppImage`                 |
 
-Los paquetes **todavía no están firmados**: en macOS haz clic derecho en la aplicación → _Abrir_; en Windows SmartScreen
-elige _Más información_ → _Ejecutar de todas formas_.
-
-Si macOS sigue negándose a abrir la aplicación («está dañada» o «no se puede abrir»), elimina el atributo de cuarentena
-que puso la descarga – una vez por copia descargada, anteponiendo `sudo` si responde «Operation not permitted»:
-
-```bash
-xattr -dr com.apple.quarantine "/Applications/Files and Folders.app"
-```
-
-`xattr -l "/Applications/Files and Folders.app"` muestra si la marca sigue ahí (un `com.apple.provenance` residual es
-inofensivo).
+La aplicación de macOS está firmada con un Apple Developer ID y notarizada por Apple. Los instaladores de Windows
+**todavía no están firmados**: en SmartScreen elige _Más información_ → _Ejecutar de todas formas_.
 
 ## Atajos de teclado (selección)
 
