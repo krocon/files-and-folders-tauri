@@ -4,6 +4,7 @@ import type { TableStateIf } from '@guiexpert/table';
 import { FsApi } from '../../core/fs/fs-api';
 import { ListingCache } from '../../core/fs/listing-cache';
 import { toFsError } from '../../core/fs/fs-error';
+import { isPackageJsonEntry } from '../../core/packagescripts/package-scripts.models';
 import { isRemotePath } from '../../core/remote/remote-path';
 import {
   DirEntry,
@@ -252,6 +253,9 @@ export class FileBrowserStore implements OnDestroy {
   scrollTop: () => number = () => 0;
   /** Asks the user whether to run an executable file (provided by the panel). */
   confirmExecutable: (entry: DirEntry) => Promise<boolean> = () => Promise.resolve(false);
+  /** Opens the `package.json` scripts popup for a local manifest (provided by the panel). */
+  openPackageScripts: (entry: DirEntry, fallback: () => Promise<void>) => Promise<boolean> = () =>
+    Promise.resolve(false);
 
   constructor() {
     // a kept folder keeps the newest state it was shown in (watcher deltas, folder sizes)
@@ -779,7 +783,7 @@ export class FileBrowserStore implements OnDestroy {
     const error = job.summary?.error ?? null;
     const viewPath = job.summary?.viewPath ?? null;
     if (job.state === 'done' && viewPath) {
-      await this.openFile({ ...entry, path: viewPath });
+      await this.openFileDirect({ ...entry, path: viewPath });
     } else if (
       error &&
       !this.passwordPrompt.askFor(error, archive, () => this.openInArchive(entry))
@@ -806,7 +810,7 @@ export class FileBrowserStore implements OnDestroy {
     const job = await this.jobs.whenFinished(id);
     const viewPath = job.summary?.viewPath ?? null;
     if (job.state === 'done' && viewPath) {
-      await this.openFile({ ...entry, path: viewPath });
+      await this.openFileDirect({ ...entry, path: viewPath });
     } else if (job.summary?.error) {
       this.error.set(job.summary.error);
     }
@@ -1233,10 +1237,26 @@ export class FileBrowserStore implements OnDestroy {
     return state;
   }
 
-  /** Opens a file with the default app; programs only after `confirmExecutable` (F4, Enter). */
+  /** Opens a file with the default app; local `package.json` files offer their scripts first. */
   async openFile(entry: DirEntry): Promise<void> {
     // an MCP client just moved the cursor or changed the folder: this Enter or double
     // click was not meant for the entry that is under it now (design 071, review #2)
+    if (this.mcpGuard.locked()) {
+      return;
+    }
+    if (
+      this.archive() === null &&
+      this.remote() === null &&
+      !isRemotePath(entry.path) &&
+      isPackageJsonEntry(entry) &&
+      (await this.openPackageScripts(entry, () => this.openFileDirect(entry)))
+    ) {
+      return;
+    }
+    await this.openFileDirect(entry);
+  }
+
+  private async openFileDirect(entry: DirEntry): Promise<void> {
     if (this.mcpGuard.locked()) {
       return;
     }

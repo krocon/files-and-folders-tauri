@@ -11,6 +11,7 @@ pub mod image_overview;
 pub mod mcp;
 pub mod mr_import;
 pub mod os_drag;
+pub mod package_scripts;
 pub mod palette;
 pub mod remote;
 pub mod shell;
@@ -1802,8 +1803,12 @@ pub fn close_main_window<R: Runtime>(app: AppHandle<R>) -> Result<(), FsError> {
 /// slow call there freezes the whole window. Only the menu/window commands may.
 #[cfg(test)]
 mod command_rules {
-    const SOURCES: [(&str, &str); 19] = [
+    const SOURCES: [(&str, &str); 20] = [
         ("commands/terminal.rs", include_str!("commands/terminal.rs")),
+        (
+            "commands/package_scripts.rs",
+            include_str!("commands/package_scripts.rs"),
+        ),
         (
             "commands/disk_access.rs",
             include_str!("commands/disk_access.rs"),

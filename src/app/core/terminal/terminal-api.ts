@@ -22,6 +22,15 @@ export abstract class TerminalApi {
   abstract close(sessionId: string): Promise<number | null>;
   /** The `cd` line for `path`, quoted for the session's shell, without a line end. */
   abstract quoteCd(sessionId: string, path: string): Promise<string>;
+  /**
+   * The `<pm> run <script>` line for a script declared in `manifestPath`,
+   * validated and quoted for the session's shell by Rust, without a line end.
+   */
+  abstract quotePackageScript(
+    sessionId: string,
+    manifestPath: string,
+    scriptName: string,
+  ): Promise<string>;
 }
 
 @Injectable()
@@ -53,6 +62,10 @@ export class TauriTerminalApi extends TerminalApi {
 
   quoteCd(sessionId: string, path: string): Promise<string> {
     return call<string>('terminal_quote_cd', { sessionId, path });
+  }
+
+  quotePackageScript(sessionId: string, manifestPath: string, scriptName: string): Promise<string> {
+    return call<string>('terminal_quote_package_script', { sessionId, manifestPath, scriptName });
   }
 }
 

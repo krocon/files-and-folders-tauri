@@ -68,6 +68,7 @@ import {
 import { formatCount } from '../../shared/format';
 import { FLAT_TEXTS } from '../flat/flat-texts';
 import { shouldRefresh } from '../flat/flat-logic';
+import { PackageScriptsStore } from '../packagescripts/package-scripts.store';
 import { FlatNavigator } from '../browser/file-browser.store';
 
 let panelSeq = 0;
@@ -332,6 +333,7 @@ export class FilePanel implements OnInit {
   private readonly dialogs = inject(DialogService);
   private readonly mcpGuard = inject(McpGuardService);
   private readonly confirm = inject(ConfirmService);
+  private readonly packageScripts = inject(PackageScriptsStore);
   private readonly jobs = inject(JobsStore);
   private readonly watch = inject(WatchService);
   protected readonly remote = inject(RemoteStore);
@@ -583,6 +585,7 @@ export class FilePanel implements OnInit {
         detail: entry.path,
         confirmLabel: TEXTS.runProgramConfirm,
       });
+    this.store.openPackageScripts = (entry, fallback) => this.packageScripts.open(entry, fallback);
     // the side is fixed for the lifetime of a panel
     this.store.stopResult = () => this.stopSearch();
     const unregister = this.ws.registerPanel(this.side(), {

@@ -155,6 +155,25 @@ pub async fn terminal_quote_cd<R: Runtime>(
     .await
 }
 
+/// The `<pm> run <script>` line for a script declared in `manifest_path`,
+/// quoted for the shell of `session_id` (main window + `terminal.enabled`).
+#[tauri::command]
+pub async fn terminal_quote_package_script<R: Runtime>(
+    app: AppHandle<R>,
+    window: WebviewWindow<R>,
+    state: State<'_, TerminalState>,
+    session_id: String,
+    manifest_path: String,
+    script_name: String,
+) -> Result<String, FsError> {
+    allowed(&app, &window).await?;
+    let hub = Arc::clone(&state.hub);
+    blocking("Quoting the package script", move || {
+        hub.quote_package_script(&session_id, &manifest_path, &script_name)
+    })
+    .await
+}
+
 /// Ends every shell (app exit).
 pub fn shutdown<R: Runtime>(app: &AppHandle<R>) {
     if let Some(state) = app.try_state::<TerminalState>() {

@@ -50,10 +50,12 @@ export interface NewPane {
   readonly id: string;
   readonly profileId?: string;
   readonly startDir?: string;
+  /** Optional initial tab label until the shell sets its own OSC title. */
+  readonly title?: string;
 }
 
 function pane(p: NewPane): TerminalPane {
-  return { ...p, state: 'starting', title: '', shell: p.profileId ?? '' };
+  return { ...p, state: 'starting', title: p.title ?? '', shell: p.profileId ?? '' };
 }
 
 export function paneCount(model: TerminalModel): number {

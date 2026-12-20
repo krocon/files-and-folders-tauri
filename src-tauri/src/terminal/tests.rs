@@ -373,4 +373,47 @@ mod unix {
         assert_eq!(cwd.as_deref(), Some("/tmp/x y"));
         hub.close(&info.session_id);
     }
+
+    #[test]
+    fn quote_package_script_validates_manifest_and_quotes_for_the_shell() {
+        let temp = TempDir::new().unwrap();
+        let manifest = temp.path().join("package.json");
+        std::fs::write(temp.path().join("pnpm-lock.yaml"), "").unwrap();
+        std::fs::write(
+            &manifest,
+            r#"{"scripts":{"build":"ng build","weird; name":"echo ok"}}"#,
+        )
+        .unwrap();
+        let hub = TerminalHub::default();
+        let (info, _rx) = start(&hub, temp.path());
+
+        let line = hub
+            .quote_package_script(&info.session_id, &manifest.to_string_lossy(), "build")
+            .unwrap();
+        assert_eq!(line, "pnpm run build");
+        assert!(!line.contains('\n') && !line.contains('\r'));
+
+        let quoted = hub
+            .quote_package_script(&info.session_id, &manifest.to_string_lossy(), "weird; name")
+            .unwrap();
+        assert_eq!(quoted, "pnpm run 'weird; name'");
+
+        assert_eq!(
+            hub.quote_package_script(&info.session_id, &manifest.to_string_lossy(), "nope")
+                .unwrap_err()
+                .code,
+            FsErrorCode::TerminalInvalidInput
+        );
+        assert!(
+            hub.quote_package_script(&info.session_id, "remote://x/package.json", "build")
+                .is_err()
+        );
+        hub.close(&info.session_id);
+        assert_eq!(
+            hub.quote_package_script(&info.session_id, &manifest.to_string_lossy(), "build")
+                .unwrap_err()
+                .code,
+            FsErrorCode::TerminalClosed
+        );
+    }
 }

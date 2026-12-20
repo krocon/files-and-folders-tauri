@@ -281,6 +281,17 @@ describe('terminal field (design 080)', () => {
     expect(api.written[0].data).not.toMatch(/[\r\n]/);
   });
 
+  it('runPackageScript opens a new tab in the manifest folder and executes the Rust-quoted script', async () => {
+    api.packageManager = 'pnpm';
+    expect(store.runPackageScript('/proj/package.json', '/proj', 'build')).toBe(true);
+    expect(store.visible()).toBe(true);
+    expect(store.activePane()?.startDir).toBe('/proj');
+    const { settle } = await panel();
+    await settle();
+    expect(api.spawned).toEqual([{ profileId: undefined, cwd: '/proj', cols: 80, rows: 24 }]);
+    expect(api.written).toEqual([{ sessionId: 'pty-1', data: 'pnpm run build\r' }]);
+  });
+
   it('closing a tab, all tabs or the field itself ends the shells', async () => {
     store.show();
     const { fixture, settle } = await panel();

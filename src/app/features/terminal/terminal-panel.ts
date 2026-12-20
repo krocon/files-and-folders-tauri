@@ -63,6 +63,18 @@ export class TerminalPanel {
   private readonly sizes = new Map<string, TerminalSize>();
   /** Panes whose shell ended before its start was answered (review 080 #6). */
   private readonly endedEarly = new Set<string>();
+  /** Panes whose shell has already emitted at least one output chunk. */
+  private readonly seenOutput = new Set<string>();
+  /** Quoted package-script commands waiting for their fresh shell to finish startup. */
+  private readonly pendingCommands = new Map<
+    string,
+    {
+      sessionId: string;
+      line: string;
+      timer: ReturnType<typeof setTimeout> | null;
+      settled: boolean;
+    }
+  >();
   private destroyed = false;
 
   protected readonly dragging = signal(false);
@@ -85,6 +97,8 @@ export class TerminalPanel {
         if (!alive.has(paneId)) {
           this.sessions.delete(paneId);
           this.sizes.delete(paneId);
+          this.seenOutput.delete(paneId);
+          this.clearPendingCommand(paneId);
           void this.api.close(sessionId).catch(() => undefined);
         }
       }
@@ -134,6 +148,10 @@ export class TerminalPanel {
     // the field goes away (terminal switched off): no shell may stay behind
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
+      for (const paneId of [...this.pendingCommands.keys()]) {
+        this.clearPendingCommand(paneId);
+      }
+      this.seenOutput.clear();
       for (const sessionId of this.sessions.values()) {
         void this.api.close(sessionId).catch(() => undefined);
       }
@@ -177,6 +195,18 @@ export class TerminalPanel {
         }
         this.sessions.set(paneId, info.sessionId);
         this.store.started(paneId, info.profileId);
+        const pendingScript = this.store.consumePendingScript(paneId);
+        if (pendingScript) {
+          this.runPendingScript(
+            paneId,
+            info.sessionId,
+            pendingScript.manifestPath,
+            pendingScript.scriptName,
+          );
+          if (this.store.activePane()?.id === paneId) {
+            this.focusActive();
+          }
+        }
         // the screen may have changed size meanwhile
         const now = this.sizes.get(paneId);
         if (now && (now.cols !== info.cols || now.rows !== info.rows)) {
@@ -186,6 +216,7 @@ export class TerminalPanel {
       .catch((err) => {
         this.spawning.delete(paneId);
         this.endedEarly.delete(paneId);
+        this.store.consumePendingScript(paneId);
         this.store.failed(paneId, errorText(toFsError(err)));
       });
   }
@@ -193,11 +224,22 @@ export class TerminalPanel {
   private onChunk(paneId: string, chunk: TerminalChunk): void {
     if (chunk.data) {
       this.viewOf(paneId)?.write(chunk.data);
+      this.seenOutput.add(paneId);
+      const pending = this.pendingCommands.get(paneId);
+      if (pending && !pending.settled) {
+        pending.settled = true;
+        if (pending.timer !== null) {
+          clearTimeout(pending.timer);
+        }
+        pending.timer = setTimeout(() => this.flushPendingCommand(paneId), 60);
+      }
     }
     if (chunk.title !== undefined || chunk.cwd !== undefined) {
       this.store.reported(paneId, { title: chunk.title, cwd: chunk.cwd });
     }
     if (chunk.exited) {
+      this.clearPendingCommand(paneId);
+      this.seenOutput.delete(paneId);
       const sessionId = this.sessions.get(paneId);
       if (sessionId) {
         this.sessions.delete(paneId);
@@ -286,6 +328,51 @@ export class TerminalPanel {
       // no line end: nothing runs until the user presses Enter (design 080 E13)
       .then((line) => this.api.write(sessionId, line))
       .catch((err) => this.store.notice.set(errorText(toFsError(err))));
+  }
+
+  private runPendingScript(
+    paneId: string,
+    sessionId: string,
+    manifestPath: string,
+    scriptName: string,
+  ): void {
+    this.api
+      .quotePackageScript(sessionId, manifestPath, scriptName)
+      .then((line) => {
+        if (this.destroyed || this.sessions.get(paneId) !== sessionId) {
+          return;
+        }
+        if (this.viewOf(paneId)?.plain() || this.seenOutput.has(paneId)) {
+          void this.send(sessionId, `${line}\r`);
+          return;
+        }
+        const timer = setTimeout(() => this.flushPendingCommand(paneId), 500);
+        this.pendingCommands.set(paneId, { sessionId, line, timer, settled: false });
+      })
+      .catch((err) => this.store.notice.set(errorText(toFsError(err))));
+  }
+
+  private flushPendingCommand(paneId: string): void {
+    const entry = this.pendingCommands.get(paneId);
+    if (!entry) {
+      return;
+    }
+    this.clearPendingCommand(paneId);
+    if (this.destroyed || this.sessions.get(paneId) !== entry.sessionId) {
+      return;
+    }
+    void this.send(entry.sessionId, `${entry.line}\r`);
+  }
+
+  private clearPendingCommand(paneId: string): void {
+    const entry = this.pendingCommands.get(paneId);
+    if (!entry) {
+      return;
+    }
+    if (entry.timer !== null) {
+      clearTimeout(entry.timer);
+    }
+    this.pendingCommands.delete(paneId);
   }
 
   private viewOf(paneId: string): TerminalView | undefined {

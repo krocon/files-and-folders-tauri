@@ -43,6 +43,7 @@ import '../../features/multimkdir/multimkdir-texts';
 import '../../features/multirename/multirename-texts';
 import '../../features/mrimport/mr-import-texts';
 import '../../features/ops/ops-texts';
+import '../../features/packagescripts/package-scripts-texts';
 import '../../features/palette/palette-texts';
 import '../../features/osintegration/os-texts';
 import '../../features/preview/preview-texts';

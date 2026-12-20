@@ -77,6 +77,7 @@ pub mod model;
 pub mod mr_import;
 pub mod opener;
 pub mod os_drag;
+pub mod package_scripts;
 pub mod palette;
 pub mod paths;
 pub mod platform;
@@ -279,6 +280,8 @@ pub fn run() {
             commands::terminal::terminal_resize,
             commands::terminal::terminal_close,
             commands::terminal::terminal_quote_cd,
+            commands::terminal::terminal_quote_package_script,
+            commands::package_scripts::read_package_scripts,
             commands::get_app_info,
             commands::url_download::download_tools,
             commands::url_download::download_presets,

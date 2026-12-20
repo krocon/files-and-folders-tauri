@@ -1,0 +1,173 @@
+.manifest-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  border: var(--border-width) solid var(--color-border);
+  min-width: 0;
+}
+
+.chevron {
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+  flex: none;
+}
+
+.npm-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-danger);
+  flex: none;
+}
+
+.manifest-label {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pm-pill {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-muted);
+  background: var(--color-dialog-bg);
+  border: var(--border-width) solid var(--color-border);
+}
+
+.filter {
+  flex: none;
+  width: 100%;
+}
+
+.notice {
+  margin: 0;
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  color: var(--color-danger-text);
+  background: var(--color-danger-bg);
+  border: var(--border-width) solid var(--color-danger);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: calc(18rem + var(--dialog-spare, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 0;
+}
+
+.script-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  width: 100%;
+  padding: 5px var(--spacing-2) 5px var(--spacing-4);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-dialog-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--color-row-hover);
+  }
+
+  &.active:not(:disabled) {
+    color: var(--color-selection-text);
+    background: var(--color-selection);
+    outline: var(--focus-ring-width) solid var(--color-dialog-focus);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+
+    .bullet,
+    .script-cmd {
+      color: inherit;
+      opacity: 0.85;
+    }
+
+    .bullet-idle {
+      display: none;
+    }
+
+    .bullet-run {
+      display: inline;
+    }
+  }
+
+  &:hover:not(:disabled) {
+    .bullet-idle {
+      display: none;
+    }
+
+    .bullet-run {
+      display: inline;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.bullet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  flex: none;
+  font-size: 0.72rem;
+  color: var(--color-muted);
+}
+
+.bullet-run {
+  display: none;
+  font-size: 0.65rem;
+}
+
+.script-name {
+  flex: none;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.script-cmd {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-muted);
+}
+
+.empty {
+  margin: var(--spacing-2);
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}
+
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.spacer {
+  flex: 1 1 auto;
+}

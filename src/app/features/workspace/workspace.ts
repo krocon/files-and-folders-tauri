@@ -155,6 +155,7 @@ import { McpStore } from '../mcp/mcp.store';
 import { registerMcpActions } from '../mcp/mcp-actions';
 import { McpPairingDialog } from '../mcp/mcp-pairing-dialog';
 import { McpLogDialog } from '../mcp/mcp-log-dialog';
+import { PackageScriptsDialog } from '../packagescripts/package-scripts-dialog';
 
 /**
  * The main window (`docs/ui-layout.md`): a CSS grid with the rows header · tabs ·
@@ -220,6 +221,7 @@ import { McpLogDialog } from '../mcp/mcp-log-dialog';
     ImageOverview,
     McpPairingDialog,
     McpLogDialog,
+    PackageScriptsDialog,
   ],
   templateUrl: './workspace.html',
   styleUrl: './workspace.css',

@@ -60,8 +60,19 @@ export class FakeTerminalApi extends TerminalApi {
     return Promise.resolve(null);
   }
 
+  /** Package manager used by `quotePackageScript` in tests. */
+  packageManager: 'pnpm' | 'npm' | 'yarn' | 'bun' = 'pnpm';
+
   quoteCd(_sessionId: string, path: string): Promise<string> {
     return Promise.resolve(`cd '${path}'`);
+  }
+
+  quotePackageScript(
+    _sessionId: string,
+    _manifestPath: string,
+    scriptName: string,
+  ): Promise<string> {
+    return Promise.resolve(`${this.packageManager} run ${scriptName}`);
   }
 
   /** Output (or the end) of a session, as Rust would send it. */

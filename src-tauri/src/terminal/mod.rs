@@ -236,6 +236,29 @@ impl TerminalHub {
             }
         })
     }
+
+    /// Builds a shell-quoted `<pm> run <script>` line for `session_id` after
+    /// verifying that `script_name` exists in the local `package.json` at
+    /// `manifest_path`. No trailing line end is added here.
+    pub fn quote_package_script(
+        &self,
+        session_id: &str,
+        manifest_path: &str,
+        script_name: &str,
+    ) -> Result<String, FsError> {
+        let profile = self
+            .profiles
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get(session_id)
+            .cloned()
+            .filter(|_| self.pty.contains(session_id))
+            .ok_or_else(|| {
+                FsError::new(FsErrorCode::TerminalClosed, "This terminal has ended", None)
+            })?;
+        let file = crate::paths::validate_input_path(manifest_path)?;
+        crate::package_scripts::quote_run_script(&file, script_name, &profile.quoting())
+    }
 }
 
 #[cfg(test)]

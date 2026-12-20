@@ -30,6 +30,12 @@ import { TERMINAL_TEXTS } from './terminal-texts';
 
 let nextId = 0;
 
+export interface PendingPackageScript {
+  readonly paneId: string;
+  readonly manifestPath: string;
+  readonly scriptName: string;
+}
+
 /**
  * State of the terminal field (design 080, root): shown and height (in the
  * session via `WorkspaceStore.terminal`), the tabs and panes, focus and search.
@@ -72,6 +78,8 @@ export class TerminalStore {
   readonly clearRequest = signal(0);
   /** "Go to this folder" for a pane; the panel asks Rust for the quoted line. */
   readonly cdRequest = signal<{ paneId: string; path: string; seq: number } | null>(null);
+  /** Package script waiting to run as soon as its newly spawned pane is ready. */
+  private readonly pendingScripts = new Map<string, PendingPackageScript>();
   /** A short message in the bar of the field (limit reached …). */
   readonly notice = signal('');
   /** For the live region. */
@@ -84,6 +92,7 @@ export class TerminalStore {
       if (!this.enabled()) {
         untracked(() => {
           this.model.set(EMPTY_MODEL);
+          this.pendingScripts.clear();
           this.focused.set(false);
           this.findOpen.set(false);
           this.cdRequest.set(null);
@@ -262,6 +271,12 @@ export class TerminalStore {
 
   private afterRemove(): void {
     this.notice.set('');
+    const alive = new Set(this.panes().map((p) => p.id));
+    for (const id of this.pendingScripts.keys()) {
+      if (!alive.has(id)) {
+        this.pendingScripts.delete(id);
+      }
+    }
     if (this.tabs().length === 0) {
       // nothing left to show: the field goes, the list has the focus again
       if (this.ws.terminal().visible) {
@@ -342,5 +357,36 @@ export class TerminalStore {
     this.patch({ visible: true });
     this.cdRequest.set({ paneId: p.id, path, seq: ++nextId });
     this.focusRequest.update((n) => n + 1);
+  }
+
+  /**
+   * Opens the terminal field with a new tab in `cwd` and queues the chosen
+   * `package.json` script to execute once the shell has started.
+   */
+  runPackageScript(manifestPath: string, cwd: string, scriptName: string): boolean {
+    if (!this.enabled() || this.mcpGuard.locked()) {
+      return false;
+    }
+    if (!this.canAdd()) {
+      this.notice.set(TERMINAL_TEXTS.tooMany);
+      this.patch({ visible: true });
+      return false;
+    }
+    this.notice.set('');
+    const p: NewPane = { id: `tp${++nextId}`, startDir: cwd, title: scriptName };
+    this.pendingScripts.set(p.id, { paneId: p.id, manifestPath, scriptName });
+    this.model.update((m) => addTab(m, `tt${++nextId}`, p));
+    this.announcement.set(TERMINAL_TEXTS.announceOpen);
+    this.afterAdd();
+    return true;
+  }
+
+  /** Called by `TerminalPanel` when `paneId`'s shell starts (or fails to start). */
+  consumePendingScript(paneId: string): PendingPackageScript | null {
+    const entry = this.pendingScripts.get(paneId) ?? null;
+    if (entry) {
+      this.pendingScripts.delete(paneId);
+    }
+    return entry;
   }
 }

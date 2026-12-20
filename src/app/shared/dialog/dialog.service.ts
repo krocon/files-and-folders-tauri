@@ -51,7 +51,8 @@ export type DialogKind =
   | 'checksum-result'
   | 'diff'
   | 'sync'
-  | 'url-download';
+  | 'url-download'
+  | 'package-scripts';
 
 /**
  * Which modal dialog is open (one at a time). While one is open, the keyboard
