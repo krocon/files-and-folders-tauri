@@ -71,6 +71,7 @@ pub mod jobs;
 pub mod keymap;
 pub mod listing;
 pub mod listing_gate;
+pub mod local_server;
 pub mod mcp;
 pub mod missing;
 pub mod model;
@@ -122,6 +123,7 @@ pub fn run() {
         .manage(commands::watch::WatchState::default())
         .manage(commands::shell::ShellState::default())
         .manage(commands::terminal::TerminalState::default())
+        .manage(commands::local_server::LocalServerState::default())
         .manage(commands::config::ButtonsState::default())
         .manage(commands::config::FileTypesState::default())
         .manage(commands::config::FolderMemoryState::default())
@@ -393,7 +395,12 @@ pub fn run() {
             commands::mcp::mcp_publish_state,
             commands::mcp::mcp_reply,
             commands::mcp::mcp_status,
-            commands::mcp::mcp_disconnect
+            commands::mcp::mcp_disconnect,
+            commands::local_server::local_server_start,
+            commands::local_server::local_server_open_browser,
+            commands::local_server::local_server_stop,
+            commands::local_server::local_server_stop_all,
+            commands::local_server::local_server_list
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
@@ -401,6 +408,7 @@ pub fn run() {
             if let RunEvent::Exit = event {
                 commands::mcp::shutdown(app);
                 commands::terminal::shutdown(app);
+                commands::local_server::shutdown(app);
                 archive::view::cleanup();
                 if let Ok(h) = remote::hub() {
                     h.disconnect_all();

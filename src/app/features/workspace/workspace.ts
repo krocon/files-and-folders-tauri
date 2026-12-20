@@ -155,6 +155,8 @@ import { McpStore } from '../mcp/mcp.store';
 import { registerMcpActions } from '../mcp/mcp-actions';
 import { McpPairingDialog } from '../mcp/mcp-pairing-dialog';
 import { McpLogDialog } from '../mcp/mcp-log-dialog';
+import { registerLocalServerActions } from '../localserver/local-server-actions';
+import { LocalServerStore } from '../localserver/local-server.store';
 import { PackageScriptsDialog } from '../packagescripts/package-scripts-dialog';
 
 /**
@@ -281,6 +283,7 @@ export class Workspace implements OnInit {
   private readonly selectIf = inject(SelectIfStore);
   /** Created at the start: it reports the window to Rust while MCP is on (design 071). */
   private readonly mcp = inject(McpStore);
+  private readonly localServer = inject(LocalServerStore);
   private readonly menuApi = inject(MenuApi);
   private readonly keyboard = inject(KeyboardDispatcher);
   protected readonly menus = inject(MenuService);
@@ -367,6 +370,13 @@ export class Workspace implements OnInit {
     // double-click action started (design 072)
     effect(() => {
       const text = this.fileActions.status();
+      if (text) {
+        untracked(() => this.announcement.set(text));
+      }
+    });
+    // local static web server status
+    effect(() => {
+      const text = this.localServer.status();
       if (text) {
         untracked(() => this.announcement.set(text));
       }
@@ -469,6 +479,7 @@ export class Workspace implements OnInit {
     this.destroyRef.onDestroy(registerStarterActions(this.actions, this.starter, this.menus));
     this.destroyRef.onDestroy(registerRemoteActions(this.actions, this.ws, this.remote));
     this.destroyRef.onDestroy(registerMcpActions(this.actions, this.mcp));
+    this.destroyRef.onDestroy(registerLocalServerActions(this.actions, this.localServer));
     this.destroyRef.onDestroy(this.keyboard.attach(document));
     void this.settings.init();
     this.menus.init();
@@ -480,6 +491,7 @@ export class Workspace implements OnInit {
     void this.fileActions.init();
     void this.fileTypes.init();
     void this.mcp.init();
+    void this.localServer.init();
   }
 
   // ---- splitter ----

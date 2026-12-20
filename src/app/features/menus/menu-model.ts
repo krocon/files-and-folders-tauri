@@ -31,6 +31,7 @@ export type MenuDef =
   | '@tools'
   | '@starter'
   | '@fileActions'
+  | '@localServer'
   | '@themes'
   | '@columns'
   | { readonly sub: string; readonly items: readonly MenuDef[] }
@@ -61,6 +62,8 @@ export interface MenuSource {
   themeChoices?(): readonly MenuChoice[];
   /** The columns of the file list as check entries (design 041); absent = none. */
   columnChoices?(): readonly MenuChoice[];
+  /** Dynamic local web server entries for the context menu; absent = none. */
+  localServerItems?(): readonly MenuItem[];
 }
 
 /** Extra actions of the tools (`tool:<id>`), not those of the starter menu. */
@@ -371,6 +374,9 @@ export const MENU_BAR: readonly TopMenu[] = [
       'OPEN_DISK_USAGE_VOLUME',
       'OPEN_URL_DOWNLOAD_DLG',
       '-',
+      'LOCAL_SERVER_OPEN',
+      'LOCAL_SERVER_STOP',
+      '-',
       WITH_TOOL,
       'OPEN_CALL_ACTION_DLG',
     ],
@@ -490,6 +496,7 @@ const CONTEXT: Readonly<Record<ContextKind, readonly MenuDef[]>> = {
   file: [
     'NAVIGATE_OPEN',
     '@fileActions',
+    '@localServer',
     'OPEN_VIEW_DLG',
     'OPEN_EDIT_DLG',
     WITH_TOOL,
@@ -524,6 +531,7 @@ const CONTEXT: Readonly<Record<ContextKind, readonly MenuDef[]>> = {
   folder: [
     'NAVIGATE_OPEN',
     'OPEN_IN_NEW_TAB',
+    '@localServer',
     'CALC_DIR_SIZES',
     'OPEN_DISK_USAGE',
     WITH_TOOL,
@@ -566,6 +574,7 @@ const CONTEXT: Readonly<Record<ContextKind, readonly MenuDef[]>> = {
     'OPEN_IN_NEW_TAB',
     'NAVIGATE_OPEN',
     '@fileActions',
+    '@localServer',
     'OPEN_VIEW_DLG',
     'OPEN_EDIT_DLG',
     WITH_TOOL,
@@ -587,6 +596,7 @@ const CONTEXT: Readonly<Record<ContextKind, readonly MenuDef[]>> = {
     'NAVIGATE_OPEN',
     'OPEN_IN_NEW_TAB',
     'GOTO_FILE',
+    '@localServer',
     WITH_TOOL,
     '-',
     'OPEN_COPY_DLG',
@@ -702,6 +712,8 @@ export function resolveMenu(
       for (const x of fileActionExtras(src)) {
         items.push(extraItem(x, src));
       }
+    } else if (d === '@localServer') {
+      items.push(...(src.localServerItems?.() ?? []));
     } else if (d === '@starter') {
       items.push(...starterItems(src.starterTree?.() ?? [], src));
     } else if (d === '@themes' || d === '@columns') {
@@ -810,7 +822,7 @@ export function toNativeSpec(
         for (const x of toolExtras(src)) {
           out.push(extraNode(x));
         }
-      } else if (d === '@fileActions') {
+      } else if (d === '@fileActions' || d === '@localServer') {
         // depends on the cursor row: only in the context menus
       } else if (d === '@starter') {
         out.push(...starterNodes(src.starterTree?.() ?? []));

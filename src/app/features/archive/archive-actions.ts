@@ -17,6 +17,7 @@ export const OFF_IN_ARCHIVE: ReadonlySet<ActionId> = new Set<ActionId>([
   'OPEN_TOOLS_DLG',
   'REVEAL_IN_FILE_MANAGER',
   'OPEN_TERMINAL_HERE',
+  'LOCAL_SERVER_OPEN',
   'CALC_DIR_SIZES',
   'OPEN_CREATE_FILE_DLG',
   'OPEN_MKDIR_DLG',

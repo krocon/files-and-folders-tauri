@@ -119,6 +119,8 @@ export const ACTION_LABELS_DE: Readonly<Record<ActionId, string>> = {
   CHECKSUM_VERIFY: 'Prüfsummen prüfen',
   COPY_CHECKSUM: 'SHA-256 in die Zwischenablage',
   OPEN_URL_DOWNLOAD_DLG: 'Von URLs laden…',
+  LOCAL_SERVER_OPEN: 'Im lokalen Webserver öffnen',
+  LOCAL_SERVER_STOP: 'Lokalen Webserver stoppen',
   OPEN_DISK_USAGE: 'Speicherbelegung…',
   OPEN_DISK_USAGE_VOLUME: 'Speicherbelegung des Laufwerks…',
   DISK_USAGE_TOGGLE_CHART: 'Speicherbelegung: Ringe oder Kacheln',

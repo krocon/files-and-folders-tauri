@@ -23,6 +23,9 @@ import { ButtonConfigStore } from '../../config/button-config.store';
 import { McpStatusService } from '../../../core/mcp/mcp-status.service';
 import { McpGuardService } from '../../../core/mcp/mcp-guard.service';
 import { MCP_TEXTS } from '../../mcp/mcp-texts';
+import { buildServerMenuItems } from '../../localserver/local-server-logic';
+import { LocalServerStore } from '../../localserver/local-server.store';
+import { LOCAL_SERVER_TEXTS } from '../../localserver/local-server-texts';
 import { TerminalStore } from '../../terminal/terminal.store';
 
 interface ToolButton {
@@ -60,6 +63,35 @@ interface ToolButton {
       }
     </div>
     <div class="tools" role="toolbar" [attr.aria-label]="t.tools">
+      @if (localServerShown(); as srv) {
+        <span class="server-group" data-testid="local-server-indicator">
+          <button
+            type="button"
+            class="fbtn attention server-toggle"
+            aria-haspopup="menu"
+            [attr.aria-expanded]="serverMenu() !== null"
+            [attr.title]="srv.title"
+            [attr.aria-label]="srv.title"
+            (click)="toggleServerMenu($event)"
+          >
+            <i class="fa fa-globe" aria-hidden="true"></i>
+            <span class="server-name">{{ srv.label }}</span>
+            <i class="fa fa-caret-up" aria-hidden="true"></i>
+          </button>
+          @if (srv.single; as one) {
+            <button
+              type="button"
+              class="fbtn attention server-stop"
+              data-testid="local-server-stop"
+              [attr.title]="srv.stopTitle"
+              [attr.aria-label]="srv.stopTitle"
+              (click)="stopSingleServer(one.id)"
+            >
+              <i class="fa fa-stop" aria-hidden="true"></i>
+            </button>
+          }
+        </span>
+      }
       @if (mcpShown(); as m) {
         <!-- design 071, rule 3: visible as long as an MCP client is connected -->
         <button
@@ -156,6 +188,19 @@ interface ToolButton {
         (closed)="onStartMenuClosed($event)"
       />
     }
+    @if (serverMenu(); as pos) {
+      @if (serverItems().length > 0) {
+        <app-context-menu
+          [items]="serverItems()"
+          [x]="pos.x"
+          [y]="pos.y"
+          [label]="localServerTexts.menuLabel"
+          [anchor]="pos.anchor"
+          (chosen)="onServerChosen($event)"
+          (closed)="onServerMenuClosed($event)"
+        />
+      }
+    }
   `,
   styleUrl: './button-bar.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -168,8 +213,38 @@ export class ButtonBar {
   private readonly config = inject(ButtonConfigStore);
   protected readonly menuOpen = signal(false);
   protected readonly terminal = inject(TerminalStore);
+  private readonly localServer = inject(LocalServerStore);
+  protected readonly localServerTexts = LOCAL_SERVER_TEXTS;
   private readonly mcp = inject(McpStatusService);
   private readonly mcpGuard = inject(McpGuardService);
+
+  /** Running local static web server(s): hidden while none run. */
+  protected readonly localServerShown = computed(() => {
+    const list = this.localServer.servers();
+    if (list.length === 0) {
+      return null;
+    }
+    if (list.length === 1) {
+      const one = list[0];
+      return {
+        label: LOCAL_SERVER_TEXTS.chipOne(one.folderName, one.port),
+        title: LOCAL_SERVER_TEXTS.chipTitleOne(one.folderName, one.lastUrl, one.rootDir),
+        single: one,
+        stopTitle: LOCAL_SERVER_TEXTS.stopQuickTitle(one.folderName, one.port),
+      };
+    }
+    return {
+      label: LOCAL_SERVER_TEXTS.chipMany(list.length),
+      title: LOCAL_SERVER_TEXTS.chipTitleMany(list.length),
+      single: null,
+      stopTitle: '',
+    };
+  });
+
+  protected readonly serverMenu = signal<{ x: number; y: number; anchor: Element } | null>(null);
+  protected readonly serverItems = computed(() =>
+    buildServerMenuItems(this.localServer.servers(), LOCAL_SERVER_TEXTS),
+  );
   /** The connected MCP clients (design 071): one name, or how many. */
   protected readonly mcpShown = computed(() => {
     // marks, cursor or folder still stand as a client set them (review #2): say so
@@ -335,6 +410,33 @@ export class ButtonBar {
     if (reason !== 'outside') {
       setTimeout(() => document.querySelector<HTMLElement>('.start-toggle')?.focus());
     }
+  }
+
+  protected toggleServerMenu(evt: MouseEvent): void {
+    if (this.serverMenu()) {
+      this.serverMenu.set(null);
+      return;
+    }
+    const anchor = evt.currentTarget as HTMLElement;
+    const rect = anchor.getBoundingClientRect();
+    this.serverMenu.set({ x: rect.left, y: rect.top, anchor });
+  }
+
+  protected onServerChosen(id: string): void {
+    this.serverMenu.set(null);
+    setTimeout(() => void this.localServer.runMenuChoice(id));
+  }
+
+  protected onServerMenuClosed(reason: MenuCloseReason): void {
+    this.serverMenu.set(null);
+    if (reason !== 'outside') {
+      setTimeout(() => document.querySelector<HTMLElement>('.server-toggle')?.focus());
+    }
+  }
+
+  protected stopSingleServer(id: string): void {
+    this.serverMenu.set(null);
+    void this.localServer.stop(id);
   }
 
   protected onMenuClosed(reason: 'key' | 'outside' | 'chosen'): void {

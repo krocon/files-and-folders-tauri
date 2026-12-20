@@ -119,6 +119,8 @@ export const ACTION_LABELS_RU: Readonly<Record<ActionId, string>> = {
   CHECKSUM_VERIFY: 'Проверить контрольные суммы',
   COPY_CHECKSUM: 'Скопировать SHA-256 в буфер обмена',
   OPEN_URL_DOWNLOAD_DLG: 'Загрузить по URL…',
+  LOCAL_SERVER_OPEN: 'Открыть в локальном веб-сервере',
+  LOCAL_SERVER_STOP: 'Остановить локальный веб-сервер',
   OPEN_DISK_USAGE: 'Использование диска…',
   OPEN_DISK_USAGE_VOLUME: 'Использование диска тома…',
   DISK_USAGE_TOGGLE_CHART: 'Использование диска: кольца или плитки',

@@ -132,6 +132,8 @@ export const ACTION_IDS = [
   'CHECKSUM_VERIFY',
   'COPY_CHECKSUM',
   'OPEN_URL_DOWNLOAD_DLG',
+  'LOCAL_SERVER_OPEN',
+  'LOCAL_SERVER_STOP',
   'OPEN_DISK_USAGE',
   'OPEN_DISK_USAGE_VOLUME',
   'DISK_USAGE_TOGGLE_CHART',
@@ -340,6 +342,8 @@ const ACTIONS_EN: Readonly<Record<ActionId, ActionMeta>> = {
   COPY_CHECKSUM: m('Copy SHA-256 to clipboard', 'files', '039', true),
   // design 078: category `files` – vetoed right after an MCP client changed the view
   OPEN_URL_DOWNLOAD_DLG: m('Download from URLs…', 'files', '078'),
+  LOCAL_SERVER_OPEN: m('Open in local web server', 'files', '081'),
+  LOCAL_SERVER_STOP: m('Stop local web server', 'config', '081'),
   OPEN_DISK_USAGE: m('Disk usage…', 'files', '033'),
   OPEN_DISK_USAGE_VOLUME: m('Disk usage of the drive…', 'files', '033'),
   DISK_USAGE_TOGGLE_CHART: m('Disk usage: rings or tiles', 'navigation', '033', true),

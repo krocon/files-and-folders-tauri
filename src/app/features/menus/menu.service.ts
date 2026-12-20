@@ -8,12 +8,15 @@ import { MenuApi } from '../../core/menu/menu-api';
 import { NativeMenuSpec } from '../../core/menu/menu.models';
 import { Side } from '../../core/session/session.models';
 import { DialogService } from '../../shared/dialog/dialog.service';
+import { LocalServerStore } from '../localserver/local-server.store';
 import { WorkspaceStore } from '../workspace/workspace.store';
 import {
+  ContextKind,
   contextKind,
   contextMenuFor,
   enabledChanges,
   MenuDef,
+  MenuSource,
   nativeEnabled,
   nativeStructureKey,
   resolveMenuBar,
@@ -36,6 +39,13 @@ interface OpenContext {
   readonly defs: readonly MenuDef[];
   /** Accessible name of the popup (default: context menu). */
   readonly label?: string;
+  /** Context used to resolve `@localServer` entries live while the menu is open. */
+  readonly localServer?: {
+    readonly kind: ContextKind;
+    readonly entry: DirEntry | null;
+    readonly currentDir: string | null;
+    readonly inArchive: boolean;
+  };
 }
 
 /**
@@ -50,6 +60,7 @@ export class MenuService {
   private readonly ws = inject(WorkspaceStore);
   private readonly settings = inject(SettingsStore);
   private readonly dialogs = inject(DialogService);
+  private readonly localServer = inject(LocalServerStore);
   private readonly api = inject(MenuApi);
   private readonly injector = inject(Injector);
 
@@ -65,11 +76,25 @@ export class MenuService {
     if (!open) {
       return null;
     }
+    const src: MenuSource = open.localServer
+      ? {
+          state: (id) => this.actions.state(id),
+          shortcutLabel: (id) => this.actions.shortcutLabel(id),
+          shortcuts: (id) => this.actions.shortcuts(id),
+          extras: () => this.actions.extras(),
+          extraShortcutLabel: (id) => this.actions.extraShortcutLabel(id),
+          extraReady: (id) => this.actions.extraReady(id),
+          starterTree: () => this.actions.starterTree(),
+          themeChoices: () => this.actions.themeChoices(),
+          columnChoices: () => this.actions.columnChoices(),
+          localServerItems: () => this.localServer.contextItems(open.localServer!),
+        }
+      : this.actions;
     return {
       x: open.x,
       y: open.y,
       label: open.label ?? MENU_TEXTS.contextMenu,
-      items: resolveMenu(open.defs, this.actions, this.actions.platform()),
+      items: resolveMenu(open.defs, src, this.actions.platform()),
     };
   });
 
@@ -208,14 +233,26 @@ export class MenuService {
   private openFor(side: Side, x: number, y: number, entry: DirEntry | null): void {
     const store = this.ws.panel(side)?.store;
     const marked = store?.markedEntries().filter((e) => !isParentRow(e)).length ?? 0;
+    const inArchive = (store?.archive() ?? null) !== null;
     const kind = contextKind({
       resultTab: (store?.searchKey() ?? null) !== null,
       markedCount: marked,
       entry,
-      inArchive: (store?.archive() ?? null) !== null,
+      inArchive,
       archiveFile: entry !== null && isArchiveEntry(entry),
     });
-    this.open.set({ side, x, y, defs: contextMenuFor(kind, marked) });
+    this.open.set({
+      side,
+      x,
+      y,
+      defs: contextMenuFor(kind, marked),
+      localServer: {
+        kind,
+        entry,
+        currentDir: store?.listing()?.path ?? null,
+        inArchive,
+      },
+    });
   }
 
   /** An entry of the context menu: focus back to the list (the dialog's opener), then run. */

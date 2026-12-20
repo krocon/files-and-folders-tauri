@@ -119,6 +119,8 @@ export const ACTION_LABELS_ES: Readonly<Record<ActionId, string>> = {
   CHECKSUM_VERIFY: 'Verificar sumas de comprobación',
   COPY_CHECKSUM: 'Copiar SHA-256 al portapapeles',
   OPEN_URL_DOWNLOAD_DLG: 'Descargar desde URLs…',
+  LOCAL_SERVER_OPEN: 'Abrir en servidor web local',
+  LOCAL_SERVER_STOP: 'Detener servidor web local',
   OPEN_DISK_USAGE: 'Uso del disco…',
   OPEN_DISK_USAGE_VOLUME: 'Uso del disco de la unidad…',
   DISK_USAGE_TOGGLE_CHART: 'Uso del disco: anillos o mosaicos',

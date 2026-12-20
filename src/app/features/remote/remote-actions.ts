@@ -18,6 +18,7 @@ export const OFF_ON_SERVER: ReadonlySet<ActionId> = new Set<ActionId>([
   'OPEN_TOOLS_DLG',
   'REVEAL_IN_FILE_MANAGER',
   'OPEN_TERMINAL_HERE',
+  'LOCAL_SERVER_OPEN',
   'TOGGLE_SHELL',
   'SHELL_INSERT_NAMES',
   'SHELL_INSERT_PATHS',

@@ -74,6 +74,23 @@ app-context-menu {
   color: var(--color-accent);
 }
 
+.server-group {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.server-name {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.server-stop {
+  padding-inline: 8px;
+}
+
 .task-bar {
   position: absolute;
   left: 3px;
