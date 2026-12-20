@@ -13,10 +13,10 @@ export const DISK_ACCESS_PL: Translation<typeof DISK_ACCESS_EN> = {
   howTo: 'Jak go włączyć',
   step1: 'Otwórz Ustawienia systemowe → Prywatność i ochrona → Pełny dostęp do dysku.',
   step2:
-    'Włącz „Files and Folders”. Jeśli nie ma go na liście, dodaj go przyciskiem „+” z folderu Aplikacje.',
+    'Włącz „Files and Folders”. Jeśli nie ma go na liście, dodaj go przyciskiem „+” z folderu Aplikacje (lub z folderu, z którego uruchomiono aplikację).',
   step3: 'Uruchom ponownie Files and Folders – macOS zaproponuje „Zakończ i otwórz ponownie”.',
   unsigned:
-    'macOS wiąże uprawnienie z podpisem aplikacji. Niepodpisana kompilacja może wymagać ponownego nadania dostępu po aktualizacji.',
+    'macOS wiąże uprawnienie z podpisem aplikacji. Jeśli przełącznik wyłącza się po aktualizacji (np. ze starszej niepodpisanej wersji), usuń stary wpis przyciskiem „−”, dodaj bieżącą aplikację ponownie przyciskiem „+” i upewnij się, że w folderze Aplikacje nie pozostała nieaktualna kopia.',
   openFailed: 'Nie udało się otworzyć Ustawień systemowych.',
   openSettings: 'Otwórz Ustawienia systemowe',
   recheck: 'Sprawdź ponownie',

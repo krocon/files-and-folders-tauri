@@ -17,10 +17,10 @@ export const DISK_ACCESS_EN = {
   howTo: 'How to switch it on',
   step1: 'Open System Settings → Privacy & Security → Full Disk Access.',
   step2:
-    'Switch on “Files and Folders”. If it is not in the list, add it with “+” from the Applications folder.',
+    'Switch on “Files and Folders”. If it is not in the list, add it with “+” from Applications (or the folder where you launched it).',
   step3: 'Restart Files and Folders – macOS offers “Quit & Reopen”.',
   unsigned:
-    'macOS ties the permission to the signature of the app. An unsigned build may have to be allowed again after an update.',
+    'macOS ties the permission to the app’s signature. If the switch resets after an update (for example from an older unsigned version), remove the old entry with “−”, add the current app again with “+”, and make sure no outdated copy remains in Applications.',
   openFailed: 'System Settings did not open.',
   openSettings: 'Open System Settings',
   recheck: 'Check again',

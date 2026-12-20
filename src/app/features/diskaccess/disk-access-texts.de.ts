@@ -13,10 +13,10 @@ export const DISK_ACCESS_DE: Translation<typeof DISK_ACCESS_EN> = {
   howTo: 'So schaltest du ihn ein',
   step1: 'Systemeinstellungen → Datenschutz & Sicherheit → Festplattenvollzugriff öffnen.',
   step2:
-    '„Files and Folders“ einschalten. Fehlt der Eintrag, mit „+“ aus dem Ordner „Programme“ hinzufügen.',
+    '„Files and Folders“ einschalten. Fehlt der Eintrag, mit „+“ aus „Programme“ (oder dem Ordner, aus dem die App gestartet wurde) hinzufügen.',
   step3: 'Files and Folders neu starten – macOS bietet „Beenden & erneut öffnen“ an.',
   unsigned:
-    'macOS bindet die Freigabe an die Signatur der App. Ein unsignierter Build muss nach einem Update unter Umständen erneut freigegeben werden.',
+    'macOS bindet die Freigabe an die Signatur der App. Springt der Schalter nach einem Update zurück (z. B. von einer älteren unsignierten Version), den alten Eintrag zuerst mit „−“ entfernen, die aktuelle App mit „+“ neu hinzufügen und prüfen, dass keine veraltete Kopie mehr in „Programme“ liegt.',
   openFailed: 'Die Systemeinstellungen ließen sich nicht öffnen.',
   openSettings: 'Systemeinstellungen öffnen',
   recheck: 'Erneut prüfen',

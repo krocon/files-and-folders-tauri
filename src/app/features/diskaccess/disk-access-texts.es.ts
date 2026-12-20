@@ -13,10 +13,10 @@ export const DISK_ACCESS_ES: Translation<typeof DISK_ACCESS_EN> = {
   howTo: 'Cómo activarlo',
   step1: 'Abre Ajustes del Sistema → Privacidad y seguridad → Acceso total al disco.',
   step2:
-    'Activa «Files and Folders». Si no aparece en la lista, añádelo con «+» desde la carpeta Aplicaciones.',
+    'Activa «Files and Folders». Si no aparece en la lista, añádelo con «+» desde Aplicaciones (o la carpeta desde donde iniciaste la aplicación).',
   step3: 'Reinicia Files and Folders – macOS ofrece «Salir y volver a abrir».',
   unsigned:
-    'macOS vincula el permiso a la firma de la aplicación. Una compilación sin firmar puede requerir volver a concederlo tras una actualización.',
+    'macOS vincula el permiso a la firma de la aplicación. Si el interruptor vuelve a desactivarse tras una actualización (por ejemplo, desde una versión anterior sin firmar), elimina la entrada antigua con «−», vuelve a añadir la aplicación actual con «+» y comprueba que no quede ninguna copia antigua en Aplicaciones.',
   openFailed: 'No se pudieron abrir los Ajustes del Sistema.',
   openSettings: 'Abrir Ajustes del Sistema',
   recheck: 'Comprobar de nuevo',
