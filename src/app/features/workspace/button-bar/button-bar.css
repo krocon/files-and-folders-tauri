@@ -44,6 +44,11 @@ app-context-menu {
     cursor: default;
   }
 
+  &[aria-pressed='true'] {
+    border-color: var(--color-task-bar);
+    box-shadow: inset 0 -2px 0 var(--color-task-bar);
+  }
+
   &:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: 1px;

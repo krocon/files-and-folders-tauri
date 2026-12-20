@@ -23,6 +23,7 @@ import { ButtonConfigStore } from '../../config/button-config.store';
 import { McpStatusService } from '../../../core/mcp/mcp-status.service';
 import { McpGuardService } from '../../../core/mcp/mcp-guard.service';
 import { MCP_TEXTS } from '../../mcp/mcp-texts';
+import { TerminalStore } from '../../terminal/terminal.store';
 
 interface ToolButton {
   readonly id: ActionId;
@@ -34,8 +35,9 @@ interface ToolButton {
 /**
  * Button bar (row 6): function buttons of the set for the held modifiers
  * (Total Commander principle) with the shortcut badge without those modifiers;
- * Actions ▴ menu; Tasks, theme and shortcut buttons. Buttons whose action is
- * missing or not allowed right now are dimmed (`aria-disabled`, still focusable).
+ * terminal toggle, Start ▴ and Actions ▴ menus; Tasks, theme and shortcut buttons.
+ * Buttons whose action is missing or not allowed right now are dimmed
+ * (`aria-disabled`, still focusable).
  */
 @Component({
   selector: 'app-button-bar',
@@ -73,6 +75,18 @@ interface ToolButton {
           <span class="mcp-name">{{ m.label }}</span>
         </button>
       }
+      <button
+        type="button"
+        class="fbtn terminal-toggle"
+        [attr.aria-disabled]="terminalToggle().ready ? null : 'true'"
+        [attr.aria-pressed]="terminal.visible()"
+        [attr.aria-label]="terminalToggle().label"
+        [attr.aria-keyshortcuts]="terminalToggle().shortcut || null"
+        [attr.title]="terminalToggle().title"
+        (click)="run('TOGGLE_TERMINAL', terminalToggle().ready)"
+      >
+        <i class="fa fa-terminal" aria-hidden="true"></i>
+      </button>
       <button
         type="button"
         class="fbtn start-toggle"
@@ -153,6 +167,7 @@ export class ButtonBar {
   private readonly jobs = inject(JobsStore);
   private readonly config = inject(ButtonConfigStore);
   protected readonly menuOpen = signal(false);
+  protected readonly terminal = inject(TerminalStore);
   private readonly mcp = inject(McpStatusService);
   private readonly mcpGuard = inject(McpGuardService);
   /** The connected MCP clients (design 071): one name, or how many. */
@@ -185,6 +200,19 @@ export class ButtonBar {
       this.actions.register({ OPEN_ACTIONS_MENU: { run: () => this.menuOpen.set(true) } }),
     );
   }
+  /** Terminal toggle button left of Start ▴: icon-only, reflects visibility via `aria-pressed`. */
+  protected readonly terminalToggle = computed(() => {
+    this.actions.keymap();
+    const state = this.actions.state('TOGGLE_TERMINAL');
+    const shortcut = this.actions.shortcutLabel('TOGGLE_TERMINAL');
+    return {
+      label: shortLabel('TOGGLE_TERMINAL'),
+      shortcut,
+      ready: state === 'ready',
+      title: this.title('TOGGLE_TERMINAL', state, shortcut),
+    };
+  });
+
   /** Start ▴ (design 032): the starter menu above its button – position or closed. */
   protected readonly startMenu = signal<{ x: number; y: number; anchor: Element } | null>(null);
   protected readonly menuTexts = MENU_TEXTS;

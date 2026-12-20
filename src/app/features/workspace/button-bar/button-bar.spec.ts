@@ -8,8 +8,15 @@ import { KeymapApi } from '../../../core/actions/keymap-api';
 import { ThemeApi } from '../../../core/theme/theme-api';
 import { KeyboardDispatcher } from '../../../core/actions/keyboard-dispatcher';
 import { NO_MODIFIERS } from '../../../core/actions/shortcut';
+import { SessionApi } from '../../../core/session/session-api';
+import { SettingsApi } from '../../../core/settings/settings-api';
+import { SettingsStore } from '../../../core/settings/settings.store';
 import { FakeKeymapApi } from '../../../../testing/fake-keymap-api';
+import { FakeSessionApi } from '../../../../testing/fake-session-api';
+import { FakeSettingsApi } from '../../../../testing/fake-settings-api';
 import { FakeThemeApi } from '../../../../testing/fake-theme-api';
+import { registerTerminalActions } from '../../terminal/terminal-actions';
+import { TerminalStore } from '../../terminal/terminal.store';
 import { ButtonBar } from './button-bar';
 
 describe('ButtonBar', () => {
@@ -23,6 +30,8 @@ describe('ButtonBar', () => {
         { provide: KeymapApi, useValue: new FakeKeymapApi() },
         { provide: ThemeApi, useValue: new FakeThemeApi() },
         { provide: JobsApi, useValue: jobsApi },
+        { provide: SessionApi, useValue: new FakeSessionApi() },
+        { provide: SettingsApi, useValue: new FakeSettingsApi() },
       ],
     });
     const actions = TestBed.inject(ActionService);
@@ -100,9 +109,10 @@ describe('ButtonBar', () => {
     );
     actions.starterTree.set([{ kind: 'item', id: 'starter:code' }]);
     const tools = [...el.querySelectorAll<HTMLButtonElement>('.tools .fbtn')];
-    expect(tools[0].classList.contains('start-toggle')).toBe(true);
-    expect(tools[1].classList.contains('actions-toggle')).toBe(true);
-    const start = tools[0];
+    expect(tools[0].classList.contains('terminal-toggle')).toBe(true);
+    expect(tools[1].classList.contains('start-toggle')).toBe(true);
+    expect(tools[2].classList.contains('actions-toggle')).toBe(true);
+    const start = tools[1];
     expect([...start.children].map((c) => c.textContent?.trim())).toEqual(['Alt+S', 'Start', '']);
     expect(start.title).toBe('Starter menu (Alt+S)');
     start.click();
@@ -122,6 +132,44 @@ describe('ButtonBar', () => {
     expect(ran).toEqual(['code']);
     expect(el.querySelector('[role="menu"]')).toBeNull();
     expect(start.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('terminal toggle left of Start: icon-only, toggles terminal and reflects aria-pressed', async () => {
+    const { fixture, el, actions } = await render();
+    const terminal = TestBed.inject(TerminalStore);
+    const btn = el.querySelector<HTMLButtonElement>('.terminal-toggle')!;
+    expect(btn.textContent?.trim()).toBe('');
+    expect(btn.querySelector('i.fa.fa-terminal')).not.toBeNull();
+    expect(btn.getAttribute('aria-label')).toBe('Toggle terminal');
+    expect(btn.getAttribute('aria-pressed')).toBe('false');
+    expect(btn.getAttribute('aria-disabled')).toBe('true');
+
+    registerTerminalActions(actions, terminal);
+    fixture.detectChanges();
+    expect(btn.getAttribute('aria-disabled')).toBeNull();
+    expect(btn.getAttribute('aria-keyshortcuts')).toBe('Ctrl+J');
+    expect(btn.title).toBe('Toggle terminal (Ctrl+J)');
+
+    actions.platform.set('macos');
+    fixture.detectChanges();
+    expect(btn.getAttribute('aria-keyshortcuts')).toBe('⌘J');
+    expect(btn.title).toBe('Toggle terminal (⌘J)');
+
+    btn.click();
+    await Promise.resolve();
+    fixture.detectChanges();
+    expect(terminal.visible()).toBe(true);
+    expect(btn.getAttribute('aria-pressed')).toBe('true');
+
+    btn.click();
+    await Promise.resolve();
+    fixture.detectChanges();
+    expect(terminal.visible()).toBe(false);
+    expect(btn.getAttribute('aria-pressed')).toBe('false');
+
+    TestBed.inject(SettingsStore).set('terminal.enabled', false);
+    fixture.detectChanges();
+    expect(btn.getAttribute('aria-disabled')).toBe('true');
   });
 
   it('Actions ▴ shows its shortcut like Start (050); a chord only in the tooltip', async () => {

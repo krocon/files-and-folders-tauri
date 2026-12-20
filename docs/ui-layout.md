@@ -34,7 +34,7 @@ zwei Zeilen über die volle Breite.
 ├───────────────────────────────────────────────────────────────────────────────┤
 │ path> Shell-Befehl …                                     (nur wenn eingeblendet) │  5 Shell-Zeile (optional)
 ├───────────────────────────────────────────────────────────────────────────────┤
-│ [F4 Edit] [F5 Copy] [F6 Move] [F7 MkDir] [F8 Delete] [Actions ▴] [Tasks 🐝] [🎨▴] [⌨] │  6 Button-Leiste
+│ [F4 Edit] [F5 Copy] [F6 Move] [F7 MkDir] [F8 Delete] [>_] [Start ▴] [Actions ▴] [Tasks 🐝] [🎨] [⌨] │  6 Button-Leiste
 └───────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -135,6 +135,8 @@ Design 021 E1 / `CLAUDE.md` §4.
   Buttons (z. B. Rename bei Mehrfachauswahl) sind sichtbar, aber gedimmt. Die Freigaberegeln stehen in mr §3
   („Button enable states“).
 
+- **>_ Terminal ein/aus**: schaltet das Terminal-Feld (`TOGGLE_TERMINAL`, `Mod+J`) ein/aus (`aria-pressed`).
+- **Start ▴**: Startermenü (`OPEN_STARTER_MENU`, `Alt+S`, Prompt 032).
 - **Actions ▴**: Menü in vier Spalten (Navigation/Ansicht · Auswahl/Panels/Tabs · Dateioperationen · Konfiguration und
   Tools), jeder Eintrag mit Kürzel (mr §1.8).
 - **Tasks**: Status der Job-Warteschlange (Fortschritt `fertig / gesamt`), Klick öffnet die Job-Liste (Prompt 005).
