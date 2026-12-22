@@ -32,6 +32,22 @@
    "secret.jpg"
   ],
   [
+   "EXIF:ExifIFD",
+   "ExposureTime",
+   "1/250",
+   "0.004"
+  ],
+  [
+   "XMP:XMP-photoshop",
+   "City",
+   "Évry"
+  ],
+  [
+   "XMP:XMP-photoshop",
+   "DateCreated",
+   "2026:08:14"
+  ],
+  [
    "ID3:ID3v2",
    "Track",
    "3/12"
@@ -314,6 +330,96 @@
     "key": "@track",
     "op": "equals",
     "value": "03"
+   },
+   "expected": true
+  },
+  {
+   "name": "gt takes the raw number behind a text that is none",
+   "test": {
+    "key": "ExposureTime",
+    "op": "gt",
+    "value": "0.003"
+   },
+   "expected": true
+  },
+  {
+   "name": "gt on the raw number, not above",
+   "test": {
+    "key": "ExposureTime",
+    "op": "gt",
+    "value": "0.005"
+   },
+   "expected": false
+  },
+  {
+   "name": "lt takes the raw number behind a text that is none",
+   "test": {
+    "key": "ExposureTime",
+    "op": "lt",
+    "value": "0.005"
+   },
+   "expected": true
+  },
+  {
+   "name": "lt on the raw number, not below",
+   "test": {
+    "key": "ExposureTime",
+    "op": "lt",
+    "value": "0.003"
+   },
+   "expected": false
+  },
+  {
+   "name": "before on a date without a time",
+   "test": {
+    "key": "DateCreated",
+    "op": "before",
+    "value": "2026-08-15"
+   },
+   "expected": true
+  },
+  {
+   "name": "before on a date without a time is strict",
+   "test": {
+    "key": "DateCreated",
+    "op": "before",
+    "value": "2026-08-14"
+   },
+   "expected": false
+  },
+  {
+   "name": "after on a date without a time",
+   "test": {
+    "key": "DateCreated",
+    "op": "after",
+    "value": "2026-08-13"
+   },
+   "expected": true
+  },
+  {
+   "name": "after on a date without a time is strict",
+   "test": {
+    "key": "DateCreated",
+    "op": "after",
+    "value": "2026-08-14"
+   },
+   "expected": false
+  },
+  {
+   "name": "contains folds case beyond ASCII",
+   "test": {
+    "key": "City",
+    "op": "contains",
+    "value": "évr"
+   },
+   "expected": true
+  },
+  {
+   "name": "contains folds an upper case argument beyond ASCII",
+   "test": {
+    "key": "Title",
+    "op": "contains",
+    "value": "DÄCH"
    },
    "expected": true
   }

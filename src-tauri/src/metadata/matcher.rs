@@ -4,7 +4,7 @@
 
 use super::clean::parse_date;
 use super::keys::{MetaKey, MetaValue, lookup};
-use super::parse::FileMeta;
+use super::parse::{FileMeta, MetaState};
 use crate::error::{FsError, FsErrorCode};
 use regex::Regex;
 use serde::{Deserialize, Serialize};
@@ -107,8 +107,16 @@ pub fn compile(tests: &[MetaTest]) -> Result<Vec<CompiledTest>, FsError> {
         .collect()
 }
 
-/// A file without the value – also one that was not read – matches only `missing`.
+/// Whether `meta` passes `test`. A file that was not read matches no test at all: what
+/// it has is unknown, so it does not count as `missing` either.
+///
+/// `exists`/`missing` mean "has a usable value" in the sense of the placeholder lookup
+/// ([`lookup`]): a tag that is present but binary, blank, zero-dated or in the barred
+/// groups `System`/`ExifTool` counts as missing.
 pub fn matches(meta: &FileMeta, test: &CompiledTest) -> bool {
+    if meta.state != MetaState::Ok {
+        return false;
+    }
     let Some(value) = lookup(meta, &test.key) else {
         return matches!(test.check, Check::Missing);
     };
@@ -200,7 +208,7 @@ mod tests {
     }
 
     #[test]
-    fn a_file_that_was_not_read_matches_only_missing() {
+    fn a_file_that_was_not_read_matches_nothing() {
         for state in [MetaState::Unreadable, MetaState::Skipped] {
             let meta = FileMeta {
                 state,
@@ -219,7 +227,7 @@ mod tests {
                 )
                 .unwrap();
                 let compiled = compile(&[test]).unwrap();
-                assert_eq!(matches(&meta, &compiled[0]), op == "missing", "{op}");
+                assert!(!matches(&meta, &compiled[0]), "{op}");
             }
         }
     }

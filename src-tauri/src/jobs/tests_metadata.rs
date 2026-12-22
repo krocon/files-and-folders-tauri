@@ -130,7 +130,8 @@ fn a_file_that_cannot_be_read_has_a_row_without_values() {
     let rows = batches(&h).remove(0).0;
     assert_eq!(rows[1].state, MetaState::Unreadable);
     assert_eq!(rows[1].values, [None]);
-    assert_eq!(rows[1].matches, [false, true]);
+    // not read: no test matches, `missing` included
+    assert_eq!(rows[1].matches, [false, false]);
 }
 
 /// 40 files that read, then a portion with a file the fake hangs on.
