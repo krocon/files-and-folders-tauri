@@ -1351,6 +1351,10 @@
       {
         "file": "url-download.png",
         "scene": "url-download-dialog"
+      },
+      {
+        "file": "mole.png",
+        "scene": "mole-preview"
       }
     ]
   }

@@ -51,11 +51,12 @@ ganz ohne Griff zur Maus.
 15. [Ordner vergleichen und synchronisieren](#ordner-vergleichen-und-synchronisieren)
 16. [Dateien gruppieren und Ordner aufräumen](#dateien-gruppieren-und-ordner-aufräumen)
 17. [Von URLs herunterladen](#von-urls-herunterladen)
-18. [Shell-Zeile](#shell-zeile)
-19. [Terminal](#terminal)
-20. [Startermenü](#startermenü)
-21. [Farbschemata](#farbschemata)
-22. [Und noch mehr](#und-noch-mehr)
+18. [Mac aufräumen mit Mole](#mac-aufräumen-mit-mole)
+19. [Shell-Zeile](#shell-zeile)
+20. [Terminal](#terminal)
+21. [Startermenü](#startermenü)
+22. [Farbschemata](#farbschemata)
+23. [Und noch mehr](#und-noch-mehr)
 
 Tastenkürzel sind als _Windows/Linux · macOS_ angegeben. Alle lassen sich anpassen.
 
@@ -314,6 +315,24 @@ das Recht zum Herunterladen der Inhalte zu besitzen.
 `Strg+Alt+U` · macOS: `⌘⌥U`
 
 ![Von URLs herunterladen: Zielordner, drei Adressen, von denen eine abgewiesen wird, die Vorlage Bestes Video und die Dateinamen-Vorlage](docs/screenshots/readme/url-download.png)
+
+## Mac aufräumen mit Mole
+
+**Sehen, was ein Aufräumen entfernen würde – bevor etwas entfernt wird.** _(macOS)_
+Files and Folders bedient [Mole](https://github.com/tw93/Mole), den quelloffenen Aufräumer `mo clean`. Dessen
+Vorschau wird zur Tabelle – Bereich, Pfad, Größe, das Größte zuerst –, darunter Moles Hinweise und Moles eigene
+Summe. _Im Panel zeigen_ springt zu einem Eintrag, _Schützen_ trägt ihn in Moles Schutzliste ein. _Aufräumen…_ fragt
+noch einmal nach und sagt, was es bedeutet: Mole löscht endgültig und leert den Papierkorb. Der Lauf ist ein Task,
+den du abbrechen kannst.
+
+Mole ist **kein Teil von Files and Folders**. Fehlt es, bietet der Dialog die Installation über Homebrew an
+(`brew install mole`) – ein Klick, und ohne ihn passiert nichts; Updates bleiben bei Homebrew. Die App benutzt nie
+`sudo` und fragt nie nach einem Passwort: System-Caches bleiben unberührt, und auf einem Mac, auf dem `sudo` ohne
+Passwort läuft, verweist der Dialog aufs Terminal.
+
+Menü _Commands → Mac aufräumen (Mole)…_ oder die Befehlspalette.
+
+![Mac aufräumen mit Mole: die Vorschau als Tabelle mit Bereich, Pfad und Größe, Moles Hinweisen und Summe und den Knöpfen Im Panel zeigen, Schützen und Aufräumen](docs/screenshots/readme/mole.png)
 
 ## Shell-Zeile
 

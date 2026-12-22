@@ -1,6 +1,6 @@
 # Design 082: Mac aufräumen mit Mole
 
-> **Status:** freigegeben (Marc, 22.12.2026), Umsetzung nach [Plan](082-mole-aufraeumen.plan.md) · **Datum:** 22.12.2026
+> **Status:** umgesetzt (22.12.2026) nach [Plan](082-mole-aufraeumen.plan.md); offen: echter Aufräumlauf, echte Installation und Klick-Durchlauf im echten Fenster (Abnahme Marc) · **Datum:** 22.12.2026
 > · **Auftrag:** [082-mole-aufraeumen.md](082-mole-aufraeumen.md) · **Branch:** `feat/mole-aufraeumen`
 > Von Marc entschieden (22.12.2026): Zuschnitt „nur `mo clean`“, Installation bei Bedarf, Weg „Homebrew“.
 > Alles andere unten sind Vorschläge von Claude und als solche markiert („mein Vorschlag“).
@@ -427,8 +427,59 @@ sie noch nicht gibt.
 - [x] 🛑 Freigabe durch Marc (22.12.2026, einschließlich E7 und E11)
 - [x] Umsetzungsplan [082-mole-aufraeumen.plan.md](082-mole-aufraeumen.plan.md); Nummer 082 statt 081 (081 steht im
       Aktionskatalog schon für den lokalen Webserver)
-- [ ] Phase 2: Rust (`mole/`, Jobs, Commands)
-- [ ] Phase 3: Frontend
-- [ ] Phase 4: Ende-zu-Ende
-- [ ] Phase 5: Doku
-- [ ] Phase 6: Abschlussprüfung + Bericht
+- [x] Phase 2: Rust – `mole/` (preview, whitelist, locate, Hub), Jobs `molePreview`/`moleClean`/`moleInstall`,
+      Commands `mole_status`/`mole_protect`/`mole_locate_row`/`mole_open_homepage`
+- [x] Phase 3: Frontend – `core/mole/`, `features/mole/` (Logik, Store, Dialog, Bestätigung, Aktion), Menü, Texte in
+      sechs Sprachen
+- [x] Phase 4: Vorschau mit dem **echten** Mole 1.53.0 über die Job-Engine (`real_mole_preview`, ignoriert): 63 Zeilen
+      = Moles „Items: 63“, System-Caches übersprungen. Dialog gesehen über die Screenshot-Szenen `mole-preview`,
+      `mole-confirm`, `mole-missing` (Mock-Backend, hell und Norton). **Nicht** gemacht: echter Aufräumlauf, echte
+      Installation, Klick-Durchlauf im echten Fenster.
+- [x] Phase 5: Doku (README in sechs Sprachen + Bild, `CLAUDE.md`, Architektur, Roadmap, Feature-Parität)
+- [x] Phase 6: Abschlussprüfung
+
+## Was beim Bauen anders wurde als hier beschrieben
+
+| Im Design | Gebaut | Warum |
+|---|---|---|
+| eigene Table `mole-table.ts`, Sortieren per Spaltenkopf | geteiltes `PreviewGrid`, feste Reihenfolge „größte zuerst“, Cursor über Pfeil-/Bild-/Pos1-/Ende-Tasten des Dialogs | `PreviewGrid` hat Cursor-Hervorhebung und Scrollen schon; Sortieren per Kopf ist offen (s. u.) |
+| Größen in der Zahlenschreibweise der Einstellungen | Moles Text unverändert (`48.3MB`); nur die Papierkorb-Zeile rechnet (`≈ 312 MB`) | Mole rundet selbst; nachrechnen hieße, eine Genauigkeit vorzutäuschen |
+| Aufräumen in der Bestätigung per `Mod+Enter` (Rolle `confirm`) | Rolle `destructive:D` (`Mod+Shift+D`), „Abbrechen“ hat den Fokus | `confirm` ist die Rolle für MCP-Vorschläge; `destructive` ist die für „endgültig löschen“ |
+| Homebrew zeigt die letzten 20 Zeilen | alle Zeilen (≤ 2 000), das Feld rollt | einfacher, und nichts geht verloren |
+| Zustände ohne „Leerlauf“ | zusätzlich `idle` („Es gibt noch keine Vorschau“ + Knopf) | nach einer abgebrochenen Vorschau braucht der Dialog einen Zustand |
+| `MoleStatus` ohne Ordner der Schutzliste | `whitelistDir` kommt aus Rust | das Frontend zerlegt keine Pfade |
+| veraltete Vorschau-Id → eigener Code | `mole_no_preview` | es gibt keinen allgemeinen Code „veraltet“, und der Text stimmt („zuerst eine Vorschau“) |
+| Fehlercodes | zusätzlich `mole_not_protectable`, `mole_unsupported` | „Schützen“ und andere Betriebssysteme brauchten eigene |
+
+## Was der Lauf mit dem echten Mole gezeigt hat
+
+- `mo --version` gibt mit `TERM=dumb` zuerst eine **Leerzeile** aus. Die Prüfung las nur die erste Zeile und hielt
+  jedes Mole für „zu alt“. Behoben (`locate::version_of` nimmt die erste Zeile, die sich als Version liest), Test
+  `the_version_need_not_be_the_first_line`.
+- Ein Ordner, dessen Name einen **Zeilenumbruch** enthält, zerbricht Moles zeilenweise Liste. Die Vorschau fällt dann
+  wie vorgesehen auf Text zurück (E5), Test „name with a line break“. Einen solchen Ordner (`mole` + Umbruch + `,` in
+  `~/Library/Logs`, leer) hatte Mole selbst bei `mo uninstall --list` angelegt; er ist entfernt.
+- Die Vorschau dauert auf Marcs Mac knapp eine Minute.
+
+## Stand der Akzeptanzkriterien
+
+| Kriterium | Stand |
+|---|---|
+| Windows/Linux: kein Menüeintrag, Aktion „nicht verfügbar“ | ✅ Tests (`mole-dialog.spec.ts` „has a handler on macOS only“, Menümodell) |
+| Mole fehlt, Homebrew da → Installation, danach Vorschau von selbst | ✅ Tests mit Fake-`brew`; echte Installation: Abnahme Marc |
+| Mole fehlt, Homebrew fehlt → Befehl zum Kopieren, Projektseite | ✅ Tests, Screenshot |
+| Vorschau = Pfade/Größen der Liste, Moles Summe | ✅ auch mit echtem Mole (`real_mole_preview`) |
+| Format nicht erkannt → Moles Text | ✅ Tests; mit echtem Mole gesehen (Ordner mit Zeilenumbruch) |
+| „Schützen“ erhält Moles aktive Muster | ✅ Tests (`whitelist.rs`); im echten Fenster nicht ausgeführt |
+| „Aufräumen…“ erst nach Vorschau, Bestätigung nennt „endgültig“ und Papierkorb, Fokus auf „Abbrechen“ | ✅ Tests, Screenshot |
+| Abbruch beendet Mole samt Kindprozessen | ✅ Test `cancel_ends_the_whole_group` (Fake); mit echtem Mole nicht geprüft |
+| MCP kann keinen der drei Jobs starten; Aktion während der Sperre vetiert | ✅ Test `mcp_cannot_start_a_mole_job`; Kategorie `files` |
+| Nie ein Passwort, nie sudo; Admin-Zugriff sperrt das Aufräumen | ✅ Tests (`clean_refused_after_admin_preview`, `clean_stops_at_a_sudo_session`) |
+| Papierkorb = eine Zeile, „Schützen“ verhindert das Leeren | ✅ Tests; echter Lauf: Abnahme Marc |
+
+## Offen
+
+- Abnahme durch Marc: ein echter Aufräumlauf, eine echte Installation (`brew uninstall mole` vorher), der
+  Klick-Durchlauf im echten Fenster (auch „Schützen“ und „Im Panel zeigen“).
+- Sortieren der Tabelle per Spaltenkopf; Größen in der Zahlenschreibweise der Einstellungen.
+- `pnpm rust:cross` (Windows/Linux-Typprüfung) lief in dieser Sitzung nicht.

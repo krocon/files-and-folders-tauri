@@ -51,11 +51,12 @@ des archives et des serveurs – sans jamais toucher la souris.
 15. [Comparer et synchroniser des dossiers](#comparer-et-synchroniser-des-dossiers)
 16. [Regrouper des fichiers et nettoyer des dossiers](#regrouper-des-fichiers-et-nettoyer-des-dossiers)
 17. [Télécharger depuis des URL](#télécharger-depuis-des-url)
-18. [Ligne de commandes](#ligne-de-commandes)
-19. [Terminal](#terminal)
-20. [Menu Démarrer](#menu-démarrer)
-21. [Thèmes de couleurs](#thèmes-de-couleurs)
-22. [Et plus encore](#et-plus-encore)
+18. [Nettoyer le Mac avec Mole](#nettoyer-le-mac-avec-mole)
+19. [Ligne de commandes](#ligne-de-commandes)
+20. [Terminal](#terminal)
+21. [Menu Démarrer](#menu-démarrer)
+22. [Thèmes de couleurs](#thèmes-de-couleurs)
+23. [Et plus encore](#et-plus-encore)
 
 Les raccourcis sont indiqués sous la forme _Windows/Linux · macOS_. Tous sont personnalisables.
 
@@ -317,6 +318,24 @@ de télécharger les contenus.
 `Ctrl+Alt+U` · macOS : `⌘⌥U`
 
 ![Télécharger depuis des URL : dossier cible, trois adresses dont une refusée, préréglage Meilleure vidéo et modèle de nom de fichier](docs/screenshots/readme/url-download.png)
+
+## Nettoyer le Mac avec Mole
+
+**Voyez ce qu’un nettoyage supprimerait – avant que quoi que ce soit ne soit supprimé.** _(macOS)_
+Files and Folders pilote [Mole](https://github.com/tw93/Mole), l’outil de nettoyage libre `mo clean`. Son aperçu
+devient un tableau – zone, chemin, taille, le plus gros d’abord – avec, en dessous, les remarques de Mole et son
+propre total. _Afficher dans le panneau_ saute à un élément, _Protéger_ l’ajoute à la liste de protection de Mole.
+_Nettoyer…_ demande encore une fois et dit ce que cela signifie : Mole supprime définitivement et vide la
+corbeille. L’exécution est une tâche que vous pouvez annuler.
+
+Mole **ne fait pas partie de Files and Folders**. S’il manque, la boîte de dialogue propose de l’installer avec
+Homebrew (`brew install mole`) – un clic, et rien ne se passe sans lui ; les mises à jour restent chez Homebrew.
+L’application n’utilise jamais `sudo` et ne demande jamais de mot de passe : les caches système restent intacts, et
+sur un Mac où `sudo` fonctionne sans mot de passe, la boîte de dialogue vous renvoie au terminal.
+
+Menu _Commands → Nettoyer le Mac (Mole)…_ ou la palette de commandes.
+
+![Nettoyer le Mac avec Mole : l’aperçu sous forme de tableau avec zone, chemin et taille, les remarques et le total de Mole et les boutons Afficher dans le panneau, Protéger et Nettoyer](docs/screenshots/readme/mole.png)
 
 ## Ligne de commandes
 

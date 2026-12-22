@@ -50,11 +50,12 @@ plików naraz, wyszukuj duplikaty, zaglądaj do archiwów i na serwery – bez s
 15. [Porównywanie i synchronizacja folderów](#porównywanie-i-synchronizacja-folderów)
 16. [Grupowanie plików i porządkowanie folderów](#grupowanie-plików-i-porządkowanie-folderów)
 17. [Pobieranie z adresów URL](#pobieranie-z-adresów-url)
-18. [Wiersz poleceń](#wiersz-poleceń)
-19. [Terminal](#terminal)
-20. [Menu Start](#menu-start)
-21. [Schematy kolorów](#schematy-kolorów)
-22. [I jeszcze więcej](#i-jeszcze-więcej)
+18. [Czyszczenie Maca z Mole](#czyszczenie-maca-z-mole)
+19. [Wiersz poleceń](#wiersz-poleceń)
+20. [Terminal](#terminal)
+21. [Menu Start](#menu-start)
+22. [Schematy kolorów](#schematy-kolorów)
+23. [I jeszcze więcej](#i-jeszcze-więcej)
 
 Skróty podano jako _Windows/Linux · macOS_. Każdy z nich można zmienić.
 
@@ -310,6 +311,23 @@ pobierania treści.
 `Ctrl+Alt+U` · macOS: `⌘⌥U`
 
 ![Pobieranie z adresów URL: folder docelowy, trzy adresy, z których jeden został odrzucony, profil Najlepsze wideo i szablon nazwy pliku](docs/screenshots/readme/url-download.png)
+
+## Czyszczenie Maca z Mole
+
+**Zobacz, co usunęłoby czyszczenie – zanim cokolwiek zostanie usunięte.** _(macOS)_
+Files and Folders obsługuje [Mole](https://github.com/tw93/Mole), otwarte narzędzie do czyszczenia `mo clean`. Jego
+podgląd staje się tabelą – obszar, ścieżka, rozmiar, największe na górze – a pod nią uwagi Mole i jego własna suma.
+_Pokaż w panelu_ przechodzi do wpisu, _Chroń_ dodaje go do listy ochrony Mole. _Wyczyść…_ pyta jeszcze raz i mówi,
+co to oznacza: Mole usuwa trwale i opróżnia kosz. Przebieg jest zadaniem, które możesz anulować.
+
+Mole **nie jest częścią Files and Folders**. Jeśli go brakuje, okno proponuje instalację przez Homebrew
+(`brew install mole`) – jedno kliknięcie, a bez niego nic się nie dzieje; aktualizacje pozostają po stronie
+Homebrew. Aplikacja nigdy nie używa `sudo` i nigdy nie pyta o hasło: pamięci podręczne systemu pozostają nietknięte,
+a na Macu, na którym `sudo` działa bez hasła, okno odsyła do terminala.
+
+Menu _Commands → Wyczyść Maca (Mole)…_ albo paleta poleceń.
+
+![Czyszczenie Maca z Mole: podgląd jako tabela z obszarem, ścieżką i rozmiarem, uwagami i sumą Mole oraz przyciskami Pokaż w panelu, Chroń i Wyczyść](docs/screenshots/readme/mole.png)
 
 ## Wiersz poleceń
 
