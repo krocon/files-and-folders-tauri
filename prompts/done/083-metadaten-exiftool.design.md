@@ -453,6 +453,9 @@ In der Reihenfolge, in der sie fielen; „sonst“ = was es kostet, wenn die Ent
 23. Eine nicht gelesene Datei erfüllt keinen Test, auch nicht `missing` – sonst: unlesbare Dateien werden nicht markiert/gefunden.
 24. `exists`/`missing` heißt „hat einen nutzbaren Wert“ (binär, leer, gesperrt = fehlt) – sonst: Regel ändern.
 25. Ein gemeinsamer `MetadataLoader` für Multi-Rename, Gruppieren und „Select if…“ – sonst: Umbau an funktionierendem Code, abgesichert durch die alten Specs.
+26. ExifTools eigener Tag `Error` (Gruppe `ExifTool`) macht eine Datei unlesbar, nicht „ohne Wert“; `Warning` nicht – sonst: auch leere Dateien und unbekannte Formate erfüllen `missing` nicht.
+27. Ändert ein MCP-Client die Ansicht, springt die Schnellvorschau von „Metadaten“ auf den Inhalt zurück – sonst: der Nutzer schaltet einmal mehr um.
+28. Gesperrte Gruppen (`System`, `ExifTool`) werden in Bedingungen abgelehnt (Dialoge und `matcher::compile`) – sonst: `missing` träfe jede Datei.
 
 ## Zurückgestellt
 
@@ -472,7 +475,7 @@ Kleine Punkte aus den Reviews, noch offen (Stand vor der letzten Korrekturrunde)
 - Hinweisfläche: `searching` sollte Pflicht-Input sein; Fehler von `openHomepage` landet in `installError`; `jobs/watched.rs` holt die Zeilenbereinigung aus `mole::preview`.
 - `moleInstall` lässt sich weiter wiederholen (unverändert, `moleClean` und `metadataInstall` nicht).
 - Gruppieren: `R.E.M.` wird eine Fehlerzeile (Punkt am Ende); Windows-Gerätenamen erst in Rust abgelehnt; Namen nur in Groß-/Kleinschreibung verschieden sind zwei Gruppen.
-- „Select if…“: Bedingungs-Ids können nach einem Neustart kollidieren (`condSeq`); „Try again“ bei `invalid_pattern`; Hinweis zu nicht lesbaren Dateien sagt nicht, dass sie nicht passen, und zählt auch gefilterte; gelesen wird jede Datei, egal was der Zielfilter sagt; die drei Dialoge zeigen Rusts `message` statt `describeFsError()`; fehlende Tests.
+- „Select if…“: Hinweis zu nicht lesbaren Dateien sagt nicht, dass sie nicht passen, und zählt auch gefilterte; gelesen wird jede Datei, egal was der Zielfilter sagt; fehlende Tests.
 - `multirename-logic.ts` re-exportiert aus dem Loader (zieht Angular in eine reine Datei).
 
 Ungeprüft: Windows (`SourceFile` mit `/`, `-charset filename=utf8` könnte auch für den Namen der Argumentdatei

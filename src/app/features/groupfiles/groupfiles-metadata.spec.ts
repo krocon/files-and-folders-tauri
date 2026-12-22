@@ -2,6 +2,7 @@ import { Component, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { KeymapApi } from '../../core/actions/keymap-api';
 import { FsApi } from '../../core/fs/fs-api';
+import { FS_ERROR_TEXTS } from '../../core/fs/fs-error-texts';
 import { JobsApi } from '../../core/jobs/jobs-api';
 import { JobsStore } from '../../core/jobs/jobs.store';
 import { MetadataApi } from '../../core/metadata/metadata-api';
@@ -315,6 +316,22 @@ describe('group files by metadata (design 083)', () => {
       const live = byId('gf-progress');
       expect(live.getAttribute('aria-live')).toBe('polite');
       expect(live.textContent!.trim()).toBe('Metadata: 0 of 2 read');
+    });
+
+    it('errors are the texts of the catalogue, without the message of Rust', async () => {
+      await render();
+      await choose('metadata');
+      fail(0, 'metadata_failed');
+      await quiet();
+      f.detectChanges();
+      expect(el().querySelector('.meta-error')!.textContent!.trim()).toBe(
+        FS_ERROR_TEXTS.metadata_failed,
+      );
+      gf.runError.set({ code: 'invalid_path', message: 'Nothing selected', path: null });
+      f.detectChanges();
+      expect(el().querySelector('.foot .error')!.textContent!.trim()).toBe(
+        FS_ERROR_TEXTS.invalid_path,
+      );
     });
 
     it('inserts a placeholder at the caret and resets the list', async () => {

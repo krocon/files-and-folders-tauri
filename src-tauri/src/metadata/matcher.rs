@@ -99,8 +99,13 @@ pub fn compile(tests: &[MetaTest]) -> Result<Vec<CompiledTest>, FsError> {
     tests
         .iter()
         .map(|t| {
+            let key = MetaKey::parse(&t.key).map_err(|m| invalid(&m))?;
+            // never a value: `missing` would be true for every file
+            if key.is_barred() {
+                return Err(invalid("This group cannot be used in a condition"));
+            }
             Ok(CompiledTest {
-                key: MetaKey::parse(&t.key).map_err(|m| invalid(&m))?,
+                key,
                 check: check_of(t.op, &t.value)?,
             })
         })
@@ -112,7 +117,7 @@ pub fn compile(tests: &[MetaTest]) -> Result<Vec<CompiledTest>, FsError> {
 ///
 /// `exists`/`missing` mean "has a usable value" in the sense of the placeholder lookup
 /// ([`lookup`]): a tag that is present but binary, blank, zero-dated or in the barred
-/// groups `System`/`ExifTool` counts as missing.
+/// groups `System`/`ExifTool` counts as missing ([`compile`] refuses a key naming one).
 pub fn matches(meta: &FileMeta, test: &CompiledTest) -> bool {
     if meta.state != MetaState::Ok {
         return false;

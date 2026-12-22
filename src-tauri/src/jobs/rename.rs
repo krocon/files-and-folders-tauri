@@ -760,6 +760,33 @@ mod tests {
         assert_eq!(code(&p, 0), Some(FsErrorCode::InvalidName));
     }
 
+    /// Two metadata values are each short enough for a name part (120 characters), but not
+    /// together: 255 bytes on Unix, 255 UTF-16 units on Windows (design 083).
+    #[test]
+    fn a_name_of_two_long_metadata_values_is_an_error_and_nothing_is_renamed() {
+        let t = tempdir().unwrap();
+        files(t.path(), &[("a.jpg", "A"), ("b.jpg", "B")]);
+        for sign in ["長", "🎉"] {
+            let part = sign.repeat(120);
+            let long = format!("{part} - {part}.jpg");
+            assert!(long.len() > 255);
+            if cfg!(windows) && long.encode_utf16().count() <= 255 {
+                continue; // allowed there
+            }
+            let items = [
+                item(t.path(), "a.jpg", &long),
+                item(t.path(), "b.jpg", "c.jpg"),
+            ];
+            let p = plan(&items, None);
+            assert_eq!(statuses(&p), [PlanStatus::Error, PlanStatus::Ok], "{sign}");
+            assert_eq!(code(&p, 0), Some(FsErrorCode::InvalidName));
+            let (state, _, undo, _) = exec(&items, false);
+            assert_eq!(state, JobState::Failed);
+            assert!(undo.is_empty());
+            assert_eq!(names(t.path()), ["a.jpg", "b.jpg"]);
+        }
+    }
+
     #[test]
     fn plan_duplicates_inside_the_selection() {
         let t = tempdir().unwrap();

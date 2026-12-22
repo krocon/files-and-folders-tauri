@@ -254,12 +254,12 @@ export class GroupFilesDialog {
   });
   protected readonly errorText = computed(() => {
     const e: FsError | null = this.gf.runError();
-    return e ? `${describeFsError(e)} ${e.message}` : '';
+    return e ? describeFsError(e) : '';
   });
 
   protected readonly metaErrorText = computed(() => {
     const e = this.gf.metaError();
-    return e ? `${describeFsError(e)} ${e.message}` : '';
+    return e ? describeFsError(e) : '';
   });
 
   /** "Insert…": a placeholder goes to the caret of the pattern field. */

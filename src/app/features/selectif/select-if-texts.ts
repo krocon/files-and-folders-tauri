@@ -184,6 +184,7 @@ export const SI_EN = {
     invalidDate: 'Enter a valid date as YYYY-MM-DD.',
     invalidRange: 'The minimum value must not exceed the maximum value.',
     invalidKey: 'Enter a tag such as Artist, EXIF:Model or @taken.',
+    barredGroup: 'This group cannot be used in a condition.',
     emptyValue: 'Enter a value.',
     metaNumber: 'Enter a number.',
     noConditions: 'Add at least one condition.',

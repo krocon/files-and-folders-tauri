@@ -2,6 +2,7 @@ import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { KeymapApi } from '../../core/actions/keymap-api';
 import { FsApi } from '../../core/fs/fs-api';
+import { FS_ERROR_TEXTS } from '../../core/fs/fs-error-texts';
 import { JobsApi } from '../../core/jobs/jobs-api';
 import { JobsStore } from '../../core/jobs/jobs.store';
 import { RenameApi } from '../../core/rename/rename-api';
@@ -94,6 +95,14 @@ describe('multi-rename dialog', () => {
     expect(pattern.getAttribute('aria-invalid')).toBe('true');
     expect(el.querySelector('#fnf-mr-pattern-error')?.textContent).toContain('range');
     expect(el.querySelector<HTMLButtonElement>('.btn.primary')!.disabled).toBe(true);
+  });
+
+  it('an error is the text of the catalogue, without the message of Rust', async () => {
+    const { fixture, el } = await render();
+    mr.runError.set({ code: 'invalid_path', message: 'Nothing selected', path: null });
+    fixture.detectChanges();
+    const alerts = [...el.querySelectorAll('[role="alert"]')].map((e) => e.textContent!.trim());
+    expect(alerts).toContain(FS_ERROR_TEXTS.invalid_path);
   });
 
   it('inserts a token at the caret', async () => {
@@ -341,7 +350,9 @@ describe('multi-rename dialog', () => {
       jobsApi.refuse = { code: 'too_many', message: 'Too many files', path: null };
       el.querySelector<HTMLButtonElement>('.meta .retry')!.click();
       await wait();
-      expect(el.querySelector('.meta .meta-error')?.textContent).toContain('Too many files');
+      expect(el.querySelector('.meta .meta-error')?.textContent?.trim()).toBe(
+        FS_ERROR_TEXTS.too_many,
+      );
       expect(el.querySelector('.meta .retry')).toBeNull();
     });
 

@@ -165,6 +165,12 @@ export function resolveMetaPattern(
 // = Rust `BARRED_GROUPS`
 const BARRED: ReadonlySet<string> = new Set(['system', 'exiftool']);
 
+/** The key names a barred group (`System:FileName`): no file has a value for it. */
+export function namesBarredGroup(t: MetaToken): boolean {
+  const [group, name] = t.key.split(':');
+  return name !== undefined && BARRED.has(group.toLowerCase());
+}
+
 const barred = (t: MetaTag) =>
   BARRED.has(t.group0.toLowerCase()) || BARRED.has(t.group1.toLowerCase());
 

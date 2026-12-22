@@ -3,7 +3,7 @@
  * [`MetaTest`] – the one rule of "Select if…" and the find dialog.
  */
 import { parseLocalDayMs } from '../../shared/local-day';
-import { parseMetaToken } from './meta-tokens';
+import { namesBarredGroup, parseMetaToken } from './meta-tokens';
 import { MetaOp, MetaTest } from './metadata.models';
 
 export const META_OPERATORS: readonly MetaOp[] = [
@@ -31,7 +31,7 @@ export const META_KEYS: readonly string[] = [
 ];
 
 export type MetaTestProblem =
-  | { readonly field: 'key'; readonly code: 'invalidKey' }
+  | { readonly field: 'key'; readonly code: 'invalidKey' | 'barredGroup' }
   | { readonly field: 'value'; readonly code: 'emptyValue' | 'metaNumber' | 'invalidDate' };
 
 export type CheckedMetaTest = { readonly test: MetaTest } | { readonly problem: MetaTestProblem };
@@ -87,6 +87,10 @@ export function checkMetaTest(key: string, op: MetaOp, value: string): CheckedMe
   const token = parseMetaToken(`=${key.trim()}`);
   if (!token || token.range !== null || token.part !== null) {
     return { problem: { field: 'key', code: 'invalidKey' } };
+  }
+  // never a value: "missing" would be true for every file
+  if (namesBarredGroup(token)) {
+    return { problem: { field: 'key', code: 'barredGroup' } };
   }
   const arg = argument(op, value);
   const code = valueProblem(op, arg);

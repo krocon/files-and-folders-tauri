@@ -161,6 +161,7 @@ export type SelectIfProblemCode =
   | 'invalidDate'
   | 'invalidRange'
   | 'invalidKey'
+  | 'barredGroup'
   | 'emptyValue'
   | 'metaNumber'
   | 'noConditions';
@@ -1152,7 +1153,10 @@ export function restoreSelectIfRule(raw: unknown): SelectIfRule {
   for (let i = 0; i < rawConds.length && restored.length < MAX_CONDITIONS; i++) {
     const c = restoreCondition(rawConds[i], i);
     if (c) {
-      const uniqueId = usedIds.has(c.id) ? `c${i + 1}_${restored.length}` : c.id;
+      let uniqueId = c.id;
+      for (let n = restored.length; usedIds.has(uniqueId); n++) {
+        uniqueId = `c${i + 1}_${n}`;
+      }
       usedIds.add(uniqueId);
       restored.push(uniqueId === c.id ? c : { ...c, id: uniqueId });
     }

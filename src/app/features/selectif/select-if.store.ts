@@ -77,6 +77,8 @@ export function describeProblem(p: SelectIfProblem): string {
       return t.invalidRange;
     case 'invalidKey':
       return t.invalidKey;
+    case 'barredGroup':
+      return t.barredGroup;
     case 'emptyValue':
       return t.emptyValue;
     case 'metaNumber':
@@ -359,7 +361,12 @@ export class SelectIfStore {
     if (cur.conditions.length >= MAX_CONDITIONS) {
       return;
     }
-    const next = defaultCondition(kind, `c${++condSeq}`);
+    // a remembered rule or template can hold ids from before a restart
+    let id: string;
+    do {
+      id = `c${++condSeq}`;
+    } while (cur.conditions.some((c) => c.id === id));
+    const next = defaultCondition(kind, id);
     this.patchRule({ conditions: [...cur.conditions, next] });
   }
 

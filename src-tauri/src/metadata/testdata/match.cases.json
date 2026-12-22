@@ -55,15 +55,6 @@
  ],
  "cases": [
   {
-   "name": "a barred group has no value",
-   "test": {
-    "key": "System:FileName",
-    "op": "exists",
-    "value": ""
-   },
-   "expected": false
-  },
-  {
    "name": "exists",
    "test": {
     "key": "Model",
@@ -425,6 +416,30 @@
   }
  ],
  "invalid": [
+  {
+   "name": "a barred group",
+   "test": {
+    "key": "System:FileName",
+    "op": "missing",
+    "value": ""
+   }
+  },
+  {
+   "name": "a barred group, exists",
+   "test": {
+    "key": "ExifTool:Error",
+    "op": "exists",
+    "value": ""
+   }
+  },
+  {
+   "name": "a barred group in another case",
+   "test": {
+    "key": "sYSTEM:Directory",
+    "op": "missing",
+    "value": ""
+   }
+  },
   {
    "name": "a key that is none",
    "test": {

@@ -21,6 +21,12 @@ describe('checkMetaTest (design 083)', () => {
   it('names the field and the reason', () => {
     expect(problem('bad key', 'exists')).toBe('key invalidKey');
     expect(problem('@taken;Y', 'exists')).toBe('key invalidKey');
+    // never a value: "missing" would be true for every file
+    for (const key of ['System:FileName', 'ExifTool:Error', ' sYSTEM:Directory ']) {
+      expect(problem(key, 'missing'), key).toBe('key barredGroup');
+      expect(problem(key, 'exists'), key).toBe('key barredGroup');
+    }
+    expect(problem('System', 'missing')).toBeNull(); // a tag name, not a group
     expect(problem('Title', 'equals')).toBe('value emptyValue');
     expect(problem('ISO', 'lt', 'many')).toBe('value metaNumber');
     expect(problem('@taken', 'before', '2026-02-30')).toBe('value invalidDate');

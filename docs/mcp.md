@@ -102,6 +102,8 @@ user pressing Enter in that field – “open” would be tier 3 and does not ex
 
 These tools change no file – yet they change what your next keystroke acts on. Therefore:
 
+- A client that moves the cursor or changes what a panel shows switches the quick view (Ctrl+Q) from “Metadata” back to
+  its content, so that a client never causes ExifTool to run; the metadata pane stays off until you choose it again.
 - MCP never steals keyboard focus (no side switch from `show_results`/`open_tab`).
 - After every view change by a client, file-modifying actions (F5, F6, F8 …), tools, Enter on a file and Enter in the
   shell line do **nothing for 1.5 s**.

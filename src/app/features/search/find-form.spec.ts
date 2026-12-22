@@ -135,6 +135,10 @@ describe('find form → criteria (design 009 E3/E5)', () => {
       field: 'meta2Key',
       message: SEARCH_TEXTS.metaProblems.invalidKey,
     });
+    expect(error({ meta1Key: 'System:FileName', meta1Op: 'missing' })).toEqual({
+      field: 'meta1Key',
+      message: 'This group cannot be used in a condition.',
+    });
     expect(error({ meta1Key: 'Title', meta1Op: 'equals' })).toEqual({
       field: 'meta1Value',
       message: SEARCH_TEXTS.metaProblems.emptyValue,

@@ -116,6 +116,7 @@ export const SEARCH_PL: Translation<typeof SEARCH_EN> = {
   metaSeeSection: 'Zobacz „Metadane (ExifTool)” powyżej.',
   metaProblems: {
     invalidKey: 'Wpisz znacznik, np. Artist, EXIF:Model lub @taken.',
+    barredGroup: 'Tej grupy nie można użyć w warunku.',
     emptyValue: 'Wpisz wartość.',
     metaNumber: 'Wpisz liczbę.',
     invalidDate: 'Wpisz prawidłową datę w formacie RRRR-MM-DD.',

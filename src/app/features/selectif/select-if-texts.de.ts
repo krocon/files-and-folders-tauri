@@ -174,6 +174,7 @@ export const SI_DE: Translation<typeof SI_EN> = {
     invalidDate: 'Bitte ein gültiges Datum als JJJJ-MM-TT eingeben.',
     invalidRange: 'Der Mindestwert darf nicht größer als der Maximalwert sein.',
     invalidKey: 'Bitte einen Tag wie Artist, EXIF:Model oder @taken eingeben.',
+    barredGroup: 'Diese Gruppe kann nicht in einer Bedingung stehen.',
     emptyValue: 'Bitte einen Wert eingeben.',
     metaNumber: 'Bitte eine Zahl eingeben.',
     noConditions: 'Mindestens eine Bedingung hinzufügen.',

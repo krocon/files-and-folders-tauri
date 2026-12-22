@@ -70,7 +70,11 @@ describe('MetadataLoader (design 083)', () => {
     TestBed.tick();
   }
 
-  function finish(index: number, state: JobState, code?: 'metadata_failed' | 'too_many'): void {
+  function finish(
+    index: number,
+    state: JobState,
+    code?: 'metadata_failed' | 'too_many' | 'invalid_pattern',
+  ): void {
     jobsApi.emit({
       type: 'finished',
       id: jobs()[index].id,
@@ -167,14 +171,17 @@ describe('MetadataLoader (design 083)', () => {
     expect(loader.canRetry()).toBe(true);
   });
 
-  it('too many files: no retry', async () => {
-    open();
-    await quiet();
-    finish(0, 'failed', 'too_many');
-    await quiet();
-    expect(loader.error()?.code).toBe('too_many');
-    expect(loader.canRetry()).toBe(false);
-  });
+  // refused again every time
+  for (const code of ['too_many', 'invalid_pattern'] as const) {
+    it(`${code}: no retry`, async () => {
+      open();
+      await quiet();
+      finish(0, 'failed', code);
+      await quiet();
+      expect(loader.error()?.code).toBe(code);
+      expect(loader.canRetry()).toBe(false);
+    });
+  }
 
   it('ExifTool gone after a failed load, then back', async () => {
     open();

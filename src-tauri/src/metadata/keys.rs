@@ -58,6 +58,11 @@ impl MetaKey {
             name: name.into(),
         })
     }
+
+    /// Names a barred group: it never has a value, whatever the file holds.
+    pub fn is_barred(&self) -> bool {
+        matches!(self, MetaKey::Tag { group: Some(group), .. } if is_barred(group))
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]

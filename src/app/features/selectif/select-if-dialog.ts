@@ -900,7 +900,7 @@ export class SelectIfDialog {
 
   protected readonly metaErrorText = computed(() => {
     const e = this.store.metaError();
-    return e ? `${describeFsError(e)} ${e.message}` : '';
+    return e ? describeFsError(e) : '';
   });
 
   protected readonly statusMessage = computed(() => {

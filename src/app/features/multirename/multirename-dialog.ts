@@ -135,7 +135,7 @@ export class MultiRenameDialog {
   }
 
   protected fsError(e: FsError): string {
-    return `${describeFsError(e)} ${e.message}`;
+    return describeFsError(e);
   }
 
   protected set<K extends keyof RenameRules>(key: K, value: RenameRules[K]): void {

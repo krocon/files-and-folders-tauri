@@ -185,6 +185,7 @@ export const SI_RU: Translation<typeof SI_EN> = {
     invalidDate: 'Введите корректную дату в формате ГГГГ-ММ-ДД.',
     invalidRange: 'Минимальное значение не может превышать максимальное.',
     invalidKey: 'Введите тег, например Artist, EXIF:Model или @taken.',
+    barredGroup: 'Эту группу нельзя использовать в условии.',
     emptyValue: 'Введите значение.',
     metaNumber: 'Введите число.',
     noConditions: 'Добавьте хотя бы одно условие.',

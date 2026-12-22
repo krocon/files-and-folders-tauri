@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { KeymapApi } from '../../core/actions/keymap-api';
 import { FsApi } from '../../core/fs/fs-api';
+import { FS_ERROR_TEXTS } from '../../core/fs/fs-error-texts';
 import { DirEntry, DirectoryListing } from '../../core/fs/fs.models';
 import { BUILT_IN_FILE_TYPES } from '../../core/file-icon/file-icon.service';
 import { JobsApi } from '../../core/jobs/jobs-api';
@@ -35,6 +36,7 @@ import {
   MetadataCondition,
   metaTestsOf,
   restoreSelectIfRule,
+  restoreSelectIfTemplates,
   SelectIfRule,
 } from './select-if-engine';
 import { SELECT_IF_PRESETS } from './select-if-presets';
@@ -84,6 +86,9 @@ describe('Select if – metadata conditions in the engine (design 083)', () => {
     for (const key of ['', 'bad key', '[=Artist]', 'Artist;1-2', '@taken;Y', 'a:b:c']) {
       expect(problemsOf({ key }), key).toEqual(['cond:c1:key invalidKey']);
     }
+    expect(problemsOf({ key: 'System:FileName', operator: 'missing' })).toEqual([
+      'cond:c1:key barredGroup',
+    ]);
     for (const key of ['Artist', 'EXIF:Model', '@TAKEN', ' Model ']) {
       expect(problemsOf({ key }), key).toEqual([]);
     }
@@ -279,6 +284,38 @@ describe('Select if – metadata conditions, store and dialog (design 083)', () 
     expect([...store.evaluation().nextMarkedPaths]).toEqual(['/src/a.jpg']);
   });
 
+  it('a new condition gets an id no condition of the rule has', async () => {
+    await open();
+    store.addCondition('metadata');
+    // after a restart the counter starts again, and the rule remembers ids from before
+    const next = Number(store.rule().conditions[1].id.slice(1)) + 1;
+    store.setRule(ruleOf(meta({ id: `c${next}` }), meta({ id: `c${next + 1}`, key: 'Model' })));
+    store.addCondition('metadata');
+    const ids = store.rule().conditions.map((c) => c.id);
+    expect(ids).toHaveLength(3);
+    expect(new Set(ids).size).toBe(3);
+    store.removeCondition(ids[2]);
+    expect(store.rule().conditions.map((c) => c.id)).toEqual(ids.slice(0, 2));
+  });
+
+  it('a stored rule or template with an id used twice gets fresh ones', () => {
+    // "c2_1" is also what the second of two equal ids used to be renamed to
+    for (const ids of [
+      ['c11', 'c11'],
+      ['c2_1', 'c2_1'],
+      ['a', 'a', 'c2_1', 'a'],
+    ]) {
+      const rule = ruleOf(...ids.map((id) => meta({ id })));
+      const [template] = restoreSelectIfTemplates([{ label: 'x', rule }]);
+      for (const restored of [restoreSelectIfRule(rule), template.rule]) {
+        const got = restored.conditions.map((c) => c.id);
+        expect(got[0]).toBe(ids[0]);
+        expect(got).toHaveLength(ids.length);
+        expect(new Set(got).size, got.join()).toBe(ids.length);
+      }
+    }
+  });
+
   it('never marks with the rows of an older rule', async () => {
     await open();
     emit(0, [row('a.jpg', true), row('b.jpg', true)], 2, 2);
@@ -313,6 +350,7 @@ describe('Select if – metadata conditions, store and dialog (design 083)', () 
     fail(0, 'invalid_pattern');
     await quiet();
     expect(store.metaError()?.code).toBe('invalid_pattern');
+    expect(store.canRetry()).toBe(false); // it would be refused again
     expect(store.canApply()).toBe(false);
     store.retry();
     await quiet();
@@ -441,7 +479,10 @@ describe('Select if – metadata conditions, store and dialog (design 083)', () 
       fail(0, 'metadata_failed');
       await update();
       expect(apply().disabled).toBe(true);
-      expect(query('[role="alert"].meta-error')!.textContent!.trim()).not.toBe('');
+      // the text of the catalogue, never Rust's message
+      expect(query('[role="alert"].meta-error')!.textContent!.trim()).toBe(
+        FS_ERROR_TEXTS.metadata_failed,
+      );
       const button = retryButton()!;
       button.focus();
       button.click();

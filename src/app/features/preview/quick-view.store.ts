@@ -64,6 +64,11 @@ export class QuickViewStore {
     this.pane.update((p) => (p === 'content' ? 'metadata' : 'content'));
   }
 
+  /** The metadata pane gives way: from here on nothing starts ExifTool. */
+  showContent(): void {
+    this.pane.set('content');
+  }
+
   private schedule(entry: DirEntry | null): void {
     if (this.timer !== null) {
       clearTimeout(this.timer);

@@ -105,7 +105,8 @@ export class MetadataLoader<R extends object> {
   readonly error = this.errorState.asReadonly();
   /**
    * "Try again" can help: the load failed or a file could not be read. Not for too many
-   * files (refused again) and not for a skipped one (its name is the reason).
+   * files or an invalid pattern (refused again) and not for a skipped one (its name is
+   * the reason).
    */
   readonly canRetry: Signal<boolean>;
 
@@ -130,7 +131,7 @@ export class MetadataLoader<R extends object> {
       }
       const error = this.errorState();
       if (error) {
-        return error.code !== 'too_many';
+        return error.code !== 'too_many' && error.code !== 'invalid_pattern';
       }
       const rows = this.progressState() === null ? this.rows() : null;
       return [...(rows?.values() ?? [])].some((r) => r.state === 'unreadable');

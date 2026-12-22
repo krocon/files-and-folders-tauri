@@ -176,6 +176,7 @@ export const SI_FR: Translation<typeof SI_EN> = {
     invalidDate: 'Saisissez une date valide au format AAAA-MM-JJ.',
     invalidRange: 'La valeur minimale ne doit pas dépasser la valeur maximale.',
     invalidKey: 'Saisissez une balise comme Artist, EXIF:Model ou @taken.',
+    barredGroup: 'Ce groupe ne peut pas être utilisé dans une condition.',
     emptyValue: 'Saisissez une valeur.',
     metaNumber: 'Saisissez un nombre.',
     noConditions: 'Ajoutez au moins une condition.',

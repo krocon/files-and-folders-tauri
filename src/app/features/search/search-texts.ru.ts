@@ -118,6 +118,7 @@ export const SEARCH_RU: Translation<typeof SEARCH_EN> = {
   metaSeeSection: 'См. «Метаданные (ExifTool)» выше.',
   metaProblems: {
     invalidKey: 'Введите тег, например Artist, EXIF:Model или @taken.',
+    barredGroup: 'Эту группу нельзя использовать в условии.',
     emptyValue: 'Введите значение.',
     metaNumber: 'Введите число.',
     invalidDate: 'Введите корректную дату в формате ГГГГ-ММ-ДД.',

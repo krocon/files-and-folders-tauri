@@ -184,6 +184,7 @@ export const SI_PL: Translation<typeof SI_EN> = {
     invalidDate: 'Wpisz prawidłową datę w formacie RRRR-MM-DD.',
     invalidRange: 'Wartość minimalna nie może być większa niż maksymalna.',
     invalidKey: 'Wpisz znacznik, np. Artist, EXIF:Model lub @taken.',
+    barredGroup: 'Tej grupy nie można użyć w warunku.',
     emptyValue: 'Wpisz wartość.',
     metaNumber: 'Wpisz liczbę.',
     noConditions: 'Dodaj co najmniej jeden warunek.',
