@@ -23,7 +23,7 @@ Auftrag [083-metadaten-exiftool.md](083-metadaten-exiftool.md). Regeln: `CLAUDE.
 - In `src-tauri/src/metadata/` ruft **genau eine** Funktion `Command::new` (`run::command`); ihre ersten Argumente sind immer `-config`, `""`.
 - Argumente an ExifTool sind `&'static str`-Konstanten; eingesetzt wird nur der Pfad der Argumentdatei. Kein Tag-Name, kein Nutzertext.
 - Kindprozess: `env_clear()`, dann nur `PATH` (absolute Ordner), `LANG`/`LC_*`, `TMPDIR`, `EXIFTOOL_HOME` = `HOME` = Arbeitsordner = leerer Ordner der App; unter Windows zusätzlich `SystemRoot`, `SystemDrive`, `TEMP`, `TMP`.
-- Mindestversion `12.24` (sperrt), Hinweis unter `13.68`.
+- Mindestversion `12.38` (sperrt; darunter führt ein Dateiname, der auf `|` endet, einen Befehl aus – CVE-2022-23935; 12.24 behob nur die DjVu-Lücke), Hinweis unter `13.68`. Zusätzlich wird ein Pfad, der auf `|` endet, nie an ExifTool gegeben (`Skipped`).
 - Grenzen: Portion 40 Dateien · Zeitlimit 20 s + 1 s je Datei · Ausgabe ≤ 32 MiB je Portion · Einzellauf 10 s / 4 MiB · ≤ 2 000 Tags je Datei · Wert ≤ 4 096 Zeichen · Tag-/Gruppenname ≤ 64 · Job ≤ 20 000 Pfade, ≤ 32 Schlüssel, ≤ 16 Tests · Cache 48 MiB · gesäuberter Namensteil ≤ 120 Zeichen.
 - Metadaten und ExifTools Ausgabe nie loggen, nie in Job-Berichte; im UI nur `textContent`.
 - `metadata` und `metadataInstall` stehen nicht in `mcp::jobs::READ_KINDS`; `metadata.exiftoolPath` steht in `settings::LOCAL_ONLY_KEYS`.

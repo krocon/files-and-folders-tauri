@@ -8,7 +8,7 @@
 
 | | Entscheidung |
 |---|---|
-| E-a | ExifTool wird **gesucht**: Einstellung `metadata.exiftoolPath` → Login-`PATH` + bekannte Orte (`commands::shell::tool_env`). **Fehlt es, bietet der Dialog unter macOS „Mit Homebrew installieren“ an** (Marc, 22.12.2026: wie Mole) – Job `metadataInstall` ohne Parameter, `brew install exiftool`, nur nach Klick; ohne Homebrew und unter Windows/Linux nur der Befehl als Text. Nichts wird mitgeliefert oder aktualisiert. Mindestversion **12.24** (sperrt), Hinweis „Sicherheitsupdate verfügbar“ unter **13.68**. Die Versionsabfrage läuft **nicht** über `run_version` (s. E-l). |
+| E-a | ExifTool wird **gesucht**: Einstellung `metadata.exiftoolPath` → Login-`PATH` + bekannte Orte (`commands::shell::tool_env`). **Fehlt es, bietet der Dialog unter macOS „Mit Homebrew installieren“ an** (Marc, 22.12.2026: wie Mole) – Job `metadataInstall` ohne Parameter, `brew install exiftool`, nur nach Klick; ohne Homebrew und unter Windows/Linux nur der Befehl als Text. Nichts wird mitgeliefert oder aktualisiert. Mindestversion **12.38** (sperrt, s. Nachtrag in E-a), Hinweis „Sicherheitsupdate verfügbar“ unter **13.68**. Die Versionsabfrage läuft **nicht** über `run_version` (s. E-l). |
 | E-b | Platzhalter `[=Tag]`, `[=Gruppe:Tag]`, Sammel-Platzhalter `[=@taken]` und `[=@track]`; Zusätze nach `;`: Ausschnitt `;2-5`, Datumsteil `;D` `;T` `;Y` `;YM` `;compact`. Datum ohne Zusatz = `2026-08-14_17-03-22` (wie `[D]`+`[T]`). |
 | E-c | **A: immer alle Tags**, feste Argumentliste aus Konstanten. Tag-Namen sind Daten, die Rust in der gelesenen Liste nachschlägt – nie Argumente. Notausgang bei schlechter Messung: eine feste Tag-Liste als Rust-Konstante (kein Nutzertext). |
 | E-d | **Ein Prozess je Portion** (≤ 40 Dateien) mit Argumentdatei. Kein `-stay_open` in diesem Prompt. |
@@ -118,7 +118,7 @@ gefunden; steht der Name in der Einstellung, lehnt `locate` ihn mit Grund ab. Zu
 | macOS, Homebrew da | „ExifTool ist nicht installiert.“ + zwei Sätze: was installiert wird (ExifTool, Perl-Lizenz, über Homebrew aus homebrew-core; der Commander liefert und aktualisiert es nicht) | **Mit Homebrew installieren** (Default), Projektseite öffnen, Abbrechen |
 | macOS, kein Homebrew | derselbe Hinweis + der Weg über das `.pkg` von exiftool.org als Text | Projektseite öffnen, Erneut suchen, Abbrechen |
 | Windows, Linux | Befehl bzw. Paketname als Text (nicht anklickbar, nicht ausgeführt) | Projektseite öffnen, Erneut suchen, Abbrechen |
-| zu alt (< 12.24) | „ExifTool ist zu alt“ + `brew upgrade exiftool` als Text | Erneut suchen, Abbrechen – **kein** Knopf: der Commander aktualisiert nichts |
+| zu alt (< 12.38) | „ExifTool ist zu alt“ + `brew upgrade exiftool` als Text | Erneut suchen, Abbrechen – **kein** Knopf: der Commander aktualisiert nichts |
 
 Umsetzung über den Bestand von 082, nicht daneben:
 
@@ -135,6 +135,13 @@ Umsetzung über den Bestand von 082, nicht daneben:
   Eigenschaften, Select if, Suche) – der Knopf steht überall, wo der Hinweis steht.
 - Regeltext: `CLAUDE.md` §4 nennt Mole heute „die einzige Stelle, an der der Commander ein fremdes Programm
   installiert“ – das wird zu „zwei Stellen, beide über `jobs/brew.rs`“.
+
+**Nachtrag aus dem Review von Aufgabe 2 (22.12.2026): Mindestversion 12.38 statt 12.24.** Bis 12.37 öffnete
+ExifTool einen Dateinamen, der auf `|` endet, als Pipe – eine Datei namens `x;befehl|` führte beim bloßen Lesen
+einen Befehl aus (CVE-2022-23935, behoben in 12.38). Dagegen helfen weder absolute Pfade noch `-config ""` noch die
+saubere Umgebung. Deshalb: `MIN_VERSION = 12.38`, und als zweite Sperre gibt `run` einen Pfad, der auf `|` endet,
+nie an ExifTool (Zeile „übersprungen“). Am installierten 13.68 geprüft: eine solche Datei wird normal gelesen,
+nichts wird ausgeführt.
 
 Offen aus Sicht der Prüfung: Die echte Installation ist – wie bei Mole – Marcs Abnahme auf dem Mac; getestet wird
 mit einem Fake-`brew`.
@@ -258,7 +265,7 @@ Fehlt ExifTool, lehnt `validate` die Suche mit `metadata_tool_missing` ab. Das M
 
 ```rust
 // locate.rs
-pub const MIN_VERSION: [u32; 3] = [12, 24, 0];
+pub const MIN_VERSION: [u32; 3] = [12, 38, 0];
 pub const SECURITY_VERSION: [u32; 3] = [13, 68, 0];
 pub struct MetaTool { pub tool: ToolStatus, pub security_hint: bool }      // camelCase
 pub fn locate(setting: &str, dirs: &[PathBuf]) -> Found;
