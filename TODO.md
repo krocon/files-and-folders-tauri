@@ -9,6 +9,14 @@ Fertig und in `main`: **001–022, 024–026, 028–031** (023 verworfen); **032
 
 ## 1. Laufende Prompts
 
+- [x] **083 Metadaten mit ExifTool** (Branch `feat/metadaten-exiftool`). Offen für die nächste Sitzung:
+  - [ ] Keiner der neuen Dialoge wurde im echten Fenster gesehen (Multi-Rename mit `[=…]`, Hinweis „ExifTool fehlt“,
+        Tabelle in F3/Schnellvorschau/Eigenschaften, Gruppieren, „Select if…“, Suche, `Alt+F3` im nativen Menü).
+  - [ ] Windows: nur von der CI kompiliert; prüfen, ob `-charset filename=utf8` bei nicht-ASCII-Pfad der
+        Argumentdatei stört.
+  - [ ] ExifTool 12.38–12.87 nicht erprobt.
+  - [ ] Tastaturweg zum Metadaten-Umschalter der Schnellvorschau (z. B. als Aktion).
+  - [ ] Zurückgestellte Kleinigkeiten: `prompts/done/083-metadaten-exiftool.design.md`, Abschnitt „Zurückgestellt“.
 - [x] **022, 024, 025, 026, 031** (20./21.10., alle in `main`, PRs #19/#20): Konfigurations-Editoren, Attribute ändern,
       Archive erweitert (7z/RAR/Passwörter/ansehen), Import alter Konfiguration, Tabs ziehen + Verknüpfungen. Je ein
       **externes Review** (separater Agent), alle Befunde behoben – Tabellen „Externes Review“ in den Designs
@@ -50,6 +58,9 @@ Fertig und in `main`: **001–022, 024–026, 028–031** (023 verworfen); **032
 
 `pnpm tauri dev` baut auf macOS (nur 2 Warnungen, behoben in `d4ca3f3`). Bitte durchklicken:
 
+- [ ] Metadaten (083): echtes `brew install exiftool` aus dem Hinweis; Fotos nach `[=@taken]_[C].[E]` und MP3 nach
+      `[=Artist] - [=Title].[E]` umbenennen und rückgängig; `Alt+F3`/`M`; „Fotos ohne Aufnahmedatum“; Suche `Model`
+      enthält …; prüfen, ob die übersprungenen Dateien im Zähler richtig nummeriert sind (keine Lücken – bestätigen).
 - [ ] Von URLs laden (078, `⌘⌥U`): aus dem Finder gestartet werden yt-dlp, ffmpeg und deno gefunden; ein echtes
       Video und eine Audio-Extraktion (mp3) landen im gewählten Ordner, das Panel zeigt die Datei ohne Auffrischen;
       Abbruch mitten im Download (kein `yt-dlp`/`ffmpeg` bleibt übrig, `.part` liegt da), Retry einer kaputten URL;

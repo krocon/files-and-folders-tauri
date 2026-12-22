@@ -1,7 +1,10 @@
 # Design 083: Metadaten lesen mit ExifTool – Multi-Rename, Eigenschaften/F3, Gruppieren, „Select if…“, Suche
 
-> **Status:** freigegeben (Marc, 22.12.2026), in Umsetzung nach [Plan](083-metadaten-exiftool.plan.md) · **Datum:** 22.12.2026
-> · **Auftrag:** [083-metadaten-exiftool.md](083-metadaten-exiftool.md) · **Branch:** `feat/metadaten-exiftool` (von `feat/mole-aufraeumen`: 082 ist nicht in `main`, sein Brew-Teil wird gebraucht)
+> **Status:** umgesetzt (freigegeben Marc 22.12.2026, nach [Plan](083-metadaten-exiftool.plan.md)) · **Datum:** 22.12.2026
+> · **Auftrag:** [083-metadaten-exiftool.md](083-metadaten-exiftool.md) · **Branch:** `feat/metadaten-exiftool` (Draft-PR #40)
+> **Offen:** keine der neuen Flächen wurde im echten Fenster gesehen · Windows nur von der CI kompiliert · echtes
+> `brew install exiftool` und der Lauf mit Marcs Fotos/Musik = Abnahme Marc · ExifTool 12.38–12.87 nicht erprobt ·
+> kein Tastaturweg zum Metadaten-Umschalter der Schnellvorschau · [Zurückgestellt](#zurückgestellt).
 > Mit der Freigabe gelten die Empfehlungen aus §6: Datum `2026-08-14_17-03-22`, Reiter im Eigenschaften-Dialog.
 
 ## Kurzfassung der Entscheidungen
@@ -170,7 +173,7 @@ mit einem Fake-`brew`.
 
 ```
 exiftool  -config ""  -charset filename=utf8  -json  -l  -G0:1  -api QuickTimeUTC=1  -api LargeFileSupport=1
-          -q -q  -@ <argumentdatei>
+          -api StructFormat=JSONQ  -q -q  -@ <argumentdatei>
 ```
 
 Alle Teile sind `&'static str`; als einziges wird der Pfad der Argumentdatei eingesetzt (eigener Temp-Ordner der
@@ -261,118 +264,114 @@ Fehlt ExifTool, lehnt `validate` die Suche mit `metadata_tool_missing` ab. Das M
 
 ## 3. Verträge
 
+Stand der Umsetzung; maßgeblich ist der Code.
+
 ### Rust `metadata/` (rein, ohne Tauri)
 
 ```rust
+// args.rs – alle Argumente als Konstanten: CONFIG, READ (s. E-c, mit `-api StructFormat=JSONQ`), ARGFILE, VERSION
 // locate.rs
 pub const MIN_VERSION: [u32; 3] = [12, 38, 0];
 pub const SECURITY_VERSION: [u32; 3] = [13, 68, 0];
-pub struct MetaTool { pub tool: ToolStatus, pub security_hint: bool }      // camelCase
+pub struct MetaTool { pub tool: ToolStatus, pub security_hint: bool, pub can_install: bool }  // camelCase
 pub fn locate(setting: &str, dirs: &[PathBuf]) -> Found;
-pub fn probe(found: &Found, env: &ToolEnv) -> MetaTool;                    // `-ver` über run::command
+pub fn probe(found: &Found, env: &ToolEnv, cancel: &AtomicBool, running: &Running) -> MetaTool;
+//   `can_install` nur: macOS, Zustand `missing`, `brew` an seinem Ort, kein Pfad eingestellt. Ist ein Pfad
+//   eingestellt, der kein Programm nennt, steht er in `tool.path`.
 
 // run.rs
-pub struct ToolEnv { pub program: Option<PathBuf>, pub path_dirs: Vec<PathBuf>, pub locale: Vec<(String,String)>, pub home: PathBuf }
+pub struct ToolEnv { pub program: Option<PathBuf>, pub path_dirs: Vec<PathBuf>,
+                     pub locale: Vec<(String, String)>, pub home: PathBuf, pub args_dir: PathBuf }
+//   `args_dir`: Argumentdateien liegen außerhalb des leeren Home-Ordners
 pub fn command(program: &Path, env: &ToolEnv) -> Command;                  // einzige Stelle mit Command::new
-pub fn read(env: &ToolEnv, files: &[PathBuf], cancel: &AtomicBool, running: &Running) -> Vec<FileMeta>;
+pub fn read(env, files, cancel, running) -> Result<Vec<FileMeta>, FsError>; // genau eine Datei: ein Lauf mit
+                                                                           // den Einzelgrenzen
 
-// parse.rs  (Ausgabe ist feindlich; Reihenfolge der Schlüssel über einen eigenen MapAccess-Visitor, kein neues Crate)
-pub struct MetaTag { pub group0: String, pub group1: String, pub name: String, pub text: String,
-                     pub raw: Option<String>, pub binary: bool, pub truncated: bool }
+// parse.rs  (Ausgabe ist feindlich)
+pub struct MetaTag { group0, group1, name, text: String, raw: Option<String>, binary, truncated: bool }
 pub enum MetaState { Ok, Unreadable, Skipped }
 pub struct FileMeta { pub state: MetaState, pub tags: Vec<MetaTag> }
-// Grenzen: ≤ 2 000 Tags je Datei, Wert ≤ 4 096 Zeichen (truncated), Namen ≤ 64, Schachtelung fällt weg,
-// ein Objekt, dessen SourceFile keinem angefragten Pfad gleicht, fällt weg.
+// Grenzen: 32 MiB Ausgabe, ≤ 2 000 Tags je Datei, Wert ≤ 4 096 Zeichen, Namen ≤ 64. Bricht die Ausgabe ab,
+// läuft die Portion Datei für Datei neu.
 
 // keys.rs / clean.rs / matcher.rs
-pub struct MetaKey { /* Tag | Gruppe:Tag | @taken | @track */ }            // MetaKey::parse(&str) -> Result
-pub struct MetaDate { pub y: u16, pub mo: u8, pub d: u8, pub h: u8, pub mi: u8, pub s: u8, pub has_time: bool }
-pub struct MetaValue { pub text: String, pub safe: String, pub raw: Option<String>, pub date: Option<MetaDate> }
-pub fn lookup(meta: &FileMeta, key: &MetaKey) -> Option<MetaValue>;
-pub struct MetaTest { pub key: String, pub op: MetaOp, pub value: String } // deny_unknown_fields
-pub fn matches(meta: &FileMeta, test: &CompiledTest) -> bool;
+MetaKey::parse(&str)      // Tag | Gruppe:Tag | @taken | @track; `System:`/`ExifTool:` werden angenommen,
+                          // liefern aber nie einen Wert
+pub struct MetaValue { text, safe: String, raw: Option<String>, date: Option<MetaDate> }
+                          // ohne Buchstaben oder Ziffer im gesäuberten Text: kein Wert
+                          // Datum: `YYYY:MM:DD[ HH:MM[:SS[.fff]][Z|±HH:MM]]`, `0000:00:00` ist keins
+pub struct MetaTest { key: String, op: MetaOp, value: String }              // deny_unknown_fields
+pub fn matches(meta, test) -> bool;                                         // state != Ok -> immer false
 
 // mod.rs
-pub struct MetadataHub { /* ToolEnv-Lieferant, Cache (LRU 48 MiB), laufende Prozessgruppen */ }
-impl MetadataHub { pub fn status(&self) -> MetaTool; pub fn get(&self, files, cancel) -> Vec<Arc<FileMeta>>; pub fn shutdown(&self); }
+pub enum ReadSlot { Viewer, Quick, Properties, Rename }
+impl MetadataHub {
+  status() -> MetaTool; get(files, cancel) -> Result<Vec<Arc<FileMeta>>, FsError>;  // Fehler: Programm fehlt/zu alt/startet nicht
+  begin(slot) -> Arc<AtomicBool>; read_one(file, cancel); clear(); shutdown();
+}
 ```
+
+Cache: LRU 48 MiB nach Pfad + Größe + Änderungszeit; das Gewicht zählt je Tag `size_of::<MetaTag>()` + Längen +
+16 Byte je Text, je Eintrag 256 Byte + zweimal den Pfad. Nur Gelesenes (`Ok`), nur im Speicher.
 
 ### Job und Commands
 
 ```rust
-JobSpec::Metadata { paths: Vec<String>, #[serde(default)] keys: Vec<String>, #[serde(default)] tests: Vec<MetaTest> }
-JobEvent::MetadataRows { id, rows: Vec<MetaRow>, done: u32, total: u32 }
-pub struct MetaRow { pub path: String, pub state: MetaState, pub values: Vec<Option<MetaValue>>, pub matches: Vec<bool> }
+JobSpec::Metadata { paths, #[serde(default)] keys, #[serde(default)] tests }   // ≤ 20 000 / 32 / 16
+JobSpec::MetadataInstall {}                                                     // nur macOS
+JobEvent::MetadataRows { id, rows: Vec<MetaRow>, done: u32, total: u32 }        // je Portion (≤ 40)
+JobEvent::MetadataInstallOutput { id, lines }                                   // ≤ 20 Zeilen, höchstens alle 100 ms
+pub struct MetaRow { path, state, values: Vec<Option<MetaValue>>, matches: Vec<bool> }
 ```
 
-- `normalize`: jeder Pfad über `paths::validate_job_path`; `validate`: Serverpfade → `remote_unsupported`,
-  ≤ 20 000 Pfade, ≤ 32 Schlüssel, ≤ 16 Tests, jeder Schlüssel über `MetaKey::parse`, ExifTool vorhanden.
-- `kind() = "metadata"`, `is_parallel() = true`, `is_helper() = true`, keine Pause, kein Retry, nicht in
-  `READ_KINDS` (Test).
-- `JobSpec::MetadataInstall {}` (`kind() = "metadataInstall"`): sichtbar in der Task-Liste wie `moleInstall`,
-  Ausgabe über ein Ereignis nach dem Muster von `moleReport` (Zeilen, begrenzt, nur Text). `MetaTool` bekommt
-  `canInstall: bool` (macOS und `brew` an einem der zwei Orte gefunden). Neuer Code `brew_busy`; `brew_missing`
-  und `brew_failed` gibt es schon.
-- `commands/metadata.rs` (in `command_rules::SOURCES` eintragen, Zähler +1), beide `async`, nur Hauptfenster:
-  `metadata_status() -> MetaTool`, `read_metadata(path) -> MetaRecord { state, tags }` (über `resolve_input`,
-  Archiv-Pfad und Ordner → `metadata_unsupported`).
-- Neue Codes: `metadata_tool_missing`, `metadata_tool_too_old`, `metadata_unsupported`, `metadata_failed`;
-  dazu `timed_out`, `too_many`, `remote_unsupported` aus dem Bestand. Beide Seiten + `describeFsError()`.
-- `SearchCriteria.metadata: Vec<MetaTest>` (`#[serde(default)]`), `SearchStats.metaChecked`, `.metaLimitHit`.
+- Zeilen in der Reihenfolge von `paths`; das Ende meldet `Finished` (kein abschließendes Zeilen-Ereignis). Nicht
+  lesbare Datei oder Ordner ist eine Zeile `unreadable`, kein Fehler. Kein Pause, kein Retry, nicht in `READ_KINDS`.
+- `jobs/brew.rs`: `Formula { Mole, Exiftool }`, eine `BrewLock` je `JobManager` (`brew_busy`), auch `moleClean` hält
+  sie. `jobs/watched.rs`: Überwachen des Kindprozesses (vorher in `jobs/mole.rs`).
+- `commands/metadata.rs`: `metadata_status() -> MetaTool`, `read_metadata(path, slot) -> MetaRecord { state, tags }`
+  (`slot` = `viewer | quick | properties | rename`; ein neues Lesen im selben Slot bricht das alte ab, das dann mit
+  `metadata_failed` endet), `metadata_open_homepage()`.
+- Codes: `metadata_tool_missing`, `metadata_tool_too_old`, `metadata_unsupported`, `metadata_failed`, `brew_busy`.
+- `SearchCriteria.metadata: Vec<MetaTest>` (≤ 3, leer weggelassen), `SearchStats.metaChecked`, `.metaLimitHit`
+  (bei 0/false weggelassen). `search.rs` kennt keinen Hub, sondern bekommt `MetaCheck` (`walk_checked`);
+  Portionen 40, ≤ 50 000 geprüfte Dateien, `max_hits` nach der Prüfung, nur reguläre Dateien, Serverwurzel
+  `remote_unsupported`.
 
 ### Frontend
 
-```ts
-// core/metadata/metadata.models.ts  ↔  Rust
-interface MetaTag { group0: string; group1: string; name: string; text: string; raw: string | null; binary: boolean; truncated: boolean }
-interface MetaRecord { state: 'ok' | 'unreadable' | 'skipped'; tags: readonly MetaTag[] }
-interface MetaValue { text: string; safe: string; raw: string | null; date: MetaDate | null }
-interface MetaRow { path: string; state: MetaRecord['state']; values: readonly (MetaValue | null)[]; matches: readonly boolean[] }
-interface MetaTest { key: string; op: MetaOp; value: string }
+- `core/metadata/`: Modelle, `MetadataApi` (`status`, `read(path, slot)`, `openHomepage`) + `FakeMetadataApi`,
+  `meta-tokens.ts` (`parseMetaToken`, `metaKey`, `resolveMeta`, `placeholderFor`, `parseMetaPattern`,
+  `resolveMetaPattern`), `meta-test.ts` (`checkMetaTest`, `META_OPERATORS`, `META_KEYS`).
+- `features/metadata/`: `MetadataStore` (`tool`, `searching`, `rescan`, `load(paths, keys, tests, onRows) → { cancel,
+  done }`, `readOne(path, slot)`, `install`), **`MetadataLoader`** – ein Ladeweg für Multi-Rename, Gruppieren und
+  „Select if…“ (250 ms Ruhe, Sequenz, Abbruch, „Try again“ außer bei `too_many`, je Öffnen eine neue Suche nach dem
+  Programm) – und `<app-metadata-missing>` (immer gerendert; „Install with Homebrew“ ist kein Default-Knopf).
+- **Multi-Rename:** `RenameRules.missing` (`skip` | `fileDate` | `text`), `missingText`, `counterBy` (`list` |
+  `taken`). Leerer Text wirkt wie `skip`; Dateidatum auch für `[=DateTimeOriginal]`, `CreateDate`,
+  `MediaCreateDate`, `ModifyDate`. Eine nicht gelesene Datei wird immer ausgelassen. Ausgelassene Dateien
+  verbrauchen keine Zählernummer.
+- **Ansicht:** `views/metadata-view.ts` in Betrachter (`M`, `Alt+F3`), Schnellvorschau (Umschalter) und Reiter der
+  Eigenschaften; erster Pfad sofort, jeder weitere nach 300 ms Ruhe.
+- **Gruppieren:** `GroupMode` `metadata`, `GroupOptions.metaPattern` (≤ 255). **Select if:** Bedingung
+  `{ kind: 'metadata', key, operator, value }`, `ctx.metaMatches`, „Anwenden“ gesperrt, bis alles gelesen ist;
+  Vorlagen `photosWithoutDate`, `photosWithGps`. **Suche:** `FindForm` mit drei Zeilen (neun Textfelder), „Remove
+  conditions“, wenn das Programm nicht nutzbar ist.
+- Einstellung `metadata.exiftoolPath`; Texte in sechs Sprachen.
 
-// core/metadata/meta-tokens.ts  (rein, Katalog meta-tokens.cases.json)
-parseMetaToken(body: string): MetaToken | null            // body ohne Klammern, beginnt mit "="
-metaKey(t: MetaToken): string                             // was an Rust geht
-resolveMeta(t: MetaToken, v: MetaValue | null): string | null   // Ausschnitt, Datumsteil
-```
-
-- `MetadataApi` (`status`, `read`) + `FakeMetadataApi`. `MetadataStore` (Root): `tool`-Signal, `rescan()`,
-  `load(paths, keys, tests, onRows): { cancel() }` über `JobsStore.start` + neues `JobsStore.onMetadataRows(id, …)`
-  (gepuffert wie `onSearchHits`); `metadata` in `isHelperJob`.
-- **Engine:** Token `{ t: 'meta', token }`; `compileRules` liefert zusätzlich `metaKeys: readonly string[]`;
-  `RenameSource.meta?: ReadonlyMap<string, MetaValue | null>` (fehlt = noch nicht geladen); neu
-  `nameResult(c, source, index): { name: string; missing: readonly string[]; pending: boolean }`, `newName` bleibt
-  als Hülle. Zählerindex kommt weiter von außen – der Store berechnet ihn nach `counterBy`.
-- **MultiRenameStore:** `metaKeys` (computed) → Effekt lädt mit 250 ms Ruhe und `seq`, bricht die vorige Ladung
-  und beim Schließen ab; Zeilen ohne Antwort sind `pending` (der Knopf ist dann schon heute gesperrt). Fortschritt
-  „Metadaten: 212 von 340 gelesen“ in einer Live-Region.
-- **Dialog:** Knopf „Metadaten ▾“ in der Token-Leiste – Abschnitte Foto / Musik / Dokument / „Aus der ersten
-  Datei“ (bis 60 Tags, geladen beim Öffnen des Menüs) / Vorlagen (`PATTERN_PRESETS`: „Fotos: Aufnahmedatum +
-  Zähler“, „Musik: Künstler - Titel“, „Musik: Nr - Titel“, „PDF: Titel“). Zeile „Fehlt ein Wert“ und „Zähler
-  nach“ nur sichtbar, wenn das Muster einen `[=…]`-Platzhalter enthält. Fehlt ExifTool: Installationshilfe nach
-  dem Muster von 078 (`<dl class="install">`, „Erneut suchen“), der Knopf ist gesperrt.
-- **Gruppieren:** `GroupMode` + `'metadata'`, `GroupOptions.metaPattern` (Default `[=@taken;YM]`),
-  `groupEntries(names, o, metaGroups?: readonly (string | null)[])`; ohne Wert → Status `none` (Datei bleibt).
-- **Select if:** `ConditionKind` + `'metadata'` (`key`, `operator`, `value`),
-  `SelectIfContext.metaMatches?: ReadonlyMap<string, ReadonlyMap<string, boolean>>` (Pfad → Bedingungs-Id); ohne
-  Eintrag gilt die Bedingung als „noch nicht bekannt“ – „Anwenden“ ist gesperrt, bis geladen ist. Schnellvorlagen
-  „Fotos ohne Aufnahmedatum“, „mit GPS“.
-- **Suche:** `FindForm` bekommt bis zu drei Zeilen Tag · Operator · Wert; ohne ExifTool gesperrt mit Grund.
-- Einstellung `metadata.exiftoolPath`; Texte `metadata-texts.ts` + fünf Übersetzungen, in `catalogs.spec.ts`
-  importiert.
-
-## 4. Sicherheitsmodell (Kurz, wird der Absatz in `CLAUDE.md` §4)
+## 4. Sicherheitsmodell (Kurz; der Absatz steht in `CLAUDE.md` §4)
 
 **ExifTool (Design 083) ist keine Shell-Ausnahme und liest nur.** Das Frontend schickt Pfade, Schlüssel und Tests
 als Daten – nie ein Programm, ein Argument oder eine Umgebung. Argumente sind Konstanten in `metadata::args`; ein
 Tag-Name erreicht ExifTool nie. Jeder Start geht durch `metadata::run::command` (`-config ""` zuerst, geleerte
-Umgebung, leerer Home- und Arbeitsordner). Pfade stehen absolut in einer Argumentdatei. ExifTools Ausgabe und alle
-Metadaten sind feindlich: begrenzt, nur Text, nie geloggt, nicht in Job-Berichten; in einen Dateinamen kommt ein
-Wert nur über `metadata::clean`. Installiert wird nur unter macOS, nur nach einem Klick im Hinweis und nur
-`brew install exiftool` über `jobs/brew.rs` (dieselben Regeln wie bei Mole: `brew` nur von seinen zwei festen
-Orten, Formel als Konstante, keine `HOMEBREW_*`-Variablen, nie zwei Läufe zugleich); nichts aktualisiert oder
-entfernt ExifTool. Nicht über MCP – auch nicht über die Suche; `metadata.exiftoolPath` wird nie importiert. Beim
-App-Ende bleibt kein Leseprozess übrig.
+Umgebung mit Positivliste, leerer Home- und Arbeitsordner). Pfade stehen absolut in einer Argumentdatei, nie ein
+Pfad, der auf `|` endet; Mindestversion 12.38 (CVE-2022-23935). ExifTools Ausgabe und alle Metadaten sind feindlich:
+begrenzt, nur Text, nie geloggt, nicht in Job-Berichten; in einen Dateinamen kommt ein Wert nur über
+`metadata::clean`. Eine nicht gelesene Datei erfüllt keinen Test und wird nie mit einem Ersatzwert umbenannt. Lesen
+einer einzelnen Datei ist je Slot abbrechbar. Installiert wird nur unter macOS, nur nach einem Klick im Hinweis und
+nur `brew install exiftool` über `jobs/brew.rs` (`brew` nur von seinen zwei festen Orten, Formel als Konstante,
+keine eigenen `HOMEBREW_*`-Variablen, nie zwei Läufe zugleich, nie neben einem Mole-Aufräumen); nichts aktualisiert
+oder entfernt ExifTool. Nicht über MCP – auch nicht über die Suche; `metadata.exiftoolPath` wird nie importiert.
+Beim App-Ende bleibt kein Leseprozess übrig.
 
 ## 5. Tests
 
@@ -417,8 +416,65 @@ Priorität bei gleichnamigen Tags, Zeitzonen-Korrektur für Videos, ein gemeinsa
 ## Fortschritt
 
 - [x] Phase 1: Bestand, Fakten, Design (22.12.2026) – freigegeben
-- [x] Phase 2a: ExifTool-Annahmen geprüft, Messung (22.12.2026); Aufzeichnungen entstehen in Aufgabe 1 des Plans
-- [ ] Phase 2b: Rust `metadata/`, Job, Commands (Stufe 1)
-- [ ] Phase 3: Frontend-Kern, Multi-Rename, Betrachter/Eigenschaften (Stufe 1) → Review
-- [ ] Stufe 2: Gruppieren · Select if · Suche (je ein Commit) → Review
-- [ ] Phase 4–6: E2E, Doku, Abschluss
+- [x] Phase 2a: ExifTool-Annahmen geprüft, Messung; Aufzeichnungen (13.68)
+- [x] Phase 2b: Rust `metadata/`, Job, Commands (Stufe 1)
+- [x] Phase 3: Frontend-Kern, Multi-Rename, Betrachter/Eigenschaften, Installation über Homebrew (Stufe 1) → Review
+      mit Korrekturrunde
+- [x] Stufe 2: Gruppieren · Select if (mit Review) · Suche
+- [x] Phase 5: Doku
+- [ ] Phase 4/6: Durchlauf im echten Fenster (Abnahme Marc), Windows, abschließendes Review und Release
+
+## Entscheidungen bei der Umsetzung
+
+In der Reihenfolge, in der sie fielen; „sonst“ = was es kostet, wenn die Entscheidung falsch war.
+
+1. Umsetzung mit Subagenten je Aufgabe, ohne nachzufragen („go“) – sonst: Marc hätte es anders gewollt, die Arbeit ist dieselbe.
+2. Überschriften im Plan „Task“ statt „Aufgabe“ (für das Skript der Aufträge) – sonst: nichts.
+3. `ToolEnv` bekommt `args_dir` – sonst: ein Feld umbenennen.
+4. `MetadataHub::get` liefert `Result` (fehlendes/zu altes Programm ist ein Fehler, keine Zeilen) – sonst: Aufrufer anpassen.
+5. Mindestversion 12.38 statt 12.24, Pfade auf `|` werden nie übergeben – sonst: Nutzer von 12.24–12.37 müssen aktualisieren.
+6. `Finished` ist das letzte Ereignis des Jobs, kein leeres Zeilen-Ereignis – sonst: wenige Zeilen nachrüsten.
+7. Keine Installationshilfe im Zustand `failed` (das Programm ist da) – sonst: ein Zweig im Template.
+8. „Metadata…“ ist ein natives `<select>` mit Gruppen, „aus der ersten Datei“ lädt beim ersten Fokus – sonst: Bedienelement tauschen.
+9. `placeholderFor` („erste Zeile des Namens“) liegt in `meta-tokens.ts`, geteilt von Dialog und Tabelle – sonst: nichts.
+10. `missing: text` mit leerem Text wirkt wie `skip` (nie ein leerer Namensteil) – sonst: unsichtbar.
+11. Ausgelassene Dateien verbrauchen keine Zählernummer (**Marc bestätigen**) – sonst: eine Hilfsfunktion zurückdrehen.
+12. „Install with Homebrew“ ist ein normaler Knopf, nicht der Default des Dialogs (abweichend von E-a) – sonst: ein Attribut je Dialog.
+13. `jobs/brew.rs` mit Zeilen-Rückruf, eigenes Ereignis für ExifTool, eine Sperre für beide Formeln – sonst: nichts Sichtbares.
+14. Kein Installationsangebot, wenn ein Pfad eingestellt ist; der Hinweis sagt „korrigieren oder leeren“ – sonst: nichts.
+15. Der Hinweis nennt die Lizenz (Artistic oder GPL) – sonst: nichts.
+16. `MetaKey::parse` nimmt gesperrte Gruppen an (ohne Wert), TS prüft gegen Rusts `keys.cases.json` – sonst: nichts.
+17. Nicht gelesene Dateien werden im Multi-Rename immer ausgelassen, nie ersetzt – sonst: wer das Dateidatum wollte, muss erneut versuchen.
+18. Ein gesäuberter Wert ohne Buchstaben oder Ziffer ist kein Wert – sonst: Titel aus Satzzeichen oder ein einzelnes Emoji fallen weg.
+19. Datums-Platzhalter auch am Namen erkannt (`DateTimeOriginal`, `CreateDate`, `MediaCreateDate`, `ModifyDate`) – sonst: Liste ändern.
+20. `read_metadata` bekommt `slot`, ein neues Lesen bricht das alte ab – sonst: ein Parameter zu viel.
+21. `-api StructFormat=JSONQ` (am Programm bestätigt: nur Anführungszeichen und `True`/`False`) – sonst: ein Argument streichen.
+22. Sekunden im Datum optional; je Öffnen eine neue Suche nach dem Programm; kein „Try again“ bei `too_many` – sonst: klein.
+23. Eine nicht gelesene Datei erfüllt keinen Test, auch nicht `missing` – sonst: unlesbare Dateien werden nicht markiert/gefunden.
+24. `exists`/`missing` heißt „hat einen nutzbaren Wert“ (binär, leer, gesperrt = fehlt) – sonst: Regel ändern.
+25. Ein gemeinsamer `MetadataLoader` für Multi-Rename, Gruppieren und „Select if…“ – sonst: Umbau an funktionierendem Code, abgesichert durch die alten Specs.
+
+## Zurückgestellt
+
+Kleine Punkte aus den Reviews, noch offen (Stand vor der letzten Korrekturrunde):
+
+- Namensteile: 120 Codepoints können bei Emoji/CJK 255 Byte überschreiten – prüfen, dass `plan_rename` es meldet.
+- `parse.rs`: nacktes Array als `val`/`num` und eine leere Liste ergeben Zeilen statt wegzufallen.
+- Argumentdateien können nach Absturz liegen bleiben (`args_dir` beim Start leeren).
+- Ein kaputter Ordner im `PATH` leert den ganzen `PATH`; eine `.DS_Store` im Home-Ordner schaltet die Funktion ohne sichtbaren Grund ab.
+- `get` prüft den Abbruch nicht beim `stat`; fehlende Tests (Argumentordner nach Abbruch, Nicht-UTF-8-Pfad, Kind ignoriert SIGTERM).
+- Eine kaputte Installation (Status 1 ohne Ausgabe) zeigt „nicht lesbar“ statt eines Fehlers.
+- Commands: `init` kehrt still zurück, wenn App-Ordner fehlen (zwei verschiedene Codes); `main_only` ungetestet; Kommentar „keep their order“ zu den Slots abschwächen.
+- Multi-Rename: Neuberechnung je Portion (10 000 Dateien = 250 Durchläufe); Fortschritt wird bei jeder Portion angesagt; „aus der ersten Datei“ ohne Ladeanzeige; `counterBy` zurück auf „Liste“ lädt neu; Pfeil auf geschlossenem Select fügt unter Windows ein (auch beim Gruppieren).
+- Ansicht: Ordner ohne ExifTool zeigt Hinweis und „nicht verfügbar“; Fehlerzustand kann stehen bleiben; Zwischenablage-Fehler still; `Mod+F` in der Tabelle ohne Wirkung; `aria-keyshortcuts` für `M` fehlt; Reiter „General“ nicht per Tastatur scrollbar; Knöpfe der Schnellvorschau geben den Fokus auch bei Tastaturbedienung an die Liste; Schließen beendet ein laufendes Lesen nicht (≤ 10 s).
+- Kein Tastaturweg zum Metadaten-Umschalter der Schnellvorschau (`Alt+F3` zeigt dieselbe Tabelle im Betrachter).
+- Unter KDE ist `Alt+F3` das Fenstermenü (in der README genannt).
+- Hinweisfläche: `searching` sollte Pflicht-Input sein; Fehler von `openHomepage` landet in `installError`; `jobs/watched.rs` holt die Zeilenbereinigung aus `mole::preview`.
+- `moleInstall` lässt sich weiter wiederholen (unverändert, `moleClean` und `metadataInstall` nicht).
+- Gruppieren: `R.E.M.` wird eine Fehlerzeile (Punkt am Ende); Windows-Gerätenamen erst in Rust abgelehnt; Namen nur in Groß-/Kleinschreibung verschieden sind zwei Gruppen.
+- „Select if…“: Bedingungs-Ids können nach einem Neustart kollidieren (`condSeq`); „Try again“ bei `invalid_pattern`; Hinweis zu nicht lesbaren Dateien sagt nicht, dass sie nicht passen, und zählt auch gefilterte; gelesen wird jede Datei, egal was der Zielfilter sagt; die drei Dialoge zeigen Rusts `message` statt `describeFsError()`; fehlende Tests.
+- `multirename-logic.ts` re-exportiert aus dem Loader (zieht Angular in eine reine Datei).
+
+Ungeprüft: Windows (`SourceFile` mit `/`, `-charset filename=utf8` könnte auch für den Namen der Argumentdatei
+gelten – nicht-ASCII-Pfad zum App-Cache), ExifTool 12.38–12.87 (`StructFormat=JSONQ` wirkt laut Änderungsprotokoll
+erst ab 12.88 auf alle Werte), keine RAW- und MP4/MOV-Aufzeichnungen.
