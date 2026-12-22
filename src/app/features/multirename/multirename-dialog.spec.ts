@@ -75,6 +75,7 @@ describe('multi-rename dialog', () => {
 
   async function render() {
     const fixture = TestBed.createComponent(MultiRenameDialog);
+    document.body.appendChild(fixture.nativeElement); // focus needs a connected element
     fixture.detectChanges();
     await fixture.whenStable();
     return { fixture, el: fixture.nativeElement as HTMLElement };
@@ -275,6 +276,40 @@ describe('multi-rename dialog', () => {
       metaSelect(el).dispatchEvent(new Event('focus'));
       await settle(fixture);
       expect(metaApi.reads).toHaveLength(0);
+    });
+
+    it('a failed load offers "try again" and keeps the focus in the dialog', async () => {
+      mr.update({ pattern: '[=Artist].[E]' });
+      const { fixture, el } = await render();
+      const wait = async () => {
+        await new Promise((r) => setTimeout(r, 300));
+        await settle(fixture);
+      };
+      await wait();
+      expect(el.querySelector('.meta .retry')).toBeNull();
+      jobsApi.emit({
+        type: 'finished',
+        id: jobsApi.started[0].id,
+        state: 'failed',
+        summary: {
+          itemsDone: 0,
+          itemsSkipped: 0,
+          itemsFailed: 0,
+          bytesDone: 0,
+          errors: [],
+          error: { code: 'metadata_failed', message: 'boom', path: null },
+          dirSize: null,
+        },
+      });
+      await settle(fixture);
+      expect(el.querySelector('.summary')?.textContent).not.toContain('checking');
+      const retry = el.querySelector<HTMLButtonElement>('.meta .retry')!;
+      retry.focus();
+      retry.click();
+      await wait();
+      expect(jobsApi.started).toHaveLength(2);
+      expect(el.querySelector('.meta .retry')).toBeNull();
+      expect(document.activeElement).not.toBe(document.body);
     });
 
     it('shows the progress', async () => {

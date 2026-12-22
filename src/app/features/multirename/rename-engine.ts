@@ -603,7 +603,8 @@ export function nameResult(c: CompiledRules, source: RenameSource, index: number
           value = fileDateValue(tok.token, source.modifiedMs);
           fileDate ||= value !== null;
         }
-        if (value === null && r.missing === 'text') {
+        // an empty text would leave an empty part in the name: skip instead
+        if (value === null && r.missing === 'text' && r.missingText.trim() !== '') {
           value = r.missingText;
         }
         if (value === null) {

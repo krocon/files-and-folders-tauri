@@ -597,7 +597,9 @@
     {"title": "meta missing: file date only for date placeholders", "rules": {"pattern": "[=Artist].[E]", "missing": "fileDate"}, "source": {"name": "a.mp3"}, "meta": {"Artist": null}, "expected": "a.mp3", "missing": ["[=Artist]"]},
     {"title": "meta missing: file date without a modification time", "rules": {"pattern": "[=@taken].[E]", "missing": "fileDate"}, "source": {"name": "a.jpg"}, "meta": {"@taken": null}, "expected": "a.jpg", "missing": ["[=@taken]"]},
     {"title": "meta: not loaded yet keeps the old name", "rules": {"pattern": "[=Artist].[E]"}, "source": {"name": "a.mp3"}, "expected": "a.mp3", "pending": true},
-    {"title": "meta: replacements and case apply as today", "rules": {"pattern": "[N] [=Artist].[E]", "capitalize": "upper", "replacements": [{"enabled": true, "find": " ", "replace": "_"}]}, "source": {"name": "a.mp3"}, "meta": {"Artist": {"text": "Nina", "safe": "Nina", "raw": null, "date": null}}, "expected": "A_Nina.mp3"}
+    {"title": "meta: replacements and case apply as today", "rules": {"pattern": "[N] [=Artist].[E]", "capitalize": "upper", "replacements": [{"enabled": true, "find": " ", "replace": "_"}]}, "source": {"name": "a.mp3"}, "meta": {"Artist": {"text": "Nina", "safe": "Nina", "raw": null, "date": null}}, "expected": "A_Nina.mp3"},
+    {"title": "meta missing: an empty text leaves the file out", "rules": {"pattern": "[=Artist] - [N].[E]", "missing": "text", "missingText": ""}, "source": {"name": "a.mp3"}, "meta": {"Artist": null}, "expected": "a.mp3", "missing": ["[=Artist]"]},
+    {"title": "meta missing: a text of blanks leaves the file out", "rules": {"pattern": "[=Artist].[E]", "missing": "text", "missingText": "  "}, "source": {"name": "a.mp3"}, "meta": {"Artist": null}, "expected": "a.mp3", "missing": ["[=Artist]"]}
   ],
   "errors": [
     { "title": "range end before start", "rules": { "pattern": "[N5-2]" }, "field": "pattern" },

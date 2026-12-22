@@ -187,11 +187,18 @@
                 {{ t.metaProgress(p.done, p.total) }}
               }
             </p>
-            <p class="error meta-error" role="alert">
-              @if (mr.metaError(); as e) {
-                {{ fsError(e) }}
+            <div class="row">
+              <p class="error meta-error" role="alert">
+                @if (mr.metaError(); as e) {
+                  {{ fsError(e) }}
+                }
+              </p>
+              @if (mr.metaError()) {
+                <button data-no-dialog-key type="button" class="btn retry" (click)="retry()">
+                  {{ t.metaRetry }}
+                </button>
               }
-            </p>
+            </div>
             <app-metadata-missing
               [tool]="metadata.tool()"
               [searching]="metadata.searching()"

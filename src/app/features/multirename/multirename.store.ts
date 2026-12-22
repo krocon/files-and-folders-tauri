@@ -208,7 +208,13 @@ export class MultiRenameStore {
       return null;
     }
     const start = performance.now();
-    const results = this.ordered().map((s, i) => nameResult(c, s, i));
+    // a file that is left out takes no number: whether it is does not depend on it
+    let counter = 0;
+    const results = this.ordered().map((s) => {
+      const result = nameResult(c, s, counter);
+      counter += result.missing.length === 0 ? 1 : 0;
+      return result;
+    });
     if (results.length >= 1000) {
       recordPerf('multi-rename names', since(start), `${results.length} entries`);
     }
@@ -219,14 +225,21 @@ export class MultiRenameStore {
 
   private readonly notes = computed<readonly (RowNote | undefined)[]>(() => {
     const unavailable = this.metaUnavailable();
+    // nothing is running any more: do not say "checking…"
+    const failed = this.metaError() !== null && this.anyPending();
     return (this.results() ?? []).map((r) => {
       if (r.pending) {
-        return unavailable ? { pending: MR_TEXTS.metaNeedsTool } : undefined;
+        return unavailable
+          ? { pending: MR_TEXTS.metaNeedsTool }
+          : failed
+            ? { pending: MR_TEXTS.metaNotRead }
+            : undefined;
       }
       if (r.missing.length > 0) {
         return { skipped: MR_TEXTS.noValue(r.missing.join(' ')) };
       }
-      return r.fileDate ? { info: MR_TEXTS.fileDateUsed } : undefined;
+      const pending = failed ? MR_TEXTS.notChecked : undefined;
+      return r.fileDate ? { info: MR_TEXTS.fileDateUsed, pending } : { pending };
     });
   });
 
@@ -354,17 +367,38 @@ export class MultiRenameStore {
     this.metaLoad = load;
     load.done.then(
       () => {
-        if (seq === this.metaSeq) {
+        if (seq !== this.metaSeq) {
+          return;
+        }
+        // e.g. cancelled by someone else: rows that never arrive must not look busy
+        if (paths.every((p) => byPath.has(p))) {
           this.metaProgress.set(null);
+        } else {
+          this.loadFailed({
+            code: 'metadata_failed',
+            message: 'metadata job ended without all rows',
+            path: null,
+          });
         }
       },
       (e: unknown) => {
         if (seq === this.metaSeq) {
-          this.metaError.set(toFsError(e));
-          this.metaProgress.set(null);
+          this.loadFailed(toFsError(e));
         }
       },
     );
+  }
+
+  private loadFailed(error: FsError): void {
+    this.metaError.set(error);
+    this.metaProgress.set(null);
+    // ExifTool may be gone: then the state flips and the hint explains
+    void this.metadata.rescan();
+  }
+
+  /** Starts a failed load again. */
+  retryMetadata(): void {
+    this.syncMetadata(this.request(), this.wantedKeys(), this.toolOk());
   }
 
   /** "Search again" of the missing-tool hint. */

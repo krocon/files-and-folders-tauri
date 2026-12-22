@@ -97,8 +97,8 @@ export interface RowNote {
 export type RowStatus = 'ok' | 'unchanged' | 'error' | 'pending';
 
 export interface PreviewRow {
-  /** 1-based, = counter order. */
-  readonly nr: number;
+  /** 1-based, = counter order; '' for a file that is left out. */
+  readonly nr: number | '';
   readonly path: string;
   readonly oldName: string;
   readonly newName: string;
@@ -136,7 +136,7 @@ export function previewRows(
   return sources.map((s, i) => {
     const note = notes[i];
     if (note?.skipped !== undefined && ruleError === null) {
-      const row = { nr: i + 1, path: s.path, oldName: s.name, newName: s.name };
+      const row = { nr: '' as const, path: s.path, oldName: s.name, newName: s.name };
       return { ...row, status: 'unchanged' as const, info: note.skipped };
     }
     const k = next++;
@@ -164,7 +164,7 @@ export function previewRows(
     if (note?.info !== undefined && (status === 'ok' || status === 'unchanged')) {
       info = note.info;
     }
-    return { nr: i + 1, path: s.path, oldName: s.name, newName, status, info };
+    return { nr: next, path: s.path, oldName: s.name, newName, status, info };
   });
 }
 

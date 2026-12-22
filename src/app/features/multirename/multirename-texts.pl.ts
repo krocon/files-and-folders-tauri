@@ -111,6 +111,9 @@ export const MR_PL: Translation<typeof MR_EN> = {
   fileDateUsed: 'użyto daty pliku',
   metaProgress: (done, total) => `Metadane: odczytano ${done} z ${total}`,
   noValue: (list) => `brak wartości: ${list}`,
+  metaNotRead: 'metadane nieodczytane',
+  notChecked: 'nie sprawdzono',
+  metaRetry: 'Spróbuj ponownie',
   macroNames: {
     'Replace characters': 'Zamień znaki',
     'Extract words': 'Wyodrębnij słowa',

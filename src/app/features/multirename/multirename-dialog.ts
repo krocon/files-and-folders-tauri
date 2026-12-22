@@ -121,7 +121,9 @@ export class MultiRenameDialog {
   protected readonly summaryText = computed(() => {
     const s = this.mr.summary();
     const text = this.t.summary(s.ok, s.unchanged, s.errors);
-    return s.pending > 0 && !this.mr.metaUnavailable() ? `${text} · ${this.t.checking}` : text;
+    return s.pending > 0 && !this.mr.metaUnavailable() && !this.mr.metaError()
+      ? `${text} · ${this.t.checking}`
+      : text;
   });
 
   protected digitLabel(d: number): string {
@@ -209,6 +211,12 @@ export class MultiRenameDialog {
     } else if (value !== '') {
       this.insertToken(value);
     }
+  }
+
+  protected retry(): void {
+    this.mr.retryMetadata();
+    // the button goes away with the error: the focus must stay in the dialog
+    this.patternInput()?.nativeElement.focus();
   }
 
   protected missingLabel(mode: MissingMode): string {

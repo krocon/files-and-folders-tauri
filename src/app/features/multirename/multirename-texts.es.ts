@@ -103,6 +103,9 @@ export const MR_ES: Translation<typeof MR_EN> = {
   fileDateUsed: 'fecha del archivo usada',
   metaProgress: (done, total) => `Metadatos: ${done} de ${total} leídos`,
   noValue: (list) => `sin valor: ${list}`,
+  metaNotRead: 'metadatos no leídos',
+  notChecked: 'sin comprobar',
+  metaRetry: 'Reintentar',
   macroNames: {
     'Replace characters': 'Reemplazar caracteres',
     'Extract words': 'Extraer palabras',

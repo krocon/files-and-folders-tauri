@@ -104,6 +104,9 @@ export const MR_EN = {
   fileDateUsed: 'file date used',
   metaProgress: (done: number, total: number) => `Metadata: ${done} of ${total} read`,
   noValue: (list: string) => `no value: ${list}`,
+  metaNotRead: 'metadata not read',
+  notChecked: 'not checked',
+  metaRetry: 'Try again',
   macroNames: {
     'Replace characters': 'Replace characters',
     'Extract words': 'Extract words',

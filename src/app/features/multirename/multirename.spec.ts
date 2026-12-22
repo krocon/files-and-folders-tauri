@@ -616,10 +616,85 @@ describe('multi-rename store (design 007)', () => {
       await openMeta({ pattern: '[=@taken;Y]-[N].[E]', missing: 'fileDate' }, ['/src/a.txt']);
       emit(0, [row('a.txt', null)], 1, 1);
       await mr.checkNow();
-      const modified = mr.request()!.sources[0].modifiedMs;
-      if (modified !== null) {
-        expect(mr.rows()[0].info).toBe('file date used');
-      }
+      expect(mr.request()!.sources[0].modifiedMs).not.toBeNull();
+      expect(mr.rows()[0].info).toBe('file date used');
+    });
+
+    const toolError = { code: 'metadata_tool_missing', message: 'gone', path: null } as const;
+    const all = () => [row('a.txt', value('Nina')), row('b.txt', value('Bo'))];
+
+    it('ExifTool gone after the first check: the hint comes back and finding it loads', async () => {
+      await openMeta({ pattern: '[=Artist].[E]' });
+      metaApi.statusAnswer = EXIFTOOL_MISSING;
+      finish(0, 'failed', { error: toolError });
+      await quiet();
+      expect(metaApi.statusCalls).toBe(2);
+      expect(mr.metaUnavailable()).toBe(true);
+      expect(mr.rows()[0].info).toBe('needs ExifTool');
+      expect(metaJobs()).toHaveLength(1);
+      metaApi.statusAnswer = metaTool();
+      await mr.rescanTool();
+      await quiet();
+      expect(metaJobs()).toHaveLength(2);
+      expect(mr.metaError()).toBeNull();
+      emit(1, all(), 2, 2);
+      await mr.checkNow();
+      expect(mr.canRun()).toBe(true);
+    });
+
+    it('a transient failure: the rows say so, "try again" loads', async () => {
+      await openMeta({ pattern: '[=Artist].[E]' });
+      emit(0, [row('a.txt', value('Nina'))], 1, 2);
+      finish(0, 'failed', { error: { ...toolError, code: 'metadata_failed' } });
+      await quiet();
+      expect(mr.metaError()?.code).toBe('metadata_failed');
+      expect(mr.rows().map((r) => r.info)).toEqual(['not checked', 'metadata not read']);
+      expect(mr.canRun()).toBe(false);
+      mr.retryMetadata();
+      expect(mr.metaError()).toBeNull();
+      await quiet();
+      expect(metaJobs()).toHaveLength(2);
+      emit(1, all(), 2, 2);
+      await mr.checkNow();
+      expect(mr.canRun()).toBe(true);
+    });
+
+    for (const state of ['done', 'cancelled'] as const) {
+      it(`a job that ends "${state}" without all rows is an error`, async () => {
+        await openMeta({ pattern: '[=Artist].[E]' });
+        emit(0, [row('a.txt', value('Nina'))], 1, 2);
+        finish(0, state);
+        await sleep(0);
+        expect(mr.metaError()?.code).toBe('metadata_failed');
+        expect(mr.metaProgress()).toBeNull();
+        mr.retryMetadata();
+        await quiet();
+        expect(metaJobs()).toHaveLength(2);
+      });
+    }
+
+    it('a load the store cancelled itself is no error', async () => {
+      await openMeta({ pattern: '[=Artist].[E]' });
+      mr.update({ pattern: '[=Title].[E]' });
+      await quiet();
+      finish(0, 'cancelled');
+      await sleep(0);
+      expect(mr.metaError()).toBeNull();
+    });
+
+    it('a file that is left out takes no counter number', async () => {
+      names = ['a.txt', 'b.txt', 'c.txt'];
+      await left.load('/src');
+      await openMeta(
+        { pattern: '[=Artist]_[C]' },
+        names.map((n) => `/src/${n}`),
+      );
+      emit(0, [row('a.txt', value('A')), row('b.txt', null), row('c.txt', value('C'))], 3, 3);
+      expect(mr.rows().map((r) => [r.nr, r.newName])).toEqual([
+        [1, 'A_0001'],
+        ['', 'b.txt'],
+        [2, 'C_0002'],
+      ]);
     });
 
     it('counter by capture date: rows in counter order, ties and undated in list order', async () => {

@@ -109,6 +109,9 @@ export const MR_RU: Translation<typeof MR_EN> = {
   fileDateUsed: 'использована дата файла',
   metaProgress: (done, total) => `Метаданные: прочитано ${done} из ${total}`,
   noValue: (list) => `нет значения: ${list}`,
+  metaNotRead: 'метаданные не прочитаны',
+  notChecked: 'не проверено',
+  metaRetry: 'Повторить',
   macroNames: {
     'Replace characters': 'Заменить символы',
     'Extract words': 'Извлечь слова',
