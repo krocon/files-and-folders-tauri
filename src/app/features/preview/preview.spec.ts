@@ -1,4 +1,5 @@
-import { TestBed } from '@angular/core/testing';
+import { Component, input, output } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActionService } from '../../core/actions/action.service';
 import { KeymapApi } from '../../core/actions/keymap-api';
 import { FsApi } from '../../core/fs/fs-api';
@@ -30,8 +31,25 @@ import { ViewerStore } from './viewer.store';
 import { TextView } from './views/text-view';
 import { DEFAULT_CONTEXT } from './preview-providers';
 import { findMatches } from './text-search';
+import { MetadataApi } from '../../core/metadata/metadata-api';
+import { PreviewGrid } from '../../shared/preview-grid/preview-grid';
+import { FakeMetadataApi } from '../../../testing/fake-metadata-api';
+import { PropertiesDialog } from './properties-dialog';
+import { QUICK_VIEW_META_DEBOUNCE_MS } from './quick-view.store';
+import { ViewerDialog } from './viewer-dialog';
+import { MetadataView } from './views/metadata-view';
 
 const flush = () => new Promise((r) => setTimeout(r));
+
+/** The GuiExpert Table needs a layout (ResizeObserver) – jsdom has none. */
+@Component({ selector: 'app-preview-grid', template: '{{ rows().length }} rows' })
+class StubGrid {
+  readonly rows = input.required<readonly unknown[]>();
+  readonly columns = input<unknown>();
+  readonly activeIndex = input(-1);
+  readonly labelledBy = input<string | null>(null);
+  readonly rowClick = output<{ index: number }>();
+}
 const PNG: Format = {
   id: 'png',
   label: 'PNG image',
@@ -43,6 +61,7 @@ const PNG: Format = {
 describe('viewer, quick view and properties (design 010)', () => {
   let fsApi: FakeFsApi;
   let api: FakePreviewApi;
+  let meta: FakeMetadataApi;
   let jobsApi: FakeJobsApi;
   let actions: ActionService;
   let dialogs: DialogService;
@@ -74,7 +93,12 @@ describe('viewer, quick view and properties (design 010)', () => {
         { provide: JobsApi, useValue: jobsApi },
         { provide: SessionApi, useValue: new FakeSessionApi() },
         { provide: KeymapApi, useValue: new FakeKeymapApi() },
+        { provide: MetadataApi, useValue: (meta = new FakeMetadataApi()) },
       ],
+    });
+    TestBed.overrideComponent(MetadataView, {
+      remove: { imports: [PreviewGrid] },
+      add: { imports: [StubGrid] },
     });
     actions = TestBed.inject(ActionService);
     dialogs = TestBed.inject(DialogService);
@@ -439,6 +463,155 @@ describe('viewer, quick view and properties (design 010)', () => {
     expect(lines).toEqual(['a', 'b', 'ab']);
     viewer.setQuery('a');
     expect(viewer.context().lines).toBe(lines);
+  });
+
+  describe('metadata (design 083 E-m)', () => {
+    const key = (target: Element, k: string) =>
+      target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+
+    beforeEach(() => {
+      meta.records['/src/a.txt'] = { state: 'ok', tags: [] };
+    });
+
+    async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
+      for (let i = 0; i < 3; i++) {
+        fixture.detectChanges();
+        await flush();
+      }
+      fixture.detectChanges();
+    }
+
+    it('Alt+F3 opens the viewer on the metadata pane, F3 and closing go back to the content', async () => {
+      left.setCursor('/src/Ordner');
+      expect(actions.state('OPEN_METADATA_VIEW')).toBe('disabled');
+      left.setCursor('/src/a.txt');
+      await actions.run('OPEN_METADATA_VIEW');
+      expect(dialogs.open()).toBe('viewer');
+      expect(viewer.pane()).toBe('metadata');
+      viewer.step(1); // stepping keeps the pane
+      expect(viewer.pane()).toBe('metadata');
+      viewer.close();
+      expect(viewer.pane()).toBe('content');
+      await actions.run('OPEN_METADATA_VIEW');
+      viewer.close();
+      await actions.run('OPEN_VIEW_DLG');
+      expect(viewer.pane()).toBe('content');
+    });
+
+    it('viewer: M and the toolbar button switch, M does not fire in the filter', async () => {
+      left.setCursor('/src/a.txt');
+      const fixture = TestBed.createComponent(ViewerDialog);
+      const el = fixture.nativeElement as HTMLElement;
+      document.body.appendChild(el);
+      viewer.open();
+      await settle(fixture);
+      const content = el.querySelector<HTMLElement>('.content')!;
+      expect(el.querySelector('app-metadata-view')).toBeNull();
+      expect(meta.reads).toEqual([]);
+      expect(meta.statusCalls).toBe(0);
+      content.focus();
+      key(content, 'm');
+      await settle(fixture);
+      expect(el.querySelector('app-metadata-view')).not.toBeNull();
+      expect(el.querySelector('app-preview-content')).toBeNull();
+      expect(meta.reads).toEqual(['/src/a.txt']);
+      const toggle = el.querySelector<HTMLButtonElement>('.pane-toggle')!;
+      expect(toggle.getAttribute('aria-pressed')).toBe('true');
+      const filter = el.querySelector<HTMLInputElement>('input[type="search"]')!;
+      filter.focus();
+      key(filter, 'm');
+      expect(viewer.pane()).toBe('metadata');
+      // from inside the view: the focus stays in the dialog
+      const grid = el.querySelector<HTMLElement>('app-metadata-view .grid')!;
+      grid.focus();
+      key(grid, 'm');
+      await settle(fixture);
+      expect(viewer.pane()).toBe('content');
+      expect(document.activeElement).toBe(content);
+      toggle.click();
+      expect(viewer.pane()).toBe('metadata');
+      viewer.close();
+      el.remove();
+    });
+
+    it('quick view reads metadata only on the metadata pane, after the cursor rested', async () => {
+      expect(QUICK_VIEW_META_DEBOUNCE_MS).toBe(300);
+      quick.metaDebounceMs = 5;
+      const rest = () => new Promise((r) => setTimeout(r, 25));
+      left.setCursor('/src/a.txt');
+      await actions.run('QUICK_VIEW');
+      const fixture = TestBed.createComponent(QuickView);
+      const el = fixture.nativeElement as HTMLElement;
+      await settle(fixture);
+      expect(meta.reads).toEqual([]);
+      expect(meta.statusCalls).toBe(0);
+
+      el.querySelector<HTMLButtonElement>('.pane-toggle')!.click();
+      await settle(fixture);
+      expect(meta.reads).toEqual(['/src/a.txt']);
+
+      left.setCursor('/src/bild.txt');
+      TestBed.tick();
+      left.setCursor('/src/link');
+      await rest();
+      await settle(fixture);
+      expect(meta.reads).toEqual(['/src/a.txt', '/src/link']);
+
+      left.setCursor('/src/Ordner');
+      await rest();
+      await settle(fixture);
+      expect(el.textContent).toContain('Metadata is not available here.');
+      expect(meta.reads).toHaveLength(2);
+
+      el.querySelector<HTMLButtonElement>('.pane-toggle')!.click();
+      left.setCursor('/src/a.txt');
+      await rest();
+      await settle(fixture);
+      expect(el.querySelector('app-metadata-view')).toBeNull();
+      expect(meta.reads).toHaveLength(2);
+    });
+
+    it('properties: two tabs, metadata read when its tab is selected, none for a folder', async () => {
+      left.setCursor('/src/a.txt');
+      const fixture = TestBed.createComponent(PropertiesDialog);
+      const el = fixture.nativeElement as HTMLElement;
+      document.body.appendChild(el);
+      await actions.run('OPEN_ATTRIBUTE_DLG');
+      await settle(fixture);
+      const tabs = () => [...el.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+      const selected = () => tabs().map((t) => t.getAttribute('aria-selected'));
+      expect(el.querySelector('[role="tablist"]')).not.toBeNull();
+      expect(tabs().map((t) => t.textContent!.trim())).toEqual(['General', 'Metadata']);
+      expect(selected()).toEqual(['true', 'false']);
+      expect(tabs().map((t) => t.tabIndex)).toEqual([0, -1]);
+      expect(meta.reads).toEqual([]);
+      expect(meta.statusCalls).toBe(0);
+      tabs()[0].focus();
+      key(tabs()[0], 'ArrowRight');
+      await settle(fixture);
+      expect(selected()).toEqual(['false', 'true']);
+      expect(document.activeElement).toBe(tabs()[1]);
+      const panel = el.querySelector('[role="tabpanel"]:not([hidden])')!;
+      expect(panel.getAttribute('aria-labelledby')).toBe(tabs()[1].id);
+      expect(panel.id).toBe(tabs()[1].getAttribute('aria-controls'));
+      expect(meta.reads).toEqual(['/src/a.txt']);
+      key(tabs()[1], 'ArrowRight'); // wraps
+      await settle(fixture);
+      expect(selected()).toEqual(['true', 'false']);
+      props.close();
+
+      left.setCursor('/src/Ordner');
+      api.properties = (path) => ({ ...props_(path), kind: 'directory', size: null });
+      await actions.run('OPEN_ATTRIBUTE_DLG');
+      await settle(fixture);
+      expect(selected()).toEqual(['true', 'false']); // every dialog starts on General
+      tabs()[1].click();
+      await settle(fixture);
+      expect(el.textContent).toContain('Metadata is not available here.');
+      expect(meta.reads).toHaveLength(1);
+      props.close();
+      el.remove();
+    });
   });
 
   function props_(path: string): Properties {

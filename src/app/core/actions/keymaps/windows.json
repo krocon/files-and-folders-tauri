@@ -66,6 +66,7 @@
   "VIEW_MODE_BRIEF": ["Mod+F1"],
   "VIEW_MODE_THUMBNAILS": ["Mod+Shift+F1"],
   "OPEN_VIEW_DLG": ["F3"],
+  "OPEN_METADATA_VIEW": ["Alt+F3"],
   "QUICK_VIEW": ["Mod+Q"],
   "OPEN_EDIT_DLG": ["F4"],
   "OPEN_CREATE_FILE_DLG": ["Shift+F4"],

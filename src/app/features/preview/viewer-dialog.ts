@@ -18,13 +18,14 @@ import { previewNotes } from './preview-notes';
 import { PV_TEXTS } from './preview-texts';
 import { viewerStepFor } from './viewer-keys';
 import { ViewerStore, ViewMode } from './viewer.store';
+import { MetadataView } from './views/metadata-view';
 
 const MODES: readonly ViewMode[] = ['auto', 'text', 'hex'];
 
 /** The viewer (F3, design 010 E1/E8) as a large modal over the window. */
 @Component({
   selector: 'app-viewer-dialog',
-  imports: [Modal, DialogKey, PreviewContent],
+  imports: [Modal, DialogKey, PreviewContent, MetadataView],
   template: `
     @if (v.entry(); as entry) {
       <app-modal
@@ -59,14 +60,25 @@ const MODES: readonly ViewMode[] = ['auto', 'text', 'hex'];
             >
               <i class="fa fa-chevron-right" aria-hidden="true"></i>
             </button>
-            <label class="field">
-              <span>{{ t.mode }}</span>
-              <select (change)="v.setMode($any(value($event)))">
-                @for (m of modes; track m) {
-                  <option [value]="m" [selected]="m === v.mode()">{{ t.modes[m] }}</option>
-                }
-              </select>
-            </label>
+            <button
+              appDialogKey="hint:M"
+              type="button"
+              class="btn pane-toggle"
+              [attr.aria-pressed]="v.pane() === 'metadata'"
+              (click)="v.togglePane()"
+            >
+              {{ t.metaPane }}
+            </button>
+            @if (v.pane() === 'content') {
+              <label class="field">
+                <span>{{ t.mode }}</span>
+                <select (change)="v.setMode($any(value($event)))">
+                  @for (m of modes; track m) {
+                    <option [value]="m" [selected]="m === v.mode()">{{ t.modes[m] }}</option>
+                  }
+                </select>
+              </label>
+            }
             @if (isText()) {
               <label class="field">
                 <span>{{ t.encoding }}</span>
@@ -113,11 +125,13 @@ const MODES: readonly ViewMode[] = ['auto', 'text', 'hex'];
             <span class="meta">{{ meta() }}</span>
           </div>
           <div class="notes" role="status">
-            @for (n of notes(); track n) {
-              <p class="note">{{ n }}</p>
-            }
-            @if (v.error(); as e) {
-              <p class="note error">{{ describe(e) }} – {{ e.message }}</p>
+            @if (v.pane() === 'content') {
+              @for (n of notes(); track n) {
+                <p class="note">{{ n }}</p>
+              }
+              @if (v.error(); as e) {
+                <p class="note error">{{ describe(e) }} – {{ e.message }}</p>
+              }
             }
           </div>
           <div
@@ -129,7 +143,9 @@ const MODES: readonly ViewMode[] = ['auto', 'text', 'hex'];
             [attr.aria-busy]="v.loading()"
             [attr.aria-label]="entry.name"
           >
-            @if (v.preview(); as p) {
+            @if (v.pane() === 'metadata') {
+              <app-metadata-view [path]="entry.path" />
+            } @else if (v.preview(); as p) {
               <app-preview-content [preview]="p" [context]="v.context()" />
             } @else if (v.loading()) {
               <p class="note">{{ t.loading }}</p>
@@ -198,8 +214,13 @@ export class ViewerDialog {
   private readonly findInput = viewChild<ElementRef<HTMLInputElement>>('find');
   private readonly content = viewChild<ElementRef<HTMLElement>>('content');
 
-  protected readonly isText = computed(() => this.v.preview()?.kind === 'text');
-  protected readonly isImage = computed(() => this.v.preview()?.kind === 'image');
+  /** The content pane shows text or an image – their controls and keys apply. */
+  protected readonly isText = computed(
+    () => this.v.pane() === 'content' && this.v.preview()?.kind === 'text',
+  );
+  protected readonly isImage = computed(
+    () => this.v.pane() === 'content' && this.v.preview()?.kind === 'image',
+  );
   protected readonly detected = computed(() => {
     const p = this.v.preview();
     return p?.kind === 'text' ? p.encoding : null;
@@ -270,6 +291,11 @@ export class ViewerDialog {
       return handled();
     }
     switch (key) {
+      case 'M':
+        // the focused control may belong to the pane that goes away
+        this.content()?.nativeElement.focus();
+        this.v.togglePane();
+        return handled();
       case 'W':
         if (this.isText()) {
           this.v.toggleWrap();

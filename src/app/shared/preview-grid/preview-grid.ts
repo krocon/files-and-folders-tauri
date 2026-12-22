@@ -10,9 +10,14 @@ import {
 } from '@angular/core';
 import { TableSignalComponent } from '@guiexpert/angular-table';
 import {
+  AreaIdent,
+  AreaModelIf,
   AreaModelObjectArrayWithColumndefs,
+  CellRendererIf,
   ColumnDef,
   ColumnDefIf,
+  DomServiceIf,
+  RendererCleanupFnType,
   SelectionModel,
   Size,
   TableApi,
@@ -21,6 +26,7 @@ import {
   TableOptions,
   TableOptionsIf,
 } from '@guiexpert/table';
+import { TIP_ATTR } from '../tooltip/tips';
 
 const ROW_HEIGHT = 24;
 const px = (v: number) => new Size(v, 'px');
@@ -31,12 +37,36 @@ export interface GridColumn {
   readonly label: string;
   readonly width: number | null;
   readonly align?: 'start' | 'end';
+  /** The cells carry their full text as `data-tip` (shown by `[appTips]` around the grid). */
+  readonly tooltip?: boolean;
 }
 
 /** Row class per row (e.g. `fnf-mr-error`, `fnf-mr-unchanged` from the table theme). */
 export type RowClassFn<T> = (row: T) => string | null;
 /** Class of one cell: the row and the `property` of its column. */
 export type CellClassFn<T> = (row: T, column: string) => string | null;
+
+/** One cut line with its full text as tooltip – a text node, never markup. */
+export class TipCellRenderer implements CellRendererIf {
+  render(
+    cellDiv: HTMLDivElement,
+    _rowIndex: number,
+    _columnIndex: number,
+    _area: AreaIdent,
+    _areaModel: AreaModelIf,
+    value: unknown,
+    dom: DomServiceIf,
+  ): RendererCleanupFnType | undefined {
+    dom.addClass(cellDiv, 'fnf-cell');
+    const text = String(value ?? '');
+    const span = dom.createElement<HTMLSpanElement>('span');
+    dom.addClass(span, 'fnf-cell-tip');
+    dom.appendChild(span, dom.createText(text));
+    dom.setAttribute(span, TIP_ATTR, text);
+    dom.appendChild(cellDiv, span);
+    return undefined;
+  }
+}
 
 class GridBodyModel<T> extends AreaModelObjectArrayWithColumndefs<T> {
   constructor(
@@ -183,6 +213,7 @@ export class PreviewGrid<T extends object> implements OnInit {
         minWidth: c.width === null ? px(140) : undefined,
         headerClasses: align,
         bodyClasses: align,
+        ...(c.tooltip ? { bodyRenderer: new TipCellRenderer() } : {}),
       });
     });
     this.options = {

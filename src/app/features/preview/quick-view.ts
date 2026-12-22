@@ -5,11 +5,13 @@ import { PreviewContent } from './preview-content';
 import { previewNotes } from './preview-notes';
 import { PV_TEXTS } from './preview-texts';
 import { QuickViewStore } from './quick-view.store';
+import { isViewableFile } from './viewer.store';
+import { MetadataView } from './views/metadata-view';
 
 /** Quick view in the target panel (design 010 E4); shown by `FilePanel`. */
 @Component({
   selector: 'app-quick-view',
-  imports: [PreviewContent],
+  imports: [PreviewContent, MetadataView],
   template: `
     <div class="head">
       <strong>{{ t.quickViewLabel }}</strong>
@@ -17,6 +19,14 @@ import { QuickViewStore } from './quick-view.store';
         <span class="name" [attr.title]="e.path">{{ e.name }}</span>
         <span class="meta">{{ meta() }}</span>
       }
+      <button
+        type="button"
+        class="pane-toggle"
+        [attr.aria-pressed]="q.pane() === 'metadata'"
+        (click)="q.togglePane()"
+      >
+        {{ t.metaPane }}
+      </button>
       <button
         type="button"
         class="close"
@@ -27,11 +37,19 @@ import { QuickViewStore } from './quick-view.store';
         &times;
       </button>
     </div>
-    @for (n of notes(); track n) {
-      <p class="note">{{ n }}</p>
+    @if (q.pane() === 'content') {
+      @for (n of notes(); track n) {
+        <p class="note">{{ n }}</p>
+      }
     }
-    <div class="body" [attr.aria-busy]="q.loading()">
-      @if (q.error(); as e) {
+    <div class="body" [attr.aria-busy]="q.pane() === 'content' && q.loading()">
+      @if (q.pane() === 'metadata') {
+        @if (q.metaEntry()) {
+          <app-metadata-view [path]="metaPath()" />
+        } @else {
+          <p class="note">{{ t.quickViewEmpty }}</p>
+        }
+      } @else if (q.error(); as e) {
         <p class="note error">{{ describe(e) }}</p>
       } @else if (q.preview(); as p) {
         <app-preview-content [preview]="p" [context]="q.context" />
@@ -61,9 +79,26 @@ import { QuickViewStore } from './quick-view.store';
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .close {
+    .pane-toggle {
       align-self: center;
       margin-left: auto;
+      padding: 0 var(--spacing-1);
+      font: inherit;
+      color: var(--color-muted);
+      background: none;
+      border: var(--border-width) solid var(--color-border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+    .pane-toggle[aria-pressed='true'] {
+      color: var(--color-selection-text);
+      background: var(--color-selection);
+    }
+    .meta + .pane-toggle {
+      margin-left: 0;
+    }
+    .close {
+      align-self: center;
       padding: 0 var(--spacing-1);
       font: inherit;
       font-size: 1.25rem;
@@ -73,9 +108,6 @@ import { QuickViewStore } from './quick-view.store';
       border: 0;
       border-radius: var(--radius-sm);
       cursor: pointer;
-    }
-    .meta + .close {
-      margin-left: 0;
     }
     .close:hover,
     .close:focus-visible {
@@ -112,6 +144,11 @@ export class QuickView {
   protected readonly q = inject(QuickViewStore);
   protected readonly t = PV_TEXTS;
   protected readonly describe = describeFsError;
+  /** Only files have metadata here; a folder shows "not available". */
+  protected readonly metaPath = computed(() => {
+    const e = this.q.metaEntry();
+    return e && isViewableFile(e) ? e.path : null;
+  });
   protected readonly notes = computed(() =>
     previewNotes(this.q.preview(), this.q.entry()?.name ?? ''),
   );

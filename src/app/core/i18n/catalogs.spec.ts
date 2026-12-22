@@ -89,6 +89,7 @@ const SAME = new Set([
   'Regex',
   'Glob',
   'Text',
+  'Tag',
   'Info',
   'Status',
   'Details',

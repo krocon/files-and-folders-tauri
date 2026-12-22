@@ -636,11 +636,11 @@ export class FilePanel implements OnInit {
   }
 
   protected activate(evt?: Event): void {
-    // the duplicate group of the other side's tab works for that side (design 042 E1): clicking
-    // it must not make this side active (it would vanish under the pointer); the disk-usage
-    // chart is a tab of its own since design 047
+    // the duplicate group (design 042 E1) and the quick view (010, controls since 083) of the
+    // other side's tab work for that side: clicking them must not make this side active (they
+    // would vanish under the pointer); the disk-usage chart is a tab of its own since design 047
     const target = evt?.target;
-    if (target instanceof Element && target.closest('app-duplicate-group-view')) {
+    if (target instanceof Element && target.closest('app-duplicate-group-view, app-quick-view')) {
       return;
     }
     this.ws.setActive(this.side());

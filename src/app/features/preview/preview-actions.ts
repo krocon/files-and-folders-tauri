@@ -18,6 +18,10 @@ export function registerPreviewActions(
 ): () => void {
   return actions.register({
     OPEN_VIEW_DLG: { enabled: () => viewer.canOpen(), run: () => viewer.open() },
+    OPEN_METADATA_VIEW: {
+      enabled: () => viewer.canOpen(),
+      run: () => viewer.open('metadata'),
+    },
     QUICK_VIEW: { run: () => quick.toggle() },
     OPEN_ATTRIBUTE_DLG: { enabled: () => props.canOpen(), run: () => props.open() },
   });

@@ -20,6 +20,7 @@ import { deferred, dir, entry, FakeFsApi, listing } from '../../../testing/fs-fi
 import { FileBrowserStore } from '../browser/file-browser.store';
 import { FileList } from '../browser/file-list/file-list';
 import { FilePanel } from './file-panel';
+import { QuickViewStore } from '../preview/quick-view.store';
 import { WatchApi } from '../../core/watch/watch-api';
 import { FakeWatchApi } from '../../../testing/fake-watch-api';
 import { newTab, WorkspaceStore } from './workspace.store';
@@ -150,6 +151,17 @@ describe('FilePanel', () => {
     };
     return { fixture, store, el, settle };
   }
+
+  it('clicking into the quick view of this side does not make the side active (design 083)', async () => {
+    const { el, settle } = await render();
+    ws.setActive('right');
+    TestBed.inject(QuickViewStore).toggle(); // shown on the inactive left side
+    await settle();
+    const toggle = el.querySelector<HTMLButtonElement>('app-quick-view .pane-toggle')!;
+    toggle.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    toggle.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    expect(ws.activeSide()).toBe('right');
+  });
 
   // design 041 E4: the view mode belongs to the tab; the list gets it and keeps cursor and marks
   it('hands the view mode of the active tab to the list; cursor and marks stay on a switch', async () => {

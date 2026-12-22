@@ -1,0 +1,199 @@
+import { Component, input, output } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { JobsApi } from '../../../core/jobs/jobs-api';
+import { KeymapApi } from '../../../core/actions/keymap-api';
+import { MetadataApi } from '../../../core/metadata/metadata-api';
+import { MetaRecord, MetaTag } from '../../../core/metadata/metadata.models';
+import { ClipboardApi } from '../../../core/os/clipboard';
+import { PreviewGrid } from '../../../shared/preview-grid/preview-grid';
+import { FakeJobsApi } from '../../../../testing/fake-jobs-api';
+import { FakeKeymapApi } from '../../../../testing/fake-keymap-api';
+import { EXIFTOOL_MISSING, FakeMetadataApi, metaTool } from '../../../../testing/fake-metadata-api';
+import { MetadataView } from './metadata-view';
+
+/** The GuiExpert Table needs a layout (ResizeObserver) – jsdom has none. */
+@Component({ selector: 'app-preview-grid', template: '{{ rows().length }} rows' })
+class StubGrid {
+  readonly rows = input.required<readonly { tag: string; value: string }[]>();
+  readonly columns = input<unknown>();
+  readonly activeIndex = input(-1);
+  readonly labelledBy = input<string | null>(null);
+  readonly rowClick = output<{ index: number }>();
+}
+
+const flush = () => new Promise((r) => setTimeout(r));
+const tag = (name: string, text: string, patch: Partial<MetaTag> = {}): MetaTag => ({
+  group0: 'EXIF',
+  group1: 'IFD0',
+  name,
+  text,
+  raw: null,
+  binary: false,
+  truncated: false,
+  ...patch,
+});
+const RECORD: MetaRecord = {
+  state: 'ok',
+  tags: [
+    tag('Model', 'X-T5'),
+    tag('Artist', '<img src=x onerror="alert(1)">'),
+    tag('FileName', 'a.jpg', { group1: 'System' }),
+  ],
+};
+
+describe('metadata view (design 083 E-m)', () => {
+  let api: FakeMetadataApi;
+  let copied: string[];
+  let fixture: ComponentFixture<MetadataView>;
+  let el: HTMLElement;
+
+  beforeEach(() => {
+    api = new FakeMetadataApi();
+    api.records['/a.jpg'] = RECORD;
+    copied = [];
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: MetadataApi, useValue: api },
+        { provide: JobsApi, useValue: new FakeJobsApi() },
+        { provide: KeymapApi, useValue: new FakeKeymapApi() },
+        {
+          provide: ClipboardApi,
+          useValue: { writeText: async (text: string) => void copied.push(text) },
+        },
+      ],
+    });
+    TestBed.overrideComponent(MetadataView, {
+      remove: { imports: [PreviewGrid] },
+      add: { imports: [StubGrid] },
+    });
+  });
+
+  async function settle(): Promise<void> {
+    for (let i = 0; i < 3; i++) {
+      fixture.detectChanges();
+      await flush();
+    }
+    fixture.detectChanges();
+  }
+
+  async function show(path: string | null): Promise<void> {
+    fixture = TestBed.createComponent(MetadataView);
+    el = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    fixture.componentRef.setInput('path', path);
+    await settle();
+  }
+
+  afterEach(() => el.remove());
+
+  const grid = () => el.querySelector<HTMLElement>('.grid')!;
+  const stub = () => fixture.debugElement.query((d) => d.componentInstance instanceof StubGrid);
+  const rows = () => (stub().componentInstance as StubGrid).rows();
+  const active = () => (stub().componentInstance as StubGrid).activeIndex();
+  const button = (cls: string) => el.querySelector<HTMLButtonElement>(`button.${cls}`)!;
+  const key = async (k: string) => {
+    const evt = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true });
+    grid().dispatchEvent(evt);
+    await settle();
+    return evt;
+  };
+
+  it('asks for the tool once and reads the file', async () => {
+    await show('/a.jpg');
+    expect(api.statusCalls).toBe(1);
+    expect(api.reads).toEqual(['/a.jpg']);
+    expect(rows().map((r) => r.tag)).toEqual(['Model', 'Artist', 'FileName']);
+    expect(el.querySelector('img')).toBeNull();
+  });
+
+  it('shows the hint instead of the table without ExifTool and loads after "Search again"', async () => {
+    api.statusAnswer = EXIFTOOL_MISSING;
+    await show('/a.jpg');
+    expect(el.querySelector('app-metadata-missing .missing')).not.toBeNull();
+    expect(el.querySelector('.grid')).toBeNull();
+    expect(api.reads).toEqual([]);
+    api.statusAnswer = metaTool();
+    button('rescan').click();
+    await settle();
+    expect(el.querySelector('app-metadata-missing')).not.toBeNull();
+    expect(el.querySelector('app-metadata-missing .missing')).toBeNull();
+    expect(api.reads).toEqual(['/a.jpg']);
+  });
+
+  it('says when there is nothing, it cannot be read or it is not available', async () => {
+    api.records['/none'] = { state: 'ok', tags: [] };
+    await show('/none');
+    expect(grid().textContent).toContain('This file has no metadata.');
+    fixture.componentRef.setInput('path', '/broken');
+    await settle();
+    expect(grid().textContent).toContain('The metadata of this file could not be read.');
+    for (const code of ['metadata_unsupported', 'remote_unsupported']) {
+      api.read = () => Promise.reject({ code, message: 'x', path: null });
+      fixture.componentRef.setInput('path', `/${code}`);
+      await settle();
+      expect(grid().textContent).toContain('Metadata is not available here.');
+    }
+    api.read = () => Promise.reject({ code: 'permission_denied', message: 'x', path: null });
+    fixture.componentRef.setInput('path', '/locked');
+    await settle();
+    expect(grid().textContent).toContain('Access denied');
+    fixture.componentRef.setInput('path', null);
+    await settle();
+    expect(el.textContent).toContain('Metadata is not available here.');
+  });
+
+  it('drops a stale answer', async () => {
+    const answers = new Map<string, (r: MetaRecord) => void>();
+    api.read = (path) => new Promise((resolve) => answers.set(path, resolve));
+    await show('/a.jpg');
+    fixture.componentRef.setInput('path', '/b.jpg');
+    await settle();
+    answers.get('/b.jpg')!({ state: 'ok', tags: [tag('Title', 'new')] });
+    await settle();
+    answers.get('/a.jpg')!(RECORD);
+    await settle();
+    expect(rows().map((r) => r.value)).toEqual(['new']);
+  });
+
+  it('moves the active row with the arrows, Home and End; a click selects', async () => {
+    await show('/a.jpg');
+    expect(active()).toBe(0);
+    expect((await key('ArrowDown')).defaultPrevented).toBe(true);
+    expect(active()).toBe(1);
+    await key('End');
+    await key('ArrowDown');
+    expect(active()).toBe(2);
+    await key('Home');
+    await key('ArrowUp');
+    expect(active()).toBe(0);
+    (stub().componentInstance as StubGrid).rowClick.emit({ index: 2 });
+    await settle();
+    expect(active()).toBe(2);
+    expect(document.activeElement).toBe(grid());
+  });
+
+  it('filters, sorts and copies the active row', async () => {
+    await show('/a.jpg');
+    button('copy-value').click();
+    button('copy-placeholder').click();
+    await settle();
+    expect(copied).toEqual(['X-T5', '[=Model]']);
+
+    button('order').click();
+    await settle();
+    expect(rows().map((r) => r.tag)).toEqual(['Artist', 'FileName', 'Model']);
+    expect(active()).toBe(2); // the selected row stays selected
+
+    const filter = el.querySelector<HTMLInputElement>('input[type="search"]')!;
+    filter.value = 'filename';
+    filter.dispatchEvent(new Event('input'));
+    await settle();
+    expect(rows().map((r) => r.tag)).toEqual(['FileName']);
+    // a barred group has no placeholder
+    expect(button('copy-placeholder').getAttribute('aria-disabled')).toBe('true');
+    button('copy-placeholder').click();
+    button('copy-value').click();
+    await settle();
+    expect(copied).toEqual(['X-T5', '[=Model]', 'a.jpg']);
+  });
+});

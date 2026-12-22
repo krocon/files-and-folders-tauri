@@ -312,6 +312,15 @@ describe('menu model', () => {
     expect(sub[0].disabled).toBe(true);
   });
 
+  it('"Show metadata" sits next to "View" in the File menu and on files (design 083 E-m)', () => {
+    const after = (ids: readonly unknown[]) => ids[ids.indexOf('OPEN_VIEW_DLG') + 1];
+    const file = resolveMenuBar(source(), 'linux')[0];
+    expect(after(file.items.map((i) => i.id))).toBe('OPEN_METADATA_VIEW');
+    for (const kind of ['file', 'result'] as const) {
+      expect(after(contextMenuFor(kind))).toBe('OPEN_METADATA_VIEW');
+    }
+  });
+
   it('shows the app menu only on macOS and Quit/About only elsewhere', () => {
     const linux = resolveMenuBar(source(), 'linux');
     expect(linux.map((m) => m.label)).toEqual([
