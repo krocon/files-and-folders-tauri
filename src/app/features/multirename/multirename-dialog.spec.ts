@@ -323,6 +323,28 @@ describe('multi-rename dialog', () => {
       expect(document.activeElement).not.toBe(document.body);
     });
 
+    it('offers "try again" for an unreadable file, not for too many files', async () => {
+      mr.update({ pattern: '[=Artist].[E]' });
+      const { fixture, el } = await render();
+      const wait = async () => {
+        await new Promise((r) => setTimeout(r, 300));
+        await settle(fixture);
+      };
+      await wait();
+      const rows = mr
+        .request()!
+        .sources.map((s) => ({ path: s.path, state: 'unreadable' as const }))
+        .map((r) => ({ ...r, values: [null], matches: [] }));
+      const id = jobsApi.started[0].id;
+      jobsApi.emit({ type: 'metadataRows', id, rows, done: rows.length, total: rows.length });
+      await settle(fixture);
+      jobsApi.refuse = { code: 'too_many', message: 'Too many files', path: null };
+      el.querySelector<HTMLButtonElement>('.meta .retry')!.click();
+      await wait();
+      expect(el.querySelector('.meta .meta-error')?.textContent).toContain('Too many files');
+      expect(el.querySelector('.meta .retry')).toBeNull();
+    });
+
     it('shows the progress', async () => {
       mr.update({ pattern: '[=Artist].[E]' });
       const { fixture, el } = await render();

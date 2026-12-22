@@ -102,6 +102,7 @@ export const MR_FR: Translation<typeof MR_EN> = {
   metaProgress: (done, total) => `Métadonnées : ${done} sur ${total} lues`,
   noValue: (list) => `aucune valeur : ${list}`,
   metaNotRead: 'métadonnées non lues',
+  metaUnreadable: 'métadonnées illisibles',
   notChecked: 'non vérifié',
   metaRetry: 'Réessayer',
   macroNames: {

@@ -105,6 +105,7 @@ export const MR_EN = {
   metaProgress: (done: number, total: number) => `Metadata: ${done} of ${total} read`,
   noValue: (list: string) => `no value: ${list}`,
   metaNotRead: 'metadata not read',
+  metaUnreadable: 'metadata not readable',
   notChecked: 'not checked',
   metaRetry: 'Try again',
   macroNames: {

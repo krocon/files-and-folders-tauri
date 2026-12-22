@@ -24,6 +24,7 @@ import {
   loadKeys,
   matchesFilter,
   metaFor,
+  notReadable,
   parentNames,
   previewRows,
   selectionInDisplayOrder,
@@ -111,6 +112,13 @@ describe('multi-rename logic', () => {
       ['/d/a', { path: '/d/a', state: 'ok' as const, values: [], matches: [] }],
     ]);
     expect(metaFor(file, ['A'], rows)).toEqual(new Map([['A', null]]));
+    expect(notReadable(file, new Map())).toBe(false);
+    expect(notReadable(file, rows)).toBe(false);
+    for (const state of ['unreadable', 'skipped'] as const) {
+      const bad = new Map([[file.path, metaRow(file.path, { state })]]);
+      expect(notReadable(file, bad)).toBe(true);
+      expect(notReadable({ ...file, isDir: true }, bad)).toBe(false);
+    }
     const day = (d: number, h = 0) => ({ y: 2026, mo: 1, d, h, mi: 0, s: 0, hasTime: h > 0 });
     expect(counterOrder([null, day(2), day(1, 5), null, day(1), day(2)])).toEqual([
       4, 2, 1, 5, 0, 3,
@@ -608,6 +616,7 @@ describe('multi-rename store (design 007)', () => {
       });
       await sleep(0);
       expect(mr.metaError()?.code).toBe('too_many');
+      expect(mr.canRetryMetadata()).toBe(false); // it would be refused again
       expect(mr.metaProgress()).toBeNull();
       expect(mr.canRun()).toBe(false);
     });
@@ -648,6 +657,7 @@ describe('multi-rename store (design 007)', () => {
       finish(0, 'failed', { error: { ...toolError, code: 'metadata_failed' } });
       await quiet();
       expect(mr.metaError()?.code).toBe('metadata_failed');
+      expect(mr.canRetryMetadata()).toBe(true);
       expect(mr.rows().map((r) => r.info)).toEqual(['not checked', 'metadata not read']);
       expect(mr.canRun()).toBe(false);
       mr.retryMetadata();
@@ -657,6 +667,103 @@ describe('multi-rename store (design 007)', () => {
       emit(1, all(), 2, 2);
       await mr.checkNow();
       expect(mr.canRun()).toBe(true);
+    });
+
+    it('a barred group loads and has no value', async () => {
+      await openMeta({ pattern: '[=System:FileName]_[C]' }, ['/src/a.txt']);
+      expect(metaJobs()[0].spec).toMatchObject({ keys: ['System:FileName'] });
+      emit(0, [row('a.txt', null)], 1, 1);
+      finish(0);
+      await sleep(0);
+      expect(mr.metaError()).toBeNull();
+      expect(mr.rows()[0]).toMatchObject({
+        newName: 'a.txt',
+        status: 'unchanged',
+        info: 'no value: [=System:FileName]',
+      });
+    });
+
+    for (const state of ['unreadable', 'skipped'] as const) {
+      for (const missing of ['skip', 'fileDate', 'text'] as const) {
+        it(`a file that is ${state} is left out with "${missing}"`, async () => {
+          await openMeta({ pattern: '[=@taken]_[C].[E]', missing, missingText: 'x' });
+          emit(0, [metaRow('/src/a.txt', { state, values: [null] }), row('b.txt', taken(2))], 2, 2);
+          finish(0);
+          await mr.checkNow();
+          const newName = '2026-08-02_10-00-00_0001.txt';
+          expect(renameApi.plans.at(-1)).toEqual([{ path: '/src/b.txt', newName }]);
+          expect(mr.rows().map((r) => [r.nr, r.newName, r.status, r.info])).toEqual([
+            ['', 'a.txt', 'unchanged', 'metadata not readable'],
+            [1, newName, 'ok', 'OK'],
+          ]);
+          expect(mr.canRun()).toBe(true);
+          expect(mr.canRetryMetadata()).toBe(state === 'unreadable');
+        });
+      }
+    }
+
+    it('"try again" reads anew after an unreadable file', async () => {
+      await openMeta({ pattern: '[=Artist].[E]' });
+      const bad = metaRow('/src/a.txt', { state: 'unreadable', values: [null] });
+      emit(0, [bad], 1, 2);
+      expect(mr.canRetryMetadata()).toBe(false); // still reading
+      emit(0, [row('b.txt', value('Bo'))], 2, 2);
+      finish(0);
+      mr.retryMetadata();
+      expect(mr.canRetryMetadata()).toBe(false);
+      await quiet();
+      expect(metaJobs()).toHaveLength(2);
+      emit(1, all(), 2, 2);
+      expect(mr.rows().map((r) => r.newName)).toEqual(['Nina.txt', 'Bo.txt']);
+      expect(mr.canRetryMetadata()).toBe(false);
+    });
+
+    it('two files with the same metadata: both are checked and collide', async () => {
+      await openMeta({ pattern: '[=Artist].[E]' });
+      emit(0, [row('a.txt', value('Nina')), row('b.txt', value('Nina'))], 2, 2);
+      await mr.checkNow();
+      expect(renameApi.plans.at(-1)).toEqual([
+        { path: '/src/a.txt', newName: 'Nina.txt' },
+        { path: '/src/b.txt', newName: 'Nina.txt' },
+      ]);
+      expect(mr.rows().map((r) => [r.status, r.info])).toEqual([
+        ['error', 'Another selected entry gets the same name'],
+        ['error', 'Another selected entry gets the same name'],
+      ]);
+      expect(mr.canRun()).toBe(false);
+    });
+
+    it('looks for ExifTool again once per dialog while it was not usable', async () => {
+      metaApi.statusAnswer = EXIFTOOL_MISSING;
+      await openMeta({ pattern: '[=Artist].[E]' });
+      expect(metaApi.statusCalls).toBe(1);
+      mr.update({ pattern: '[=Title].[E]' });
+      await quiet();
+      await mr.loadFileTags();
+      expect(metaApi.statusCalls).toBe(1); // not on every keystroke
+      mr.close();
+      // the path was set in the settings meanwhile
+      metaApi.statusAnswer = metaTool();
+      await openMeta({ pattern: '[=Artist].[E]' });
+      expect(metaApi.statusCalls).toBe(2);
+      expect(mr.metaUnavailable()).toBe(false);
+      expect(metaJobs()).toHaveLength(1);
+      mr.close();
+      await openMeta({ pattern: '[=Artist].[E]' });
+      expect(metaApi.statusCalls).toBe(2); // usable: not asked again
+    });
+
+    it('the tags of the first file look for ExifTool again, too, and use their own slot', async () => {
+      metaApi.statusAnswer = EXIFTOOL_MISSING;
+      await openMeta({ pattern: '[=Artist].[E]' });
+      mr.close();
+      metaApi.statusAnswer = metaTool();
+      await openMeta({ pattern: '[N].[E]' });
+      expect(metaApi.statusCalls).toBe(1);
+      await mr.loadFileTags();
+      expect(metaApi.statusCalls).toBe(2);
+      expect(metaApi.reads).toEqual(['/src/a.txt']);
+      expect(metaApi.slots).toEqual(['rename']);
     });
 
     for (const state of ['done', 'cancelled'] as const) {

@@ -584,22 +584,165 @@
       "source": { "name": "über.txt" },
       "expected": "ueber.txt"
     },
-    {"title": "meta: tag value", "rules": {"pattern": "[=Artist] - [=Title].[E]"}, "source": {"name": "a.mp3"}, "meta": {"Artist": {"text": "Nina", "safe": "Nina", "raw": null, "date": null}, "Title": {"text": "Sun", "safe": "Sun", "raw": null, "date": null}}, "expected": "Nina - Sun.mp3"},
-    {"title": "meta: capture date like [D]_[T] plus counter", "rules": {"pattern": "[=@taken]_[C].[E]"}, "source": {"name": "IMG.JPG"}, "meta": {"@taken": {"text": "x", "safe": "x", "raw": null, "date": {"y": 2026, "mo": 8, "d": 14, "h": 17, "mi": 3, "s": 22, "hasTime": true}}}, "expected": "2026-08-14_17-03-22_0001.JPG"},
-    {"title": "meta: date part and range", "rules": {"pattern": "[=@taken;YM]_[=Title;0-3].[E]"}, "source": {"name": "a.jpg"}, "meta": {"@taken": {"text": "x", "safe": "x", "raw": null, "date": {"y": 2026, "mo": 8, "d": 14, "h": 17, "mi": 3, "s": 22, "hasTime": true}}, "Title": {"text": "Holiday", "safe": "Holiday", "raw": null, "date": null}}, "expected": "2026-08_Hol.jpg"},
-    {"title": "meta: one key for two placeholders", "rules": {"pattern": "[=Title;0-2][=Title;2-].[E]"}, "source": {"name": "a.pdf"}, "meta": {"Title": {"text": "Plan", "safe": "Plan", "raw": null, "date": null}}, "expected": "Plan.pdf"},
-    {"title": "meta: an option is no placeholder", "rules": {"pattern": "[=FileName<x].[E]"}, "source": {"name": "a.txt"}, "meta": {}, "expected": "[=FileName<x].txt"},
-    {"title": "meta: delete_original is a tag name without a value – the file is left out", "rules": {"pattern": "[=delete_original].[E]"}, "source": {"name": "a.txt"}, "meta": {"delete_original": null}, "expected": "a.txt", "missing": ["[=delete_original]"]},
-    {"title": "meta missing: skip keeps the old name and names every placeholder", "rules": {"pattern": "[=Artist]-[=Title].[E]"}, "source": {"name": "a.mp3"}, "meta": {"Artist": null, "Title": null}, "expected": "a.mp3", "missing": ["[=Artist]", "[=Title]"]},
-    {"title": "meta missing: a value that resolves to nothing counts as missing", "rules": {"pattern": "[=Title;D].[E]"}, "source": {"name": "a.mp3"}, "meta": {"Title": {"text": "Sun", "safe": "Sun", "raw": null, "date": null}}, "expected": "a.mp3", "missing": ["[=Title;D]"]},
-    {"title": "meta missing: a folder has no value", "rules": {"pattern": "[=Artist]"}, "source": {"name": "Ordner", "isDir": true}, "meta": {}, "expected": "Ordner", "missing": ["[=Artist]"]},
-    {"title": "meta missing: text", "rules": {"pattern": "[=Artist] - [N].[E]", "missing": "text", "missingText": "unknown"}, "source": {"name": "a.mp3"}, "meta": {"Artist": null}, "expected": "unknown - a.mp3"},
-    {"title": "meta missing: file date only for date placeholders", "rules": {"pattern": "[=Artist].[E]", "missing": "fileDate"}, "source": {"name": "a.mp3"}, "meta": {"Artist": null}, "expected": "a.mp3", "missing": ["[=Artist]"]},
-    {"title": "meta missing: file date without a modification time", "rules": {"pattern": "[=@taken].[E]", "missing": "fileDate"}, "source": {"name": "a.jpg"}, "meta": {"@taken": null}, "expected": "a.jpg", "missing": ["[=@taken]"]},
-    {"title": "meta: not loaded yet keeps the old name", "rules": {"pattern": "[=Artist].[E]"}, "source": {"name": "a.mp3"}, "expected": "a.mp3", "pending": true},
-    {"title": "meta: replacements and case apply as today", "rules": {"pattern": "[N] [=Artist].[E]", "capitalize": "upper", "replacements": [{"enabled": true, "find": " ", "replace": "_"}]}, "source": {"name": "a.mp3"}, "meta": {"Artist": {"text": "Nina", "safe": "Nina", "raw": null, "date": null}}, "expected": "A_Nina.mp3"},
-    {"title": "meta missing: an empty text leaves the file out", "rules": {"pattern": "[=Artist] - [N].[E]", "missing": "text", "missingText": ""}, "source": {"name": "a.mp3"}, "meta": {"Artist": null}, "expected": "a.mp3", "missing": ["[=Artist]"]},
-    {"title": "meta missing: a text of blanks leaves the file out", "rules": {"pattern": "[=Artist].[E]", "missing": "text", "missingText": "  "}, "source": {"name": "a.mp3"}, "meta": {"Artist": null}, "expected": "a.mp3", "missing": ["[=Artist]"]}
+    {
+      "title": "meta: tag value",
+      "rules": { "pattern": "[=Artist] - [=Title].[E]" },
+      "source": { "name": "a.mp3" },
+      "meta": {
+        "Artist": { "text": "Nina", "safe": "Nina", "raw": null, "date": null },
+        "Title": { "text": "Sun", "safe": "Sun", "raw": null, "date": null }
+      },
+      "expected": "Nina - Sun.mp3"
+    },
+    {
+      "title": "meta: capture date like [D]_[T] plus counter",
+      "rules": { "pattern": "[=@taken]_[C].[E]" },
+      "source": { "name": "IMG.JPG" },
+      "meta": {
+        "@taken": {
+          "text": "x",
+          "safe": "x",
+          "raw": null,
+          "date": { "y": 2026, "mo": 8, "d": 14, "h": 17, "mi": 3, "s": 22, "hasTime": true }
+        }
+      },
+      "expected": "2026-08-14_17-03-22_0001.JPG"
+    },
+    {
+      "title": "meta: date part and range",
+      "rules": { "pattern": "[=@taken;YM]_[=Title;0-3].[E]" },
+      "source": { "name": "a.jpg" },
+      "meta": {
+        "@taken": {
+          "text": "x",
+          "safe": "x",
+          "raw": null,
+          "date": { "y": 2026, "mo": 8, "d": 14, "h": 17, "mi": 3, "s": 22, "hasTime": true }
+        },
+        "Title": { "text": "Holiday", "safe": "Holiday", "raw": null, "date": null }
+      },
+      "expected": "2026-08_Hol.jpg"
+    },
+    {
+      "title": "meta: one key for two placeholders",
+      "rules": { "pattern": "[=Title;0-2][=Title;2-].[E]" },
+      "source": { "name": "a.pdf" },
+      "meta": { "Title": { "text": "Plan", "safe": "Plan", "raw": null, "date": null } },
+      "expected": "Plan.pdf"
+    },
+    {
+      "title": "meta: an option is no placeholder",
+      "rules": { "pattern": "[=FileName<x].[E]" },
+      "source": { "name": "a.txt" },
+      "meta": {},
+      "expected": "[=FileName<x].txt"
+    },
+    {
+      "title": "meta: delete_original is a tag name without a value – the file is left out",
+      "rules": { "pattern": "[=delete_original].[E]" },
+      "source": { "name": "a.txt" },
+      "meta": { "delete_original": null },
+      "expected": "a.txt",
+      "missing": ["[=delete_original]"]
+    },
+    {
+      "title": "meta missing: skip keeps the old name and names every placeholder",
+      "rules": { "pattern": "[=Artist]-[=Title].[E]" },
+      "source": { "name": "a.mp3" },
+      "meta": { "Artist": null, "Title": null },
+      "expected": "a.mp3",
+      "missing": ["[=Artist]", "[=Title]"]
+    },
+    {
+      "title": "meta missing: a value that resolves to nothing counts as missing",
+      "rules": { "pattern": "[=Title;D].[E]" },
+      "source": { "name": "a.mp3" },
+      "meta": { "Title": { "text": "Sun", "safe": "Sun", "raw": null, "date": null } },
+      "expected": "a.mp3",
+      "missing": ["[=Title;D]"]
+    },
+    {
+      "title": "meta missing: a folder has no value",
+      "rules": { "pattern": "[=Artist]" },
+      "source": { "name": "Ordner", "isDir": true },
+      "meta": {},
+      "expected": "Ordner",
+      "missing": ["[=Artist]"]
+    },
+    {
+      "title": "meta missing: text",
+      "rules": { "pattern": "[=Artist] - [N].[E]", "missing": "text", "missingText": "unknown" },
+      "source": { "name": "a.mp3" },
+      "meta": { "Artist": null },
+      "expected": "unknown - a.mp3"
+    },
+    {
+      "title": "meta missing: file date only for date placeholders",
+      "rules": { "pattern": "[=Artist].[E]", "missing": "fileDate" },
+      "source": { "name": "a.mp3" },
+      "meta": { "Artist": null },
+      "expected": "a.mp3",
+      "missing": ["[=Artist]"]
+    },
+    {
+      "title": "meta missing: file date without a modification time",
+      "rules": { "pattern": "[=@taken].[E]", "missing": "fileDate" },
+      "source": { "name": "a.jpg" },
+      "meta": { "@taken": null },
+      "expected": "a.jpg",
+      "missing": ["[=@taken]"]
+    },
+    {
+      "title": "meta missing: a file that was not readable is left out, whatever the rule says",
+      "rules": { "pattern": "[=@taken] [=Artist].[E]", "missing": "text", "missingText": "x" },
+      "source": { "name": "a.mp3" },
+      "unreadable": true,
+      "meta": { "@taken": null, "Artist": null },
+      "expected": "a.mp3"
+    },
+    {
+      "title": "meta: not readable does not matter without a metadata placeholder",
+      "rules": { "pattern": "[N]-x.[E]" },
+      "source": { "name": "a.mp3" },
+      "unreadable": true,
+      "meta": {},
+      "expected": "a-x.mp3",
+      "used": false
+    },
+    {
+      "title": "meta: not loaded yet keeps the old name",
+      "rules": { "pattern": "[=Artist].[E]" },
+      "source": { "name": "a.mp3" },
+      "expected": "a.mp3",
+      "pending": true
+    },
+    {
+      "title": "meta: replacements and case apply as today",
+      "rules": {
+        "pattern": "[N] [=Artist].[E]",
+        "capitalize": "upper",
+        "replacements": [{ "enabled": true, "find": " ", "replace": "_" }]
+      },
+      "source": { "name": "a.mp3" },
+      "meta": { "Artist": { "text": "Nina", "safe": "Nina", "raw": null, "date": null } },
+      "expected": "A_Nina.mp3"
+    },
+    {
+      "title": "meta missing: an empty text leaves the file out",
+      "rules": { "pattern": "[=Artist] - [N].[E]", "missing": "text", "missingText": "" },
+      "source": { "name": "a.mp3" },
+      "meta": { "Artist": null },
+      "expected": "a.mp3",
+      "missing": ["[=Artist]"]
+    },
+    {
+      "title": "meta missing: a text of blanks leaves the file out",
+      "rules": { "pattern": "[=Artist].[E]", "missing": "text", "missingText": "  " },
+      "source": { "name": "a.mp3" },
+      "meta": { "Artist": null },
+      "expected": "a.mp3",
+      "missing": ["[=Artist]"]
+    }
   ],
   "errors": [
     { "title": "range end before start", "rules": { "pattern": "[N5-2]" }, "field": "pattern" },

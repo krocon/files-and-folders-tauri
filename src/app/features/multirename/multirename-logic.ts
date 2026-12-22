@@ -73,6 +73,14 @@ export function metaFor(
   return row && new Map(keys.map((key, i) => [key, row.values[i] ?? null]));
 }
 
+/** Its row says that it was not read: a value may exist, so no rule for a missing one applies. */
+export function notReadable(
+  source: { readonly path: string; readonly isDir: boolean },
+  rows: ReadonlyMap<string, MetaRow>,
+): boolean {
+  return !source.isDir && (rows.get(source.path)?.state ?? 'ok') !== 'ok';
+}
+
 /**
  * Indices in the order of the capture dates: earliest first, ties in list order,
  * entries without a date last, in list order.

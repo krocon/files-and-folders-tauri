@@ -21,6 +21,7 @@ import { WorkspaceStore } from '../workspace/workspace.store';
 import {
   counterOrder,
   loadKeys,
+  notReadable,
   metaFor,
   parentNames,
   PreviewFilter,
@@ -34,6 +35,7 @@ import { ProposalService } from '../../core/mcp/proposal.service';
 import {
   compileRules,
   DEFAULT_RULES,
+  isLeftOut,
   isRuleErrors,
   nameResult,
   patternMetaKeys,
@@ -161,15 +163,36 @@ export class MultiRenameStore {
   /** Set while files are being read. */
   readonly metaProgress = signal<{ readonly done: number; readonly total: number } | null>(null);
   readonly metaError = signal<FsError | null>(null);
+  /**
+   * "Try again" can help: the load failed or a file could not be read. Not for too many
+   * files (refused again) and not for a skipped one (its name is the reason).
+   */
+  readonly canRetryMetadata = computed(() => {
+    const error = this.metaError();
+    if (error) {
+      return error.code !== 'too_many';
+    }
+    const rows = this.metaProgress() === null ? this.currentData()?.byPath : null;
+    return [...(rows?.values() ?? [])].some((r) => r.state === 'unreadable');
+  });
   /** Tags of the first file of the selection (the "Metadata" menu). */
   readonly fileTags = signal<{
     readonly req: MrRequest;
     readonly tags: readonly MetaTag[];
   } | null>(null);
   private tagsAsked: MrRequest | null = null;
+  /** The dialog that looked for ExifTool already. */
+  private toolAsked: MrRequest | null = null;
   private metaTimer: ReturnType<typeof setTimeout> | null = null;
   private metaLoad: MetaLoad | null = null;
   private metaSeq = 0;
+
+  /** What was read for exactly this request and these keys, while ExifTool can be used. */
+  private readonly currentData = computed<MetaData | null>(() => {
+    const data = this.metaData();
+    const id = this.wantedKeys().join('\n');
+    return this.toolOk() && data && data.req === this.request() && data.id === id ? data : null;
+  });
 
   /** The sources as the engine sees them, in counter order. */
   private readonly ordered = computed<readonly MrSource[]>(() => {
@@ -181,15 +204,12 @@ export class MultiRenameStore {
     if (keys.length === 0) {
       return req.sources;
     }
-    const data = this.metaData();
-    const rows =
-      data && data.req === req && data.id === keys.join('\n')
-        ? data.byPath
-        : new Map<string, MetaRow>();
+    const rows = this.currentData()?.byPath ?? new Map<string, MetaRow>();
     const ok = this.toolOk();
     const sources = req.sources.map((s) => ({
       ...s,
       meta: ok ? metaFor(s, keys, rows) : undefined,
+      unreadable: notReadable(s, rows),
     }));
     // the order is only known when every date is: until then the rows do not jump
     if (this.applied().counterBy !== 'taken' || sources.some((s) => !s.meta)) {
@@ -212,7 +232,7 @@ export class MultiRenameStore {
     let counter = 0;
     const results = this.ordered().map((s) => {
       const result = nameResult(c, s, counter);
-      counter += result.missing.length === 0 ? 1 : 0;
+      counter += isLeftOut(result) ? 0 : 1;
       return result;
     });
     if (results.length >= 1000) {
@@ -235,6 +255,9 @@ export class MultiRenameStore {
             ? { pending: MR_TEXTS.metaNotRead }
             : undefined;
       }
+      if (r.unreadable) {
+        return { skipped: MR_TEXTS.metaUnreadable };
+      }
       if (r.missing.length > 0) {
         return { skipped: MR_TEXTS.noValue(r.missing.join(' ')) };
       }
@@ -256,7 +279,7 @@ export class MultiRenameStore {
     }
     const sources = this.ordered();
     return results.flatMap((r, i) =>
-      r.missing.length > 0 ? [] : [{ path: sources[i].path, newName: r.name }],
+      isLeftOut(r) ? [] : [{ path: sources[i].path, newName: r.name }],
     );
   });
 
@@ -324,7 +347,9 @@ export class MultiRenameStore {
     if (!req || keys.length === 0) {
       return;
     }
-    if (this.metadata.tool() === null && !this.metadata.searching()) {
+    // once per dialog, not on every keystroke: the path may have been set since
+    if (!ok && this.toolAsked !== req && !this.metadata.searching()) {
+      this.toolAsked = req;
       void this.metadata.rescan();
     }
     if (!ok) {
@@ -396,8 +421,9 @@ export class MultiRenameStore {
     void this.metadata.rescan();
   }
 
-  /** Starts a failed load again. */
+  /** Reads again what failed; the cache of Rust answers for the files that were read. */
   retryMetadata(): void {
+    this.metaData.set(null);
     this.syncMetadata(this.request(), this.wantedKeys(), this.toolOk());
   }
 
@@ -414,7 +440,8 @@ export class MultiRenameStore {
       return;
     }
     this.tagsAsked = req;
-    if (this.metadata.tool() === null) {
+    if (!this.toolOk() && (this.metadata.tool() === null || this.toolAsked !== req)) {
+      this.toolAsked = req;
       await this.metadata.rescan();
     }
     if (this.toolOk()) {
@@ -528,6 +555,7 @@ export class MultiRenameStore {
     this.metaData.set(null);
     this.fileTags.set(null);
     this.tagsAsked = null;
+    this.toolAsked = null;
     this.request.set(null);
     this.planned.set(null);
     this.dialogs.close();

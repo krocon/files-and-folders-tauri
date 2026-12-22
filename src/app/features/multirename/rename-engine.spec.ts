@@ -74,17 +74,25 @@ describe('rename engine – catalog (rename-engine.cases.json)', () => {
     meta?: Record<string, MetaValue | null>;
     missing?: string[];
     pending?: boolean;
+    unreadable?: boolean;
+    /** `false`: the pattern does not ask for metadata. */
+    used?: boolean;
     expected: string;
   }[]) {
     it(c.title, () => {
       const rules = compiled(rulesOf(c.rules, c.macros));
       const src = c.meta
-        ? { ...source(c.source), meta: new Map(Object.entries(c.meta)) }
+        ? {
+            ...source(c.source),
+            meta: new Map(Object.entries(c.meta)),
+            unreadable: c.unreadable ?? false,
+          }
         : source(c.source);
       expect(newName(rules, src, c.index ?? 0)).toBe(c.expected);
       const result = nameResult(rules, src, c.index ?? 0);
       expect(result.missing).toEqual(c.missing ?? []);
       expect(result.pending).toBe(c.pending ?? false);
+      expect(result.unreadable).toBe((c.unreadable ?? false) && c.used !== false);
     });
   }
 
@@ -193,6 +201,11 @@ describe('rename engine – metadata placeholders (design 083)', () => {
       ['[=CreateDate;YM]', '2026-08'],
       ['[=@taken;compact]', '20260814_170322'],
       ['[=@taken;0-4]', '2026'],
+      ['[=DateTimeOriginal]', '2026-08-14_17-03-22'],
+      ['[=CreateDate]', '2026-08-14_17-03-22'],
+      ['[=EXIF:createdate]', '2026-08-14_17-03-22'],
+      ['[=QuickTime:MediaCreateDate]', '2026-08-14_17-03-22'],
+      ['[=ModifyDate;0-10]', '2026-08-14'],
     ];
     for (const [pattern, expected] of cases) {
       const c = compiled(rulesOf({ pattern, missing: 'fileDate' }));
@@ -202,6 +215,7 @@ describe('rename engine – metadata placeholders (design 083)', () => {
         missing: [],
         pending: false,
         fileDate: true,
+        unreadable: false,
       });
     }
   });

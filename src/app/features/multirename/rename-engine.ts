@@ -90,6 +90,8 @@ export interface RenameSource {
   readonly parents: readonly [string, string, string];
   /** By `metaKey`; `undefined`: the metadata is not loaded yet. */
   readonly meta?: ReadonlyMap<string, MetaValue | null>;
+  /** The metadata could not be read: the file is left out, whatever `missing` says. */
+  readonly unreadable?: boolean;
 }
 
 /** Where a rule problem is shown. */
@@ -525,9 +527,22 @@ export function counterValue(c: RenameRules['counter'], index: number): string {
   return String(n).padStart(Math.max(1, c.digits), '0');
 }
 
+/** Tags that hold a date, in lower case. */
+const DATE_TAGS: ReadonlySet<string> = new Set([
+  'datetimeoriginal',
+  'createdate',
+  'mediacreatedate',
+  'modifydate',
+]);
+
+function isDatePlaceholder(token: MetaToken): boolean {
+  const name = token.key.slice(token.key.indexOf(':') + 1).toLowerCase();
+  return token.key === '@taken' || token.part !== null || DATE_TAGS.has(name);
+}
+
 /** The file date written like the placeholder writes a date with time; `null`: not possible. */
 function fileDateValue(token: MetaToken, ms: number | null): string | null {
-  if (ms === null || (token.key !== '@taken' && token.part === null)) {
+  if (ms === null || !isDatePlaceholder(token)) {
     return null;
   }
   const d = new Date(ms);
@@ -551,6 +566,13 @@ export interface NameResult {
   readonly pending: boolean;
   /** The file date stands in for a value. */
   readonly fileDate: boolean;
+  /** The metadata could not be read: left out, too. */
+  readonly unreadable: boolean;
+}
+
+/** Such a file keeps its name, takes no number and is not checked. */
+export function isLeftOut(r: NameResult): boolean {
+  return r.unreadable || r.missing.length > 0;
 }
 
 /** The new name of `source`; see {@link nameResult}. */
@@ -564,7 +586,10 @@ export function newName(c: CompiledRules, source: RenameSource, index: number): 
  */
 export function nameResult(c: CompiledRules, source: RenameSource, index: number): NameResult {
   if (c.metaKeys.length > 0 && !source.meta) {
-    return { name: source.name, missing: [], pending: true, fileDate: false };
+    return { name: source.name, missing: [], pending: true, fileDate: false, unreadable: false };
+  }
+  if (c.metaKeys.length > 0 && source.unreadable) {
+    return { name: source.name, missing: [], pending: false, fileDate: false, unreadable: true };
   }
   const missing: string[] = [];
   let fileDate = false;
@@ -640,10 +665,16 @@ export function nameResult(c: CompiledRules, source: RenameSource, index: number
     }
   }
   if (missing.length > 0) {
-    return { name: source.name, missing, pending: false, fileDate: false };
+    return { name: source.name, missing, pending: false, fileDate: false, unreadable: false };
   }
   out = out.normalize('NFC');
-  return { name: out === original ? source.name : out, missing, pending: false, fileDate };
+  return {
+    name: out === original ? source.name : out,
+    missing,
+    pending: false,
+    fileDate,
+    unreadable: false,
+  };
 }
 
 function replaceAll(reps: readonly CompiledReplacement[], s: string): string {

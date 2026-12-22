@@ -193,7 +193,7 @@
                   {{ fsError(e) }}
                 }
               </p>
-              @if (mr.metaError()) {
+              @if (mr.canRetryMetadata()) {
                 <button data-no-dialog-key type="button" class="btn retry" (click)="retry()">
                   {{ t.metaRetry }}
                 </button>
