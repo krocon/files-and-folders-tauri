@@ -1,0 +1,178 @@
+[{
+  "SourceFile": "/samples/photo.jpg",
+  "ExifTool:ExifToolVersion": {
+    "desc": "ExifTool Version Number",
+    "val": 13.68
+  },
+  "File:System:FileName": {
+    "desc": "File Name",
+    "val": "photo.jpg"
+  },
+  "File:System:Directory": {
+    "desc": "Directory",
+    "val": "/samples"
+  },
+  "File:System:FileSize": {
+    "desc": "File Size",
+    "num": 4525,
+    "val": "4.5 kB"
+  },
+  "File:System:FileModifyDate": {
+    "desc": "File Modification Date/Time",
+    "val": "2026:12:22 21:37:06+01:00"
+  },
+  "File:System:FileAccessDate": {
+    "desc": "File Access Date/Time",
+    "val": "2026:12:22 21:37:06+01:00"
+  },
+  "File:System:FileInodeChangeDate": {
+    "desc": "File Inode Change Date/Time",
+    "val": "2026:12:22 21:37:06+01:00"
+  },
+  "File:System:FilePermissions": {
+    "desc": "File Permissions",
+    "num": 100644,
+    "val": "-rw-r--r--"
+  },
+  "File:FileType": {
+    "desc": "File Type",
+    "val": "JPEG"
+  },
+  "File:FileTypeExtension": {
+    "desc": "File Type Extension",
+    "num": "JPG",
+    "val": "jpg"
+  },
+  "File:MIMEType": {
+    "desc": "MIME Type",
+    "val": "image/jpeg"
+  },
+  "File:ExifByteOrder": {
+    "desc": "Exif Byte Order",
+    "num": "MM",
+    "val": "Big-endian (Motorola, MM)"
+  },
+  "File:CurrentIPTCDigest": {
+    "desc": "Current IPTC Digest",
+    "val": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "File:ImageWidth": {
+    "desc": "Image Width",
+    "val": 32
+  },
+  "File:ImageHeight": {
+    "desc": "Image Height",
+    "val": 32
+  },
+  "File:EncodingProcess": {
+    "desc": "Encoding Process",
+    "num": 0,
+    "val": "Baseline DCT, Huffman coding"
+  },
+  "File:BitsPerSample": {
+    "desc": "Bits Per Sample",
+    "val": 8
+  },
+  "File:ColorComponents": {
+    "desc": "Color Components",
+    "val": 3
+  },
+  "File:YCbCrSubSampling": {
+    "desc": "Y Cb Cr Sub Sampling",
+    "num": "2 2",
+    "val": "YCbCr4:2:0 (2 2)"
+  },
+  "JFIF:JFIFVersion": {
+    "desc": "JFIF Version",
+    "num": "1 1",
+    "val": 1.01
+  },
+  "JFIF:ResolutionUnit": {
+    "desc": "Resolution Unit",
+    "num": 0,
+    "val": "None"
+  },
+  "JFIF:XResolution": {
+    "desc": "X Resolution",
+    "val": 72
+  },
+  "JFIF:YResolution": {
+    "desc": "Y Resolution",
+    "val": 72
+  },
+  "EXIF:IFD0:Make": {
+    "desc": "Make",
+    "val": "FUJIFILM"
+  },
+  "EXIF:IFD0:Model": {
+    "desc": "Camera Model Name",
+    "val": "X-T5"
+  },
+  "EXIF:IFD0:Artist": {
+    "desc": "Artist",
+    "val": "Evil/Name\nLine2"
+  },
+  "EXIF:ExifIFD:DateTimeOriginal": {
+    "desc": "Date/Time Original",
+    "val": "2026:08:14 17:03:22"
+  },
+  "EXIF:ExifIFD:CreateDate": {
+    "desc": "Create Date",
+    "val": "2026:08:14 17:03:25"
+  },
+  "EXIF:ExifIFD:ColorSpace": {
+    "desc": "Color Space",
+    "num": 1,
+    "val": "sRGB"
+  },
+  "EXIF:ExifIFD:ExifImageWidth": {
+    "desc": "Exif Image Width",
+    "val": 32
+  },
+  "EXIF:ExifIFD:ExifImageHeight": {
+    "desc": "Exif Image Height",
+    "val": 32
+  },
+  "EXIF:GPS:GPSVersionID": {
+    "desc": "GPS Version ID",
+    "num": "2 3 0 0",
+    "val": "2.3.0.0"
+  },
+  "EXIF:GPS:GPSLatitudeRef": {
+    "desc": "GPS Latitude Ref",
+    "num": "N",
+    "val": "North"
+  },
+  "EXIF:GPS:GPSLatitude": {
+    "desc": "GPS Latitude",
+    "num": 48.137,
+    "val": "48 deg 8' 13.20\""
+  },
+  "Photoshop:IPTCDigest": {
+    "desc": "IPTC Digest",
+    "val": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "XMP:XMP-x:XMPToolkit": {
+    "desc": "XMP Toolkit",
+    "val": "Image::ExifTool 13.68"
+  },
+  "XMP:XMP-xmp:CreateDate": {
+    "desc": "Create Date",
+    "val": "2026:08:14 17:03:30+02:00"
+  },
+  "Composite:ImageSize": {
+    "desc": "Image Size",
+    "num": "32 32",
+    "val": "32x32"
+  },
+  "Composite:Megapixels": {
+    "desc": "Megapixels",
+    "num": 0.001024,
+    "val": 0.001
+  },
+  "Composite:GPSLatitude": {
+    "desc": "GPS Latitude",
+    "num": 48.137,
+    "val": "48 deg 8' 13.20\" N"
+  }
+}]

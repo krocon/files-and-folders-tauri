@@ -73,6 +73,7 @@ pub mod listing;
 pub mod listing_gate;
 pub mod local_server;
 pub mod mcp;
+mod metadata;
 pub mod missing;
 pub mod model;
 pub mod mole;

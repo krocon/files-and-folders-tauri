@@ -1,0 +1,220 @@
+[{
+  "SourceFile": "/samples/photo.heic",
+  "ExifTool:ExifToolVersion": {
+    "desc": "ExifTool Version Number",
+    "val": 13.68
+  },
+  "File:System:FileName": {
+    "desc": "File Name",
+    "val": "photo.heic"
+  },
+  "File:System:Directory": {
+    "desc": "Directory",
+    "val": "/samples"
+  },
+  "File:System:FileSize": {
+    "desc": "File Size",
+    "num": 1376,
+    "val": "1376 bytes"
+  },
+  "File:System:FileModifyDate": {
+    "desc": "File Modification Date/Time",
+    "val": "2026:12:22 21:37:06+01:00"
+  },
+  "File:System:FileAccessDate": {
+    "desc": "File Access Date/Time",
+    "val": "2026:12:22 21:40:20+01:00"
+  },
+  "File:System:FileInodeChangeDate": {
+    "desc": "File Inode Change Date/Time",
+    "val": "2026:12:22 21:37:06+01:00"
+  },
+  "File:System:FilePermissions": {
+    "desc": "File Permissions",
+    "num": 100644,
+    "val": "-rw-r--r--"
+  },
+  "File:FileType": {
+    "desc": "File Type",
+    "val": "HEIC"
+  },
+  "File:FileTypeExtension": {
+    "desc": "File Type Extension",
+    "num": "HEIC",
+    "val": "heic"
+  },
+  "File:MIMEType": {
+    "desc": "MIME Type",
+    "val": "image/heic"
+  },
+  "File:ImageWidth": {
+    "desc": "Image Width",
+    "val": 32
+  },
+  "File:ImageHeight": {
+    "desc": "Image Height",
+    "val": 32
+  },
+  "QuickTime:MajorBrand": {
+    "desc": "Major Brand",
+    "num": "heic",
+    "val": "High Efficiency Image Format HEVC still image (.HEIC)"
+  },
+  "QuickTime:MinorVersion": {
+    "desc": "Minor Version",
+    "val": "0.0.0"
+  },
+  "QuickTime:CompatibleBrands": {
+    "desc": "Compatible Brands",
+    "val": ["mif1","MiHE","MiPr","miaf","MiHB","heic"]
+  },
+  "QuickTime:HandlerType": {
+    "desc": "Handler Type",
+    "num": "pict",
+    "val": "Picture"
+  },
+  "QuickTime:ColorProfiles": {
+    "desc": "Color Profiles",
+    "val": "nclx"
+  },
+  "QuickTime:ColorPrimaries": {
+    "desc": "Color Primaries",
+    "num": 2,
+    "val": "Unspecified"
+  },
+  "QuickTime:TransferCharacteristics": {
+    "desc": "Transfer Characteristics",
+    "num": 2,
+    "val": "Unspecified"
+  },
+  "QuickTime:MatrixCoefficients": {
+    "desc": "Matrix Coefficients",
+    "num": 6,
+    "val": "BT.601"
+  },
+  "QuickTime:VideoFullRangeFlag": {
+    "desc": "Video Full Range Flag",
+    "num": 1,
+    "val": "Full"
+  },
+  "QuickTime:MaxContentLightLevel": {
+    "desc": "Max Content Light Level",
+    "val": 203
+  },
+  "QuickTime:MaxPicAverageLightLevel": {
+    "desc": "Max Pic Average Light Level",
+    "val": 64
+  },
+  "QuickTime:ImageSpatialExtent": {
+    "desc": "Image Spatial Extent",
+    "num": "32 32",
+    "val": "32x32"
+  },
+  "QuickTime:Rotation": {
+    "desc": "Rotation",
+    "num": 0,
+    "val": "Horizontal (normal)"
+  },
+  "QuickTime:ImagePixelDepth": {
+    "desc": "Image Pixel Depth",
+    "val": "8 8 8"
+  },
+  "QuickTime:AuxiliaryImageType": {
+    "desc": "Auxiliary Image Type",
+    "val": "urn:mpeg:hevc:2015:auxid:1"
+  },
+  "QuickTime:HEVCConfigurationVersion": {
+    "desc": "HEVC Configuration Version",
+    "val": 1
+  },
+  "QuickTime:GeneralProfileSpace": {
+    "desc": "General Profile Space",
+    "num": 0,
+    "val": "Conforming"
+  },
+  "QuickTime:GeneralTierFlag": {
+    "desc": "General Tier Flag",
+    "num": 0,
+    "val": "Main Tier"
+  },
+  "QuickTime:GeneralProfileIDC": {
+    "desc": "General Profile IDC",
+    "num": 3,
+    "val": "Main Still Picture"
+  },
+  "QuickTime:GenProfileCompatibilityFlags": {
+    "desc": "Gen Profile Compatibility Flags",
+    "num": 1879048192,
+    "val": "Main Still Picture, Main 10, Main"
+  },
+  "QuickTime:ConstraintIndicatorFlags": {
+    "desc": "Constraint Indicator Flags",
+    "val": "176 0 0 0 0 0"
+  },
+  "QuickTime:GeneralLevelIDC": {
+    "desc": "General Level IDC",
+    "num": 30,
+    "val": "30 (level 1.0)"
+  },
+  "QuickTime:MinSpatialSegmentationIDC": {
+    "desc": "Min Spatial Segmentation IDC",
+    "val": 0
+  },
+  "QuickTime:ParallelismType": {
+    "desc": "Parallelism Type",
+    "val": 0
+  },
+  "QuickTime:ChromaFormat": {
+    "desc": "Chroma Format",
+    "num": 1,
+    "val": "4:2:0"
+  },
+  "QuickTime:BitDepthLuma": {
+    "desc": "Bit Depth Luma",
+    "val": 8
+  },
+  "QuickTime:BitDepthChroma": {
+    "desc": "Bit Depth Chroma",
+    "val": 8
+  },
+  "QuickTime:AverageFrameRate": {
+    "desc": "Average Frame Rate",
+    "val": 0
+  },
+  "QuickTime:ConstantFrameRate": {
+    "desc": "Constant Frame Rate",
+    "num": 0,
+    "val": "Unknown"
+  },
+  "QuickTime:NumTemporalLayers": {
+    "desc": "Num Temporal Layers",
+    "val": 1
+  },
+  "QuickTime:TemporalIDNested": {
+    "desc": "Temporal ID Nested",
+    "num": 0,
+    "val": "No"
+  },
+  "QuickTime:MediaDataSize": {
+    "desc": "Media Data Size",
+    "val": 679
+  },
+  "QuickTime:MediaDataOffset": {
+    "desc": "Media Data Offset",
+    "val": 697
+  },
+  "QuickTime:Meta:PrimaryItemReference": {
+    "desc": "Primary Item Reference",
+    "val": 1
+  },
+  "Composite:ImageSize": {
+    "desc": "Image Size",
+    "num": "32 32",
+    "val": "32x32"
+  },
+  "Composite:Megapixels": {
+    "desc": "Megapixels",
+    "num": 0.001024,
+    "val": 0.001
+  }
+}]

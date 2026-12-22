@@ -1,0 +1,99 @@
+[{
+  "SourceFile": "/samples/voice.flac",
+  "ExifTool:ExifToolVersion": {
+    "desc": "ExifTool Version Number",
+    "val": 13.68
+  },
+  "File:System:FileName": {
+    "desc": "File Name",
+    "val": "voice.flac"
+  },
+  "File:System:Directory": {
+    "desc": "Directory",
+    "val": "/samples"
+  },
+  "File:System:FileSize": {
+    "desc": "File Size",
+    "num": 17176,
+    "val": "17 kB"
+  },
+  "File:System:FileModifyDate": {
+    "desc": "File Modification Date/Time",
+    "val": "2026:12:22 21:37:07+01:00"
+  },
+  "File:System:FileAccessDate": {
+    "desc": "File Access Date/Time",
+    "val": "2026:12:22 21:40:20+01:00"
+  },
+  "File:System:FileInodeChangeDate": {
+    "desc": "File Inode Change Date/Time",
+    "val": "2026:12:22 21:37:07+01:00"
+  },
+  "File:System:FilePermissions": {
+    "desc": "File Permissions",
+    "num": 100644,
+    "val": "-rw-r--r--"
+  },
+  "File:FileType": {
+    "desc": "File Type",
+    "val": "FLAC"
+  },
+  "File:FileTypeExtension": {
+    "desc": "File Type Extension",
+    "num": "FLAC",
+    "val": "flac"
+  },
+  "File:MIMEType": {
+    "desc": "MIME Type",
+    "val": "audio/flac"
+  },
+  "FLAC:BlockSizeMin": {
+    "desc": "Block Size Min",
+    "val": 4608
+  },
+  "FLAC:BlockSizeMax": {
+    "desc": "Block Size Max",
+    "val": 4608
+  },
+  "FLAC:FrameSizeMin": {
+    "desc": "Frame Size Min",
+    "val": 383
+  },
+  "FLAC:FrameSizeMax": {
+    "desc": "Frame Size Max",
+    "val": 7179
+  },
+  "FLAC:SampleRate": {
+    "desc": "Sample Rate",
+    "val": 22050
+  },
+  "FLAC:Channels": {
+    "desc": "Channels",
+    "val": 1
+  },
+  "FLAC:BitsPerSample": {
+    "desc": "Bits Per Sample",
+    "val": 16
+  },
+  "FLAC:TotalSamples": {
+    "desc": "Total Samples",
+    "val": 14909
+  },
+  "FLAC:MD5Signature": {
+    "desc": "MD5 Signature",
+    "val": "2e05858817a44748cb8b55569b79a4b4"
+  },
+  "Vorbis:Vendor": {
+    "desc": "Vendor",
+    "val": "Apple"
+  },
+  "Vorbis:WaveformatextensibleChannelMask": {
+    "desc": "Waveformatextensible Channel Mask",
+    "val": "0x4"
+  },
+  "Composite:Duration": {
+    "desc": "Duration",
+    "num": 0.676145124716553,
+    "val": "0.68 s"
+  }
+}]

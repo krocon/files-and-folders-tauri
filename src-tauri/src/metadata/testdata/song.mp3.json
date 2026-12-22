@@ -1,0 +1,133 @@
+[{
+  "SourceFile": "/samples/song.mp3",
+  "ExifTool:ExifToolVersion": {
+    "desc": "ExifTool Version Number",
+    "val": 13.68
+  },
+  "File:System:FileName": {
+    "desc": "File Name",
+    "val": "song.mp3"
+  },
+  "File:System:Directory": {
+    "desc": "Directory",
+    "val": "/samples"
+  },
+  "File:System:FileSize": {
+    "desc": "File Size",
+    "num": 1772,
+    "val": "1772 bytes"
+  },
+  "File:System:FileModifyDate": {
+    "desc": "File Modification Date/Time",
+    "val": "2026:12:22 21:37:06+01:00"
+  },
+  "File:System:FileAccessDate": {
+    "desc": "File Access Date/Time",
+    "val": "2026:12:22 21:40:20+01:00"
+  },
+  "File:System:FileInodeChangeDate": {
+    "desc": "File Inode Change Date/Time",
+    "val": "2026:12:22 21:37:06+01:00"
+  },
+  "File:System:FilePermissions": {
+    "desc": "File Permissions",
+    "num": 100644,
+    "val": "-rw-r--r--"
+  },
+  "File:FileType": {
+    "desc": "File Type",
+    "val": "MP3"
+  },
+  "File:FileTypeExtension": {
+    "desc": "File Type Extension",
+    "num": "MP3",
+    "val": "mp3"
+  },
+  "File:MIMEType": {
+    "desc": "MIME Type",
+    "val": "audio/mpeg"
+  },
+  "File:ID3Size": {
+    "desc": "ID3 Size",
+    "val": 104
+  },
+  "MPEG:MPEGAudioVersion": {
+    "desc": "MPEG Audio Version",
+    "num": 3,
+    "val": 1
+  },
+  "MPEG:AudioLayer": {
+    "desc": "Audio Layer",
+    "num": 1,
+    "val": 3
+  },
+  "MPEG:AudioBitrate": {
+    "desc": "Audio Bitrate",
+    "num": 128000,
+    "val": "128 kbps"
+  },
+  "MPEG:SampleRate": {
+    "desc": "Sample Rate",
+    "num": 0,
+    "val": 44100
+  },
+  "MPEG:ChannelMode": {
+    "desc": "Channel Mode",
+    "num": 0,
+    "val": "Stereo"
+  },
+  "MPEG:MSStereo": {
+    "desc": "MS Stereo",
+    "num": 0,
+    "val": "Off"
+  },
+  "MPEG:IntensityStereo": {
+    "desc": "Intensity Stereo",
+    "num": 0,
+    "val": "Off"
+  },
+  "MPEG:CopyrightFlag": {
+    "desc": "Copyright Flag",
+    "num": 0,
+    "val": false
+  },
+  "MPEG:OriginalMedia": {
+    "desc": "Original Media",
+    "num": 0,
+    "val": false
+  },
+  "MPEG:Emphasis": {
+    "desc": "Emphasis",
+    "num": 0,
+    "val": "None"
+  },
+  "ID3:ID3v2_3:Title": {
+    "desc": "Title",
+    "val": "Back in Black"
+  },
+  "ID3:ID3v2_3:Artist": {
+    "desc": "Artist",
+    "val": "AC/DC"
+  },
+  "ID3:ID3v2_3:Track": {
+    "desc": "Track",
+    "val": "3/12"
+  },
+  "ID3:ID3v2_3:Album": {
+    "desc": "Album",
+    "val": "Back in Black"
+  },
+  "ID3:ID3v2_3:Year": {
+    "desc": "Year",
+    "val": 1980
+  },
+  "Composite:DateTimeOriginal": {
+    "desc": "Date/Time Original",
+    "val": 1980
+  },
+  "Composite:Duration": {
+    "desc": "Duration",
+    "num": 0.10425,
+    "val": "0.10 s (approx)"
+  }
+}]

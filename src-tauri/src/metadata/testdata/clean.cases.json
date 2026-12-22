@@ -1,0 +1,17 @@
+[
+  { "name": "plain text stays", "input": "Back in Black", "expected": "Back in Black" },
+  { "name": "slash", "input": "AC/DC", "expected": "AC-DC" },
+  { "name": "all reserved characters", "input": "a/b\\c:d*e?f\"g<h>i|j", "expected": "a-b-c-d-e-f-g-h-i-j" },
+  { "name": "line breaks are removed", "input": "Evil/Name\nLine2\r\n\u2028x", "expected": "Evil-NameLine2x" },
+  { "name": "control characters are removed", "input": "a\u0000b\tc\u007fd\u0085e", "expected": "abcde" },
+  { "name": "direction characters are removed", "input": "a\u202egpj.exe\u2066\u2069\u200e\u200fz", "expected": "agpj.exez" },
+  { "name": "white space collapses", "input": "  a   b \u00a0\u3000 c  ", "expected": "a b c" },
+  { "name": "NFC", "input": "u\u0308ber", "expected": "\u00fcber" },
+  { "name": "leading dots", "input": "...hidden", "expected": "hidden" },
+  { "name": "leading dots and spaces", "input": " . .x", "expected": "x" },
+  { "name": "trailing dots and spaces", "input": "name. . .", "expected": "name" },
+  { "name": "dot dot", "input": "..", "expected": "" },
+  { "name": "path escape", "input": "../../etc", "expected": "-..-etc" },
+  { "name": "only removed characters", "input": "\n\u202e ", "expected": "" },
+  { "name": "empty", "input": "", "expected": "" }
+]
