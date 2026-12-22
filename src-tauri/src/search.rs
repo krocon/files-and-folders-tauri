@@ -615,17 +615,18 @@ fn check_candidates(
     sink: &mut Sink<'_>,
 ) -> bool {
     let Candidates { paths, hits } = std::mem::take(waiting);
-    let passed = match check(&paths, cancel) {
+    let passed = check(&paths, cancel);
+    // what a cancel left unread says nothing, and a cancelled search has not failed
+    if cancel.load(Ordering::Relaxed) {
+        return false;
+    }
+    let passed = match passed {
         Ok(passed) => passed,
         Err(e) => {
             *error = Some(e);
             return false;
         }
     };
-    // what a cancel left unread says nothing
-    if cancel.load(Ordering::Relaxed) {
-        return false;
-    }
     stats.meta_checked += paths.len() as u32;
     for (hit, passed) in hits.into_iter().zip(passed) {
         if passed && !emit(c, hit, stats, start, sink) {
