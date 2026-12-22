@@ -227,6 +227,11 @@ export const SETTINGS_PL: Translation<typeof SETTINGS_EN> = {
       help: 'Pełna ścieżka do deno lub node. Puste: wyszukiwane (najpierw deno). YouTube wymaga jednego z nich.',
       keywords: 'pobieranie download deno node javascript runtime youtube program sciezka',
     },
+    'metadata.exiftoolPath': {
+      label: 'Program ExifTool',
+      help: 'Pełna ścieżka do programu exiftool. Puste: wyszukiwany w PATH powłoki logowania i typowych miejscach (Homebrew…). Służy tylko do odczytu metadanych; aplikacja nigdy go nie aktualizuje.',
+      keywords: 'metadane exif exiftool zdjecia muzyka program sciezka',
+    },
     'search.recent': {
       label: 'Ostatnie wyszukiwania',
       help: 'Ostatnich 10 wyszukiwań jest zachowywanych między uruchomieniami.',

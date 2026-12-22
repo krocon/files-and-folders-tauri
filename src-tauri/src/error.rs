@@ -178,6 +178,14 @@ pub enum FsErrorCode {
     BrewMissing,
     /// `brew install mole` ended with an error.
     BrewFailed,
+    /// Metadata (design 083): ExifTool was not found.
+    MetadataToolMissing,
+    /// The installed ExifTool is older than the app needs.
+    MetadataToolTooOld,
+    /// Metadata cannot be read here (folder, archive entry) or installed on this system.
+    MetadataUnsupported,
+    /// ExifTool could not be started or did not answer.
+    MetadataFailed,
     Io,
 }
 

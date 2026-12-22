@@ -1,14 +1,224 @@
-//! File metadata as ExifTool reports it (design 083): parsing its hostile JSON, looking
-//! up placeholder keys and making a value safe for a file name. Pure – no Tauri, no
-//! process.
+//! File metadata through the external program ExifTool, read only (design 083): finding
+//! and starting it ([`locate`], [`run`]), parsing its hostile JSON, looking up
+//! placeholder keys, making a value safe for a file name and caching what was read
+//! ([`MetadataHub`]). No Tauri. ExifTool's output and the metadata are never logged.
 
-// until the hub uses it (task 2 of plan 083)
-#![allow(dead_code, unused_imports)]
+// until task 3 of plan 083 wires the hub into a job and commands
+#![allow(dead_code)]
 
+mod args;
+mod cache;
 pub mod clean;
 pub mod keys;
+pub mod locate;
 pub mod parse;
+pub mod run;
+#[cfg(test)]
+mod tests;
 
-pub use clean::MetaDate;
-pub use keys::{MetaKey, MetaValue};
-pub use parse::{FileMeta, MetaState, MetaTag};
+pub use locate::MetaTool;
+pub use parse::{FileMeta, MetaState};
+pub use run::ToolEnv;
+
+use crate::error::{FsError, FsErrorCode};
+use crate::url_download::tools::{Found, ToolState};
+use cache::{Cache, Stamp};
+use run::Running;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+
+const CACHE_BYTES: usize = 48 * 1024 * 1024;
+
+/// Delivers the current settings and folders for a run.
+pub type EnvProvider = Arc<dyn Fn() -> ToolEnv + Send + Sync>;
+
+/// The program that answered `-ver`: path, size and modification time of its file.
+type ProgramKey = (PathBuf, Stamp);
+
+struct State {
+    cache: Cache,
+    /// The last program that passed the version check.
+    checked: Option<ProgramKey>,
+    /// Counts the emptyings, so that a read of an old program stores nothing.
+    generation: u64,
+}
+
+impl State {
+    fn set_checked(&mut self, program: Option<ProgramKey>) {
+        if program.is_none() || self.checked != program {
+            self.cache.clear();
+            self.generation += 1;
+            self.checked = program;
+        }
+    }
+}
+
+/// The one way to ExifTool: nothing is started that was not checked as it is now.
+pub struct MetadataHub {
+    provider: EnvProvider,
+    state: Mutex<State>,
+    running: Running,
+}
+
+fn stamp(path: &Path) -> Option<(Stamp, bool)> {
+    let meta = std::fs::metadata(path).ok()?;
+    Some(((meta.len(), meta.modified().ok()), meta.is_file()))
+}
+
+fn find(env: &ToolEnv) -> (Found, Option<ProgramKey>) {
+    let setting = env.program.as_deref();
+    let found = match setting.map(Path::to_str) {
+        // not UTF-8: named, but nothing that can be used
+        Some(None) => Found {
+            path: None,
+            configured: true,
+        },
+        other => locate::locate(other.flatten().unwrap_or(""), &env.path_dirs),
+    };
+    let key = found
+        .path
+        .as_ref()
+        .and_then(|p| Some((p.clone(), stamp(p)?.0)));
+    (found, key)
+}
+
+impl MetadataHub {
+    pub fn new(provider: EnvProvider) -> Self {
+        Self {
+            provider,
+            state: Mutex::new(State {
+                cache: Cache::new(CACHE_BYTES),
+                checked: None,
+                generation: 0,
+            }),
+            running: Running::default(),
+        }
+    }
+
+    fn state(&self) -> MutexGuard<'_, State> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Asks the program for its version now (blocks).
+    pub fn status(&self) -> MetaTool {
+        let env = (self.provider)();
+        let (found, key) = find(&env);
+        let tool = locate::probe(&found, &env, &AtomicBool::new(false), &self.running);
+        self.state()
+            .set_checked(key.filter(|_| tool.tool.state == ToolState::Ok));
+        tool
+    }
+
+    /// The environment with the checked program and the cache generation it belongs to;
+    /// `None` when cancelled.
+    fn ready(&self, cancel: &AtomicBool) -> Result<Option<(ToolEnv, u64)>, FsError> {
+        let mut env = (self.provider)();
+        let (found, key) = find(&env);
+        let stopped = || cancel.load(Ordering::SeqCst) || self.running.is_closed();
+        // the generation is taken under the same lock as the check it belongs to
+        let known = {
+            let mut state = self.state();
+            let known = key.is_some() && state.checked == key;
+            if !known {
+                state.set_checked(None);
+            }
+            known.then_some(state.generation)
+        };
+        let generation = match known {
+            Some(generation) => generation,
+            None => {
+                let tool = locate::probe(&found, &env, cancel, &self.running).tool;
+                if stopped() {
+                    return Ok(None);
+                }
+                let error = match tool.state {
+                    ToolState::Ok => None,
+                    ToolState::Missing => {
+                        Some((FsErrorCode::MetadataToolMissing, "ExifTool was not found"))
+                    }
+                    ToolState::TooOld => Some((
+                        FsErrorCode::MetadataToolTooOld,
+                        "This version of ExifTool is too old",
+                    )),
+                    ToolState::Failed => Some((
+                        FsErrorCode::MetadataFailed,
+                        "ExifTool did not start or did not tell its version",
+                    )),
+                };
+                if let Some((code, message)) = error {
+                    return Err(FsError::new(code, message, None));
+                }
+                let mut state = self.state();
+                state.set_checked(key);
+                state.generation
+            }
+        };
+        env.program = found.path;
+        Ok(Some((env, generation)))
+    }
+
+    /// One entry per file, in order (blocks). An error only when the program is missing,
+    /// too old or does not start. What a cancel left unread is `Skipped`.
+    pub fn get(
+        &self,
+        files: &[PathBuf],
+        cancel: &AtomicBool,
+    ) -> Result<Vec<Arc<FileMeta>>, FsError> {
+        let empty = |state| {
+            Arc::new(FileMeta {
+                state,
+                tags: Vec::new(),
+            })
+        };
+        let skipped = empty(MetaState::Skipped);
+        let unreadable = empty(MetaState::Unreadable);
+        let Some((env, generation)) = self.ready(cancel)? else {
+            return Ok(vec![skipped; files.len()]);
+        };
+        let mut out = vec![skipped; files.len()];
+        // what has to be read: place, path, and size and time from before reading
+        let mut places = Vec::new();
+        let mut paths = Vec::new();
+        for (at, path) in files.iter().enumerate() {
+            if run::line_of(path).is_none() {
+                continue;
+            }
+            // a folder would make ExifTool read everything inside
+            let Some((stamp, true)) = stamp(path) else {
+                out[at] = unreadable.clone();
+                continue;
+            };
+            match self.state().cache.get(path, stamp) {
+                Some(meta) => out[at] = meta,
+                None => {
+                    places.push((at, stamp));
+                    paths.push(path.clone());
+                }
+            }
+        }
+        if paths.is_empty() {
+            return Ok(out);
+        }
+        let read = run::read(&env, &paths, cancel, &self.running)?;
+        let mut state = self.state();
+        for (((at, stamp), path), meta) in places.into_iter().zip(&paths).zip(read) {
+            let meta = Arc::new(meta);
+            if meta.state == MetaState::Ok && state.generation == generation {
+                state.cache.insert(path, stamp, meta.clone());
+            }
+            out[at] = meta;
+        }
+        Ok(out)
+    }
+
+    /// Empties the cache; the program is checked again on the next use.
+    pub fn clear(&self) {
+        self.state().set_checked(None);
+    }
+
+    /// The end of the app: kills what reads and starts nothing more.
+    pub fn shutdown(&self) {
+        self.running.shutdown();
+    }
+}

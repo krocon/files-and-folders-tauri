@@ -102,6 +102,10 @@ export const FS_ERROR_EN: Readonly<Record<FsErrorCode, string>> = {
   mole_unsupported: 'Mole is available on macOS only.',
   brew_missing: 'Homebrew was not found.',
   brew_failed: 'Homebrew reported an error.',
+  metadata_tool_missing: 'ExifTool was not found.',
+  metadata_tool_too_old: 'This version of ExifTool is too old (12.24 or newer is needed).',
+  metadata_unsupported: 'Metadata is not available here.',
+  metadata_failed: 'ExifTool could not be run.',
   io: 'Read or write error.',
   unknown: 'Read or write error.',
 };
@@ -204,6 +208,10 @@ const FS_ERROR_DE: Translation<typeof FS_ERROR_EN> = {
   mole_unsupported: 'Mole gibt es nur unter macOS.',
   brew_missing: 'Homebrew wurde nicht gefunden.',
   brew_failed: 'Homebrew hat einen Fehler gemeldet.',
+  metadata_tool_missing: 'ExifTool wurde nicht gefunden.',
+  metadata_tool_too_old: 'Diese Version von ExifTool ist zu alt (nötig ist 12.24 oder neuer).',
+  metadata_unsupported: 'Metadaten sind hier nicht verfügbar.',
+  metadata_failed: 'ExifTool konnte nicht ausgeführt werden.',
   io: 'Lese- oder Schreibfehler.',
   unknown: 'Lese- oder Schreibfehler.',
 };

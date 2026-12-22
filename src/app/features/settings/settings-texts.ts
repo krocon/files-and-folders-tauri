@@ -217,6 +217,11 @@ export const SETTINGS_EN = {
       help: 'Full path of deno or node. Empty: searched (deno first). YouTube needs one.',
       keywords: 'download deno node javascript runtime youtube program path',
     },
+    'metadata.exiftoolPath': {
+      label: 'ExifTool program',
+      help: 'Full path of the exiftool program. Empty: it is searched in the PATH of your login shell and the usual places (Homebrew …). Used to read metadata only; the app never updates it.',
+      keywords: 'metadata exif exiftool photo music tags program path',
+    },
     'search.recent': {
       label: 'Recent searches',
       help: 'The last 10 searches are kept across restarts.',
@@ -683,6 +688,11 @@ const SETTINGS_DE: Translation<typeof SETTINGS_EN> = {
       label: 'JavaScript-Laufzeit (Von URLs laden)',
       help: 'Voller Pfad von deno oder node. Leer: wird gesucht (deno zuerst). YouTube braucht eine.',
       keywords: 'download deno node javascript laufzeit youtube programm pfad',
+    },
+    'metadata.exiftoolPath': {
+      label: 'ExifTool-Programm',
+      help: 'Voller Pfad des Programms exiftool. Leer: es wird im PATH der Login-Shell und an den üblichen Orten gesucht (Homebrew …). Es liest nur Metadaten; die App aktualisiert es nie selbst.',
+      keywords: 'metadaten exif exiftool foto musik tags programm pfad',
     },
     'search.recent': {
       label: 'Letzte Suchen',

@@ -55,6 +55,8 @@ export interface SettingsValues {
   'download.ytDlpPath': string;
   'download.ffmpegPath': string;
   'download.jsRuntimePath': string;
+  /** ExifTool, for reading metadata (design 083); empty = search the PATH. */
+  'metadata.exiftoolPath': string;
   'search.recent': readonly unknown[];
   'search.templates': readonly unknown[];
   'selectIf.templates': readonly unknown[];

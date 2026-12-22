@@ -1,0 +1,776 @@
+//! Finding, starting and caching ExifTool (design 083 §5). The fake `exiftool` is a
+//! shell script that logs how it was started; the `real_*` tests use the installed one
+//! (`cargo test --lib metadata:: -- --ignored`), only ever reading.
+
+use super::cache::Cache;
+use super::parse::{FileMeta, MetaState, MetaTag};
+use std::fs;
+use std::path::Path;
+use std::sync::Arc;
+use std::time::SystemTime;
+
+fn meta(text: &str) -> Arc<FileMeta> {
+    Arc::new(FileMeta {
+        state: MetaState::Ok,
+        tags: vec![MetaTag {
+            group0: "G".into(),
+            group1: "G".into(),
+            name: "N".into(),
+            text: text.into(),
+            raw: None,
+            binary: false,
+            truncated: false,
+        }],
+    })
+}
+
+#[test]
+fn the_cache_answers_only_for_the_same_size_and_time() {
+    let mut cache = Cache::new(1 << 20);
+    let now = SystemTime::now();
+    cache.insert(Path::new("/a"), (3, Some(now)), meta("x"));
+    assert_eq!(cache.get(Path::new("/a"), (3, Some(now))), Some(meta("x")));
+    assert_eq!(cache.get(Path::new("/b"), (3, Some(now))), None);
+    assert_eq!(cache.get(Path::new("/a"), (4, Some(now))), None);
+    cache.insert(Path::new("/a"), (3, Some(now)), meta("x"));
+    assert_eq!(cache.get(Path::new("/a"), (3, None)), None);
+    cache.insert(Path::new("/a"), (3, Some(now)), meta("x"));
+    cache.clear();
+    assert_eq!(cache.get(Path::new("/a"), (3, Some(now))), None);
+    assert_eq!(cache.bytes(), 0);
+}
+
+#[test]
+fn the_cache_drops_the_least_recently_used_beyond_its_budget() {
+    let stamp = (1, None);
+    let mut probe = Cache::new(1 << 20);
+    probe.insert(Path::new("/a"), stamp, meta(&"x".repeat(100)));
+    let one = probe.bytes();
+    assert!(one >= 100);
+
+    let mut cache = Cache::new(2 * one);
+    cache.insert(Path::new("/a"), stamp, meta(&"x".repeat(100)));
+    cache.insert(Path::new("/b"), stamp, meta(&"x".repeat(100)));
+    // /a was used last, so /b is the oldest
+    assert!(cache.get(Path::new("/a"), stamp).is_some());
+    cache.insert(Path::new("/c"), stamp, meta(&"x".repeat(100)));
+    assert!(cache.get(Path::new("/b"), stamp).is_none());
+    assert!(cache.get(Path::new("/a"), stamp).is_some());
+    assert!(cache.get(Path::new("/c"), stamp).is_some());
+    assert!(cache.bytes() <= 2 * one);
+    // replacing does not count twice
+    cache.insert(Path::new("/c"), stamp, meta(&"x".repeat(100)));
+    assert_eq!(cache.bytes(), 2 * one);
+    // larger than the whole budget: not kept, the rest stays
+    cache.insert(Path::new("/d"), stamp, meta(&"x".repeat(10 * one)));
+    assert!(cache.get(Path::new("/d"), stamp).is_none());
+    assert!(cache.get(Path::new("/c"), stamp).is_some());
+}
+
+/// The source files of the module without this one.
+fn sources() -> Vec<(String, String)> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/metadata");
+    let mut out: Vec<(String, String)> = fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|x| x == "rs") && !p.ends_with("tests.rs"))
+        .map(|p| {
+            (
+                p.file_name().unwrap().to_string_lossy().into_owned(),
+                fs::read_to_string(&p).unwrap(),
+            )
+        })
+        .collect();
+    out.sort();
+    out
+}
+
+/// Design E-l: one function builds the process, and every argument is a constant of
+/// `args.rs` – except the path of the argument file.
+#[test]
+fn one_place_builds_the_process_from_constant_arguments() {
+    let all: String = sources().iter().map(|s| s.1.as_str()).collect();
+    assert_eq!(all.matches("Command::new").count(), 1);
+    let mut arguments: Vec<&str> = all
+        .lines()
+        .map(str::trim)
+        .filter(|l| l.contains(".arg(") || l.contains(".args("))
+        .collect();
+    arguments.sort();
+    assert_eq!(
+        arguments,
+        [
+            "cmd.arg(args::ARGFILE).arg(argfile.path());",
+            "cmd.arg(args::VERSION);",
+            "cmd.args(args::CONFIG)",
+            "cmd.args(args::READ);",
+        ]
+    );
+}
+
+#[cfg(unix)]
+mod unix {
+    use super::super::locate::{self, MetaTool};
+    use super::super::run::{self, Limits, Running, ToolEnv};
+    use super::super::{MetadataHub, args};
+    use super::MetaState;
+    use crate::error::FsErrorCode;
+    use crate::url_download::tools::ToolState;
+    use std::collections::BTreeSet;
+    use std::fs;
+    use std::os::unix::fs::PermissionsExt;
+    use std::path::{Path, PathBuf};
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::{Arc, Mutex};
+    use std::thread;
+    use std::time::{Duration, Instant};
+    use tempfile::{TempDir, tempdir};
+
+    /// `$L/mode`: how reading behaves; `$L/version`: what `-ver` prints.
+    const FAKE: &str = r#"#!/bin/sh
+for a; do last=$a; done
+if [ "$last" = "-ver" ]; then
+  printf '<%s>' "$@" >> "$L/probes"; echo >> "$L/probes"
+  cat "$L/version" 2>/dev/null || echo 13.68
+  exit 0
+fi
+printf '<%s>\n' "$@" > "$L/args"
+env > "$L/env"
+pwd > "$L/cwd"
+ls -l "$last" > "$L/argfile_ls"
+n=$(($(wc -l < "$last")))
+echo "$n" >> "$L/runs"
+cat "$last" >> "$L/listed"
+mode=$(cat "$L/mode" 2>/dev/null)
+hang() { sleep 30 & echo $! > "$L/child"; wait; }
+case "$mode" in
+  hang) hang;;
+  hangbatch) if [ "$n" -gt 1 ] || grep -q stuck "$last"; then hang; fi;;
+  bigbatch) if [ "$n" -gt 1 ] || grep -q stuck "$last"; then head -c 200000 /dev/zero; exit 0; fi;;
+  noisy) head -c 1000000 /dev/zero >&2;;
+esac
+echo '['
+sep=
+while IFS= read -r f; do
+  [ -e "$f" ] || continue
+  printf '%s{"SourceFile":"%s","File:FileType":{"desc":"File Type","val":"JPEG"}}\n' "$sep" "$f"
+  sep=,
+done < "$last"
+echo ']'
+"#;
+
+    struct Fake {
+        dir: TempDir,
+        env: ToolEnv,
+    }
+
+    fn script(path: &Path, log: &Path) {
+        let body = FAKE.replacen(
+            "#!/bin/sh\n",
+            &format!("#!/bin/sh\nL='{}'\n", log.display()),
+            1,
+        );
+        fs::write(path, body).unwrap();
+        fs::set_permissions(path, fs::Permissions::from_mode(0o755)).unwrap();
+    }
+
+    impl Fake {
+        fn new() -> Self {
+            let dir = tempdir().unwrap();
+            let bin = dir.path().join("bin");
+            fs::create_dir(&bin).unwrap();
+            fs::create_dir(dir.path().join("files")).unwrap();
+            script(&bin.join("exiftool"), dir.path());
+            let env = ToolEnv {
+                program: None,
+                path_dirs: vec![
+                    bin,
+                    PathBuf::from("relative"),
+                    PathBuf::from("/usr/bin"),
+                    PathBuf::from("/bin"),
+                ],
+                locale: vec![
+                    ("LANG".into(), "de_DE.UTF-8".into()),
+                    ("LC_CTYPE".into(), "UTF-8".into()),
+                    ("PERL5LIB".into(), "/tmp/evil".into()),
+                ],
+                home: dir.path().join("cache/home"),
+                args_dir: dir.path().join("cache/args"),
+            };
+            Self { dir, env }
+        }
+
+        fn program(&self) -> PathBuf {
+            self.dir.path().join("bin/exiftool")
+        }
+
+        /// The environment as `run::read` wants it: the program resolved.
+        fn resolved(&self) -> ToolEnv {
+            ToolEnv {
+                program: Some(self.program()),
+                ..self.env.clone()
+            }
+        }
+
+        fn set(&self, what: &str, value: &str) {
+            fs::write(self.dir.path().join(what), value).unwrap();
+        }
+
+        fn log(&self, what: &str) -> String {
+            fs::read_to_string(self.dir.path().join(what)).unwrap_or_default()
+        }
+
+        /// The number of files of every reading run.
+        fn runs(&self) -> Vec<usize> {
+            self.log("runs")
+                .lines()
+                .map(|l| l.trim().parse().unwrap())
+                .collect()
+        }
+
+        fn probes(&self) -> usize {
+            self.log("probes").lines().count()
+        }
+
+        fn file(&self, name: &str) -> PathBuf {
+            let p = self.dir.path().join("files").join(name);
+            if !p.exists() {
+                fs::write(&p, "x").unwrap();
+            }
+            p
+        }
+
+        fn files(&self, n: usize) -> Vec<PathBuf> {
+            (0..n).map(|i| self.file(&format!("{i}.jpg"))).collect()
+        }
+
+        /// A hub whose environment the test can change afterwards.
+        fn hub(&self) -> (MetadataHub, Arc<Mutex<ToolEnv>>) {
+            let env = Arc::new(Mutex::new(self.env.clone()));
+            let shared = env.clone();
+            (
+                MetadataHub::new(Arc::new(move || shared.lock().unwrap().clone())),
+                env,
+            )
+        }
+
+        fn child_pid(&self) -> i32 {
+            let deadline = Instant::now() + Duration::from_secs(10);
+            loop {
+                if let Ok(pid) = self.log("child").trim().parse() {
+                    return pid;
+                }
+                assert!(Instant::now() < deadline, "the fake never hung");
+                thread::sleep(Duration::from_millis(10));
+            }
+        }
+    }
+
+    fn assert_gone(pid: i32) {
+        let deadline = Instant::now() + Duration::from_secs(5);
+        // SAFETY: signal 0 only checks for existence.
+        while unsafe { libc::kill(pid, 0) } == 0 {
+            assert!(Instant::now() < deadline, "a child of ExifTool survived");
+            thread::sleep(Duration::from_millis(20));
+        }
+    }
+
+    fn states(metas: &[impl std::borrow::Borrow<super::FileMeta>]) -> Vec<MetaState> {
+        metas.iter().map(|m| m.borrow().state).collect()
+    }
+
+    fn go() -> AtomicBool {
+        AtomicBool::new(false)
+    }
+
+    fn short() -> Limits {
+        Limits {
+            portion_timeout: Duration::from_millis(600),
+            per_file: Duration::ZERO,
+            single_timeout: Duration::from_millis(600),
+            portion_output: 100_000,
+            single_output: 50_000,
+        }
+    }
+
+    #[test]
+    fn the_arguments_are_exactly_these() {
+        let f = Fake::new();
+        let hub = f.hub().0;
+        let got = hub.get(&[f.file("a.jpg")], &go()).unwrap();
+        assert_eq!(states(&got), [MetaState::Ok]);
+        assert_eq!(got[0].tags[0].text, "JPEG");
+        let args = f.log("args");
+        let args: Vec<&str> = args.lines().collect();
+        assert_eq!(
+            args[..args.len() - 1],
+            [
+                "<-config>",
+                "<>",
+                "<-charset>",
+                "<filename=utf8>",
+                "<-json>",
+                "<-l>",
+                "<-G0:1>",
+                "<-api>",
+                "<QuickTimeUTC=1>",
+                "<-api>",
+                "<LargeFileSupport=1>",
+                "<-q>",
+                "<-q>",
+                "<-@>",
+            ]
+        );
+        let argfile = args.last().unwrap().trim_matches(['<', '>']);
+        let argfile = Path::new(argfile);
+        assert_eq!(argfile.parent(), Some(f.env.args_dir.as_path()));
+        assert!(f.log("argfile_ls").starts_with("-rw-------"));
+        assert!(!argfile.exists(), "the argument file is removed");
+        assert_eq!(f.log("probes"), "<-config><><-ver>\n");
+        assert_eq!(args::VERSION, "-ver");
+        assert_eq!(
+            f.log("listed"),
+            format!("{}\n", f.file("a.jpg").display()),
+            "one path per line"
+        );
+    }
+
+    #[test]
+    fn the_environment_is_exactly_the_allowed_one() {
+        // SAFETY: no test reads these two; they must not reach the child
+        unsafe {
+            std::env::set_var("PERL5LIB", "/tmp/evil-perl");
+            std::env::set_var("EXIFTOOL_HOME", "/tmp/evil-home");
+        }
+        let f = Fake::new();
+        f.hub().0.get(&[f.file("a.jpg")], &go()).unwrap();
+        let env = f.log("env");
+        // what /bin/sh adds by itself
+        let names: BTreeSet<&str> = env
+            .lines()
+            .filter_map(|l| l.split_once('=').map(|(k, _)| k))
+            .filter(|k| !["PWD", "SHLVL", "_", "OLDPWD"].contains(k))
+            .collect();
+        let mut want = BTreeSet::from(["PATH", "LANG", "LC_CTYPE", "EXIFTOOL_HOME", "HOME"]);
+        if std::env::var_os("TMPDIR").is_some() {
+            want.insert("TMPDIR");
+        }
+        assert_eq!(names, want);
+        let home = f.env.home.display().to_string();
+        let bin = f.dir.path().join("bin");
+        for line in [
+            format!("PATH={}:/usr/bin:/bin", bin.display()),
+            format!("HOME={home}"),
+            format!("EXIFTOOL_HOME={home}"),
+            "LANG=de_DE.UTF-8".to_string(),
+        ] {
+            assert!(env.lines().any(|l| l == line), "{line}\n{env}");
+        }
+        assert_eq!(
+            fs::canonicalize(f.log("cwd").trim()).unwrap(),
+            fs::canonicalize(&f.env.home).unwrap()
+        );
+        for dir in [&f.env.home, &f.env.args_dir] {
+            let mode = fs::metadata(dir).unwrap().permissions().mode();
+            assert_eq!(mode & 0o777, 0o700);
+        }
+    }
+
+    #[test]
+    fn nothing_starts_while_the_home_folder_is_not_empty() {
+        let f = Fake::new();
+        fs::create_dir_all(&f.env.home).unwrap();
+        fs::write(f.env.home.join(".ExifTool_config"), "x").unwrap();
+        let hub = f.hub().0;
+        let e = hub.get(&[f.file("a.jpg")], &go()).unwrap_err();
+        assert_eq!(e.code, FsErrorCode::MetadataFailed);
+        assert_eq!(hub.status().tool.state, ToolState::Failed);
+        let running = Running::default();
+        let e = run::read(&f.resolved(), &[f.file("a.jpg")], &go(), &running).unwrap_err();
+        assert_eq!(e.code, FsErrorCode::MetadataFailed);
+        assert_eq!(f.probes(), 0);
+        assert!(f.runs().is_empty());
+    }
+
+    #[test]
+    fn files_are_read_in_portions_of_forty() {
+        let f = Fake::new();
+        let files = f.files(95);
+        let got = f.hub().0.get(&files, &go()).unwrap();
+        assert_eq!(got.len(), 95);
+        assert!(got.iter().all(|m| m.state == MetaState::Ok));
+        assert_eq!(f.runs(), [40, 40, 15]);
+    }
+
+    #[test]
+    fn a_portion_that_takes_too_long_is_read_file_by_file() {
+        let f = Fake::new();
+        f.set("mode", "hangbatch");
+        let files = [f.file("a.jpg"), f.file("stuck.jpg"), f.file("b.jpg")];
+        let got =
+            run::read_with(&f.resolved(), &files, &go(), &Running::default(), &short()).unwrap();
+        assert_eq!(
+            states(&got),
+            [MetaState::Ok, MetaState::Unreadable, MetaState::Ok]
+        );
+        assert_eq!(f.runs(), [3, 1, 1, 1]);
+        assert_gone(f.child_pid());
+    }
+
+    #[test]
+    fn a_portion_with_too_much_output_is_read_file_by_file() {
+        let f = Fake::new();
+        f.set("mode", "bigbatch");
+        let files = [f.file("a.jpg"), f.file("stuck.jpg"), f.file("b.jpg")];
+        let got =
+            run::read_with(&f.resolved(), &files, &go(), &Running::default(), &short()).unwrap();
+        assert_eq!(
+            states(&got),
+            [MetaState::Ok, MetaState::Unreadable, MetaState::Ok]
+        );
+        assert_eq!(f.runs(), [3, 1, 1, 1]);
+    }
+
+    #[test]
+    fn a_flood_on_stderr_does_not_block() {
+        let f = Fake::new();
+        f.set("mode", "noisy");
+        let got = f.hub().0.get(&[f.file("a.jpg")], &go()).unwrap();
+        assert_eq!(states(&got), [MetaState::Ok]);
+    }
+
+    #[test]
+    fn cancel_ends_the_whole_group() {
+        let f = Fake::new();
+        f.set("mode", "hang");
+        let (hub, _) = f.hub();
+        let cancel = go();
+        let files = f.files(50);
+        thread::scope(|s| {
+            let run = s.spawn(|| hub.get(&files, &cancel).unwrap());
+            let pid = f.child_pid();
+            let start = Instant::now();
+            cancel.store(true, Ordering::SeqCst);
+            let got = run.join().unwrap();
+            assert!(start.elapsed() < Duration::from_secs(5));
+            assert_eq!(got.len(), 50);
+            assert!(got.iter().all(|m| m.state == MetaState::Skipped));
+            assert_gone(pid);
+        });
+        assert_eq!(f.runs(), [40], "no further portion, no single runs");
+    }
+
+    #[test]
+    fn shutdown_ends_a_running_child_and_starts_nothing_more() {
+        let f = Fake::new();
+        f.set("mode", "hang");
+        let (hub, _) = f.hub();
+        let files = f.files(50);
+        thread::scope(|s| {
+            let run = s.spawn(|| hub.get(&files, &go()).unwrap());
+            let pid = f.child_pid();
+            let start = Instant::now();
+            hub.shutdown();
+            assert_gone(pid);
+            let got = run.join().unwrap();
+            assert!(start.elapsed() < Duration::from_secs(5));
+            assert!(got.iter().all(|m| m.state == MetaState::Skipped));
+        });
+        assert_eq!(f.runs(), [40]);
+        hub.get(&files, &go()).unwrap();
+        assert_eq!(f.runs(), [40]);
+    }
+
+    #[test]
+    fn paths_that_do_not_fit_a_line_are_skipped_without_a_start() {
+        let f = Fake::new();
+        let bad = [
+            PathBuf::from("relative.jpg"),
+            f.dir.path().join("line\nbreak.jpg"),
+            f.dir.path().join("return\rbreak.jpg"),
+        ];
+        let got = f.hub().0.get(&bad, &go()).unwrap();
+        assert_eq!(states(&got), [MetaState::Skipped; 3]);
+        let got = run::read(&f.resolved(), &bad, &go(), &Running::default()).unwrap();
+        assert_eq!(states(&got), [MetaState::Skipped; 3]);
+        assert!(f.runs().is_empty());
+    }
+
+    #[test]
+    fn what_cannot_be_stated_is_unreadable_without_a_start() {
+        let f = Fake::new();
+        let got = f
+            .hub()
+            .0
+            .get(
+                &[f.dir.path().join("gone.jpg"), f.dir.path().join("files")],
+                &go(),
+            )
+            .unwrap();
+        assert_eq!(states(&got), [MetaState::Unreadable; 2]);
+        assert!(f.runs().is_empty());
+    }
+
+    #[test]
+    fn a_missing_program_is_an_error() {
+        let f = Fake::new();
+        fs::remove_file(f.program()).unwrap();
+        let (hub, env) = f.hub();
+        // /usr/bin and /bin have no exiftool
+        let e = hub.get(&[f.file("a.jpg")], &go()).unwrap_err();
+        assert_eq!(e.code, FsErrorCode::MetadataToolMissing);
+        assert_eq!(hub.status().tool.state, ToolState::Missing);
+        env.lock().unwrap().program = Some("/nowhere/exiftool".into());
+        let status = hub.status();
+        assert_eq!(status.tool.state, ToolState::Missing);
+        assert!(status.tool.configured);
+    }
+
+    #[test]
+    fn a_program_that_does_not_start_is_an_error() {
+        let f = Fake::new();
+        fs::write(f.program(), "#!/nowhere/interpreter\n").unwrap();
+        let hub = f.hub().0;
+        let e = hub.get(&[f.file("a.jpg")], &go()).unwrap_err();
+        assert_eq!(e.code, FsErrorCode::MetadataFailed);
+        assert_eq!(hub.status().tool.state, ToolState::Failed);
+        let e = run::read(
+            &f.resolved(),
+            &[f.file("a.jpg")],
+            &go(),
+            &Running::default(),
+        )
+        .unwrap_err();
+        assert_eq!(e.code, FsErrorCode::MetadataFailed);
+    }
+
+    #[test]
+    fn old_versions_are_locked_out_or_warned_about() {
+        let f = Fake::new();
+        let hub = f.hub().0;
+        f.set("version", "12.23");
+        let status = hub.status();
+        assert_eq!(status.tool.state, ToolState::TooOld);
+        let e = hub.get(&[f.file("a.jpg")], &go()).unwrap_err();
+        assert_eq!(e.code, FsErrorCode::MetadataToolTooOld);
+        assert!(f.runs().is_empty());
+        for (version, hint) in [("12.24", true), ("13.60", true), ("13.68", false)] {
+            f.set("version", version);
+            let status = hub.status();
+            assert_eq!(status.tool.state, ToolState::Ok, "{version}");
+            assert_eq!(status.tool.version.as_deref(), Some(version));
+            assert_eq!(status.security_hint, hint, "{version}");
+        }
+        assert_eq!(locate::MIN_VERSION, [12, 24, 0]);
+        assert_eq!(locate::SECURITY_VERSION, [13, 68, 0]);
+        let json = serde_json::to_value(hub.status()).unwrap();
+        assert_eq!(json["securityHint"], false);
+        assert_eq!(json["tool"]["state"], "ok");
+    }
+
+    #[test]
+    fn the_windows_keep_open_build_is_refused() {
+        let f = Fake::new();
+        let other = f.dir.path().join("exiftool(-k).exe");
+        script(&other, f.dir.path());
+        let (hub, env) = f.hub();
+        env.lock().unwrap().program = Some(other);
+        let MetaTool { tool, .. } = hub.status();
+        assert_eq!(tool.state, ToolState::Failed);
+        assert!(tool.configured);
+        let e = hub.get(&[f.file("a.jpg")], &go()).unwrap_err();
+        assert_eq!(e.code, FsErrorCode::MetadataFailed);
+        assert_eq!(f.probes(), 0, "it is never started");
+    }
+
+    #[test]
+    fn the_cache_saves_starts_until_the_file_changes() {
+        let f = Fake::new();
+        let hub = f.hub().0;
+        let a = f.file("a.jpg");
+        let files = std::slice::from_ref(&a);
+        hub.get(files, &go()).unwrap();
+        let got = hub.get(files, &go()).unwrap();
+        assert_eq!(states(&got), [MetaState::Ok]);
+        assert_eq!((f.probes(), f.runs().len()), (1, 1));
+        // only the file that is new is read
+        hub.get(&[a.clone(), f.file("b.jpg")], &go()).unwrap();
+        assert_eq!(f.runs(), [1, 1]);
+        fs::write(&a, "longer").unwrap();
+        hub.get(files, &go()).unwrap();
+        assert_eq!(f.runs().len(), 3);
+        // same size, other time
+        let file = fs::File::options().write(true).open(&a).unwrap();
+        file.set_modified(std::time::UNIX_EPOCH + Duration::from_secs(1_000))
+            .unwrap();
+        hub.get(files, &go()).unwrap();
+        assert_eq!(f.runs().len(), 4);
+        hub.clear();
+        hub.get(files, &go()).unwrap();
+        assert_eq!((f.probes(), f.runs().len()), (2, 5));
+        // gone: not the cached answer
+        fs::remove_file(&a).unwrap();
+        let got = hub.get(files, &go()).unwrap();
+        assert_eq!(states(&got), [MetaState::Unreadable]);
+    }
+
+    /// Review focus 5: another program is checked again before it reads anything.
+    #[test]
+    fn a_changed_program_is_probed_again_and_empties_the_cache() {
+        let f = Fake::new();
+        let (hub, env) = f.hub();
+        let files = [f.file("a.jpg")];
+        hub.get(&files, &go()).unwrap();
+        // updated in place
+        let body = fs::read_to_string(f.program()).unwrap();
+        fs::write(f.program(), body + "\n# updated\n").unwrap();
+        hub.get(&files, &go()).unwrap();
+        assert_eq!((f.probes(), f.runs().len()), (2, 2));
+        // another program in the setting
+        let other = f.dir.path().join("other-exiftool");
+        script(&other, f.dir.path());
+        env.lock().unwrap().program = Some(other);
+        hub.get(&files, &go()).unwrap();
+        assert_eq!((f.probes(), f.runs().len()), (3, 3));
+        // now too old: nothing is answered from the cache of the old one
+        f.set("version", "12.0");
+        env.lock().unwrap().program = None;
+        let e = hub.get(&files, &go()).unwrap_err();
+        assert_eq!(e.code, FsErrorCode::MetadataToolTooOld);
+    }
+
+    // ---- the installed ExifTool ----
+
+    fn real_env(dir: &Path) -> Option<ToolEnv> {
+        let program = PathBuf::from("/opt/homebrew/bin/exiftool");
+        if !program.is_file() {
+            eprintln!("skipped: {} is not installed", program.display());
+            return None;
+        }
+        Some(ToolEnv {
+            program: Some(program),
+            path_dirs: vec!["/usr/bin".into(), "/bin".into()],
+            locale: Vec::new(),
+            home: dir.join("home"),
+            args_dir: dir.join("args"),
+        })
+    }
+
+    fn real_hub(env: ToolEnv) -> MetadataHub {
+        MetadataHub::new(Arc::new(move || env.clone()))
+    }
+
+    fn samples() -> PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("src/metadata/testdata")
+    }
+
+    #[test]
+    #[ignore = "needs the installed ExifTool"]
+    fn real_exiftool_reads_the_samples() {
+        let dir = tempdir().unwrap();
+        let Some(env) = real_env(dir.path()) else {
+            return;
+        };
+        let hub = real_hub(env.clone());
+        let status = hub.status();
+        eprintln!("{status:?}");
+        assert_eq!(status.tool.state, ToolState::Ok);
+        let files: Vec<PathBuf> = [
+            "photo.jpg",
+            "song.mp3",
+            "report.pdf",
+            "doc.docx",
+            "voice.m4a",
+        ]
+        .map(|n| samples().join(n))
+        .into();
+        let got = hub.get(&files, &go()).unwrap();
+        for (file, meta) in files.iter().zip(&got) {
+            eprintln!("{}: {} tags", file.display(), meta.tags.len());
+            assert_eq!(meta.state, MetaState::Ok, "{}", file.display());
+            assert!(meta.tags.iter().any(|t| t.name == "FileType"));
+        }
+        assert!(
+            got[0]
+                .tags
+                .iter()
+                .any(|t| t.name == "Model" && t.text == "X-T5")
+        );
+        assert_eq!(fs::read_dir(&env.home).unwrap().count(), 0);
+        assert_eq!(fs::read_dir(&env.args_dir).unwrap().count(), 0);
+    }
+
+    /// A configuration file is Perl code ExifTool would run: `-config ""` keeps it out
+    /// even where it lies in the home folder.
+    #[test]
+    #[ignore = "needs the installed ExifTool"]
+    fn real_exiftool_ignores_a_config_file() {
+        let dir = tempdir().unwrap();
+        let Some(mut env) = real_env(dir.path()) else {
+            return;
+        };
+        let marker = dir.path().join("config-was-run");
+        let home = dir.path().join("evil-home");
+        fs::create_dir(&home).unwrap();
+        let config = home.join(".ExifTool_config");
+        fs::write(
+            &config,
+            format!("open(my $f, '>', '{}'); close($f);\n1;\n", marker.display()),
+        )
+        .unwrap();
+        // the file does what it says (run by Perl itself, not by ExifTool)
+        let perl = std::process::Command::new("/usr/bin/perl")
+            .arg(&config)
+            .status()
+            .unwrap();
+        assert!(perl.success() && marker.exists());
+        fs::remove_file(&marker).unwrap();
+        env.home = home;
+        let program = env.program.clone().unwrap();
+        let mut cmd = run::command(&program, &env);
+        let out = cmd.arg(args::VERSION).output().unwrap();
+        assert!(out.status.success());
+        assert!(!marker.exists(), "the configuration file was run");
+    }
+
+    #[test]
+    #[ignore = "needs the installed ExifTool"]
+    fn real_exiftool_argfile_edge_names() {
+        let dir = tempdir().unwrap();
+        let Some(env) = real_env(dir.path()) else {
+            return;
+        };
+        let folder = dir.path().join(" sp ace ü");
+        fs::create_dir(&folder).unwrap();
+        let long = format!("{}.jpg", "n".repeat(240));
+        let files: Vec<PathBuf> = [
+            "-overwrite_original.jpg",
+            "#hash.jpg",
+            "#[CSTR]x.jpg",
+            "trail .jpg ",
+            "Grüße 🎉.jpg",
+            "-ver",
+            " leading.jpg",
+            "@.jpg",
+            "a=b.jpg",
+            "percent %d.jpg",
+            "quote\"and\\backslash.jpg",
+            "tab\there.jpg",
+            long.as_str(),
+        ]
+        .iter()
+        .map(|name| {
+            let p = folder.join(name);
+            fs::copy(samples().join("photo.jpg"), &p).unwrap();
+            p
+        })
+        .collect();
+        let got = real_hub(env).get(&files, &go()).unwrap();
+        for (file, meta) in files.iter().zip(&got) {
+            assert_eq!(meta.state, MetaState::Ok, "{:?}", file.file_name());
+            let name = meta.tags.iter().find(|t| t.name == "FileName").unwrap();
+            assert_eq!(Some(name.text.as_str()), file.file_name().unwrap().to_str());
+        }
+        assert_eq!(fs::read_dir(&folder).unwrap().count(), files.len());
+    }
+}

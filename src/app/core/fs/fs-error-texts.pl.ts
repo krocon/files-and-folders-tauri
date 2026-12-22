@@ -100,6 +100,10 @@ export const FS_ERROR_PL: Translation<typeof FS_ERROR_EN> = {
   mole_unsupported: 'Mole jest dostępny tylko w systemie macOS.',
   brew_missing: 'Nie znaleziono Homebrew.',
   brew_failed: 'Homebrew zgłosił błąd.',
+  metadata_tool_missing: 'Nie znaleziono ExifTool.',
+  metadata_tool_too_old: 'Ta wersja ExifTool jest zbyt stara (wymagana 12.24 lub nowsza).',
+  metadata_unsupported: 'Metadane nie są tutaj dostępne.',
+  metadata_failed: 'Nie udało się uruchomić ExifTool.',
   io: 'Błąd odczytu lub zapisu.',
   unknown: 'Błąd odczytu lub zapisu.',
 };
