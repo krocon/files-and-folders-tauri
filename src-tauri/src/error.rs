@@ -178,7 +178,7 @@ pub enum FsErrorCode {
     BrewMissing,
     /// `brew install …` ended with an error.
     BrewFailed,
-    /// Homebrew installs something already – never two runs at once.
+    /// An installation through Homebrew or a Mole cleanup runs – never two at once.
     BrewBusy,
     /// Metadata (design 083): ExifTool was not found.
     MetadataToolMissing,

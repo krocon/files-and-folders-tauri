@@ -46,6 +46,7 @@ const RECORD: MetaRecord = {
 describe('metadata view (design 083 E-m)', () => {
   let api: FakeMetadataApi;
   let copied: string[];
+  let jobsApi: FakeJobsApi;
   let fixture: ComponentFixture<MetadataView>;
   let el: HTMLElement;
 
@@ -53,10 +54,11 @@ describe('metadata view (design 083 E-m)', () => {
     api = new FakeMetadataApi();
     api.records['/a.jpg'] = RECORD;
     copied = [];
+    jobsApi = new FakeJobsApi();
     TestBed.configureTestingModule({
       providers: [
         { provide: MetadataApi, useValue: api },
-        { provide: JobsApi, useValue: new FakeJobsApi() },
+        { provide: JobsApi, useValue: jobsApi },
         { provide: KeymapApi, useValue: new FakeKeymapApi() },
         {
           provide: ClipboardApi,
@@ -128,6 +130,15 @@ describe('metadata view (design 083 E-m)', () => {
     expect(el.querySelector('app-metadata-missing')).not.toBeNull();
     expect(el.querySelector('app-metadata-missing .missing')).toBeNull();
     expect(api.reads).toEqual(['/a.jpg']);
+  });
+
+  it('installs ExifTool from the hint', async () => {
+    api.statusAnswer = { ...EXIFTOOL_MISSING, canInstall: true };
+    await show('/a.jpg');
+    button('install').click();
+    await settle();
+    expect(jobsApi.started.map((j) => j.spec)).toEqual([{ kind: 'metadataInstall' }]);
+    expect(el.textContent).toContain('Installing ExifTool…');
   });
 
   it('says when there is nothing, it cannot be read or it is not available', async () => {

@@ -24,23 +24,6 @@ pub struct InstallSetup {
     pub env: Arc<dyn Fn() -> BrewEnv + Send + Sync>,
 }
 
-pub fn unsupported() -> FsError {
-    FsError::new(
-        FsErrorCode::MetadataUnsupported,
-        "ExifTool cannot be installed here",
-        None,
-    )
-}
-
-/// The app installs through Homebrew on macOS only.
-pub fn installable(os: &str) -> Result<(), FsError> {
-    if os == "macos" {
-        Ok(())
-    } else {
-        Err(unsupported())
-    }
-}
-
 pub const MAX_PATHS: usize = 20_000;
 pub const MAX_KEYS: usize = 32;
 pub const MAX_TESTS: usize = 16;

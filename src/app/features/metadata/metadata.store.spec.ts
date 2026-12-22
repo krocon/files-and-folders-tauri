@@ -384,7 +384,7 @@ describe('app-metadata-missing', () => {
   it('says what the installation does, instead of the command to type', () => {
     const { el, codes, buttons } = render(EXIFTOOL_MISSING, 'macos', true);
     expect(el.textContent).toContain(
-      'ExifTool is installed through Homebrew from homebrew-core. Files and Folders neither ships nor updates it.',
+      'ExifTool (Perl licence: Artistic or GPL) is installed through Homebrew from homebrew-core. Files and Folders neither ships nor updates it.',
     );
     expect(codes()).toEqual([]);
     expect(buttons().every((b) => b.hasAttribute('data-no-dialog-key'))).toBe(true);
@@ -449,6 +449,26 @@ describe('app-metadata-missing', () => {
     expect(status?.textContent).toContain('ExifTool found.');
     expect(document.activeElement).toBe(status);
     el.remove();
+  });
+
+  it('names a configured path without a program and offers no installation', () => {
+    const tool = metaTool({
+      state: 'missing',
+      version: null,
+      path: '/x/<b>exiftool',
+      configured: true,
+    });
+    const { el, codes, buttons } = render(tool, 'macos');
+    expect(el.textContent).toContain(
+      'The configured path names no program. Correct it or clear it under Settings → Tools → “ExifTool program”.',
+    );
+    expect(codes()).toEqual(['/x/<b>exiftool']);
+    expect(el.querySelector('b')).toBeNull();
+    expect(el.textContent).not.toContain('Installed somewhere else?');
+    expect(buttons().map((b) => b.textContent?.trim())).toEqual([
+      'Search again',
+      'Open project page',
+    ]);
   });
 
   it('names the found and the needed version when it is too old', () => {

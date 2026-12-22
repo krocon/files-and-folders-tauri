@@ -3,12 +3,14 @@
 //! so the one lock of both is tested here.
 
 use super::brew::{BrewEnv, BrewLock, Formula};
-use super::metadata::{InstallSetup, installable};
+use super::metadata::InstallSetup;
 use super::tests_engine::{Harness, WAIT};
 use super::*;
 use crate::error::FsErrorCode;
+use crate::metadata::locate::installable;
 use crate::metadata::tests::unix::Fake as FakeExiftool;
-use crate::mole::{EnvProvider, MoleEnv, MoleHub};
+use crate::mole::preview::{Report, System};
+use crate::mole::{EnvProvider, MoleEnv, MoleHub, MoleOp};
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
@@ -97,13 +99,24 @@ fn fake(h: &Harness, os: &'static str) -> Brew {
     }
 }
 
-/// A Mole whose `brew` is the same fake.
-fn mole(h: &Harness, brew: &Brew) {
+/// A `mo` whose cleanup hangs after saying that the system is skipped.
+const FAKE_MO: &str = r#"#!/bin/sh
+if [ "$1" = "--version" ]; then echo "Mole version 1.53.0"; exit 0; fi
+echo "$1" >> "$FAKE_LOG/mo"
+echo "  System-level cleanup skipped, requires sudo"
+if [ "$(cat "$FAKE_LOG/mode" 2>/dev/null)" = hang ]; then : > "$FAKE_LOG/started"; sleep 300; fi
+"#;
+
+/// A Mole whose `brew` is the same fake, with a preview that allows a cleanup.
+fn mole(h: &Harness, brew: &Brew) -> Arc<MoleHub> {
     let env = brew.env.lock().unwrap().clone();
     let home = brew.log.join("home");
+    let program = brew.log.join("mo-program");
+    fs::write(&program, FAKE_MO).unwrap();
+    fs::set_permissions(&program, fs::Permissions::from_mode(0o755)).unwrap();
     let mole = MoleEnv {
         supported: true,
-        mole: None,
+        mole: Some(program),
         brew: env.brew,
         env: env.env,
         home: home.clone(),
@@ -114,7 +127,12 @@ fn mole(h: &Harness, brew: &Brew) {
     let hub = MoleHub::new();
     let provider: EnvProvider = Arc::new(move || mole.clone());
     hub.set_env(provider);
-    h.mgr.set_mole(hub);
+    hub.store(Report {
+        system: System::Skipped,
+        ..Report::default()
+    });
+    h.mgr.set_mole(hub.clone());
+    hub
 }
 
 /// The lines of every output event of job `id`.
@@ -307,6 +325,71 @@ fn never_two_homebrew_runs() {
     // cancelled runs gave the lock back
     brew.mode("");
     assert_eq!(install(&h).1.state, JobState::Done);
+}
+
+/// `mo clean` deletes Homebrew's downloads and lock files and runs `brew cleanup`.
+#[test]
+fn a_cleanup_and_an_installation_never_overlap() {
+    let h = Harness::new();
+    let brew = fake(&h, "macos");
+    let hub = mole(&h, &brew);
+
+    // no cleanup while ExifTool installs
+    brew.mode("hang");
+    let installing = h.mgr.start(JobSpec::MetadataInstall {}).unwrap();
+    brew.wait_started();
+    assert_eq!(
+        start_code(&h, JobSpec::MoleClean {}),
+        Some(FsErrorCode::BrewBusy)
+    );
+    h.mgr.cancel(&installing);
+    h.finish(&installing);
+    assert_eq!(brew.logged("mo"), "", "nothing was cleaned");
+    assert!(hub.last().is_some(), "the preview stays for later");
+
+    // no installation while the cleanup runs
+    let cleaning = h.mgr.start(JobSpec::MoleClean {}).unwrap();
+    brew.wait_started();
+    assert_eq!(
+        start_code(&h, JobSpec::MetadataInstall {}),
+        Some(FsErrorCode::BrewBusy)
+    );
+    h.mgr.cancel(&cleaning);
+    h.finish(&cleaning);
+    assert_eq!(brew.runs(), [["install", "exiftool"]]);
+    brew.mode("");
+    assert_eq!(install(&h).1.state, JobState::Done);
+}
+
+/// The answer at `start` is not binding: the job itself takes the lock before `mo` runs.
+#[test]
+fn a_cleanup_job_takes_the_lock_itself() {
+    let h = Harness::new();
+    let brew = fake(&h, "macos");
+    let hub = mole(&h, &brew);
+    let lock = BrewLock::default();
+    let _held = lock.acquire().unwrap();
+    let (state, summary) = super::mole::run(
+        "j1",
+        MoleOp::Clean,
+        &hub,
+        &lock,
+        &super::control::Control::default(),
+        &|_| {},
+    );
+    assert_eq!(state, JobState::Failed);
+    assert_eq!(summary.error.map(|e| e.code), Some(FsErrorCode::BrewBusy));
+    assert_eq!(brew.logged("mo"), "");
+    // the preview only reads
+    let (state, _) = super::mole::run(
+        "j2",
+        MoleOp::Preview,
+        &hub,
+        &lock,
+        &super::control::Control::default(),
+        &|_| {},
+    );
+    assert_eq!(state, JobState::Done);
 }
 
 #[test]

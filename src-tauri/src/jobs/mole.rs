@@ -183,6 +183,15 @@ pub fn run(
         Ok(r) => r,
         Err(e) => return failed(e),
     };
+    // `mo clean` deletes Homebrew's downloads and lock files and runs `brew cleanup`: no
+    // installation may run meanwhile (the installation takes the lock in `brew::install`)
+    let _homebrew = match (op == MoleOp::Clean)
+        .then(|| brew_lock.acquire())
+        .transpose()
+    {
+        Ok(guard) => guard,
+        Err(e) => return failed(e),
+    };
     if op == MoleOp::Preview {
         // review 082 #1: from now on the older preview says nothing – if this one fails or
         // is cancelled, there is none

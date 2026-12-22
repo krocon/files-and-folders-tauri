@@ -233,6 +233,17 @@ describe('multi-rename dialog', () => {
       expect(el.querySelector('app-metadata-missing .missing')).toBeNull();
     });
 
+    it('installs ExifTool from the hint', async () => {
+      metaApi.statusAnswer = { ...EXIFTOOL_MISSING, canInstall: true };
+      mr.update({ pattern: '[=Artist].[E]' });
+      const { fixture, el } = await render();
+      await settle(fixture);
+      el.querySelector<HTMLButtonElement>('app-metadata-missing .install')!.click();
+      await settle(fixture);
+      expect(jobsApi.started.map((j) => j.spec)).toEqual([{ kind: 'metadataInstall' }]);
+      expect(el.textContent).toContain('Installing ExifTool…');
+    });
+
     it('a template sets the pattern and the counter order', async () => {
       const { fixture, el } = await render();
       choose(metaSelect(el), 'preset:photos');

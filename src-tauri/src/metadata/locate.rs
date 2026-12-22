@@ -4,6 +4,7 @@
 
 use super::args;
 use super::run::{self, Outcome, Running, ToolEnv};
+use crate::error::{FsError, FsErrorCode};
 use crate::mole::locate::find_brew;
 use crate::url_download::tools::{
     Found, ToolState, ToolStatus, at_least, configured, parse_version, search,
@@ -30,11 +31,30 @@ pub struct MetaTool {
     pub can_install: bool,
 }
 
-/// Missing, on macOS, and Homebrew is at one of `brew_dirs` (its known places – never
+pub fn unsupported() -> FsError {
+    FsError::new(
+        FsErrorCode::MetadataUnsupported,
+        "ExifTool cannot be installed here",
+        None,
+    )
+}
+
+/// The app installs through Homebrew on macOS only.
+pub fn installable(os: &str) -> Result<(), FsError> {
+    if os == "macos" {
+        Ok(())
+    } else {
+        Err(unsupported())
+    }
+}
+
+/// Missing with no path configured (the setting decides, an installation would not be
+/// used), on macOS, and Homebrew is at one of `brew_dirs` (its known places – never
 /// the `PATH`).
-pub fn can_install(state: ToolState, os: &str, brew_dirs: &[PathBuf]) -> bool {
-    state == ToolState::Missing
-        && crate::jobs::metadata::installable(os).is_ok()
+pub fn can_install(tool: &ToolStatus, os: &str, brew_dirs: &[PathBuf]) -> bool {
+    tool.state == ToolState::Missing
+        && !tool.configured
+        && installable(os).is_ok()
         && find_brew(brew_dirs).is_some()
 }
 

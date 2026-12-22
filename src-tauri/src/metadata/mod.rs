@@ -137,8 +137,14 @@ impl MetadataHub {
         let env = (self.provider)();
         let (found, key) = find(&env);
         let mut tool = locate::probe(&found, &env, &AtomicBool::new(false), &self.running);
-        tool.can_install =
-            locate::can_install(tool.tool.state, std::env::consts::OS, &known_dirs());
+        // a setting that names no program: the hint names it
+        if tool.tool.configured && tool.tool.state == ToolState::Missing {
+            tool.tool.path = env
+                .program
+                .as_ref()
+                .map(|p| p.to_string_lossy().into_owned());
+        }
+        tool.can_install = locate::can_install(&tool.tool, std::env::consts::OS, &known_dirs());
         self.state()
             .set_checked(key.filter(|_| tool.tool.state == ToolState::Ok));
         tool

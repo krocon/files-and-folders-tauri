@@ -42,7 +42,12 @@ const HELP = {
     @let found = tool();
     @if (found && found.tool.state !== 'ok') {
       <section class="missing" [attr.aria-label]="title()">
-        @if (found.tool.state === 'failed') {
+        @if (unusablePath()) {
+          <p>
+            <code>{{ found.tool.path }}</code>
+          </p>
+          <p>{{ t.configuredMissing }}</p>
+        } @else if (found.tool.state === 'failed') {
           @if (found.tool.path) {
             <p>
               <code>{{ found.tool.path }}</code>
@@ -81,7 +86,9 @@ const HELP = {
             }
           }
         }
-        <p class="help">{{ t.setting }}</p>
+        @if (!unusablePath()) {
+          <p class="help">{{ t.setting }}</p>
+        }
         @if ((installing() || installError()) && installLines().length) {
           <pre #log class="log" tabindex="0">{{
             installLines().join(
@@ -205,6 +212,12 @@ export class MetadataMissing {
    * then said, not just shown as nothing.
    */
   private readonly asked = signal(false);
+
+  /** The setting names a path where there is no program. */
+  protected readonly unusablePath = computed(() => {
+    const tool = this.tool()?.tool;
+    return tool?.state === 'missing' && tool.configured;
+  });
 
   protected readonly title = computed(() => {
     const tool = this.tool()?.tool;

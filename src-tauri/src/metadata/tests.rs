@@ -870,23 +870,56 @@ exit 0
 #[test]
 fn installing_is_offered_on_macos_with_homebrew_when_the_tool_is_missing() {
     use super::locate::can_install;
-    use crate::url_download::tools::ToolState;
+    use crate::url_download::tools::{ToolState, ToolStatus};
     use std::os::unix::fs::PermissionsExt;
     let dir = tempfile::tempdir().unwrap();
     let dirs = [dir.path().to_path_buf()];
+    let status = |state| ToolStatus {
+        state,
+        ..ToolStatus::default()
+    };
     assert!(
-        !can_install(ToolState::Missing, "macos", &dirs),
+        !can_install(&status(ToolState::Missing), "macos", &dirs),
         "no Homebrew"
     );
     let brew = dir.path().join("brew");
     std::fs::write(&brew, "#!/bin/sh\n").unwrap();
     std::fs::set_permissions(&brew, std::fs::Permissions::from_mode(0o755)).unwrap();
-    assert!(can_install(ToolState::Missing, "macos", &dirs));
-    assert!(!can_install(ToolState::Missing, "linux", &dirs));
-    assert!(!can_install(ToolState::Missing, "windows", &dirs));
+    assert!(can_install(&status(ToolState::Missing), "macos", &dirs));
+    assert!(!can_install(&status(ToolState::Missing), "linux", &dirs));
+    assert!(!can_install(&status(ToolState::Missing), "windows", &dirs));
     for state in [ToolState::Ok, ToolState::TooOld, ToolState::Failed] {
-        assert!(!can_install(state, "macos", &dirs), "{state:?}");
+        assert!(!can_install(&status(state), "macos", &dirs), "{state:?}");
     }
+    // a configured path that names nothing: installing would not help, the setting decides
+    assert!(!can_install(
+        &ToolStatus {
+            configured: true,
+            ..status(ToolState::Missing)
+        },
+        "macos",
+        &dirs
+    ));
     let wire = serde_json::to_value(super::MetaTool::default()).unwrap();
     assert_eq!(wire["canInstall"], false);
+}
+
+/// The hint names the path that the setting holds and that is no program.
+#[cfg(unix)]
+#[test]
+fn a_configured_path_without_a_program_is_named() {
+    let env = super::ToolEnv {
+        program: Some("/nowhere/exiftool".into()),
+        path_dirs: Vec::new(),
+        locale: Vec::new(),
+        home: "/nowhere/home".into(),
+        args_dir: "/nowhere/args".into(),
+    };
+    let tool = super::MetadataHub::new(std::sync::Arc::new(move || env.clone())).status();
+    assert_eq!(tool.tool.path.as_deref(), Some("/nowhere/exiftool"));
+    assert!(tool.tool.configured && !tool.can_install);
+    assert_eq!(
+        tool.tool.state,
+        crate::url_download::tools::ToolState::Missing
+    );
 }

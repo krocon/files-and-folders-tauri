@@ -17,11 +17,13 @@ export const METADATA_EN = {
   windowsRename: 'Rename the program from the package – otherwise it is not found:',
   setting:
     'Installed somewhere else? Set the full path under Settings → Tools → “ExifTool program”.',
+  configuredMissing:
+    'The configured path names no program. Correct it or clear it under Settings → Tools → “ExifTool program”.',
   rescan: 'Search again',
   install: 'Install with Homebrew',
   installing: 'Installing ExifTool…',
   installInfo:
-    'ExifTool is installed through Homebrew from homebrew-core. Files and Folders neither ships nor updates it.',
+    'ExifTool (Perl licence: Artistic or GPL) is installed through Homebrew from homebrew-core. Files and Folders neither ships nor updates it.',
   homepage: 'Open project page',
 };
 

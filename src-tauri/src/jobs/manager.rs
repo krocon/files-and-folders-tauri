@@ -97,7 +97,8 @@ pub struct JobManager {
     /// The installation of ExifTool (design 083 E-a) – set by the app; without it
     /// nothing is installed.
     metadata_install: Mutex<Option<super::metadata::InstallSetup>>,
-    /// One Homebrew run at a time, for Mole and ExifTool alike.
+    /// One Homebrew run at a time: the installations of Mole and ExifTool and Mole's
+    /// cleanup.
     brew: super::brew::BrewLock,
     fs_guard: Mutex<Option<FsGuard>>,
     /// Marks the folders a job writes into (the watcher holds their reloads; design 029 E8).
@@ -163,7 +164,7 @@ impl JobManager {
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .clone()
-            .ok_or_else(super::metadata::unsupported)
+            .ok_or_else(crate::metadata::locate::unsupported)
     }
 
     /// The hub of the Mole jobs (design 082).
@@ -218,9 +219,13 @@ impl JobManager {
             self.mole_hub()?.check(op)?;
         }
         if matches!(spec, JobSpec::MetadataInstall {}) {
-            super::metadata::installable(self.metadata_install()?.os)?;
+            crate::metadata::locate::installable(self.metadata_install()?.os)?;
         }
-        if matches!(spec, JobSpec::MoleInstall {} | JobSpec::MetadataInstall {}) {
+        // a Mole cleanup touches Homebrew's cache and locks: never beside an installation
+        if matches!(
+            spec,
+            JobSpec::MoleInstall {} | JobSpec::MoleClean {} | JobSpec::MetadataInstall {}
+        ) {
             self.brew.check()?;
         }
         normalize(&mut spec)?;

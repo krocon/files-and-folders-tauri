@@ -6,7 +6,8 @@
 //!   `PATH`.
 //! - No shell, standard input closed, own process group. The environment is the user's
 //!   start environment; no `HOMEBREW_*` variable is added.
-//! - Never two runs at once ([`BrewLock`]). Nothing here updates or removes a program.
+//! - Never two runs at once ([`BrewLock`], which Mole's cleanup holds too – it deletes
+//!   Homebrew's downloads and lock files). Nothing here updates or removes a program.
 //! - Output is foreign text: cleaned lines to the caller, never logged.
 
 use super::Control;
@@ -58,11 +59,11 @@ pub struct BrewEnv {
     pub silence_limit: Duration,
 }
 
-/// One per app: whether Homebrew runs, whatever it installs.
+/// One per app: whether something works on Homebrew – an installation or a Mole cleanup.
 #[derive(Debug, Clone, Default)]
 pub struct BrewLock(Arc<AtomicBool>);
 
-/// The running installation; dropping it lets the next one start.
+/// The running installation or cleanup; dropping it lets the next one start.
 #[derive(Debug)]
 pub struct BrewRunning(Arc<AtomicBool>);
 
@@ -75,7 +76,7 @@ impl Drop for BrewRunning {
 fn busy() -> FsError {
     FsError::new(
         FsErrorCode::BrewBusy,
-        "Homebrew is installing something already",
+        "An installation through Homebrew or a Mole cleanup is running",
         None,
     )
 }
