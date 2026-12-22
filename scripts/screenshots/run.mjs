@@ -161,9 +161,14 @@ const baseUrl = `http://127.0.0.1:${server.address().port}/`;
 // ---- demo data and keymap ----------------------------------------------------------------
 const demoFs = buildDemoFs(ROOT);
 const texts = demoTexts(ROOT);
-const keymapFile = { linux: 'linux.json', windows: 'windows.json', macos: 'macos.json' }[platform];
-const keymap = JSON.parse(
-  readFileSync(join(ROOT, 'src', 'app', 'core', 'actions', 'keymaps', keymapFile), 'utf8'),
+// a scene may ask for its own platform (`"platform": "macos"`, design 082: Mole is macOS only)
+const keymaps = Object.fromEntries(
+  ['linux', 'windows', 'macos'].map((p) => [
+    p,
+    JSON.parse(
+      readFileSync(join(ROOT, 'src', 'app', 'core', 'actions', 'keymaps', `${p}.json`), 'utf8'),
+    ),
+  ]),
 );
 const catalog = readFileSync(
   join(ROOT, 'src', 'app', 'core', 'actions', 'action-catalog.ts'),
@@ -209,10 +214,10 @@ const session = {
 const settings = { 'general.language': lang, 'view.dateFormat': 'iso' };
 
 // ---- one screenshot ---------------------------------------------------------------------
-async function pressAction(page, actionId) {
-  const binding = firstBinding(keymap, actionId);
+async function pressAction(page, actionId, plat) {
+  const binding = firstBinding(keymaps[plat], actionId);
   if (binding) {
-    for (const stroke of toPlaywrightStrokes(binding, platform)) {
+    for (const stroke of toPlaywrightStrokes(binding, plat)) {
       await page.keyboard.press(stroke);
       await page.waitForTimeout(KEY_DELAY_MS);
     }
@@ -221,20 +226,20 @@ async function pressAction(page, actionId) {
   // no shortcut: through the command palette, by its English label
   const label = actionLabel(catalog, actionId);
   if (!label) throw new Error(`unknown action ${actionId}`);
-  await pressAction(page, 'OPEN_COMMAND_PALETTE');
+  await pressAction(page, 'OPEN_COMMAND_PALETTE', plat);
   await page.keyboard.type(label, { delay: 10 });
   await page.waitForTimeout(KEY_DELAY_MS * 2);
   await page.keyboard.press('Enter');
   await page.waitForTimeout(KEY_DELAY_MS);
 }
 
-async function runStep(page, step) {
-  if (step.action) await pressAction(page, step.action);
+async function runStep(page, step, plat) {
+  if (step.action) await pressAction(page, step.action, plat);
   else if (step.key) await page.keyboard.press(step.key);
   else if (step.type) await page.keyboard.type(step.type, { delay: 30 });
   // a modifier stays held for the shot (057: letters on dialog buttons), e.g. { "hold": "Mod" }
   else if (step.hold) {
-    for (const key of toPlaywrightStrokes(`${step.hold}+X`, platform)[0].split('+').slice(0, -1)) {
+    for (const key of toPlaywrightStrokes(`${step.hold}+X`, plat)[0].split('+').slice(0, -1)) {
       await page.keyboard.down(key);
     }
   } else if (step.wait) await page.waitForTimeout(step.wait);
@@ -263,11 +268,12 @@ async function capture(browser, theme, scene, target) {
     if (msg.type() === 'error' || args.verbose) errors.push(`[${msg.type()}] ${msg.text()}`);
   });
   page.on('pageerror', (err) => errors.push(`[pageerror] ${err.message}`));
+  const plat = scene.platform ?? platform;
   const cfg = {
     fs: demoFs,
     texts,
     theme,
-    platform,
+    platform: plat,
     session,
     // a scene may set its own settings (041: date format, columns)
     settings: { ...settings, ...(scene.settings ?? {}) },
@@ -289,12 +295,21 @@ async function capture(browser, theme, scene, target) {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(400);
     const prelude = scene.prelude === false ? [] : (config.prelude ?? []);
-    for (const step of [...prelude, ...scene.steps]) await runStep(page, step);
+    for (const step of [...prelude, ...scene.steps]) await runStep(page, step, plat);
     await page.waitForTimeout(SETTLE_MS);
     const file = target ?? join(flat ? outDir : join(outDir, theme), `${scene.name}.png`);
     mkdirSync(dirname(file), { recursive: true });
     await page.screenshot({ path: file });
     return { file, errors };
+  } catch (err) {
+    // --verbose: what the page showed and said when a scene did not get ready
+    if (args.verbose) {
+      const text = await page
+        .evaluate(() => document.body.innerText.slice(0, 400))
+        .catch(() => '(page gone)');
+      err.message += `\n    page: ${JSON.stringify(text)}\n    ${errors.slice(0, 8).join('\n    ')}`;
+    }
+    throw err;
   } finally {
     await context.close();
   }
@@ -431,7 +446,8 @@ async function worker() {
     } catch (err) {
       done += 1;
       failed += 1;
-      console.log(`  ✖ [${done}/${total}] ${theme}/${scene.name}: ${err.message.split('\n')[0]}`);
+      const said = args.verbose ? err.message : err.message.split('\n')[0];
+      console.log(`  ✖ [${done}/${total}] ${theme}/${scene.name}: ${said}`);
     }
   }
 }

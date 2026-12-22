@@ -415,12 +415,75 @@
     return hits.slice(0, c.maxHits ?? 10000);
   }
 
+  /** What `mo clean --dry-run` reports on a developer's Mac (design 082) – demo names only. */
+  function moleReport() {
+    const row = (section, path, sizeText, sizeBytes, trash = false) => ({
+      section,
+      path,
+      sizeText,
+      sizeBytes,
+      note: null,
+      trash,
+    });
+    const mb = 1024 * 1024;
+    return {
+      id: 'demo',
+      recognised: true,
+      rows: [
+        row(
+          'Developer tools',
+          '/Library/Developer/CoreSimulator/Caches/dyld',
+          '27.69GB',
+          27.69 * 1024 * mb,
+        ),
+        row(
+          'Developer tools',
+          `${home}/Library/Developer/Xcode/DerivedData`,
+          '3.21GB',
+          3.21 * 1024 * mb,
+        ),
+        row('User essentials', `${home}/.Trash`, '', 312 * mb, true),
+        row('Browsers', `${home}/Library/Caches/Google/Chrome/Default`, '148.3MB', 148.3 * mb),
+        row('User essentials', `${home}/Library/Caches/Homebrew`, '42.9MB', 42.9 * mb),
+        row('Developer tools', `${home}/.npm/_cacache/content-v2`, '36.4MB', 36.4 * mb),
+        row('Apps & utilities', `${home}/Library/Logs/DiagnosticReports`, '8.2MB', 8.2 * mb),
+        row('Developer tools', `${home}/.npm/_logs`, '18KB', 18 * 1024),
+      ],
+      notes: [
+        { section: 'Developer tools', text: 'npm cache · would clean' },
+        { section: 'Developer tools', text: 'Homebrew · would cleanup' },
+        { section: 'Developer tools', text: 'Docker unused data · review with docker system df' },
+      ],
+      summary: { spaceText: '31.44GB', items: 58, categories: 4 },
+      protected: Array.from({ length: 19 }, (_, i) => `${home}/Library/Caches/keep-${i}*`),
+      system: 'skipped',
+      trashItems: 12,
+      trashProtected: false,
+      runsTools: true,
+      raw: ['Clean Your Mac'],
+    };
+  }
+
   function startJob(args) {
     const spec = args?.spec ?? {};
     const id = `job-${++jobNo}`;
     // the tree exists before the id returns: the app reads it at once
     if (spec.kind === 'diskUsage') scans[id] = buildScan(spec.roots ?? []);
     setTimeout(() => {
+      if (spec.kind === 'molePreview') {
+        // Mole (design 082): the preview arrives at once
+        send({ type: 'added', job: jobInfo(id, spec, 'running') });
+        send({
+          type: 'moleReport',
+          id,
+          op: 'preview',
+          partial: false,
+          report: moleReport(),
+          lines: [],
+        });
+        send({ type: 'finished', id, state: 'done', summary: summary() });
+        return;
+      }
       if (spec.kind === 'search' || spec.kind === 'duplicates') {
         const hits =
           spec.kind === 'search'
@@ -1631,6 +1694,27 @@
     watch_dirs: (a) =>
       (a?.dirs ?? []).map((dir) => ({ dir, mode: 'native', reason: null, modifiedMs: null })),
     find_empty_dirs: (a) => findEmptyDirs(a?.roots ?? [], a?.options ?? {}),
+    // local web server: none is running (without these the app has no list to read)
+    local_server_list: () => [],
+    local_server_stop: () => [],
+    local_server_stop_all: () => null,
+    // Mole (design 082): installed as with Homebrew – or missing (`mock.mole.missing`)
+    mole_status: () => {
+      const m = cfg.mock?.mole ?? {};
+      return {
+        supported: true,
+        state: m.missing ? 'missing' : 'ok',
+        version: m.missing ? null : '1.77.0',
+        brew: !m.noBrew,
+        whitelistPath: `${home}/.config/mole/whitelist`,
+        whitelistDir: `${home}/.config/mole`,
+        running: null,
+        lastReport: null,
+      };
+    },
+    mole_protect: () => ({ added: true, protected: 20 }),
+    mole_locate_row: () => ({ dir: home, path: home }),
+    mole_open_homepage: () => null,
     // download from URLs (design 078): the programs as on a Mac with Homebrew – or missing
     download_tools: () => {
       const d = cfg.mock?.download ?? {};
