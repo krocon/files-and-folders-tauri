@@ -39,23 +39,24 @@ plików naraz, wyszukuj duplikaty, zaglądaj do archiwów i na serwery – bez s
 4. [Zadania w tle](#zadania-w-tle)
 5. [Bezpieczny domyślnie](#bezpieczny-domyślnie)
 6. [Wielokrotna zmiana nazw z podglądem i cofaniem](#wielokrotna-zmiana-nazw-z-podglądem-i-cofaniem)
-7. [Wyszukiwanie do karty](#wyszukiwanie-do-karty)
-8. [Widok płaski](#widok-płaski)
-9. [Duplikaty i podobne obrazy](#duplikaty-i-podobne-obrazy)
-10. [Zajętość dysku](#zajętość-dysku)
-11. [Archiwa jak foldery](#archiwa-jak-foldery)
-12. [Serwery FTP, FTPS i SFTP](#serwery-ftp-ftps-i-sftp)
-13. [Podgląd i szybki podgląd](#podgląd-i-szybki-podgląd)
-14. [Porównywanie plików](#porównywanie-plików)
-15. [Porównywanie i synchronizacja folderów](#porównywanie-i-synchronizacja-folderów)
-16. [Grupowanie plików i porządkowanie folderów](#grupowanie-plików-i-porządkowanie-folderów)
-17. [Pobieranie z adresów URL](#pobieranie-z-adresów-url)
-18. [Czyszczenie Maca z Mole](#czyszczenie-maca-z-mole)
-19. [Wiersz poleceń](#wiersz-poleceń)
-20. [Terminal](#terminal)
-21. [Menu Start](#menu-start)
-22. [Schematy kolorów](#schematy-kolorów)
-23. [I jeszcze więcej](#i-jeszcze-więcej)
+7. [Metadane z ExifTool](#metadane-z-exiftool)
+8. [Wyszukiwanie do karty](#wyszukiwanie-do-karty)
+9. [Widok płaski](#widok-płaski)
+10. [Duplikaty i podobne obrazy](#duplikaty-i-podobne-obrazy)
+11. [Zajętość dysku](#zajętość-dysku)
+12. [Archiwa jak foldery](#archiwa-jak-foldery)
+13. [Serwery FTP, FTPS i SFTP](#serwery-ftp-ftps-i-sftp)
+14. [Podgląd i szybki podgląd](#podgląd-i-szybki-podgląd)
+15. [Porównywanie plików](#porównywanie-plików)
+16. [Porównywanie i synchronizacja folderów](#porównywanie-i-synchronizacja-folderów)
+17. [Grupowanie plików i porządkowanie folderów](#grupowanie-plików-i-porządkowanie-folderów)
+18. [Pobieranie z adresów URL](#pobieranie-z-adresów-url)
+19. [Czyszczenie Maca z Mole](#czyszczenie-maca-z-mole)
+20. [Wiersz poleceń](#wiersz-poleceń)
+21. [Terminal](#terminal)
+22. [Menu Start](#menu-start)
+23. [Schematy kolorów](#schematy-kolorów)
+24. [I jeszcze więcej](#i-jeszcze-więcej)
 
 Skróty podano jako _Windows/Linux · macOS_. Każdy z nich można zmienić.
 
@@ -147,6 +148,30 @@ nie tak: cofnij.
 `Ctrl+M` · macOS: `⌘F6`
 
 ![Wielokrotna zmiana nazw: wzorzec „Italy 2026 - [C].[E]” zamienia cztery zdjęcia w „Italy 2026 - 0001.jpg” itd.](docs/screenshots/readme/multi-rename.png)
+
+## Metadane z ExifTool
+
+**Nazywaj zdjęcia według dnia wykonania, a muzykę według wykonawcy i tytułu.**
+Gdy zainstalowany jest [ExifTool](https://exiftool.org/), FnF czyta to, co jest w Twoich plikach – tylko czyta,
+nigdy nie zmienia metadanych.
+
+- **Wielokrotna zmiana nazw** przyjmuje pola, z menu _Metadane…_ lub wpisane ręcznie: `[=@taken]_[C].[E]` →
+  `2026-08-14_17-03-22_0001.jpg`, `[=Artist] - [=Title].[E]`, `[=@track] - [=Title].[E]`. Wybierasz, co się dzieje,
+  gdy brakuje wartości (pomiń plik, użyj daty pliku, własny tekst) i czy licznik idzie za listą, czy za datą
+  wykonania. Wartość nigdy nie wyjdzie poza folder: separatory i znaki sterujące są usuwane.
+- **Tabela wszystkich metadanych** pliku z filtrem, kopiowaniem wartości i kopiowaniem jako pole:
+  `Alt+F3` · `⌥F3`, `M` w podglądzie (`F3`), przełącznik w szybkim podglądzie, karta we właściwościach.
+- **Grupowanie plików według metadanych** (np. `[=@taken;YM]` – folder na miesiąc), **Select if…** z warunkami na
+  metadanych (_Zdjęcia bez daty wykonania_, _Zdjęcia z GPS_) i **wyszukiwanie po metadanych** (do trzech warunków,
+  np. `Model` zawiera `X-T5`).
+
+ExifTool **nie jest częścią Files and Folders**. Potrzebna jest wersja 12.38 lub nowsza: w macOS komunikat w oknie
+instaluje go przez Homebrew po jednym kliknięciu (`brew install exiftool`), można też wziąć pakiet z exiftool.org;
+w Linuksie `sudo apt install libimage-exiftool-perl` lub `sudo dnf install perl-Image-ExifTool`; w Windows pobierz
+pakiet z exiftool.org i zmień nazwę `exiftool(-k).exe` na `exiftool.exe`. Czytane są tylko pliki lokalne (nie na
+serwerach i nie wewnątrz archiwów). W KDE `Alt+F3` otwiera menu okna pulpitu – przypisz tam akcji inny skrót.
+
+![Wielokrotna zmiana nazw z polem metadanych: wzorzec „[=@taken]_[C].[E]” nadaje zdjęciom nazwy z daty wykonania i licznika](docs/screenshots/readme/metadata.png)
 
 ## Wyszukiwanie do karty
 
@@ -466,6 +491,7 @@ Wszystkie skróty można zmienić w **Skróty klawiszowe…** (`Ctrl+Shift+K` / 
 | Usuń (kosz) / usuń trwale                        | `F8` / `Shift+F8`                     | `F8`, `⌘⌫` / `⌘⌥⌫`      |
 | Zmień nazwę na liście / w oknie dialogowym       | `F2` / `Shift+F6`                     | `F2` / `⇧F6`            |
 | Wielokrotna zmiana nazw                          | `Ctrl+M`                              | `⌘F6`                   |
+| Pokaż metadane                                   | `Alt+F3`                              | `⌥F3`                   |
 | Paleta poleceń – akcje, foldery i pliki          | `Ctrl+Shift+P`                        | `⌘⇧P`                   |
 | Menu Akcje ▴ / menu Start ▴                      | `Alt+A` / `Alt+S`                     | `⌥A` / `⌥S`             |
 | Szukaj                                           | `Alt+F7`                              | `⌥F7`                   |

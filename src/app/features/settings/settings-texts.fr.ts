@@ -214,6 +214,11 @@ export const SETTINGS_FR: Translation<typeof SETTINGS_EN> = {
       help: 'Chemin complet de deno ou node. Vide : recherché (deno en premier). YouTube en a besoin.',
       keywords: 'telechargement deno node javascript moteur runtime youtube programme chemin',
     },
+    'metadata.exiftoolPath': {
+      label: 'Programme ExifTool',
+      help: 'Chemin complet du programme exiftool. Vide : recherché dans le PATH du shell de connexion et les emplacements habituels (Homebrew…). Il sert uniquement à lire les métadonnées ; l’application ne le met jamais à jour.',
+      keywords: 'metadonnees exif exiftool photo musique programme chemin',
+    },
     'search.recent': {
       label: 'Recherches récentes',
       help: 'Les 10 dernières recherches sont conservées d’une session à l’autre.',

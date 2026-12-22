@@ -87,6 +87,37 @@ export const SEARCH_EN = {
       : `${formatCount(shown)} of ${formatCount(all)} folders`,
   depthAll: '∞',
   own: 'Own',
+  metaSection: 'Metadata (ExifTool)',
+  metaTag: 'Tag',
+  metaOperator: 'Operator',
+  metaValue: 'Value',
+  metaOperators: {
+    exists: 'exists',
+    missing: 'is missing',
+    equals: 'equals',
+    contains: 'contains',
+    regex: 'matches (regular expression)',
+    gt: 'greater than',
+    lt: 'smaller than',
+    before: 'before',
+    after: 'after',
+  } as Record<string, string>,
+  metaDatePlaceholder: 'YYYY-MM-DD',
+  metaHelp: 'Only files can match. A row without a tag is not used.',
+  metaBlocked: 'These conditions need ExifTool. Install it or remove them.',
+  metaClear: 'Remove conditions',
+  metaSeeSection: 'See “Metadata (ExifTool)” above.',
+  metaProblems: {
+    invalidKey: 'Enter a tag such as Artist, EXIF:Model or @taken.',
+    barredGroup: 'This group cannot be used in a condition.',
+    emptyValue: 'Enter a value.',
+    metaNumber: 'Enter a number.',
+    invalidDate: 'Enter a valid date as YYYY-MM-DD.',
+  },
+  metaChecked: (n: number) =>
+    n === 1 ? '1 file checked for metadata' : `${formatCount(n)} files checked for metadata`,
+  metaLimit: (max: number) =>
+    `stopped after ${formatCount(max)} files checked for metadata – narrow the search`,
 };
 
 export const SEARCH_TEXTS = translatable('search', SEARCH_EN, {

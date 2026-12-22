@@ -439,7 +439,8 @@ export class Modal {
   private focusables(): HTMLElement[] {
     return [
       ...this.host.nativeElement.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), select, textarea, [tabindex="0"]',
+        // not the inactive tabs of a tab list (roving tabindex): Tab skips them
+        'button:not([disabled]):not([tabindex="-1"]), input:not([disabled]), select, textarea, [tabindex="0"]',
       ),
     ];
   }

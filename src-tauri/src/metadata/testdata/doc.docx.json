@@ -1,0 +1,92 @@
+[{
+  "SourceFile": "/samples/doc.docx",
+  "ExifTool:ExifToolVersion": {
+    "desc": "ExifTool Version Number",
+    "val": "13.68"
+  },
+  "File:System:FileName": {
+    "desc": "File Name",
+    "val": "doc.docx"
+  },
+  "File:System:Directory": {
+    "desc": "Directory",
+    "val": "/samples"
+  },
+  "File:System:FileSize": {
+    "desc": "File Size",
+    "num": "863",
+    "val": "863 bytes"
+  },
+  "File:System:FileModifyDate": {
+    "desc": "File Modification Date/Time",
+    "val": "2026:12:22 21:37:06+01:00"
+  },
+  "File:System:FileAccessDate": {
+    "desc": "File Access Date/Time",
+    "val": "2026:12:22 21:37:27+01:00"
+  },
+  "File:System:FileInodeChangeDate": {
+    "desc": "File Inode Change Date/Time",
+    "val": "2026:12:22 21:37:06+01:00"
+  },
+  "File:System:FilePermissions": {
+    "desc": "File Permissions",
+    "num": "100644",
+    "val": "-rw-r--r--"
+  },
+  "File:FileType": {
+    "desc": "File Type",
+    "val": "DOCX"
+  },
+  "File:FileTypeExtension": {
+    "desc": "File Type Extension",
+    "num": "DOCX",
+    "val": "docx"
+  },
+  "File:MIMEType": {
+    "desc": "MIME Type",
+    "val": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  },
+  "ZIP:ZipRequiredVersion": {
+    "desc": "Zip Required Version",
+    "val": "20"
+  },
+  "ZIP:ZipBitFlag": {
+    "desc": "Zip Bit Flag",
+    "val": "0"
+  },
+  "ZIP:ZipCompression": {
+    "desc": "Zip Compression",
+    "num": "0",
+    "val": "None"
+  },
+  "ZIP:ZipModifyDate": {
+    "desc": "Zip Modify Date",
+    "val": "2026:12:22 21:37:06"
+  },
+  "ZIP:ZipCRC": {
+    "desc": "Zip CRC",
+    "num": "3499749894",
+    "val": "0xd099f206"
+  },
+  "ZIP:ZipCompressedSize": {
+    "desc": "Zip Compressed Size",
+    "val": "161"
+  },
+  "ZIP:ZipUncompressedSize": {
+    "desc": "Zip Uncompressed Size",
+    "val": "161"
+  },
+  "ZIP:ZipFileName": {
+    "desc": "Zip File Name",
+    "val": "[Content_Types].xml"
+  },
+  "XMP:XMP-dc:Title": {
+    "desc": "Title",
+    "val": "Plan"
+  },
+  "XMP:XMP-dc:Creator": {
+    "desc": "Creator",
+    "val": "Marc"
+  }
+}]

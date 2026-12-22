@@ -1,10 +1,13 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { toFsError } from '../../core/fs/fs-error';
-import { DirEntry, FsError, isParentRow } from '../../core/fs/fs.models';
+import { DirEntry, FsError, isNavigableDir, isParentRow } from '../../core/fs/fs.models';
 import { GroupItem, JobInfo } from '../../core/jobs/jobs.models';
 import { JobsStore } from '../../core/jobs/jobs.store';
+import { parseMetaPattern, resolveMetaPattern } from '../../core/metadata/meta-tokens';
+import { MetaRow } from '../../core/metadata/metadata.models';
 import { Side } from '../../core/session/session.models';
 import { DialogService } from '../../shared/dialog/dialog.service';
+import { metaFor, MetadataLoader, notReadable } from '../metadata/metadata-loader';
 import { selectionInDisplayOrder } from '../multirename/multirename-logic';
 import { SearchStore } from '../search/search.store';
 import { WorkspaceStore } from '../workspace/workspace.store';
@@ -36,6 +39,13 @@ export interface GroupRow {
   readonly group: string;
   readonly info: string;
   readonly status: GroupStatus;
+}
+
+/** Why a file has no group from its metadata. */
+type MetaReason = 'unreadable' | 'noValue' | 'reading' | 'needsTool' | 'notRead';
+
+function sameList(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((v, i) => v === b[i]);
 }
 
 function err(message: string): FsError {
@@ -82,9 +92,86 @@ export class GroupFilesStore {
     return this.options().useSourceDir || req.otherDir === null ? req.sourceDir : req.otherDir;
   });
 
+  // ---- mode "by metadata" (design 083): in every other mode nothing of this runs ----
+
+  private readonly byMetadata = computed(() => this.options().mode === 'metadata');
+  private readonly pattern = computed(() =>
+    this.byMetadata() ? parseMetaPattern(this.options().metaPattern) : null,
+  );
+  readonly patternError = computed(() => {
+    const p = this.pattern();
+    if (!p || !('error' in p)) {
+      return null;
+    }
+    switch (p.error) {
+      case 'empty':
+        return GF_TEXTS.patternEmpty;
+      case 'noPlaceholder':
+        return GF_TEXTS.patternNoPlaceholder;
+      case 'unknownToken':
+        return GF_TEXTS.patternUnknown(p.detail ?? '');
+    }
+  });
+  private readonly keys = computed<readonly string[]>(
+    () => {
+      const p = this.pattern();
+      return p && !('error' in p) ? p.keys : [];
+    },
+    { equal: sameList },
+  );
+  private readonly loader = new MetadataLoader<GroupRequest>({
+    request: () => this.request(),
+    needed: () => this.byMetadata(),
+    keys: () => this.keys(),
+    paths: (req) => req.entries.filter((e) => !isNavigableDir(e)).map((e) => e.path),
+  });
+  /** Set while files are being read. */
+  readonly progress = this.loader.progress;
+  readonly metaError = this.loader.error;
+  /** "Try again" can help: the load failed or a file could not be read. */
+  readonly canRetry = this.loader.canRetry;
+
+  /** Per entry the folder name from its metadata, or why there is none. */
+  private readonly meta = computed(() => {
+    const req = this.request();
+    const p = this.pattern();
+    if (!req || !p) {
+      return null;
+    }
+    const groups: (string | null)[] = req.entries.map(() => null);
+    const reasons: (MetaReason | null)[] = req.entries.map(() => null);
+    if ('error' in p) {
+      return { groups, reasons, ready: false };
+    }
+    const rows = this.loader.rows() ?? new Map<string, MetaRow>();
+    const missing: MetaReason = this.loader.needsTool()
+      ? 'needsTool'
+      : this.metaError()
+        ? 'notRead'
+        : 'reading';
+    let ready = true;
+    req.entries.forEach((entry, i) => {
+      const source = { path: entry.path, isDir: isNavigableDir(entry) };
+      if (source.isDir) {
+        return; // folders get no group
+      }
+      const values = metaFor(source, p.keys, rows);
+      if (!values) {
+        ready = false;
+        reasons[i] = missing;
+      } else if (notReadable(source, rows)) {
+        reasons[i] = 'unreadable';
+      } else {
+        groups[i] = resolveMetaPattern(p.parts, values);
+        reasons[i] = groups[i] ? null : 'noValue';
+      }
+    });
+    return { groups, reasons, ready: ready && this.loader.toolOk() };
+  });
+
   readonly outcome = computed(() => {
     const req = this.request();
-    return groupEntries(req?.entries.map((e) => e.name) ?? [], this.options());
+    return groupEntries(req?.entries.map((e) => e.name) ?? [], this.options(), this.meta()?.groups);
   });
 
   readonly rows = computed<readonly GroupRow[]>(() => {
@@ -93,13 +180,17 @@ export class GroupFilesStore {
       return [];
     }
     const min = this.options().minSize;
+    const reasons = this.meta()?.reasons;
     return this.outcome().results.map((r, i) => {
       const e = req.entries[i];
+      const reason = reasons?.[i];
       const info =
         r.status === 'ok'
           ? GF_TEXTS.infoOk
           : r.status === 'none'
-            ? GF_TEXTS.infoNone
+            ? reason
+              ? GF_TEXTS.metaReasons[reason]
+              : GF_TEXTS.infoNone
             : r.status === 'small'
               ? GF_TEXTS.infoSmall(min)
               : (r.error ?? '');
@@ -120,7 +211,24 @@ export class GroupFilesStore {
       .map((r) => ({ path: r.path, group: r.group })),
   );
 
-  readonly canRun = computed(() => !this.busy() && this.root() !== null && this.items().length > 0);
+  /** By metadata: not before every file has its row. */
+  readonly canRun = computed(
+    () =>
+      !this.busy() &&
+      this.root() !== null &&
+      (this.meta()?.ready ?? true) &&
+      this.items().length > 0,
+  );
+
+  /** Reads again what failed. */
+  retry(): void {
+    this.loader.retry();
+  }
+
+  /** "Search again" of the missing-tool hint. */
+  rescanTool(): Promise<void> {
+    return this.loader.rescanTool();
+  }
 
   /** A folder or a result tab (its hits have full paths; root = the searched folder). */
   hasFolder(): boolean {
@@ -160,6 +268,7 @@ export class GroupFilesStore {
   }
 
   close(): void {
+    this.loader.stop();
     this.request.set(null);
     this.dialogs.close();
   }

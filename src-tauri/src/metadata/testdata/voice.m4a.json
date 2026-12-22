@@ -1,0 +1,224 @@
+[{
+  "SourceFile": "/samples/voice.m4a",
+  "ExifTool:ExifToolVersion": {
+    "desc": "ExifTool Version Number",
+    "val": "13.68"
+  },
+  "File:System:FileName": {
+    "desc": "File Name",
+    "val": "voice.m4a"
+  },
+  "File:System:Directory": {
+    "desc": "Directory",
+    "val": "/samples"
+  },
+  "File:System:FileSize": {
+    "desc": "File Size",
+    "num": "33914",
+    "val": "34 kB"
+  },
+  "File:System:FileModifyDate": {
+    "desc": "File Modification Date/Time",
+    "val": "2026:12:22 21:37:07+01:00"
+  },
+  "File:System:FileAccessDate": {
+    "desc": "File Access Date/Time",
+    "val": "2026:12:22 21:37:07+01:00"
+  },
+  "File:System:FileInodeChangeDate": {
+    "desc": "File Inode Change Date/Time",
+    "val": "2026:12:22 21:37:07+01:00"
+  },
+  "File:System:FilePermissions": {
+    "desc": "File Permissions",
+    "num": "100644",
+    "val": "-rw-r--r--"
+  },
+  "File:FileType": {
+    "desc": "File Type",
+    "val": "M4A"
+  },
+  "File:FileTypeExtension": {
+    "desc": "File Type Extension",
+    "num": "M4A",
+    "val": "m4a"
+  },
+  "File:MIMEType": {
+    "desc": "MIME Type",
+    "val": "audio/mp4"
+  },
+  "QuickTime:MajorBrand": {
+    "desc": "Major Brand",
+    "num": "M4A ",
+    "val": "Apple iTunes AAC-LC (.M4A) Audio"
+  },
+  "QuickTime:MinorVersion": {
+    "desc": "Minor Version",
+    "val": "0.0.0"
+  },
+  "QuickTime:CompatibleBrands": {
+    "desc": "Compatible Brands",
+    "val": ["M4A ","mp42","isom"]
+  },
+  "QuickTime:MovieHeaderVersion": {
+    "desc": "Movie Header Version",
+    "val": "0"
+  },
+  "QuickTime:CreateDate": {
+    "desc": "Create Date",
+    "val": "2026:12:22 21:37:07+01:00"
+  },
+  "QuickTime:ModifyDate": {
+    "desc": "Modify Date",
+    "val": "2026:12:22 21:37:07+01:00"
+  },
+  "QuickTime:TimeScale": {
+    "desc": "Time Scale",
+    "val": "22050"
+  },
+  "QuickTime:Duration": {
+    "desc": "Duration",
+    "num": "0.676145124716553",
+    "val": "0.68 s"
+  },
+  "QuickTime:PreferredRate": {
+    "desc": "Preferred Rate",
+    "val": "1"
+  },
+  "QuickTime:PreferredVolume": {
+    "desc": "Preferred Volume",
+    "num": "1",
+    "val": "100.00%"
+  },
+  "QuickTime:MatrixStructure": {
+    "desc": "Matrix Structure",
+    "val": "1 0 0 0 1 0 0 0 1"
+  },
+  "QuickTime:PreviewTime": {
+    "desc": "Preview Time",
+    "num": "0",
+    "val": "0 s"
+  },
+  "QuickTime:PreviewDuration": {
+    "desc": "Preview Duration",
+    "num": "0",
+    "val": "0 s"
+  },
+  "QuickTime:PosterTime": {
+    "desc": "Poster Time",
+    "num": "0",
+    "val": "0 s"
+  },
+  "QuickTime:SelectionTime": {
+    "desc": "Selection Time",
+    "num": "0",
+    "val": "0 s"
+  },
+  "QuickTime:SelectionDuration": {
+    "desc": "Selection Duration",
+    "num": "0",
+    "val": "0 s"
+  },
+  "QuickTime:CurrentTime": {
+    "desc": "Current Time",
+    "num": "0",
+    "val": "0 s"
+  },
+  "QuickTime:NextTrackID": {
+    "desc": "Next Track ID",
+    "val": "2"
+  },
+  "QuickTime:MediaDataSize": {
+    "desc": "Media Data Size",
+    "val": "29818"
+  },
+  "QuickTime:MediaDataOffset": {
+    "desc": "Media Data Offset",
+    "val": "4096"
+  },
+  "QuickTime:Track1:TrackHeaderVersion": {
+    "desc": "Track Header Version",
+    "val": "0"
+  },
+  "QuickTime:Track1:TrackCreateDate": {
+    "desc": "Track Create Date",
+    "val": "2026:12:22 21:37:07+01:00"
+  },
+  "QuickTime:Track1:TrackModifyDate": {
+    "desc": "Track Modify Date",
+    "val": "2026:12:22 21:37:07+01:00"
+  },
+  "QuickTime:Track1:TrackID": {
+    "desc": "Track ID",
+    "val": "1"
+  },
+  "QuickTime:Track1:TrackDuration": {
+    "desc": "Track Duration",
+    "num": "0.676145124716553",
+    "val": "0.68 s"
+  },
+  "QuickTime:Track1:TrackLayer": {
+    "desc": "Track Layer",
+    "val": "0"
+  },
+  "QuickTime:Track1:TrackVolume": {
+    "desc": "Track Volume",
+    "num": "1",
+    "val": "100.00%"
+  },
+  "QuickTime:Track1:MatrixStructure": {
+    "desc": "Matrix Structure",
+    "val": "1 0 0 0 1 0 0 0 1"
+  },
+  "QuickTime:Track1:MediaHeaderVersion": {
+    "desc": "Media Header Version",
+    "val": "0"
+  },
+  "QuickTime:Track1:MediaCreateDate": {
+    "desc": "Media Create Date",
+    "val": "2026:12:22 21:37:07+01:00"
+  },
+  "QuickTime:Track1:MediaModifyDate": {
+    "desc": "Media Modify Date",
+    "val": "2026:12:22 21:37:07+01:00"
+  },
+  "QuickTime:Track1:MediaTimeScale": {
+    "desc": "Media Time Scale",
+    "val": "22050"
+  },
+  "QuickTime:Track1:MediaDuration": {
+    "desc": "Media Duration",
+    "num": "0.676145124716553",
+    "val": "0.68 s"
+  },
+  "QuickTime:Track1:HandlerType": {
+    "desc": "Handler Type",
+    "num": "soun",
+    "val": "Audio Track"
+  },
+  "QuickTime:Track1:Balance": {
+    "desc": "Balance",
+    "val": "0"
+  },
+  "QuickTime:Track1:AudioFormat": {
+    "desc": "Audio Format",
+    "val": "ipcm"
+  },
+  "QuickTime:Track1:AudioChannels": {
+    "desc": "Audio Channels",
+    "val": "1"
+  },
+  "QuickTime:Track1:AudioBitsPerSample": {
+    "desc": "Audio Bits Per Sample",
+    "val": "16"
+  },
+  "QuickTime:Track1:AudioSampleRate": {
+    "desc": "Audio Sample Rate",
+    "val": "22050"
+  },
+  "Composite:AvgBitrate": {
+    "desc": "Avg Bitrate",
+    "num": "352800",
+    "val": "353 kbps"
+  }
+}]

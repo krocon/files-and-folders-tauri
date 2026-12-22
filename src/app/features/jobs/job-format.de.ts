@@ -146,8 +146,10 @@ export const JOB_DE: Translation<typeof JOB_EN> = {
     archiveMkdir: (name, parent) => `Ordner ${name} anlegen in ${parent}`,
     attributes: (what, recursive) => `Attribute ändern: ${what}${recursive ? ' samt Inhalt' : ''}`,
     download: (n, target) => `${n === 1 ? '1 URL' : `${n} URLs`} laden → ${target}`,
+    metadata: (what) => `Metadaten lesen: ${what}`,
     molePreview: 'Mole: Vorschau',
     moleClean: 'Mole: Aufräumen',
     moleInstall: 'Mole installieren (Homebrew)',
+    metadataInstall: 'ExifTool installieren (Homebrew)',
   },
 };

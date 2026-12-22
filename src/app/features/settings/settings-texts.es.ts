@@ -214,6 +214,11 @@ export const SETTINGS_ES: Translation<typeof SETTINGS_EN> = {
       help: 'Ruta completa de deno o node. Vacío: se busca (deno primero). YouTube necesita uno.',
       keywords: 'descarga deno node javascript entorno runtime youtube programa ruta',
     },
+    'metadata.exiftoolPath': {
+      label: 'Programa ExifTool',
+      help: 'Ruta completa del programa exiftool. Vacío: se busca en el PATH de tu shell de inicio de sesión y en los lugares habituales (Homebrew…). Solo se usa para leer metadatos; la aplicación nunca lo actualiza.',
+      keywords: 'metadatos exif exiftool foto musica programa ruta',
+    },
     'search.recent': {
       label: 'Búsquedas recientes',
       help: 'Las últimas 10 búsquedas se conservan entre reinicios.',

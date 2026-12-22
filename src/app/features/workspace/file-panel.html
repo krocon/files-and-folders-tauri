@@ -295,8 +295,14 @@
           @if (r.stats.truncated) {
             <span class="warn">· {{ searchTexts.truncated(r.stats.hits) }}</span>
           }
+          @if (r.stats.metaChecked) {
+            <span class="search-roots">· {{ searchTexts.metaChecked(r.stats.metaChecked) }}</span>
+          }
+          @if (r.stats.metaLimitHit) {
+            <span class="warn" role="note">· {{ searchTexts.metaLimit(metaLimit) }}</span>
+          }
           @if (r.error) {
-            <span class="warn" role="alert">· {{ r.error.message }}</span>
+            <span class="warn" role="alert">· {{ searchError(r.error) }}</span>
           }
           @if (r.stats.unreadable > 0) {
             <span class="warn">· {{ searchTexts.unreadable(r.stats.unreadable) }}</span>

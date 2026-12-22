@@ -349,7 +349,7 @@ export class McpStore {
       switch (request.kind) {
         case 'navigate':
           this.ws.requestNavigate(request.side, request.path);
-          this.guard.changed(request.side, request.client, null);
+          this.viewChanged(request.side, request.client, null);
           this.reply(id, { ok: true });
           break;
         case 'openTab':
@@ -357,7 +357,7 @@ export class McpStore {
           break;
         case 'setCursor':
           if (this.setCursor(request.side, request.path)) {
-            this.guard.changed(request.side, request.client);
+            this.viewChanged(request.side, request.client);
             this.reply(id, { ok: true });
           } else {
             this.refuse(id, 'not_found');
@@ -371,7 +371,7 @@ export class McpStore {
             this.refuse(id, 'not_found');
             break;
           }
-          this.guard.changed(request.side, request.client);
+          this.viewChanged(request.side, request.client);
           if (!this.quick.on()) {
             this.quick.toggle();
           }
@@ -387,7 +387,7 @@ export class McpStore {
             false, // never takes the keyboard focus (review #2)
           );
           if (!error) {
-            this.guard.changed(request.side, request.client, null);
+            this.viewChanged(request.side, request.client, null);
           }
           this.reply(id, error ? { ok: false, code: 'limit_exceeded' } : { ok: true });
           break;
@@ -476,9 +476,19 @@ export class McpStore {
       this.ws.selectTab(request.side, before.activeTab);
     } else {
       // the panel shows another folder now – not the user's choice
-      this.guard.changed(request.side, request.client, null);
+      this.viewChanged(request.side, request.client, null);
     }
     this.reply(id, { ok: true });
+  }
+
+  /**
+   * A client moved the cursor or changed what a panel shows. The quick view follows the
+   * cursor: on its metadata pane that would start ExifTool, which a client must not cause
+   * (design 083) – so it shows the content until the user picks the metadata again.
+   */
+  private viewChanged(side: Side, client: string, marks?: null): void {
+    this.guard.changed(side, client, marks);
+    this.quick.showContent();
   }
 
   /** Puts the cursor on an entry the panel lists; false if it does not. */

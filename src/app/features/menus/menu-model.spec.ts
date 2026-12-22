@@ -20,7 +20,7 @@ import {
   nativeStructureKey,
   toNativeSpec,
 } from './menu-model';
-import { ACTIONS_MENU_COLUMNS } from '../actions/actions-menu-def';
+import { actionsMenuIds } from '../actions/actions-menu-def';
 import { ACT_TEXTS } from '../actions/actions-texts';
 import { MenuItem } from '../workspace/context-menu';
 
@@ -82,22 +82,30 @@ describe('menu model', () => {
   });
 
   it('056: every entry of the Actions menu is in the menu bar under the same name (en, de)', () => {
-    const inActions = ACTIONS_MENU_COLUMNS.flat().filter(
-      (id): id is ActionId => id !== '-' && id !== '@tools',
-    );
+    expect(actionsMenuIds('macos')).toContain('OPEN_MOLE_CLEAN_DLG');
+    expect(actionsMenuIds('linux')).not.toContain('OPEN_MOLE_CLEAN_DLG');
     for (const lang of LANGUAGES) {
       setLanguage(lang);
-      const shown = new Map<string, string>();
-      const walk = (items: readonly MenuItem[]) =>
-        items.forEach((i) => {
-          shown.set(i.id, i.label);
-          walk(i.children ?? []);
-        });
-      resolveMenuBar(source(), 'linux').forEach((m) => walk(m.items));
-      const wrong = inActions
-        .filter((id) => shown.get(id) !== (ACT_TEXTS.menu[id] ?? ACTIONS[id].label))
-        .map((id) => `${lang} ${id}: ${shown.get(id)}`);
-      expect(wrong).toEqual([]);
+      // an entry only macOS has (Mole) is looked up in the menus of macOS – the rest of that bar is
+      // native there and leaves out what the app menu holds (About, Setup)
+      const everywhere = actionsMenuIds('linux');
+      for (const platform of ['linux', 'macos'] as const) {
+        const shown = new Map<string, string>();
+        const walk = (items: readonly MenuItem[]) =>
+          items.forEach((i) => {
+            shown.set(i.id, i.label);
+            walk(i.children ?? []);
+          });
+        resolveMenuBar(source(), platform).forEach((m) => walk(m.items));
+        const ids =
+          platform === 'linux'
+            ? everywhere
+            : actionsMenuIds('macos').filter((id) => !everywhere.includes(id));
+        const wrong = ids
+          .filter((id) => shown.get(id) !== (ACT_TEXTS.menu[id] ?? ACTIONS[id].label))
+          .map((id) => `${lang} ${platform} ${id}: ${shown.get(id)}`);
+        expect(wrong).toEqual([]);
+      }
     }
     setLanguage('en');
   });
@@ -302,6 +310,15 @@ describe('menu model', () => {
       'linux',
     );
     expect(sub[0].disabled).toBe(true);
+  });
+
+  it('"Show metadata" sits next to "View" in the File menu and on files (design 083 E-m)', () => {
+    const after = (ids: readonly unknown[]) => ids[ids.indexOf('OPEN_VIEW_DLG') + 1];
+    const file = resolveMenuBar(source(), 'linux')[0];
+    expect(after(file.items.map((i) => i.id))).toBe('OPEN_METADATA_VIEW');
+    for (const kind of ['file', 'result'] as const) {
+      expect(after(contextMenuFor(kind))).toBe('OPEN_METADATA_VIEW');
+    }
   });
 
   it('shows the app menu only on macOS and Quit/About only elsewhere', () => {

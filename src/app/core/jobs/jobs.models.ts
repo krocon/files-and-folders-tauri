@@ -1,6 +1,7 @@
 /**
  * Job DTOs. Keep in sync with `src-tauri/src/jobs/mod.rs`.
  */
+import { MetaRow, MetaTest } from '../metadata/metadata.models';
 import { MoleOp, MoleReport } from '../mole/mole.models';
 import { DiskUsageOptions, DiskUsageSummary } from '../diskusage/disk-usage.models';
 import type { ShellChunk, ShellSummary } from '../shell/shell.models';
@@ -190,6 +191,16 @@ export type JobSpec =
       readonly rescan?: { readonly scanId: string; readonly nodeId: number } | null;
       readonly options?: DiskUsageOptions;
     }
+  /**
+   * Read metadata with ExifTool (design 083): rows come as `metadataRows` events, with
+   * a value per key and a verdict per test. Keys and tests are data, never arguments.
+   */
+  | {
+      readonly kind: 'metadata';
+      readonly paths: readonly string[];
+      readonly keys?: readonly string[];
+      readonly tests?: readonly MetaTest[];
+    }
   /** Debug builds only (load tests). */
   | { readonly kind: 'simulate'; readonly items: number; readonly itemMs: number }
   /**
@@ -247,6 +258,8 @@ export type JobSpec =
   | { readonly kind: 'molePreview' }
   | { readonly kind: 'moleClean' }
   | { readonly kind: 'moleInstall' }
+  /** `brew install exiftool` (design 083 E-a), macOS only. No parameters. */
+  | { readonly kind: 'metadataInstall' }
   /** Shell bar (design 021): only Rust creates it (`run_shell`), never `start`. */
   | { readonly kind: 'shell'; readonly cwd: string; readonly command: string };
 
@@ -423,6 +436,20 @@ export type JobEvent =
       readonly id: string;
       readonly rows: readonly CompareRow[];
       readonly stats: CompareStats;
+    }
+  | {
+      /** Job `metadata` (design 083): one portion; `done` of `total` files are read. */
+      readonly type: 'metadataRows';
+      readonly id: string;
+      readonly rows: readonly MetaRow[];
+      readonly done: number;
+      readonly total: number;
+    }
+  | {
+      /** Lines of a running `metadataInstall` (design 083 E-a), foreign text. */
+      readonly type: 'metadataInstallOutput';
+      readonly id: string;
+      readonly lines: readonly string[];
     }
   | {
       readonly type: 'shellOutput';

@@ -11,6 +11,7 @@ import { McpApi } from '../../core/mcp/mcp-api';
 import { McpGuardService } from '../../core/mcp/mcp-guard.service';
 import { McpUiRequest } from '../../core/mcp/mcp.models';
 import { ProposalService } from '../../core/mcp/proposal.service';
+import { MetadataApi } from '../../core/metadata/metadata-api';
 import { PreviewApi } from '../../core/preview/preview-api';
 import { RenameApi } from '../../core/rename/rename-api';
 import { SearchHit } from '../../core/search/search.models';
@@ -22,6 +23,7 @@ import { FakeFoldersApi } from '../../../testing/fake-folders-api';
 import { FakeJobsApi } from '../../../testing/fake-jobs-api';
 import { FakeKeymapApi } from '../../../testing/fake-keymap-api';
 import { FakeMcpApi } from '../../../testing/fake-mcp-api';
+import { FakeMetadataApi } from '../../../testing/fake-metadata-api';
 import { FakePreviewApi } from '../../../testing/fake-preview-api';
 import { FakeRenameApi } from '../../../testing/fake-rename-api';
 import { FakeSessionApi } from '../../../testing/fake-session-api';
@@ -32,6 +34,8 @@ import { MultiMkdirStore } from '../multimkdir/multimkdir.store';
 import { MultiRenameStore } from '../multirename/multirename.store';
 import { registerOpsActions } from '../ops/ops-actions';
 import { OpsStore } from '../ops/ops.store';
+import { QuickView } from '../preview/quick-view';
+import { QuickViewStore } from '../preview/quick-view.store';
 import { MAX_TABS, WorkspaceStore } from '../workspace/workspace.store';
 import { McpStore } from './mcp.store';
 
@@ -70,6 +74,7 @@ describe('McpStore (design 071)', () => {
   let time = 0;
   let nextId = 0;
   let fsApi: FakeFsApi;
+  let metaApi: FakeMetadataApi;
 
   async function setup(stored: Record<string, unknown> = { 'mcp.enabled': true }): Promise<void> {
     const fs = new FakeFsApi();
@@ -93,6 +98,7 @@ describe('McpStore (design 071)', () => {
         { provide: RenameApi, useValue: new FakeRenameApi() },
         { provide: FoldersApi, useValue: foldersApi },
         { provide: PreviewApi, useValue: new FakePreviewApi() },
+        { provide: MetadataApi, useValue: (metaApi = new FakeMetadataApi()) },
       ],
     });
     settings = TestBed.inject(SettingsStore);
@@ -189,6 +195,45 @@ describe('McpStore (design 071)', () => {
       expect(api.replyTo(id)).toEqual({ ok: true });
       expect(fsApi.opened).toEqual([]);
       expect(jobsApi.started.filter((j) => j.spec.kind === 'viewEntry')).toEqual([]);
+    });
+
+    // design 083: "a client cannot cause an ExifTool process"
+    it('a view change of a client takes the quick view off its metadata pane', async () => {
+      const quick = TestBed.inject(QuickViewStore);
+      left.setCursor('/src/a.txt');
+      quick.toggle();
+      const view = TestBed.createComponent(QuickView);
+      const rest = async () => {
+        await settle();
+        await wait(350); // longer than the metadata view waits
+        await settle();
+      };
+      await rest();
+      // the user's own cursor does read
+      quick.pane.set('metadata');
+      await rest();
+      expect(metaApi.reads).toEqual(['/src/a.txt']);
+      const requests: readonly McpUiRequest[] = [
+        { kind: 'setCursor', client: 'Claude', side: 'left', path: '/src/b.txt' },
+        { kind: 'quickView', client: 'Claude', side: 'left', path: '/src/c.pdf' },
+        { kind: 'navigate', client: 'Claude', side: 'left', path: '/dst' },
+      ];
+      for (const request of requests) {
+        quick.pane.set('metadata');
+        await settle();
+        metaApi.reads.length = 0;
+        const id = ask(request);
+        expect(api.replyTo(id), request.kind).toEqual({ ok: true });
+        expect(quick.pane(), request.kind).toBe('content');
+        await rest();
+        expect(metaApi.reads, request.kind).toEqual([]);
+        expect(quick.pane(), request.kind).toBe('content'); // not restored
+      }
+      // a refused request changes nothing
+      quick.pane.set('metadata');
+      ask({ kind: 'setCursor', client: 'Claude', side: 'left', path: '/etc/passwd' });
+      expect(quick.pane()).toBe('metadata');
+      view.destroy();
     });
 
     it('steers the view: navigate, cursor, marks – only entries the panel lists', async () => {

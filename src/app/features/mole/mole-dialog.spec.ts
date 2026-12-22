@@ -254,8 +254,10 @@ describe('Mole dialog (design 082)', () => {
       'App caches',
       'Browsers',
     ]);
-    expect(items[0].querySelector('.fa-check')).not.toBeNull();
-    expect(items[2].querySelector('.fa-check')).toBeNull();
+    // a finished area shows a filled circle, not a tick (Marc, 2026-12-22)
+    expect(items[0].querySelector('.fa-circle')).not.toBeNull();
+    expect(items[2].querySelector('.fa-circle')).toBeNull();
+    expect(items.some((li) => li.querySelector('.fa-check') !== null)).toBe(false);
     // the same window size as the preview that follows: no small window first
     expect((fixture.nativeElement as HTMLElement).querySelector('.mole.tall')).not.toBeNull();
     const close = (fixture.nativeElement as HTMLElement).querySelector(

@@ -5,6 +5,7 @@ import { PreviewApi } from '../../core/preview/preview-api';
 import { Preview } from '../../core/preview/preview.models';
 import { otherSide, WorkspaceStore } from '../workspace/workspace.store';
 import { DEFAULT_CONTEXT, PreviewContext } from './preview-providers';
+import type { ViewerPane } from './viewer.store';
 
 /** Delay after a cursor move before the preview is read. */
 export const QUICK_VIEW_DEBOUNCE_MS = 150;
@@ -22,11 +23,22 @@ export class QuickViewStore {
   private readonly ws = inject(WorkspaceStore);
 
   readonly on = signal(false);
+  readonly pane = signal<ViewerPane>('content');
   readonly entry = signal<DirEntry | null>(null);
   readonly preview = signal<Preview | null>(null);
   readonly loading = signal(false);
   readonly error = signal<FsError | null>(null);
   readonly context: PreviewContext = { ...DEFAULT_CONTEXT, compact: true, wrap: true };
+  /**
+   * The entry of the metadata pane: the cursor itself, `null` for none or "..". The
+   * metadata view waits before it reads, so no delay here.
+   */
+  readonly metaEntry = computed<DirEntry | null>(() => {
+    const entry = this.on()
+      ? (this.ws.panel(this.ws.activeSide())?.store.cursorEntry() ?? null)
+      : null;
+    return entry && !isParentRow(entry) ? entry : null;
+  });
   /** The side that shows the preview (the inactive one) while on. */
   readonly shownOn = computed(() => (this.on() ? otherSide(this.ws.activeSide()) : null));
   debounceMs = QUICK_VIEW_DEBOUNCE_MS;
@@ -46,6 +58,15 @@ export class QuickViewStore {
 
   toggle(): void {
     this.on.update((v) => !v);
+  }
+
+  togglePane(): void {
+    this.pane.update((p) => (p === 'content' ? 'metadata' : 'content'));
+  }
+
+  /** The metadata pane gives way: from here on nothing starts ExifTool. */
+  showContent(): void {
+    this.pane.set('content');
   }
 
   private schedule(entry: DirEntry | null): void {

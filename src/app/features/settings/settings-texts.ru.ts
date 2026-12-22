@@ -228,6 +228,11 @@ export const SETTINGS_RU: Translation<typeof SETTINGS_EN> = {
       help: 'Полный путь к deno или node. Пусто: ищется автоматически (сначала deno). Требуется для YouTube.',
       keywords: 'загрузка deno node javascript среда runtime youtube программа путь',
     },
+    'metadata.exiftoolPath': {
+      label: 'Программа ExifTool',
+      help: 'Полный путь к программе exiftool. Пусто: ищется в PATH оболочки входа и обычных местах (Homebrew…). Используется только для чтения метаданных; приложение никогда её не обновляет.',
+      keywords: 'метаданные exif exiftool фото музыка программа путь',
+    },
     'search.recent': {
       label: 'Недавние поиски',
       help: 'Последние 10 поисковых запросов сохраняются между запусками.',

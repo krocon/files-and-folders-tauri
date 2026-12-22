@@ -103,6 +103,7 @@ export const ACTION_IDS = [
   'OPEN_COLUMNS_DLG',
   // files
   'OPEN_VIEW_DLG',
+  'OPEN_METADATA_VIEW',
   'QUICK_VIEW',
   'OPEN_EDIT_DLG',
   'OPEN_CREATE_FILE_DLG',
@@ -313,6 +314,7 @@ const ACTIONS_EN: Readonly<Record<ActionId, ActionMeta>> = {
   VIEW_MODE_THUMBNAILS: m('Thumbnail view', 'navigation', '041'),
   OPEN_COLUMNS_DLG: m('Columns…', 'navigation', '041'),
   OPEN_VIEW_DLG: m('View', 'files', '010'),
+  OPEN_METADATA_VIEW: m('Show metadata', 'files', '083'),
   QUICK_VIEW: m('Quick view in the other panel', 'files', '010'),
   OPEN_EDIT_DLG: m('Edit', 'files', '011'),
   OPEN_CREATE_FILE_DLG: m('Create file…', 'files', '006'),

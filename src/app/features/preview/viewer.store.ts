@@ -18,6 +18,8 @@ export function isViewableFile(e: DirEntry): boolean {
 }
 
 export type ViewMode = 'auto' | 'text' | 'hex';
+/** What the viewer and the quick view show of a file (design 083 E-m). */
+export type ViewerPane = 'content' | 'metadata';
 export const ZOOM_STEPS = [0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 8] as const;
 
 /**
@@ -34,6 +36,7 @@ export class ViewerStore {
 
   readonly side = signal<Side | null>(null);
   readonly entry = signal<DirEntry | null>(null);
+  readonly pane = signal<ViewerPane>('content');
   readonly preview = signal<Preview | null>(null);
   readonly loading = signal(false);
   readonly error = signal<FsError | null>(null);
@@ -75,7 +78,11 @@ export class ViewerStore {
     return !!e && isViewableFile(e);
   }
 
-  open(): void {
+  togglePane(): void {
+    this.pane.update((p) => (p === 'content' ? 'metadata' : 'content'));
+  }
+
+  open(pane: ViewerPane = 'content'): void {
     const side = this.ws.source();
     const entry = this.ws.panel(side)?.store.cursorEntry();
     if (!entry || !isViewableFile(entry)) {
@@ -85,6 +92,7 @@ export class ViewerStore {
     this.files.set(this.panelFiles(side));
     this.encoding.set('auto');
     this.mode.set('auto');
+    this.pane.set(pane);
     this.zoom.set('fit');
     this.current.set(-1);
     this.show(entry);
@@ -95,6 +103,7 @@ export class ViewerStore {
     this.seq++;
     this.side.set(null);
     this.entry.set(null);
+    this.pane.set('content');
     this.preview.set(null);
     this.error.set(null);
     this.loading.set(false);
@@ -198,8 +207,9 @@ export class ViewerStore {
         if (isPasswordError(error)) {
           const side = this.side();
           const archive = side ? (this.ws.panel(side)?.store.archive()?.path ?? null) : null;
+          const pane = this.pane();
           this.close();
-          this.passwordPrompt.askFor(error, archive, () => this.open());
+          this.passwordPrompt.askFor(error, archive, () => this.open(pane));
         }
       }
     } finally {

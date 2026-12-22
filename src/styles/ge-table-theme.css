@@ -101,6 +101,13 @@
   text-overflow: ellipsis;
 }
 
+/* a cell with a tooltip: the line itself cuts, so `Tips` can tell whether it is cut */
+.ge-table .fnf-cell-tip {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /*
  * Size bars (`view.sizeBars`): a bar behind the right-aligned size, growing from the right;
  * the largest size shown fills the column (`--fnf-size-share` from the SizeCellRenderer).

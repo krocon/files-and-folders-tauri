@@ -130,7 +130,7 @@ function columns(): readonly GridColumn[] {
             @for (step of steps(); track $index) {
               <li [attr.data-state]="step.done ? 'done' : 'running'">
                 @if (step.done) {
-                  <i class="fa fa-check" aria-hidden="true"></i>
+                  <i class="fa fa-circle" aria-hidden="true"></i>
                 } @else {
                   <i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"></i>
                 }

@@ -848,6 +848,28 @@ fn contents_need_the_users_switch() {
     );
 }
 
+/// Design 083 E-n: a client cannot search by metadata.
+#[test]
+fn a_search_takes_no_metadata_conditions() {
+    let f = fx();
+    let mut c = f.client("c");
+    let conditions = json!([{ "key": "Model", "op": "exists" }]);
+    assert_eq!(
+        c.tool(
+            "search",
+            json!({ "roots": [f.p("")], "metadata": conditions })
+        )
+        .unwrap_err(),
+        "invalid_arguments"
+    );
+    assert!(
+        c.tool("list_jobs", json!({})).unwrap()["jobs"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+}
+
 #[test]
 fn the_engines_run_as_jobs_of_the_client() {
     let f = fx();

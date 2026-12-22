@@ -17,7 +17,9 @@ export type GroupMode =
   | 'firstLetterUpper'
   | 'twoLetters'
   | 'twoLettersLower'
-  | 'twoLettersUpper';
+  | 'twoLettersUpper'
+  /** The groups come from outside: a pattern over metadata (design 083). */
+  | 'metadata';
 
 export const GROUP_MODES: readonly GroupMode[] = [
   'runningNumber',
@@ -30,7 +32,11 @@ export const GROUP_MODES: readonly GroupMode[] = [
   'twoLetters',
   'twoLettersLower',
   'twoLettersUpper',
+  'metadata',
 ];
+
+/** Longest folder name pattern. */
+export const META_PATTERN_MAX = 255;
 
 export const MIN_SIZES: readonly number[] = [0, 2, 3, 4, 5, 10];
 
@@ -44,6 +50,8 @@ export interface GroupOptions {
   readonly minSize: number;
   /** The source folder instead of the other panel's folder is the root. */
   readonly useSourceDir: boolean;
+  /** Folder name of mode "by metadata". */
+  readonly metaPattern: string;
 }
 
 export const DEFAULT_GROUP_OPTIONS: GroupOptions = {
@@ -52,6 +60,7 @@ export const DEFAULT_GROUP_OPTIONS: GroupOptions = {
   ignoreBrackets: true,
   minSize: 2,
   useSourceDir: false,
+  metaPattern: '[=@taken;YM]',
 };
 
 /** Options kept from the last run (design 027 E5): every field checked, else the default. */
@@ -64,6 +73,7 @@ export function restoreGroupOptions(v: unknown): GroupOptions {
     ignoreBrackets: boolOr(r['ignoreBrackets'], d.ignoreBrackets),
     minSize: oneOf(r['minSize'], MIN_SIZES, d.minSize),
     useSourceDir: boolOr(r['useSourceDir'], d.useSourceDir),
+    metaPattern: textOr(r['metaPattern'], d.metaPattern, META_PATTERN_MAX),
   };
 }
 
@@ -85,6 +95,9 @@ function stripBrackets(name: string): string {
 
 /** The raw group of one name (`null` = no group), before the minimum size. */
 export function groupOf(rawName: string, o: GroupOptions): string | null {
+  if (o.mode === 'metadata') {
+    return null; // a name says nothing about it
+  }
   const name0 = rawName.normalize('NFC');
   if (o.mode === 'newFolder') {
     const g = o.newFolder.normalize('NFC').trim();
@@ -165,9 +178,19 @@ export interface GroupOutcome {
   readonly groupCount: number;
 }
 
-/** Groups all names: raw group, minimum size, name check. */
-export function groupEntries(names: readonly string[], o: GroupOptions): GroupOutcome {
-  const raw = names.map((n) => groupOf(n, o));
+/**
+ * Groups all names: raw group, minimum size, name check. In mode "by metadata" the
+ * raw group of entry `i` is `metaGroups[i]`; the other modes ignore it.
+ */
+export function groupEntries(
+  names: readonly string[],
+  o: GroupOptions,
+  metaGroups?: readonly (string | null)[],
+): GroupOutcome {
+  const raw =
+    o.mode === 'metadata'
+      ? names.map((_, i) => metaGroups?.[i]?.normalize('NFC').trim() || null)
+      : names.map((n) => groupOf(n, o));
   const sizes = new Map<string, number>();
   raw.forEach((g) => {
     if (g !== null) {

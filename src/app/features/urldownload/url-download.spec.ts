@@ -740,7 +740,9 @@ describe('download from URLs: entries and job texts (design 078)', () => {
     expect(ACTIONS.OPEN_URL_DOWNLOAD_DLG.label).toBe('Download from URLs…');
     // vetoed right after an MCP client changed the view (design 071): category files
     expect(ACTIONS.OPEN_URL_DOWNLOAD_DLG.category).toBe('files');
-    expect(ACTIONS_MENU_COLUMNS[2]).toContain('OPEN_URL_DOWNLOAD_DLG');
+    // last column, under the tools (Marc, 2026-12-22)
+    expect(ACTIONS_MENU_COLUMNS[3]).toContain('OPEN_URL_DOWNLOAD_DLG');
+    expect(ACTIONS_MENU_COLUMNS[2]).not.toContain('OPEN_URL_DOWNLOAD_DLG');
     expect(OPENS_DIALOG.has('OPEN_URL_DOWNLOAD_DLG')).toBe(true);
     expect(JSON.stringify(MENU_BAR)).toContain('OPEN_URL_DOWNLOAD_DLG');
     for (const map of [linuxKeymap, macosKeymap, windowsKeymap] as Record<string, string[]>[]) {

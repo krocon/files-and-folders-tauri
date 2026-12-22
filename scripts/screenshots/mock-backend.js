@@ -464,6 +464,30 @@
     };
   }
 
+  function takenValue(path) {
+    const e = entryAt(path);
+    if (!e || /\.png$/i.test(e.name)) return null;
+    const t = new Date(e.modifiedMs);
+    const two = (n) => String(n).padStart(2, '0');
+    const date = {
+      y: t.getFullYear(),
+      mo: t.getMonth() + 1,
+      d: t.getDate(),
+      h: t.getHours(),
+      mi: t.getMinutes(),
+      s: t.getSeconds(),
+      hasTime: true,
+    };
+    const day = [date.y, two(date.mo), two(date.d)];
+    const time = [two(date.h), two(date.mi), two(date.s)];
+    return {
+      text: `${day.join(':')} ${time.join(':')}`,
+      safe: `${day.join('-')} ${time.join('-')}`,
+      raw: null,
+      date,
+    };
+  }
+
   function startJob(args) {
     const spec = args?.spec ?? {};
     const id = `job-${++jobNo}`;
@@ -488,6 +512,20 @@
         }
         send(event({ partial: false, report: moleReport(), sections: areas }));
         send({ type: 'finished', id, state: 'done', summary: summary() });
+        return;
+      }
+      if (spec.kind === 'metadata') {
+        // ExifTool (design 083): each file was "taken" at its own date; a PNG has no capture date
+        const paths = spec.paths ?? [];
+        const rows = paths.map((path) => ({
+          path,
+          state: 'ok',
+          values: (spec.keys ?? []).map((key) => (key === '@taken' ? takenValue(path) : null)),
+          matches: (spec.tests ?? []).map(() => false),
+        }));
+        send({ type: 'added', job: jobInfo(id, spec, 'running') });
+        send({ type: 'metadataRows', id, rows, done: rows.length, total: rows.length });
+        send({ type: 'finished', id, state: 'done', summary: summary({ itemsDone: rows.length }) });
         return;
       }
       if (spec.kind === 'search' || spec.kind === 'duplicates') {
@@ -1704,6 +1742,18 @@
     local_server_list: () => [],
     local_server_stop: () => [],
     local_server_stop_all: () => null,
+    // ExifTool (design 083): installed as with Homebrew
+    metadata_status: () => ({
+      tool: {
+        state: 'ok',
+        version: '13.68',
+        path: '/opt/homebrew/bin/exiftool',
+        name: null,
+        configured: false,
+      },
+      securityHint: false,
+      canInstall: false,
+    }),
     // Mole (design 082): installed as with Homebrew – or missing (`mock.mole.missing`)
     mole_status: () => {
       const m = cfg.mock?.mole ?? {};

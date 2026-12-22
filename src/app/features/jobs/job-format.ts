@@ -168,9 +168,11 @@ export const JOB_EN = {
       `Change attributes of ${what}${recursive ? ' and their contents' : ''}`,
     download: (n: number, target: string) =>
       `Download ${n === 1 ? '1 URL' : `${n} URLs`} → ${target}`,
+    metadata: (what: string) => `Read metadata of ${what}`,
     molePreview: 'Mole: preview',
     moleClean: 'Mole: clean up',
     moleInstall: 'Install Mole (Homebrew)',
+    metadataInstall: 'Install ExifTool (Homebrew)',
   },
 } as const;
 
@@ -285,6 +287,10 @@ export function jobTitle(job: JobInfo): string {
     // the URLs are not part of the title (design 078 E-k): they show in the details
     case 'download':
       return t.download(spec.urls.length, spec.targetDir);
+    case 'metadata': {
+      const n = spec.paths.length;
+      return t.metadata(n === 1 ? spec.paths[0] : t.entries(n));
+    }
     // design 082: these jobs take nothing – there is nothing to name but the tool
     case 'molePreview':
       return t.molePreview;
@@ -292,6 +298,8 @@ export function jobTitle(job: JobInfo): string {
       return t.moleClean;
     case 'moleInstall':
       return t.moleInstall;
+    case 'metadataInstall':
+      return t.metadataInstall;
   }
 }
 
@@ -317,6 +325,7 @@ export function jobPaths(job: JobInfo): string[] {
     case 'count':
     case 'attributes':
     case 'archiveDelete':
+    case 'metadata':
       return many(spec.paths);
     case 'rename':
       return many(spec.items.map((i) => `${i.path} → ${i.newName}`));

@@ -90,6 +90,7 @@ export const ACTION_LABELS_DE: Readonly<Record<ActionId, string>> = {
   VIEW_MODE_THUMBNAILS: 'Miniaturansicht',
   OPEN_COLUMNS_DLG: 'Spalten…',
   OPEN_VIEW_DLG: 'Ansehen',
+  OPEN_METADATA_VIEW: 'Metadaten anzeigen',
   QUICK_VIEW: 'Schnellvorschau in der anderen Seite',
   OPEN_EDIT_DLG: 'Bearbeiten',
   OPEN_CREATE_FILE_DLG: 'Datei anlegen…',

@@ -1,0 +1,583 @@
+{
+  "parse": [
+    {
+      "body": "=Artist",
+      "token": {
+        "key": "Artist",
+        "range": null,
+        "part": null
+      }
+    },
+    {
+      "body": "=EXIF:Model",
+      "token": {
+        "key": "EXIF:Model",
+        "range": null,
+        "part": null
+      }
+    },
+    {
+      "body": "=XMP-dc:Title",
+      "token": {
+        "key": "XMP-dc:Title",
+        "range": null,
+        "part": null
+      }
+    },
+    {
+      "body": "=artist",
+      "token": {
+        "key": "artist",
+        "range": null,
+        "part": null
+      }
+    },
+    {
+      "body": "=Track_Number-2",
+      "token": {
+        "key": "Track_Number-2",
+        "range": null,
+        "part": null
+      }
+    },
+    {
+      "body": "=@taken",
+      "token": {
+        "key": "@taken",
+        "range": null,
+        "part": null
+      }
+    },
+    {
+      "body": "=@Taken",
+      "token": {
+        "key": "@taken",
+        "range": null,
+        "part": null
+      }
+    },
+    {
+      "body": "=@track",
+      "token": {
+        "key": "@track",
+        "range": null,
+        "part": null
+      }
+    },
+    {
+      "body": "=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "token": {
+        "key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "range": null,
+        "part": null
+      }
+    },
+    {
+      "body": "=gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg:nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "token": {
+        "key": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg:nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+        "range": null,
+        "part": null
+      }
+    },
+    {
+      "body": "=Title;0-20",
+      "token": {
+        "key": "Title",
+        "range": {
+          "from": 0,
+          "to": 20
+        },
+        "part": null
+      }
+    },
+    {
+      "body": "=Title;2-",
+      "token": {
+        "key": "Title",
+        "range": {
+          "from": 2,
+          "to": null
+        },
+        "part": null
+      }
+    },
+    {
+      "body": "=Title;-5",
+      "token": {
+        "key": "Title",
+        "range": {
+          "from": 0,
+          "to": 5
+        },
+        "part": null
+      }
+    },
+    {
+      "body": "=Title;3-3",
+      "token": {
+        "key": "Title",
+        "range": {
+          "from": 3,
+          "to": 3
+        },
+        "part": null
+      }
+    },
+    {
+      "body": "=@taken;D",
+      "token": {
+        "key": "@taken",
+        "range": null,
+        "part": "D"
+      }
+    },
+    {
+      "body": "=@taken;T",
+      "token": {
+        "key": "@taken",
+        "range": null,
+        "part": "T"
+      }
+    },
+    {
+      "body": "=@taken;Y",
+      "token": {
+        "key": "@taken",
+        "range": null,
+        "part": "Y"
+      }
+    },
+    {
+      "body": "=@taken;YM",
+      "token": {
+        "key": "@taken",
+        "range": null,
+        "part": "YM"
+      }
+    },
+    {
+      "body": "=CreateDate;compact",
+      "token": {
+        "key": "CreateDate",
+        "range": null,
+        "part": "compact"
+      }
+    },
+    {
+      "body": "=@taken;D;0-4",
+      "token": {
+        "key": "@taken",
+        "range": {
+          "from": 0,
+          "to": 4
+        },
+        "part": "D"
+      }
+    },
+    {
+      "body": "=@taken;0-4;D",
+      "token": {
+        "key": "@taken",
+        "range": {
+          "from": 0,
+          "to": 4
+        },
+        "part": "D"
+      }
+    }
+  ],
+  "invalid": [
+    "",
+    "=",
+    "Artist",
+    "N",
+    "==Artist",
+    "=1abc",
+    "=_a",
+    "=a b",
+    "= Artist",
+    "=Artist ",
+    "=FileName<x",
+    "=Ärger",
+    "=:Model",
+    "=EXIF:",
+    "=A:B:C",
+    "=@foo",
+    "=EXIF:@taken",
+    "=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "=ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg:Model",
+    "=Title;",
+    "=Title;;D",
+    "=Title;5-2",
+    "=Title;5",
+    "=Title;-",
+    "=Title;a-b",
+    "=Title;1.5-2",
+    "=Title;-1-2",
+    "=@taken;d",
+    "=@taken;ym",
+    "=@taken;Compact",
+    "=@taken;M",
+    "=@taken;D;Y",
+    "=Title;0-1;2-3",
+    "=Title; D"
+  ],
+  "resolve": [
+    {
+      "body": "=Artist",
+      "value": {
+        "text": "Nina Simone",
+        "safe": "Nina Simone",
+        "raw": null,
+        "date": null
+      },
+      "expected": "Nina Simone"
+    },
+    {
+      "body": "=Artist",
+      "value": null,
+      "expected": null
+    },
+    {
+      "body": "=@taken",
+      "value": null,
+      "expected": null
+    },
+    {
+      "body": "=@taken",
+      "value": {
+        "text": "2026-08-14 17-03-22",
+        "safe": "2026-08-14 17-03-22",
+        "raw": null,
+        "date": {
+          "y": 2026,
+          "mo": 8,
+          "d": 14,
+          "h": 17,
+          "mi": 3,
+          "s": 22,
+          "hasTime": true
+        }
+      },
+      "expected": "2026-08-14_17-03-22"
+    },
+    {
+      "body": "=@taken",
+      "value": {
+        "text": "2026-08-04",
+        "safe": "2026-08-04",
+        "raw": null,
+        "date": {
+          "y": 2026,
+          "mo": 8,
+          "d": 4,
+          "h": 0,
+          "mi": 0,
+          "s": 0,
+          "hasTime": false
+        }
+      },
+      "expected": "2026-08-04"
+    },
+    {
+      "body": "=@taken;D",
+      "value": {
+        "text": "2026-08-14 17-03-22",
+        "safe": "2026-08-14 17-03-22",
+        "raw": null,
+        "date": {
+          "y": 2026,
+          "mo": 8,
+          "d": 14,
+          "h": 17,
+          "mi": 3,
+          "s": 22,
+          "hasTime": true
+        }
+      },
+      "expected": "2026-08-14"
+    },
+    {
+      "body": "=@taken;T",
+      "value": {
+        "text": "2026-08-14 17-03-22",
+        "safe": "2026-08-14 17-03-22",
+        "raw": null,
+        "date": {
+          "y": 2026,
+          "mo": 8,
+          "d": 14,
+          "h": 17,
+          "mi": 3,
+          "s": 22,
+          "hasTime": true
+        }
+      },
+      "expected": "17-03-22"
+    },
+    {
+      "body": "=@taken;T",
+      "value": {
+        "text": "2026-08-04",
+        "safe": "2026-08-04",
+        "raw": null,
+        "date": {
+          "y": 2026,
+          "mo": 8,
+          "d": 4,
+          "h": 0,
+          "mi": 0,
+          "s": 0,
+          "hasTime": false
+        }
+      },
+      "expected": null
+    },
+    {
+      "body": "=@taken;Y",
+      "value": {
+        "text": "2026-08-14 17-03-22",
+        "safe": "2026-08-14 17-03-22",
+        "raw": null,
+        "date": {
+          "y": 2026,
+          "mo": 8,
+          "d": 14,
+          "h": 17,
+          "mi": 3,
+          "s": 22,
+          "hasTime": true
+        }
+      },
+      "expected": "2026"
+    },
+    {
+      "body": "=@taken;YM",
+      "value": {
+        "text": "2026-08-14 17-03-22",
+        "safe": "2026-08-14 17-03-22",
+        "raw": null,
+        "date": {
+          "y": 2026,
+          "mo": 8,
+          "d": 14,
+          "h": 17,
+          "mi": 3,
+          "s": 22,
+          "hasTime": true
+        }
+      },
+      "expected": "2026-08"
+    },
+    {
+      "body": "=@taken;compact",
+      "value": {
+        "text": "2026-08-14 17-03-22",
+        "safe": "2026-08-14 17-03-22",
+        "raw": null,
+        "date": {
+          "y": 2026,
+          "mo": 8,
+          "d": 14,
+          "h": 17,
+          "mi": 3,
+          "s": 22,
+          "hasTime": true
+        }
+      },
+      "expected": "20260814_170322"
+    },
+    {
+      "body": "=@taken;compact",
+      "value": {
+        "text": "2026-08-04",
+        "safe": "2026-08-04",
+        "raw": null,
+        "date": {
+          "y": 2026,
+          "mo": 8,
+          "d": 4,
+          "h": 0,
+          "mi": 0,
+          "s": 0,
+          "hasTime": false
+        }
+      },
+      "expected": "20260804"
+    },
+    {
+      "body": "=Artist;D",
+      "value": {
+        "text": "Nina Simone",
+        "safe": "Nina Simone",
+        "raw": null,
+        "date": null
+      },
+      "expected": null
+    },
+    {
+      "body": "=Artist;YM",
+      "value": {
+        "text": "Nina Simone",
+        "safe": "Nina Simone",
+        "raw": null,
+        "date": null
+      },
+      "expected": null
+    },
+    {
+      "body": "=Artist;0-4",
+      "value": {
+        "text": "Nina Simone",
+        "safe": "Nina Simone",
+        "raw": null,
+        "date": null
+      },
+      "expected": "Nina"
+    },
+    {
+      "body": "=Artist;5-",
+      "value": {
+        "text": "Nina Simone",
+        "safe": "Nina Simone",
+        "raw": null,
+        "date": null
+      },
+      "expected": "Simone"
+    },
+    {
+      "body": "=Artist;-3",
+      "value": {
+        "text": "Nina Simone",
+        "safe": "Nina Simone",
+        "raw": null,
+        "date": null
+      },
+      "expected": "Nin"
+    },
+    {
+      "body": "=Artist;0-99",
+      "value": {
+        "text": "Nina Simone",
+        "safe": "Nina Simone",
+        "raw": null,
+        "date": null
+      },
+      "expected": "Nina Simone"
+    },
+    {
+      "body": "=Artist;3-3",
+      "value": {
+        "text": "Nina Simone",
+        "safe": "Nina Simone",
+        "raw": null,
+        "date": null
+      },
+      "expected": null
+    },
+    {
+      "body": "=Artist;50-",
+      "value": {
+        "text": "Nina Simone",
+        "safe": "Nina Simone",
+        "raw": null,
+        "date": null
+      },
+      "expected": null
+    },
+    {
+      "body": "=Title;1-3",
+      "value": {
+        "text": "a😀b",
+        "safe": "a😀b",
+        "raw": null,
+        "date": null
+      },
+      "expected": "😀b"
+    },
+    {
+      "body": "=Title;0-2",
+      "value": {
+        "text": "a😀b",
+        "safe": "a😀b",
+        "raw": null,
+        "date": null
+      },
+      "expected": "a😀"
+    },
+    {
+      "body": "=@taken;0-10",
+      "value": {
+        "text": "2026-08-14 17-03-22",
+        "safe": "2026-08-14 17-03-22",
+        "raw": null,
+        "date": {
+          "y": 2026,
+          "mo": 8,
+          "d": 14,
+          "h": 17,
+          "mi": 3,
+          "s": 22,
+          "hasTime": true
+        }
+      },
+      "expected": "2026-08-14"
+    },
+    {
+      "body": "=@taken;compact;0-8",
+      "value": {
+        "text": "2026-08-14 17-03-22",
+        "safe": "2026-08-14 17-03-22",
+        "raw": null,
+        "date": {
+          "y": 2026,
+          "mo": 8,
+          "d": 14,
+          "h": 17,
+          "mi": 3,
+          "s": 22,
+          "hasTime": true
+        }
+      },
+      "expected": "20260814"
+    },
+    {
+      "body": "=Title",
+      "value": {
+        "text": "",
+        "safe": "",
+        "raw": null,
+        "date": null
+      },
+      "expected": null
+    }
+  ],
+  "patterns": [
+    {"pattern": "[=@taken;YM]", "parts": [{"key": "@taken", "range": null, "part": "YM"}], "keys": ["@taken"]},
+    {"pattern": "[=Artist] - [=Album]", "parts": [{"key": "Artist", "range": null, "part": null}, " - ", {"key": "Album", "range": null, "part": null}], "keys": ["Artist", "Album"]},
+    {"pattern": "[[[=@Taken;Y]]] shots", "parts": ["[", {"key": "@taken", "range": null, "part": "Y"}, "] shots"], "keys": ["@taken"]},
+    {"pattern": "[=@taken;Y]-[=Model] [=@taken;D]", "parts": [{"key": "@taken", "range": null, "part": "Y"}, "-", {"key": "Model", "range": null, "part": null}, " ", {"key": "@taken", "range": null, "part": "D"}], "keys": ["@taken", "Model"]},
+    {"pattern": "a ] [=Artist;0-2]", "parts": ["a ] ", {"key": "Artist", "range": {"from": 0, "to": 2}, "part": null}], "keys": ["Artist"]}
+  ],
+  "patternErrors": [
+    {"pattern": "", "error": "empty"},
+    {"pattern": "   ", "error": "empty"},
+    {"pattern": "Photos", "error": "noPlaceholder"},
+    {"pattern": "[[=Artist]]", "error": "noPlaceholder"},
+    {"pattern": "[N]", "error": "unknownToken", "detail": "[N]"},
+    {"pattern": "[=Artist] [X]", "error": "unknownToken", "detail": "[X]"},
+    {"pattern": "[=a b]", "error": "unknownToken", "detail": "[=a b]"},
+    {"pattern": "[=Artist;Q]", "error": "unknownToken", "detail": "[=Artist;Q]"},
+    {"pattern": "x [=Artist", "error": "unknownToken", "detail": "[=Artist"},
+    {"pattern": "[]", "error": "unknownToken", "detail": "[]"}
+  ],
+  "patternResolve": [
+    {"pattern": "[=@taken;YM]", "values": {"@taken": {"text": "x", "safe": "x", "raw": null, "date": {"y": 2026, "mo": 8, "d": 14, "h": 17, "mi": 3, "s": 22, "hasTime": true}}}, "expected": "2026-08"},
+    {"pattern": " [=Artist] - [=Album] ", "values": {"Artist": {"text": "Nina", "safe": "Nina", "raw": null, "date": null}, "Album": {"text": "Live", "safe": "Live", "raw": null, "date": null}}, "expected": "Nina - Live"},
+    {"pattern": "[=Artist] - [=Album]", "values": {"Artist": {"text": "Nina", "safe": "Nina", "raw": null, "date": null}, "Album": null}, "expected": null},
+    {"pattern": "[=Artist]", "values": {}, "expected": null},
+    {"pattern": "[=Artist;YM]", "values": {"Artist": {"text": "Nina", "safe": "Nina", "raw": null, "date": null}}, "expected": null},
+    {"pattern": "[[[=Artist]]]", "values": {"Artist": {"text": "Nina", "safe": "Nina", "raw": null, "date": null}}, "expected": "[Nina]"}
+  ]
+}

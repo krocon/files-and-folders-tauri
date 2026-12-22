@@ -8,6 +8,8 @@ import { Properties } from '../../core/preview/preview.models';
 import { DialogService } from '../../shared/dialog/dialog.service';
 import { WorkspaceStore } from '../workspace/workspace.store';
 
+export type PropertiesTab = 'general' | 'metadata';
+
 export type SizeState =
   | { readonly state: 'idle' }
   | { readonly state: 'running'; readonly jobId: string }
@@ -28,6 +30,7 @@ export class PropertiesStore {
   private readonly settings = inject(SettingsStore);
 
   readonly entry = signal<DirEntry | null>(null);
+  readonly tab = signal<PropertiesTab>('general');
   readonly props = signal<Properties | null>(null);
   readonly error = signal<FsError | null>(null);
   readonly size = signal<SizeState>({ state: 'idle' });
@@ -56,6 +59,7 @@ export class PropertiesStore {
     }
     const seq = ++this.seq;
     this.entry.set(entry);
+    this.tab.set('general');
     this.props.set(null);
     this.error.set(null);
     this.size.set({ state: 'idle' });

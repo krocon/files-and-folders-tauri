@@ -2,6 +2,7 @@
  * Search DTOs (design 009). Keep in sync with `src-tauri/src/search.rs`.
  */
 import { DirEntry } from '../fs/fs.models';
+import { MetaTest } from '../metadata/metadata.models';
 
 export type NameMode = 'glob' | 'regex' | 'text';
 
@@ -44,6 +45,8 @@ export interface SearchCriteria {
   readonly maxHits?: number | null;
   /** Linux: do not enter /proc, /sys, /dev (Rust default: true). */
   readonly skipVirtualFs?: boolean;
+  /** At most 3, all must hold; with one, only files are hits (design 083). */
+  readonly metadata?: readonly MetaTest[];
 }
 
 /**
@@ -123,6 +126,9 @@ export interface SearchStats {
   readonly imagesTotal?: number;
   readonly imagesDone?: number;
   readonly skippedUnsupported?: number;
+  /** Metadata conditions (design 083): files checked, and stopped at Rust's limit. */
+  readonly metaChecked?: number;
+  readonly metaLimitHit?: boolean;
 }
 
 export const EMPTY_STATS: SearchStats = {
@@ -135,4 +141,6 @@ export const EMPTY_STATS: SearchStats = {
 };
 
 export const MAX_HITS = 100_000;
+/** Rust `search::MAX_META_CHECKED`. */
+export const MAX_META_CHECKED = 50_000;
 export const DEFAULT_MAX_HITS = 10_000;

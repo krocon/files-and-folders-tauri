@@ -5,7 +5,7 @@ import { KeymapApi } from '../../core/actions/keymap-api';
 import { LANGUAGES, setLanguage } from '../../core/i18n/i18n';
 import { FakeKeymapApi } from '../../../testing/fake-keymap-api';
 import { ActionsMenu } from './actions-menu';
-import { ACTIONS_MENU_COLUMNS, OPENS_DIALOG } from './actions-menu-def';
+import { actionsMenuIds, OPENS_DIALOG } from './actions-menu-def';
 
 describe('Actions menu ▴ (design 020)', () => {
   afterEach(() => setLanguage('en'));
@@ -76,9 +76,27 @@ describe('Actions menu ▴ (design 020)', () => {
     ]);
     expect(labels(groups[3]).slice(0, 1)).toEqual(['Setup…']);
     expect(labels(groups[3])).toContain('Double-click actions…');
-    // the tools after the last divider
-    expect(labels(groups[3]).slice(-2)).toEqual(['-', 'Edit']);
+    // the file column ends with the tools of the folder, not with the download any more (Marc, 2026-12-22)
+    expect(labels(groups[2]).slice(-2)).toEqual(['Find Duplicates…', 'Disk Usage']);
+    // the tools after a divider, then – after another one – what fetches and cleans up
+    expect(labels(groups[3]).slice(-5)).toEqual([
+      '-',
+      'Edit',
+      '-',
+      'Download from URLs…',
+      'Clean up Mac (Mole)…',
+    ]);
     expect(el.querySelectorAll('[role="separator"]').length).toBeGreaterThanOrEqual(8);
+  });
+
+  it('Mole drives a macOS program: its entry is missing elsewhere, the download closes the column', async () => {
+    const { el } = await render('linux');
+    const last = el.querySelectorAll('[role="group"]')[3];
+    const labels = [...last.children].map((c) =>
+      c.getAttribute('role') === 'separator' ? '-' : c.querySelector('.label')?.textContent,
+    );
+    expect(labels.slice(-4)).toEqual(['-', 'Edit', '-', 'Download from URLs…']);
+    expect(el.querySelector('[data-id="OPEN_MOLE_CLEAN_DLG"]')).toBeNull();
   });
 
   it('shortcuts as badges (^ ⌘ alt ⇧, one badge per stroke), plain text for screen readers', async () => {
@@ -140,7 +158,7 @@ describe('Actions menu ▴ (design 020)', () => {
 
   it('„…“ exactly where a dialog opens or an input is asked (055), never "..."', async () => {
     const { fixture, el } = await render();
-    const ids = ACTIONS_MENU_COLUMNS.flat().filter((id) => id !== '-' && id !== '@tools');
+    const ids = actionsMenuIds('macos');
     for (const lang of LANGUAGES) {
       setLanguage(lang);
       fixture.detectChanges();

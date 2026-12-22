@@ -1,0 +1,524 @@
+{
+ "tags": [
+  [
+   "EXIF:IFD0",
+   "Model",
+   "Canon EOS 5D"
+  ],
+  [
+   "EXIF:ExifIFD",
+   "DateTimeOriginal",
+   "2026:08:14 17:03:22"
+  ],
+  [
+   "EXIF:ExifIFD",
+   "ISO",
+   "400"
+  ],
+  [
+   "EXIF:GPS",
+   "GPSLatitude",
+   "48 deg 8' 13.20\"",
+   "48.137"
+  ],
+  [
+   "XMP:XMP-dc",
+   "Title",
+   "Über den Dächern"
+  ],
+  [
+   "File:System",
+   "FileName",
+   "secret.jpg"
+  ],
+  [
+   "EXIF:ExifIFD",
+   "ExposureTime",
+   "1/250",
+   "0.004"
+  ],
+  [
+   "XMP:XMP-photoshop",
+   "City",
+   "Évry"
+  ],
+  [
+   "XMP:XMP-photoshop",
+   "DateCreated",
+   "2026:08:14"
+  ],
+  [
+   "ID3:ID3v2",
+   "Track",
+   "3/12"
+  ]
+ ],
+ "cases": [
+  {
+   "name": "exists",
+   "test": {
+    "key": "Model",
+    "op": "exists",
+    "value": ""
+   },
+   "expected": true
+  },
+  {
+   "name": "exists, group",
+   "test": {
+    "key": "EXIF:Model",
+    "op": "exists",
+    "value": ""
+   },
+   "expected": true
+  },
+  {
+   "name": "exists, absent",
+   "test": {
+    "key": "Artist",
+    "op": "exists",
+    "value": ""
+   },
+   "expected": false
+  },
+  {
+   "name": "missing",
+   "test": {
+    "key": "Artist",
+    "op": "missing",
+    "value": ""
+   },
+   "expected": true
+  },
+  {
+   "name": "missing, present",
+   "test": {
+    "key": "Model",
+    "op": "missing",
+    "value": ""
+   },
+   "expected": false
+  },
+  {
+   "name": "a system tag is never there",
+   "test": {
+    "key": "FileName",
+    "op": "exists",
+    "value": ""
+   },
+   "expected": false
+  },
+  {
+   "name": "equals ignores case",
+   "test": {
+    "key": "Model",
+    "op": "equals",
+    "value": "canon eos 5d"
+   },
+   "expected": true
+  },
+  {
+   "name": "equals is the whole value",
+   "test": {
+    "key": "Model",
+    "op": "equals",
+    "value": "Canon"
+   },
+   "expected": false
+  },
+  {
+   "name": "equals ignores case beyond ASCII",
+   "test": {
+    "key": "Title",
+    "op": "equals",
+    "value": "über den DÄCHERN"
+   },
+   "expected": true
+  },
+  {
+   "name": "contains",
+   "test": {
+    "key": "Model",
+    "op": "contains",
+    "value": "eos"
+   },
+   "expected": true
+  },
+  {
+   "name": "contains, not there",
+   "test": {
+    "key": "Model",
+    "op": "contains",
+    "value": "nikon"
+   },
+   "expected": false
+  },
+  {
+   "name": "contains, absent tag",
+   "test": {
+    "key": "Artist",
+    "op": "contains",
+    "value": ""
+   },
+   "expected": false
+  },
+  {
+   "name": "regex ignores case",
+   "test": {
+    "key": "Model",
+    "op": "regex",
+    "value": "^canon .* 5d$"
+   },
+   "expected": true
+  },
+  {
+   "name": "regex, no match",
+   "test": {
+    "key": "Model",
+    "op": "regex",
+    "value": "^eos"
+   },
+   "expected": false
+  },
+  {
+   "name": "gt on the number",
+   "test": {
+    "key": "ISO",
+    "op": "gt",
+    "value": "100"
+   },
+   "expected": true
+  },
+  {
+   "name": "gt is strict",
+   "test": {
+    "key": "ISO",
+    "op": "gt",
+    "value": "400"
+   },
+   "expected": false
+  },
+  {
+   "name": "lt",
+   "test": {
+    "key": "ISO",
+    "op": "lt",
+    "value": "400.5"
+   },
+   "expected": true
+  },
+  {
+   "name": "gt uses the raw value",
+   "test": {
+    "key": "GPSLatitude",
+    "op": "gt",
+    "value": "48.1"
+   },
+   "expected": true
+  },
+  {
+   "name": "lt uses the raw value",
+   "test": {
+    "key": "GPSLatitude",
+    "op": "lt",
+    "value": "48.1"
+   },
+   "expected": false
+  },
+  {
+   "name": "a text is no number",
+   "test": {
+    "key": "Model",
+    "op": "gt",
+    "value": "0"
+   },
+   "expected": false
+  },
+  {
+   "name": "a text is no number for lt either",
+   "test": {
+    "key": "Model",
+    "op": "lt",
+    "value": "99999"
+   },
+   "expected": false
+  },
+  {
+   "name": "absent is no number",
+   "test": {
+    "key": "Artist",
+    "op": "lt",
+    "value": "1"
+   },
+   "expected": false
+  },
+  {
+   "name": "before",
+   "test": {
+    "key": "DateTimeOriginal",
+    "op": "before",
+    "value": "2026-08-15"
+   },
+   "expected": true
+  },
+  {
+   "name": "before is strict",
+   "test": {
+    "key": "DateTimeOriginal",
+    "op": "before",
+    "value": "2026-08-14"
+   },
+   "expected": false
+  },
+  {
+   "name": "after",
+   "test": {
+    "key": "DateTimeOriginal",
+    "op": "after",
+    "value": "2026-08-13"
+   },
+   "expected": true
+  },
+  {
+   "name": "after is strict",
+   "test": {
+    "key": "DateTimeOriginal",
+    "op": "after",
+    "value": "2026-08-14"
+   },
+   "expected": false
+  },
+  {
+   "name": "after, another year",
+   "test": {
+    "key": "DateTimeOriginal",
+    "op": "after",
+    "value": "2025-12-31"
+   },
+   "expected": true
+  },
+  {
+   "name": "a text is no date",
+   "test": {
+    "key": "Model",
+    "op": "before",
+    "value": "2030-01-01"
+   },
+   "expected": false
+  },
+  {
+   "name": "@taken",
+   "test": {
+    "key": "@taken",
+    "op": "after",
+    "value": "2026-01-01"
+   },
+   "expected": true
+  },
+  {
+   "name": "@track",
+   "test": {
+    "key": "@track",
+    "op": "equals",
+    "value": "03"
+   },
+   "expected": true
+  },
+  {
+   "name": "gt takes the raw number behind a text that is none",
+   "test": {
+    "key": "ExposureTime",
+    "op": "gt",
+    "value": "0.003"
+   },
+   "expected": true
+  },
+  {
+   "name": "gt on the raw number, not above",
+   "test": {
+    "key": "ExposureTime",
+    "op": "gt",
+    "value": "0.005"
+   },
+   "expected": false
+  },
+  {
+   "name": "lt takes the raw number behind a text that is none",
+   "test": {
+    "key": "ExposureTime",
+    "op": "lt",
+    "value": "0.005"
+   },
+   "expected": true
+  },
+  {
+   "name": "lt on the raw number, not below",
+   "test": {
+    "key": "ExposureTime",
+    "op": "lt",
+    "value": "0.003"
+   },
+   "expected": false
+  },
+  {
+   "name": "before on a date without a time",
+   "test": {
+    "key": "DateCreated",
+    "op": "before",
+    "value": "2026-08-15"
+   },
+   "expected": true
+  },
+  {
+   "name": "before on a date without a time is strict",
+   "test": {
+    "key": "DateCreated",
+    "op": "before",
+    "value": "2026-08-14"
+   },
+   "expected": false
+  },
+  {
+   "name": "after on a date without a time",
+   "test": {
+    "key": "DateCreated",
+    "op": "after",
+    "value": "2026-08-13"
+   },
+   "expected": true
+  },
+  {
+   "name": "after on a date without a time is strict",
+   "test": {
+    "key": "DateCreated",
+    "op": "after",
+    "value": "2026-08-14"
+   },
+   "expected": false
+  },
+  {
+   "name": "contains folds case beyond ASCII",
+   "test": {
+    "key": "City",
+    "op": "contains",
+    "value": "évr"
+   },
+   "expected": true
+  },
+  {
+   "name": "contains folds an upper case argument beyond ASCII",
+   "test": {
+    "key": "Title",
+    "op": "contains",
+    "value": "DÄCH"
+   },
+   "expected": true
+  }
+ ],
+ "invalid": [
+  {
+   "name": "a barred group",
+   "test": {
+    "key": "System:FileName",
+    "op": "missing",
+    "value": ""
+   }
+  },
+  {
+   "name": "a barred group, exists",
+   "test": {
+    "key": "ExifTool:Error",
+    "op": "exists",
+    "value": ""
+   }
+  },
+  {
+   "name": "a barred group in another case",
+   "test": {
+    "key": "sYSTEM:Directory",
+    "op": "missing",
+    "value": ""
+   }
+  },
+  {
+   "name": "a key that is none",
+   "test": {
+    "key": "bad key",
+    "op": "exists",
+    "value": ""
+   }
+  },
+  {
+   "name": "an invalid regex",
+   "test": {
+    "key": "Model",
+    "op": "regex",
+    "value": "("
+   }
+  },
+  {
+   "name": "a huge regex",
+   "test": {
+    "key": "Model",
+    "op": "regex",
+    "value": "(\\w{100}){100}"
+   }
+  },
+  {
+   "name": "gt without a number",
+   "test": {
+    "key": "ISO",
+    "op": "gt",
+    "value": "many"
+   }
+  },
+  {
+   "name": "lt with infinity",
+   "test": {
+    "key": "ISO",
+    "op": "lt",
+    "value": "inf"
+   }
+  },
+  {
+   "name": "gt with nothing",
+   "test": {
+    "key": "ISO",
+    "op": "gt",
+    "value": ""
+   }
+  },
+  {
+   "name": "before without a date",
+   "test": {
+    "key": "Model",
+    "op": "before",
+    "value": "yesterday"
+   }
+  },
+  {
+   "name": "after with a month 13",
+   "test": {
+    "key": "Model",
+    "op": "after",
+    "value": "2026-13-01"
+   }
+  },
+  {
+   "name": "a date in the EXIF form",
+   "test": {
+    "key": "Model",
+    "op": "after",
+    "value": "2026:01:01"
+   }
+  },
+  {
+   "name": "a date with a time",
+   "test": {
+    "key": "Model",
+    "op": "before",
+    "value": "2026-01-01 10:00:00"
+   }
+  }
+ ]
+}

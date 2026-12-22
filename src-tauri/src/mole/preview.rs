@@ -489,6 +489,8 @@ mod tests {
         }
     }
 
+    // the Trash is a macOS path: `Path::join` writes `\\` on Windows, where Mole never runs
+    #[cfg(unix)]
     #[test]
     fn the_trash_is_one_row() {
         let h = PathBuf::from("/Users/d ä");
@@ -518,6 +520,8 @@ mod tests {
 
     /// Seen with the real Mole 1.53.0: the entries of the Trash are not in the list, only
     /// the line in the text – the Trash still gets its one row, so it can be protected (E7).
+    // the Trash is a macOS path: `Path::join` writes `\\` on Windows, where Mole never runs
+    #[cfg(unix)]
     #[test]
     fn the_trash_gets_its_row_when_only_the_text_names_it() {
         let r = parse(
@@ -550,6 +554,8 @@ mod tests {
         assert_eq!(text.trash_items, Some(12));
     }
 
+    // the Trash is a macOS path: `Path::join` writes `\\` on Windows, where Mole never runs
+    #[cfg(unix)]
     #[test]
     fn trash_protected_only_by_the_literal_path() {
         let with = |pattern: &str| {

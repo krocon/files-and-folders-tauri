@@ -1,6 +1,9 @@
 import { FileType } from '../../core/config/config.models';
 import { DirEntry, isNavigableDir, isParentRow, isVirtualPath } from '../../core/fs/fs.models';
+import { checkMetaTest, META_OPERATORS } from '../../core/metadata/meta-test';
+import { MetaOp, MetaTest } from '../../core/metadata/metadata.models';
 import { SearchHit } from '../../core/search/search.models';
+import { parseLocalDayMs } from '../../shared/local-day';
 import { boolOr, oneOf, record, textOr } from '../../shared/restore-fields';
 import { compilePattern } from '../actions/pattern';
 import { stemLength } from '../ops/ops-logic';
@@ -21,7 +24,9 @@ export const MAX_TEMPLATE_LABEL = 100;
 
 export type EntryKindFilter = 'files' | 'dirs' | 'both';
 export type MatcherKind = 'any' | 'category' | 'glob' | 'regex';
-export type ConditionKind = 'companion' | 'otherPanel' | 'size' | 'modified' | 'name';
+export { META_OPERATORS };
+
+export type ConditionKind = 'companion' | 'otherPanel' | 'size' | 'modified' | 'name' | 'metadata';
 export type StemMatchMode = 'exact' | 'prefix';
 export type ConditionJoin = 'all' | 'any';
 export type CombineMode = 'replace' | 'add' | 'remove' | 'intersect';
@@ -41,6 +46,7 @@ export const CONDITION_KINDS: readonly ConditionKind[] = [
   'size',
   'modified',
   'name',
+  'metadata',
 ];
 export const STEM_MATCH_MODES: readonly StemMatchMode[] = ['exact', 'prefix'];
 export const CONDITION_JOINS: readonly ConditionJoin[] = ['all', 'any'];
@@ -65,7 +71,6 @@ export const MODIFIED_OPERATORS: readonly ModifiedOperator[] = [
 ];
 export const NAME_OPERATORS: readonly NameOperator[] = ['matches', 'notMatches'];
 export const NAME_MODES: readonly ('glob' | 'regex')[] = ['glob', 'regex'];
-
 export type MatcherSpec =
   | { readonly kind: 'any' }
   | { readonly kind: 'category'; readonly category: string }
@@ -116,8 +121,24 @@ export interface NameCondition {
   readonly pattern: string;
 }
 
+/** Tests a metadata value (design 083 E-j). Rust compares; the engine gets the result. */
+export interface MetadataCondition {
+  readonly id: string;
+  readonly kind: 'metadata';
+  /** A placeholder key: `@taken`, `Artist`, `EXIF:Model`. */
+  readonly key: string;
+  readonly operator: MetaOp;
+  /** The argument of the operator; unused by `exists` and `missing`. */
+  readonly value: string;
+}
+
 export type ConditionSpec =
-  CompanionCondition | OtherPanelCondition | SizeCondition | ModifiedCondition | NameCondition;
+  | CompanionCondition
+  | OtherPanelCondition
+  | SizeCondition
+  | ModifiedCondition
+  | NameCondition
+  | MetadataCondition;
 
 export interface SelectIfRule {
   readonly targetKind: EntryKindFilter;
@@ -139,6 +160,10 @@ export type SelectIfProblemCode =
   | 'invalidNumber'
   | 'invalidDate'
   | 'invalidRange'
+  | 'invalidKey'
+  | 'barredGroup'
+  | 'emptyValue'
+  | 'metaNumber'
   | 'noConditions';
 
 export interface SelectIfProblem {
@@ -164,6 +189,8 @@ export interface SelectIfContext {
   readonly sizeBase?: 1000 | 1024;
   /** Current timestamp in ms for relative `modified` rules (`withinLast`, `olderThan`). */
   readonly nowMs?: number;
+  /** What Rust answered for the metadata conditions: path → condition id → result. */
+  readonly metaMatches?: ReadonlyMap<string, ReadonlyMap<string, boolean>>;
 }
 
 export interface SelectIfEvaluation {
@@ -190,6 +217,8 @@ export interface SelectIfEvaluation {
   readonly excludedCandidatePaths: ReadonlySet<string>;
   /** Preview items in the panel's display order (hits + excluded candidates). */
   readonly previewItems: readonly SelectIfPreviewItem[];
+  /** A file lacks the result of a metadata condition: the hits are not final. */
+  readonly metaPending: boolean;
 }
 
 export function defaultCondition(kind: ConditionKind, id = 'c1'): ConditionSpec {
@@ -238,6 +267,8 @@ export function defaultCondition(kind: ConditionKind, id = 'c1'): ConditionSpec 
         mode: 'glob',
         pattern: '*sample* *trailer*',
       };
+    case 'metadata':
+      return { id, kind: 'metadata', key: '@taken', operator: 'exists', value: '' };
   }
 }
 
@@ -639,22 +670,6 @@ function compileSizeCondition(
       : MISS_NO_COMPANIONS;
 }
 
-/** Local midnight of `yyyy-mm-dd` (or end of that calendar day when `endOfDay === true`). */
-function parseLocalDayMs(raw: string, endOfDay: boolean): number | null {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw.trim());
-  if (!m) {
-    return null;
-  }
-  const y = Number(m[1]);
-  const mo = Number(m[2]) - 1;
-  const d = Number(m[3]);
-  const dt = new Date(y, mo, d);
-  if (dt.getFullYear() !== y || dt.getMonth() !== mo || dt.getDate() !== d) {
-    return null;
-  }
-  return endOfDay ? new Date(y, mo, d + 1).getTime() - 1 : dt.getTime();
-}
-
 function compileModifiedCondition(
   cond: ModifiedCondition,
   nowMs: number,
@@ -738,6 +753,31 @@ function compileNameCondition(
     (fn ? fn(cand.normName) : false) === wantMatch ? MATCH_NO_COMPANIONS : MISS_NO_COMPANIONS;
 }
 
+/** Why the condition cannot be sent to Rust. */
+function metaProblem(cond: MetadataCondition): SelectIfProblem | null {
+  const checked = checkMetaTest(cond.key, cond.operator, cond.value);
+  return 'problem' in checked
+    ? { field: `cond:${cond.id}:${checked.problem.field}`, code: checked.problem.code }
+    : null;
+}
+
+/** The tests Rust runs for `rule`: the i-th test belongs to the condition `ids[i]`. */
+export function metaTestsOf(rule: SelectIfRule): { ids: string[]; tests: MetaTest[] } {
+  const ids: string[] = [];
+  const tests: MetaTest[] = [];
+  for (const cond of rule.conditions) {
+    if (cond.kind !== 'metadata') {
+      continue;
+    }
+    const checked = checkMetaTest(cond.key, cond.operator, cond.value);
+    if ('test' in checked) {
+      ids.push(cond.id);
+      tests.push(checked.test);
+    }
+  }
+  return { ids, tests };
+}
+
 const EMPTY_SET: ReadonlySet<string> = new Set();
 
 export function evaluateSelectIf(
@@ -769,6 +809,7 @@ export function evaluateSelectIf(
   const nowMs = ctx.nowMs ?? Date.now();
   const otherEntries = ctx.otherEntries ?? [];
   const compiledConditions: CompiledCondition[] = [];
+  let metaPending = false;
 
   for (const cond of rule.conditions) {
     let fn: CompiledCondition | null = null;
@@ -788,6 +829,24 @@ export function evaluateSelectIf(
       case 'name':
         fn = compileNameCondition(cond, problems);
         break;
+      case 'metadata': {
+        const problem = metaProblem(cond);
+        if (problem) {
+          problems.push(problem);
+          break;
+        }
+        fn = (cand) => {
+          if (cand.isDir) {
+            return MISS_NO_COMPANIONS;
+          }
+          const result = ctx.metaMatches?.get(cand.entry.path)?.get(cond.id);
+          if (result === undefined) {
+            metaPending = true;
+          }
+          return result ? MATCH_NO_COMPANIONS : MISS_NO_COMPANIONS;
+        };
+        break;
+      }
     }
     if (fn) {
       compiledConditions.push(fn);
@@ -818,6 +877,7 @@ export function evaluateSelectIf(
       removedCount: 0,
       excludedCandidatePaths: EMPTY_SET,
       previewItems: [],
+      metaPending: false,
     };
   }
 
@@ -972,6 +1032,7 @@ export function evaluateSelectIf(
     removedCount,
     excludedCandidatePaths,
     previewItems,
+    metaPending,
   };
 }
 
@@ -1067,6 +1128,16 @@ function restoreCondition(raw: unknown, index: number): ConditionSpec | null {
         pattern: textOr(r['pattern'], def.pattern, 500),
       };
     }
+    case 'metadata': {
+      const def = defaultCondition('metadata', id) as MetadataCondition;
+      return {
+        id,
+        kind: 'metadata',
+        key: textOr(r['key'], def.key, 200),
+        operator: oneOf(r['operator'], META_OPERATORS, def.operator),
+        value: textOr(r['value'], def.value, 500),
+      };
+    }
   }
 }
 
@@ -1082,7 +1153,10 @@ export function restoreSelectIfRule(raw: unknown): SelectIfRule {
   for (let i = 0; i < rawConds.length && restored.length < MAX_CONDITIONS; i++) {
     const c = restoreCondition(rawConds[i], i);
     if (c) {
-      const uniqueId = usedIds.has(c.id) ? `c${i + 1}_${restored.length}` : c.id;
+      let uniqueId = c.id;
+      for (let n = restored.length; usedIds.has(uniqueId); n++) {
+        uniqueId = `c${i + 1}_${n}`;
+      }
       usedIds.add(uniqueId);
       restored.push(uniqueId === c.id ? c : { ...c, id: uniqueId });
     }

@@ -188,6 +188,13 @@ impl JobTap {
                 "This kind of job cannot be started over MCP",
             ));
         }
+        // design 083 E-n: the tool's schema knows no `metadata`; this is the second line
+        if matches!(&spec, JobSpec::Search { criteria } if !criteria.metadata.is_empty()) {
+            return Err(McpError::new(
+                "not_available",
+                "Metadata cannot be searched over MCP",
+            ));
+        }
         let connection = collector.connection;
         let me = std::thread::current().id();
         let _one = self.starting.lock().unwrap_or_else(|e| e.into_inner());
@@ -337,6 +344,22 @@ mod tests {
     }
 
     #[test]
+    fn a_search_with_metadata_conditions_does_not_start() {
+        let tap = Arc::new(JobTap::default());
+        let m = manager_with(&tap);
+        let tmp = tempfile::tempdir().unwrap();
+        let spec = serde_json::from_value(serde_json::json!({
+            "kind": "search",
+            "criteria": { "roots": [tmp.path().to_string_lossy()],
+                "metadata": [{ "key": "Model", "op": "exists" }] }
+        }))
+        .unwrap();
+        let refused = tap.start(&m, spec, collector(10), 4).unwrap_err();
+        assert_eq!(refused.code, "not_available");
+        assert!(m.list().is_empty());
+    }
+
+    #[test]
     fn only_reading_jobs_start() {
         let tap = Arc::new(JobTap::default());
         let m = manager_with(&tap);
@@ -344,7 +367,14 @@ mod tests {
         let victim = tmp.path().join("keep.txt");
         std::fs::write(&victim, "x").unwrap();
         let p = victim.to_string_lossy().into_owned();
+        // design 083: metadata is not read for a client
+        assert!(!READ_KINDS.contains(&"metadata"));
         let refused = [
+            JobSpec::Metadata {
+                paths: vec![p.clone()],
+                keys: Vec::new(),
+                tests: Vec::new(),
+            },
             JobSpec::Delete {
                 paths: vec![p.clone()],
                 mode: DeleteMode::Permanent,

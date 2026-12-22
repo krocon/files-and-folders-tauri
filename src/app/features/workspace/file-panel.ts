@@ -45,6 +45,8 @@ import { FileBrowserStore } from '../browser/file-browser.store';
 import { SearchStore } from '../search/search.store';
 import { FindStore } from '../search/find.store';
 import { SEARCH_TEXTS } from '../search/search-texts';
+import { FsError } from '../../core/fs/fs.models';
+import { MAX_META_CHECKED } from '../../core/search/search.models';
 import { FileList } from '../browser/file-list/file-list';
 import { QuickView } from '../preview/quick-view';
 import { QuickViewStore } from '../preview/quick-view.store';
@@ -198,6 +200,12 @@ export class FilePanel implements OnInit {
   protected readonly search = inject(SearchStore);
   private readonly find = inject(FindStore);
   protected readonly searchTexts = SEARCH_TEXTS;
+  protected readonly metaLimit = MAX_META_CHECKED;
+
+  /** What a result tab says went wrong; for ExifTool in the user's language. */
+  protected searchError(e: FsError): string {
+    return e.code.startsWith('metadata_') ? describeFsError(e) : e.message;
+  }
   protected readonly flatTexts = FLAT_TEXTS;
   protected readonly dupTexts = DUP_TEXTS;
   protected readonly archiveTexts = ARCHIVE_TEXTS;
@@ -271,7 +279,8 @@ export class FilePanel implements OnInit {
     }
     return r.kind === 'duplicates'
       ? this.dupSummary()
-      : SEARCH_TEXTS.finished(r.stats.hits, r.stats.unreadable);
+      : SEARCH_TEXTS.finished(r.stats.hits, r.stats.unreadable) +
+          (r.stats.metaLimitHit ? `. ${SEARCH_TEXTS.metaLimit(MAX_META_CHECKED)}` : '');
   });
 
   protected readonly errorText = computed(() => {
@@ -636,11 +645,11 @@ export class FilePanel implements OnInit {
   }
 
   protected activate(evt?: Event): void {
-    // the duplicate group of the other side's tab works for that side (design 042 E1): clicking
-    // it must not make this side active (it would vanish under the pointer); the disk-usage
-    // chart is a tab of its own since design 047
+    // the duplicate group (design 042 E1) and the quick view (010, controls since 083) of the
+    // other side's tab work for that side: clicking them must not make this side active (they
+    // would vanish under the pointer); the disk-usage chart is a tab of its own since design 047
     const target = evt?.target;
-    if (target instanceof Element && target.closest('app-duplicate-group-view')) {
+    if (target instanceof Element && target.closest('app-duplicate-group-view, app-quick-view')) {
       return;
     }
     this.ws.setActive(this.side());

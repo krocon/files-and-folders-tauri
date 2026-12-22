@@ -111,6 +111,11 @@ export type FsErrorCode =
   | 'download_invalid_options'
   | 'download_failed'
   | 'download_sign_in_required'
+  /** Metadata through ExifTool (design 083). */
+  | 'metadata_tool_missing'
+  | 'metadata_tool_too_old'
+  | 'metadata_unsupported'
+  | 'metadata_failed'
   /** Terminal field (design 080). */
   | 'terminal_disabled'
   | 'terminal_profile'
@@ -129,6 +134,7 @@ export type FsErrorCode =
   | 'mole_unsupported'
   | 'brew_missing'
   | 'brew_failed'
+  | 'brew_busy'
   /** An external program (tool, terminal, file manager) is not installed. */
   | 'program_not_found'
   /** The tool id is not in the configuration (anymore). */

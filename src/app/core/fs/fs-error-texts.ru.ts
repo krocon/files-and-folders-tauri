@@ -99,6 +99,11 @@ export const FS_ERROR_RU: Translation<typeof FS_ERROR_EN> = {
   mole_unsupported: 'Mole доступен только в macOS.',
   brew_missing: 'Homebrew не найден.',
   brew_failed: 'Homebrew сообщил об ошибке.',
+  brew_busy: 'Homebrew занят: идёт установка или очистка Mole.',
+  metadata_tool_missing: 'ExifTool не найден.',
+  metadata_tool_too_old: 'Эта версия ExifTool слишком старая (нужна 12.38 или новее).',
+  metadata_unsupported: 'Метаданные здесь недоступны.',
+  metadata_failed: 'Не удалось запустить ExifTool.',
   io: 'Ошибка чтения или записи.',
   unknown: 'Ошибка чтения или записи.',
 };

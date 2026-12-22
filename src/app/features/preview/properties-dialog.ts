@@ -7,9 +7,13 @@ import { DialogKey } from '../../shared/dialog/dialog-key';
 import { formatSize } from '../../shared/format';
 import { modeOctal, modeString } from './permissions';
 import { PV_TEXTS } from './preview-texts';
-import { PropertiesStore } from './properties.store';
+import { PropertiesStore, PropertiesTab } from './properties.store';
+import { isViewableFile } from './viewer.store';
+import { MetadataView } from './views/metadata-view';
 import { ActionService } from '../../core/actions/action.service';
 import { AttributesStore } from '../attributes/attributes.store';
+
+const TABS: readonly PropertiesTab[] = ['general', 'metadata'];
 
 const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' });
 
@@ -93,7 +97,7 @@ export function propertyRows(p: Properties): PropertyRow[] {
 /** Properties (Alt+Enter, design 010 E5) – read only. */
 @Component({
   selector: 'app-properties-dialog',
-  imports: [Modal, DialogKey],
+  imports: [Modal, DialogKey, MetadataView],
   template: `
     @if (s.entry(); as entry) {
       <app-modal
@@ -101,59 +105,95 @@ export function propertyRows(p: Properties): PropertyRow[] {
         width="min(40rem, 92vw)"
         (closed)="s.close()"
       >
-        @if (s.props(); as p) {
-          <dl class="props">
-            @for (r of rows(); track r.label) {
-              <dt>{{ r.label }}</dt>
-              <dd>{{ r.value }}</dd>
-            }
-            @if (p.kind === 'directory') {
-              <dt>{{ t.size }}</dt>
-              <dd class="size">
-                @switch (s.size().state) {
-                  @case ('running') {
-                    <span class="counting">{{ countingText() }}</span>
-                    <button
-                      appDialogKey="secondary:S"
-                      type="button"
-                      class="btn"
-                      (click)="s.cancelSize()"
-                    >
-                      {{ t.cancel }}
-                    </button>
-                  }
-                  @case ('done') {
-                    <span aria-live="polite">{{ sizeText() }}</span>
-                  }
-                  @default {
-                    <button
-                      appDialogKey="secondary:S"
-                      type="button"
-                      class="btn"
-                      (click)="s.calcSize()"
-                    >
-                      {{ t.calcSize }}
-                    </button>
-                    @if (sizeError(); as e) {
-                      <span class="error">{{ e }}</span>
+        <div class="tabs" role="tablist" [attr.aria-label]="t.propertiesTitle(entry.name)">
+          @for (tab of tabs; track tab) {
+            <button
+              type="button"
+              role="tab"
+              class="tab"
+              [id]="'fnf-prop-tab-' + tab"
+              [attr.aria-controls]="'fnf-prop-panel-' + tab"
+              [attr.aria-selected]="s.tab() === tab"
+              [attr.tabindex]="s.tab() === tab ? 0 : -1"
+              (click)="s.tab.set(tab)"
+              (keydown)="onTabKey($event)"
+            >
+              {{ tab === 'general' ? t.tabGeneral : t.tabMetadata }}
+            </button>
+          }
+        </div>
+        <div
+          class="panel"
+          role="tabpanel"
+          id="fnf-prop-panel-general"
+          aria-labelledby="fnf-prop-tab-general"
+          [hidden]="s.tab() !== 'general'"
+        >
+          @if (s.props(); as p) {
+            <dl class="props">
+              @for (r of rows(); track r.label) {
+                <dt>{{ r.label }}</dt>
+                <dd>{{ r.value }}</dd>
+              }
+              @if (p.kind === 'directory') {
+                <dt>{{ t.size }}</dt>
+                <dd class="size">
+                  @switch (s.size().state) {
+                    @case ('running') {
+                      <span class="counting">{{ countingText() }}</span>
+                      <button
+                        appDialogKey="secondary:S"
+                        type="button"
+                        class="btn"
+                        (click)="s.cancelSize()"
+                      >
+                        {{ t.cancel }}
+                      </button>
+                    }
+                    @case ('done') {
+                      <span aria-live="polite">{{ sizeText() }}</span>
+                    }
+                    @default {
+                      <button
+                        appDialogKey="secondary:S"
+                        type="button"
+                        class="btn"
+                        (click)="s.calcSize()"
+                      >
+                        {{ t.calcSize }}
+                      </button>
+                      @if (sizeError(); as e) {
+                        <span class="error">{{ e }}</span>
+                      }
                     }
                   }
-                }
-              </dd>
-            }
-          </dl>
-        } @else if (s.error(); as e) {
-          <p class="error" role="alert">{{ describe(e) }} – {{ e.message }}</p>
-        } @else {
-          <p class="hint">{{ t.loading }}</p>
-        }
+                </dd>
+              }
+            </dl>
+          } @else if (s.error(); as e) {
+            <p class="error" role="alert">{{ describe(e) }} – {{ e.message }}</p>
+          } @else {
+            <p class="hint">{{ t.loading }}</p>
+          }
+        </div>
+        <div
+          class="panel"
+          role="tabpanel"
+          id="fnf-prop-panel-metadata"
+          aria-labelledby="fnf-prop-tab-metadata"
+          [hidden]="s.tab() !== 'metadata'"
+        >
+          @if (s.tab() === 'metadata') {
+            <app-metadata-view [path]="metaPath()" slot="properties" />
+          }
+        </div>
         <div class="buttons">
           <span class="status" role="status">{{ copied() ? t.copied : '' }}</span>
           <button
             appDialogKey="secondary:O"
             type="button"
             class="btn"
-            [disabled]="!s.props()"
+            [disabled]="!s.props() || s.tab() !== 'general'"
             (click)="copy()"
           >
             {{ t.copy }}
@@ -183,6 +223,35 @@ export function propertyRows(p: Properties): PropertyRow[] {
     }
   `,
   styles: `
+    .tabs {
+      display: flex;
+      gap: var(--spacing-1);
+      border-bottom: var(--border-width) solid var(--color-border);
+    }
+    .tab {
+      padding: var(--spacing-1) var(--spacing-3);
+      font: inherit;
+      color: var(--color-muted);
+      background: none;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+    }
+    .tab[aria-selected='true'] {
+      color: inherit;
+      border-bottom-color: var(--color-accent);
+    }
+    .tab:focus-visible {
+      outline: var(--focus-ring-width) solid var(--color-focus);
+    }
+    /* one size for both tabs; each scrolls inside */
+    .panel {
+      height: min(26rem, 50vh);
+      overflow: auto;
+    }
+    .panel[hidden] {
+      display: none;
+    }
     .props {
       display: grid;
       grid-template-columns: max-content 1fr;
@@ -247,6 +316,33 @@ export class PropertiesDialog {
       !!e && e.kind !== 'symlink' && this.actions.state('OPEN_CHANGE_ATTRIBUTES_DLG') === 'ready'
     );
   });
+
+  protected readonly tabs = TABS;
+  /** Only files have metadata; a folder shows "not available". */
+  protected readonly metaPath = computed(() => {
+    const e = this.s.entry();
+    return e && isViewableFile(e) ? e.path : null;
+  });
+
+  /** ←/→, Home and End between the tabs, selecting at once (APG tabs). */
+  protected onTabKey(evt: KeyboardEvent): void {
+    const at = TABS.indexOf(this.s.tab());
+    const to: Readonly<Record<string, number>> = {
+      ArrowLeft: at - 1,
+      ArrowRight: at + 1,
+      Home: 0,
+      End: TABS.length - 1,
+    };
+    const next = to[evt.key];
+    if (next === undefined || evt.altKey || evt.ctrlKey || evt.metaKey) {
+      return;
+    }
+    evt.preventDefault();
+    const tab = TABS[(next + TABS.length) % TABS.length];
+    this.s.tab.set(tab);
+    const list = (evt.target as HTMLElement).parentElement;
+    list?.querySelector<HTMLElement>(`#fnf-prop-tab-${tab}`)?.focus();
+  }
 
   /** Hands the entry over to the change-attributes dialog (the focus returns to the list). */
   protected change(): void {

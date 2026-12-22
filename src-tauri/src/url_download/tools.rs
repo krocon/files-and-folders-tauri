@@ -46,13 +46,13 @@ pub fn tool_settings(stored: &Map<String, Value>) -> ToolSettings {
 }
 
 #[cfg(unix)]
-fn is_program(p: &Path) -> bool {
+pub(crate) fn is_program(p: &Path) -> bool {
     use std::os::unix::fs::PermissionsExt;
     std::fs::metadata(p).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
 }
 
 #[cfg(not(unix))]
-fn is_program(p: &Path) -> bool {
+pub(crate) fn is_program(p: &Path) -> bool {
     p.is_file()
 }
 
@@ -104,7 +104,7 @@ pub fn local_path(path: &str, windows: bool) -> bool {
     !(windows && (path.starts_with("\\\\") || path.starts_with("//")))
 }
 
-fn configured(setting: &str) -> Option<Found> {
+pub(crate) fn configured(setting: &str) -> Option<Found> {
     if setting.is_empty() {
         return None;
     }
@@ -116,7 +116,7 @@ fn configured(setting: &str) -> Option<Found> {
     })
 }
 
-fn search(dirs: &[PathBuf], name: &str) -> Found {
+pub(crate) fn search(dirs: &[PathBuf], name: &str) -> Found {
     Found {
         path: find_in(dirs, name),
         configured: false,
@@ -303,7 +303,7 @@ pub fn version_numbers(v: &str) -> Vec<u32> {
     out
 }
 
-fn at_least(v: &str, min: [u32; 3]) -> bool {
+pub(crate) fn at_least(v: &str, min: [u32; 3]) -> bool {
     let mut n = version_numbers(v);
     n.resize(3, 0);
     n[..3] >= min[..]

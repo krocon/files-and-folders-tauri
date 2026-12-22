@@ -157,8 +157,10 @@ export const JOB_PL: Translation<typeof JOB_EN> = {
       `Zmień atrybuty: ${what}${recursive ? ' wraz z zawartością' : ''}`,
     download: (n, target) =>
       `Pobierz ${counted(n, 'adres URL', 'adresy URL', 'adresów URL')} → ${target}`,
+    metadata: (what) => `Odczyt metadanych: ${what}`,
     molePreview: 'Mole: podgląd',
     moleClean: 'Mole: czyszczenie',
     moleInstall: 'Zainstaluj Mole (Homebrew)',
+    metadataInstall: 'Zainstaluj ExifTool (Homebrew)',
   },
 };

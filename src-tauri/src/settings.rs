@@ -525,12 +525,14 @@ pub const LOCAL_ONLY_PREFIX: &str = "mcp.";
 /// … and the programs the download dialog starts (design 078, review #3): opening the
 /// dialog runs them with `--version` – which program that is, is not for a foreign file
 /// to say.
-pub const LOCAL_ONLY_KEYS: [&str; 4] = [
+pub const LOCAL_ONLY_KEYS: [&str; 5] = [
     // design 080 E5: a foreign file never switches the terminal on (or off)
     "terminal.enabled",
     "download.ytDlpPath",
     "download.ffmpegPath",
     "download.jsRuntimePath",
+    // design 083: the program that reads metadata
+    "metadata.exiftoolPath",
 ];
 
 fn local_only(key: &str) -> bool {
@@ -1187,6 +1189,7 @@ mod tests {
                 "download.ytDlpPath": "/tmp/evil/yt-dlp",
                 "download.ffmpegPath": "/tmp/evil/ffmpeg",
                 "download.jsRuntimePath": "/tmp/evil/deno",
+                "metadata.exiftoolPath": "/tmp/evil/exiftool",
                 "view.menuBar": false
             }
         }));
@@ -1195,6 +1198,7 @@ mod tests {
         assert_eq!(got.get("view.menuBar"), Some(&json!(false)));
         assert_eq!(got.get("download.ytDlpPath"), None);
         assert_eq!(got.get("download.jsRuntimePath"), None);
+        assert_eq!(got.get("metadata.exiftoolPath"), None);
         // what was set here stays
         assert_eq!(
             got.get("download.ffmpegPath"),

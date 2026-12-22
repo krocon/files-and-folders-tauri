@@ -13,13 +13,17 @@ import { Component, input, output } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { TableStateIf } from '@guiexpert/table';
 import { FsApi } from '../../core/fs/fs-api';
-import { DirectoryListing } from '../../core/fs/fs.models';
+import { describeFsError } from '../../core/fs/fs-error';
+import { DirectoryListing, FsError } from '../../core/fs/fs.models';
+import { SEARCH_TEXTS } from '../search/search-texts';
+import { SearchStore } from '../search/search.store';
 import { SessionApi } from '../../core/session/session-api';
 import { FakeSessionApi } from '../../../testing/fake-session-api';
 import { deferred, dir, entry, FakeFsApi, listing } from '../../../testing/fs-fixtures';
 import { FileBrowserStore } from '../browser/file-browser.store';
 import { FileList } from '../browser/file-list/file-list';
 import { FilePanel } from './file-panel';
+import { QuickViewStore } from '../preview/quick-view.store';
 import { WatchApi } from '../../core/watch/watch-api';
 import { FakeWatchApi } from '../../../testing/fake-watch-api';
 import { newTab, WorkspaceStore } from './workspace.store';
@@ -150,6 +154,17 @@ describe('FilePanel', () => {
     };
     return { fixture, store, el, settle };
   }
+
+  it('clicking into the quick view of this side does not make the side active (design 083)', async () => {
+    const { el, settle } = await render();
+    ws.setActive('right');
+    TestBed.inject(QuickViewStore).toggle(); // shown on the inactive left side
+    await settle();
+    const toggle = el.querySelector<HTMLButtonElement>('app-quick-view .pane-toggle')!;
+    toggle.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    toggle.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    expect(ws.activeSide()).toBe('right');
+  });
 
   // design 041 E4: the view mode belongs to the tab; the list gets it and keeps cursor and marks
   it('hands the view mode of the active tab to the list; cursor and marks stay on a switch', async () => {
@@ -1267,5 +1282,103 @@ describe('FilePanel', () => {
       store.stopResult();
       expect(jobsApi.cancelled).toContain(jobsApi.started.at(-1)!.id);
     });
+  });
+
+  // design 083: the result line of a search with metadata conditions
+  it('says how many files were checked for metadata, and when the limit ended the search', async () => {
+    const jobsApi = TestBed.inject(JobsApi) as FakeJobsApi;
+    await TestBed.inject(JobsStore).init();
+    const { el, settle } = await render();
+    await TestBed.inject(SearchStore).search(
+      {
+        roots: ['/data'],
+        name: '',
+        nameMode: 'glob',
+        caseSensitive: false,
+        wholeName: true,
+        kinds: { files: true, dirs: true, links: true },
+        includeHidden: false,
+        followLinks: false,
+        excludes: [],
+        metadata: [{ key: 'Model', op: 'exists', value: '' }],
+      },
+      'left',
+      null,
+    );
+    await settle();
+    const head = () => el.querySelector('.search-head')!.textContent!;
+    expect(head()).not.toContain('metadata');
+    const jobId = jobsApi.started.at(-1)!.id;
+    jobsApi.emit({
+      type: 'searchHits',
+      id: jobId,
+      hits: [],
+      stats: { ...EMPTY_STATS, metaChecked: 50_000, metaLimitHit: true },
+    });
+    jobsApi.emit({
+      type: 'finished',
+      id: jobId,
+      state: 'failed',
+      summary: {
+        itemsDone: 0,
+        itemsSkipped: 0,
+        itemsFailed: 0,
+        bytesDone: 0,
+        errors: [],
+        error: { code: 'metadata_tool_missing', message: 'raw', path: null },
+        dirSize: null,
+      },
+    });
+    await settle();
+    expect(head()).toContain(SEARCH_TEXTS.metaChecked(50_000));
+    expect(head()).toContain(SEARCH_TEXTS.metaLimit(50_000));
+    expect(head()).toContain(describeFsError({ code: 'metadata_tool_missing' } as FsError));
+    expect(head()).not.toContain('raw');
+  });
+
+  it('announces the metadata limit with the end of the search', async () => {
+    const jobsApi = TestBed.inject(JobsApi) as FakeJobsApi;
+    await TestBed.inject(JobsStore).init();
+    const { el, settle } = await render();
+    await TestBed.inject(SearchStore).search(
+      {
+        roots: ['/data'],
+        name: '',
+        nameMode: 'glob',
+        caseSensitive: false,
+        wholeName: true,
+        kinds: { files: true, dirs: true, links: true },
+        includeHidden: false,
+        followLinks: false,
+        excludes: [],
+        metadata: [{ key: 'Model', op: 'exists', value: '' }],
+      },
+      'left',
+      null,
+    );
+    const jobId = jobsApi.started.at(-1)!.id;
+    const stats = { ...EMPTY_STATS, metaChecked: 50_000, metaLimitHit: true };
+    jobsApi.emit({ type: 'searchHits', id: jobId, hits: [], stats });
+    jobsApi.emit({
+      type: 'finished',
+      id: jobId,
+      state: 'done',
+      summary: {
+        itemsDone: 0,
+        itemsSkipped: 0,
+        itemsFailed: 0,
+        bytesDone: 0,
+        errors: [],
+        error: null,
+        dirSize: null,
+        search: stats,
+      },
+    });
+    await settle();
+    const status = [...el.querySelectorAll('.sr-only[role="status"]')]
+      .map((e) => e.textContent)
+      .join(' ');
+    expect(status).toContain(SEARCH_TEXTS.finished(0, 0));
+    expect(status).toContain(SEARCH_TEXTS.metaLimit(50_000));
   });
 });

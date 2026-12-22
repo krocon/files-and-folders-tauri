@@ -78,7 +78,7 @@ Three tiers. **There is no tier 3.**
 | `get_selection` | folder, cursor entry and marked entries of one side (`side`: `active`/`other`/`left`/`right`) |
 | `list_directory` | entries of a folder (`showHidden`, `offset`, `limit`); archives only if open in a tab; servers only if already connected |
 | `get_properties` | properties (kind, size, timestamps, permissions, link target, detected format) – no contents |
-| `search` | recursive search (name as glob/regex/text, size, time, optional content); `showAsTab` also opens a result tab |
+| `search` | recursive search (name as glob/regex/text, size, time, optional content); `showAsTab` also opens a result tab. File metadata (ExifTool, 083) is not available over MCP, and a search started by a client cannot carry metadata conditions |
 | `find_files` | Command Palette name index |
 | `disk_usage` | size of a folder, largest subfolders and files |
 | `find_duplicates` | groups of identical files (`content`) or similar images (`similarImages`), wasted bytes |
@@ -102,6 +102,8 @@ user pressing Enter in that field – “open” would be tier 3 and does not ex
 
 These tools change no file – yet they change what your next keystroke acts on. Therefore:
 
+- A client that moves the cursor or changes what a panel shows switches the quick view (Ctrl+Q) from “Metadata” back to
+  its content, so that a client never causes ExifTool to run; the metadata pane stays off until you choose it again.
 - MCP never steals keyboard focus (no side switch from `show_results`/`open_tab`).
 - After every view change by a client, file-modifying actions (F5, F6, F8 …), tools, Enter on a file and Enter in the
   shell line do **nothing for 1.5 s**.
