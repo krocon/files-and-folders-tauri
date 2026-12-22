@@ -1,4 +1,4 @@
-import { SelectIfRule } from './select-if-engine';
+import { MetadataCondition, SelectIfRule } from './select-if-engine';
 
 export type SelectIfPresetId =
   | 'moviesWithCover'
@@ -7,11 +7,24 @@ export type SelectIfPresetId =
   | 'orphanedImages'
   | 'rawWithoutJpeg'
   | 'missingInOtherPanel'
-  | 'emptyFiles';
+  | 'emptyFiles'
+  | 'photosWithoutDate'
+  | 'photosWithGps';
 
 export interface SelectIfPreset {
   readonly id: SelectIfPresetId;
   readonly rule: SelectIfRule;
+}
+
+/** Image files that pass one metadata condition (design 083). */
+function photos(key: string, operator: MetadataCondition['operator']): SelectIfRule {
+  return {
+    targetKind: 'files',
+    targetMatcher: { kind: 'category', category: 'images' },
+    matchMode: 'all',
+    conditions: [{ id: 'c1', kind: 'metadata', key, operator, value: '' }],
+    combineMode: 'replace',
+  };
 }
 
 /**
@@ -158,4 +171,6 @@ export const SELECT_IF_PRESETS: readonly SelectIfPreset[] = [
       combineMode: 'replace',
     },
   },
+  { id: 'photosWithoutDate', rule: photos('@taken', 'missing') },
+  { id: 'photosWithGps', rule: photos('GPSLatitude', 'exists') },
 ];

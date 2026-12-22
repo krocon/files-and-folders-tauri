@@ -1,5 +1,7 @@
 import { FileType } from '../../core/config/config.models';
 import { DirEntry, isNavigableDir, isParentRow, isVirtualPath } from '../../core/fs/fs.models';
+import { parseMetaToken } from '../../core/metadata/meta-tokens';
+import { MetaOp, MetaTest } from '../../core/metadata/metadata.models';
 import { SearchHit } from '../../core/search/search.models';
 import { boolOr, oneOf, record, textOr } from '../../shared/restore-fields';
 import { compilePattern } from '../actions/pattern';
@@ -21,7 +23,7 @@ export const MAX_TEMPLATE_LABEL = 100;
 
 export type EntryKindFilter = 'files' | 'dirs' | 'both';
 export type MatcherKind = 'any' | 'category' | 'glob' | 'regex';
-export type ConditionKind = 'companion' | 'otherPanel' | 'size' | 'modified' | 'name';
+export type ConditionKind = 'companion' | 'otherPanel' | 'size' | 'modified' | 'name' | 'metadata';
 export type StemMatchMode = 'exact' | 'prefix';
 export type ConditionJoin = 'all' | 'any';
 export type CombineMode = 'replace' | 'add' | 'remove' | 'intersect';
@@ -41,6 +43,7 @@ export const CONDITION_KINDS: readonly ConditionKind[] = [
   'size',
   'modified',
   'name',
+  'metadata',
 ];
 export const STEM_MATCH_MODES: readonly StemMatchMode[] = ['exact', 'prefix'];
 export const CONDITION_JOINS: readonly ConditionJoin[] = ['all', 'any'];
@@ -65,6 +68,17 @@ export const MODIFIED_OPERATORS: readonly ModifiedOperator[] = [
 ];
 export const NAME_OPERATORS: readonly NameOperator[] = ['matches', 'notMatches'];
 export const NAME_MODES: readonly ('glob' | 'regex')[] = ['glob', 'regex'];
+export const META_OPERATORS: readonly MetaOp[] = [
+  'exists',
+  'missing',
+  'equals',
+  'contains',
+  'regex',
+  'gt',
+  'lt',
+  'before',
+  'after',
+];
 
 export type MatcherSpec =
   | { readonly kind: 'any' }
@@ -116,8 +130,24 @@ export interface NameCondition {
   readonly pattern: string;
 }
 
+/** Tests a metadata value (design 083 E-j). Rust compares; the engine gets the result. */
+export interface MetadataCondition {
+  readonly id: string;
+  readonly kind: 'metadata';
+  /** A placeholder key: `@taken`, `Artist`, `EXIF:Model`. */
+  readonly key: string;
+  readonly operator: MetaOp;
+  /** The argument of the operator; unused by `exists` and `missing`. */
+  readonly value: string;
+}
+
 export type ConditionSpec =
-  CompanionCondition | OtherPanelCondition | SizeCondition | ModifiedCondition | NameCondition;
+  | CompanionCondition
+  | OtherPanelCondition
+  | SizeCondition
+  | ModifiedCondition
+  | NameCondition
+  | MetadataCondition;
 
 export interface SelectIfRule {
   readonly targetKind: EntryKindFilter;
@@ -139,6 +169,9 @@ export type SelectIfProblemCode =
   | 'invalidNumber'
   | 'invalidDate'
   | 'invalidRange'
+  | 'invalidKey'
+  | 'emptyValue'
+  | 'metaNumber'
   | 'noConditions';
 
 export interface SelectIfProblem {
@@ -164,6 +197,8 @@ export interface SelectIfContext {
   readonly sizeBase?: 1000 | 1024;
   /** Current timestamp in ms for relative `modified` rules (`withinLast`, `olderThan`). */
   readonly nowMs?: number;
+  /** What Rust answered for the metadata conditions: path → condition id → result. */
+  readonly metaMatches?: ReadonlyMap<string, ReadonlyMap<string, boolean>>;
 }
 
 export interface SelectIfEvaluation {
@@ -190,6 +225,8 @@ export interface SelectIfEvaluation {
   readonly excludedCandidatePaths: ReadonlySet<string>;
   /** Preview items in the panel's display order (hits + excluded candidates). */
   readonly previewItems: readonly SelectIfPreviewItem[];
+  /** A file lacks the result of a metadata condition: the hits are not final. */
+  readonly metaPending: boolean;
 }
 
 export function defaultCondition(kind: ConditionKind, id = 'c1'): ConditionSpec {
@@ -238,6 +275,8 @@ export function defaultCondition(kind: ConditionKind, id = 'c1'): ConditionSpec 
         mode: 'glob',
         pattern: '*sample* *trailer*',
       };
+    case 'metadata':
+      return { id, kind: 'metadata', key: '@taken', operator: 'exists', value: '' };
   }
 }
 
@@ -738,6 +777,70 @@ function compileNameCondition(
     (fn ? fn(cand.normName) : false) === wantMatch ? MATCH_NO_COMPANIONS : MISS_NO_COMPANIONS;
 }
 
+// a finite decimal number as Rust parses it (no hex, no `Infinity`)
+const META_NUMBER = /^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/;
+
+/** The argument as Rust gets it; `gt`/`lt` also take a decimal comma. */
+function metaArgument(cond: MetadataCondition): string {
+  switch (cond.operator) {
+    case 'exists':
+    case 'missing':
+      return '';
+    case 'gt':
+    case 'lt':
+      return cond.value.trim().replace(',', '.');
+    case 'before':
+    case 'after':
+      return cond.value.trim();
+    default:
+      return cond.value;
+  }
+}
+
+/**
+ * Why the condition cannot be sent to Rust. A regular expression is only checked for
+ * being there: its dialect is Rust's, which refuses a bad one itself.
+ */
+function metaProblem(cond: MetadataCondition): SelectIfProblem | null {
+  const token = parseMetaToken(`=${cond.key.trim()}`);
+  if (!token || token.range !== null || token.part !== null) {
+    return { field: `cond:${cond.id}:key`, code: 'invalidKey' };
+  }
+  const field = `cond:${cond.id}:value`;
+  const value = metaArgument(cond);
+  switch (cond.operator) {
+    case 'exists':
+    case 'missing':
+      return null;
+    case 'gt':
+    case 'lt':
+      if (value === '') {
+        return { field, code: 'emptyValue' };
+      }
+      return META_NUMBER.test(value) && Number.isFinite(Number(value))
+        ? null
+        : { field, code: 'metaNumber' };
+    case 'before':
+    case 'after':
+      return parseLocalDayMs(value, false) === null ? { field, code: 'invalidDate' } : null;
+    default:
+      return value === '' ? { field, code: 'emptyValue' } : null;
+  }
+}
+
+/** The tests Rust runs for `rule`: the i-th test belongs to the condition `ids[i]`. */
+export function metaTestsOf(rule: SelectIfRule): { ids: string[]; tests: MetaTest[] } {
+  const ids: string[] = [];
+  const tests: MetaTest[] = [];
+  for (const cond of rule.conditions) {
+    if (cond.kind === 'metadata' && !metaProblem(cond)) {
+      ids.push(cond.id);
+      tests.push({ key: cond.key.trim(), op: cond.operator, value: metaArgument(cond) });
+    }
+  }
+  return { ids, tests };
+}
+
 const EMPTY_SET: ReadonlySet<string> = new Set();
 
 export function evaluateSelectIf(
@@ -769,6 +872,7 @@ export function evaluateSelectIf(
   const nowMs = ctx.nowMs ?? Date.now();
   const otherEntries = ctx.otherEntries ?? [];
   const compiledConditions: CompiledCondition[] = [];
+  let metaPending = false;
 
   for (const cond of rule.conditions) {
     let fn: CompiledCondition | null = null;
@@ -788,6 +892,24 @@ export function evaluateSelectIf(
       case 'name':
         fn = compileNameCondition(cond, problems);
         break;
+      case 'metadata': {
+        const problem = metaProblem(cond);
+        if (problem) {
+          problems.push(problem);
+          break;
+        }
+        fn = (cand) => {
+          if (cand.isDir) {
+            return MISS_NO_COMPANIONS;
+          }
+          const result = ctx.metaMatches?.get(cand.entry.path)?.get(cond.id);
+          if (result === undefined) {
+            metaPending = true;
+          }
+          return result ? MATCH_NO_COMPANIONS : MISS_NO_COMPANIONS;
+        };
+        break;
+      }
     }
     if (fn) {
       compiledConditions.push(fn);
@@ -818,6 +940,7 @@ export function evaluateSelectIf(
       removedCount: 0,
       excludedCandidatePaths: EMPTY_SET,
       previewItems: [],
+      metaPending: false,
     };
   }
 
@@ -972,6 +1095,7 @@ export function evaluateSelectIf(
     removedCount,
     excludedCandidatePaths,
     previewItems,
+    metaPending,
   };
 }
 
@@ -1065,6 +1189,16 @@ function restoreCondition(raw: unknown, index: number): ConditionSpec | null {
         operator: oneOf(r['operator'], NAME_OPERATORS, def.operator),
         mode: oneOf(r['mode'], NAME_MODES, def.mode),
         pattern: textOr(r['pattern'], def.pattern, 500),
+      };
+    }
+    case 'metadata': {
+      const def = defaultCondition('metadata', id) as MetadataCondition;
+      return {
+        id,
+        kind: 'metadata',
+        key: textOr(r['key'], def.key, 200),
+        operator: oneOf(r['operator'], META_OPERATORS, def.operator),
+        value: textOr(r['value'], def.value, 500),
       };
     }
   }

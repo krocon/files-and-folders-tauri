@@ -573,6 +573,150 @@
         "Archiv.2026.tar.gz",
         "Archiv.2026.tar.sha256"
       ]
+    },
+    {
+      "name": "metadata: the result of Rust decides, a folder never matches",
+      "entries": [
+        { "name": "Sub", "path": "/p/Sub", "kind": "directory", "size": null },
+        { "name": "a.jpg", "path": "/p/a.jpg", "kind": "file", "size": 1 },
+        { "name": "b.jpg", "path": "/p/b.jpg", "kind": "file", "size": 1 }
+      ],
+      "rule": {
+        "targetKind": "both",
+        "targetMatcher": { "kind": "any" },
+        "matchMode": "all",
+        "conditions": [
+          { "id": "c1", "kind": "metadata", "key": "@taken", "operator": "missing", "value": "" }
+        ],
+        "combineMode": "replace"
+      },
+      "metaMatches": {
+        "/p/Sub": { "c1": true },
+        "/p/a.jpg": { "c1": true },
+        "/p/b.jpg": { "c1": false }
+      },
+      "expectMarkedNames": ["a.jpg"],
+      "expectMetaPending": false
+    },
+    {
+      "name": "metadata: without a result a file does not match and the evaluation is pending",
+      "entries": [
+        { "name": "Sub", "path": "/p/Sub", "kind": "directory", "size": null },
+        { "name": "a.jpg", "path": "/p/a.jpg", "kind": "file", "size": 1 },
+        { "name": "b.jpg", "path": "/p/b.jpg", "kind": "file", "size": 1 }
+      ],
+      "rule": {
+        "targetKind": "both",
+        "targetMatcher": { "kind": "any" },
+        "matchMode": "all",
+        "conditions": [
+          { "id": "c1", "kind": "metadata", "key": "@taken", "operator": "missing", "value": "" }
+        ],
+        "combineMode": "replace"
+      },
+      "metaMatches": { "/p/a.jpg": { "c1": true } },
+      "expectMarkedNames": ["a.jpg"],
+      "expectMetaPending": true
+    },
+    {
+      "name": "metadata: without a result map everything is pending",
+      "entries": [
+        { "name": "Sub", "path": "/p/Sub", "kind": "directory", "size": null },
+        { "name": "a.jpg", "path": "/p/a.jpg", "kind": "file", "size": 1 },
+        { "name": "b.jpg", "path": "/p/b.jpg", "kind": "file", "size": 1 }
+      ],
+      "rule": {
+        "targetKind": "both",
+        "targetMatcher": { "kind": "any" },
+        "matchMode": "all",
+        "conditions": [
+          { "id": "c1", "kind": "metadata", "key": "@taken", "operator": "exists", "value": "" }
+        ],
+        "combineMode": "replace"
+      },
+      "expectMarkedNames": [],
+      "expectMetaPending": true
+    },
+    {
+      "name": "metadata: a result for another condition is no result",
+      "entries": [
+        { "name": "Sub", "path": "/p/Sub", "kind": "directory", "size": null },
+        { "name": "a.jpg", "path": "/p/a.jpg", "kind": "file", "size": 1 },
+        { "name": "b.jpg", "path": "/p/b.jpg", "kind": "file", "size": 1 }
+      ],
+      "rule": {
+        "targetKind": "both",
+        "targetMatcher": { "kind": "any" },
+        "matchMode": "all",
+        "conditions": [
+          { "id": "c1", "kind": "metadata", "key": "@taken", "operator": "exists", "value": "" },
+          { "id": "c2", "kind": "metadata", "key": "Model", "operator": "exists", "value": "" }
+        ],
+        "combineMode": "replace"
+      },
+      "metaMatches": { "/p/a.jpg": { "c1": true }, "/p/b.jpg": { "c1": true } },
+      "expectMarkedNames": [],
+      "expectMetaPending": true
+    },
+    {
+      "name": "metadata: AND over two tests",
+      "entries": [
+        { "name": "Sub", "path": "/p/Sub", "kind": "directory", "size": null },
+        { "name": "a.jpg", "path": "/p/a.jpg", "kind": "file", "size": 1 },
+        { "name": "b.jpg", "path": "/p/b.jpg", "kind": "file", "size": 1 }
+      ],
+      "rule": {
+        "targetKind": "both",
+        "targetMatcher": { "kind": "any" },
+        "matchMode": "all",
+        "conditions": [
+          { "id": "c1", "kind": "metadata", "key": "@taken", "operator": "exists", "value": "" },
+          { "id": "c2", "kind": "metadata", "key": "Model", "operator": "equals", "value": "X" }
+        ],
+        "combineMode": "replace"
+      },
+      "metaMatches": {
+        "/p/a.jpg": { "c1": true, "c2": true },
+        "/p/b.jpg": { "c1": true, "c2": false }
+      },
+      "expectMarkedNames": ["a.jpg"],
+      "expectMetaPending": false
+    },
+    {
+      "name": "metadata: OR with a size condition",
+      "entries": [
+        { "name": "Sub", "path": "/p/Sub", "kind": "directory", "size": null },
+        { "name": "a.jpg", "path": "/p/a.jpg", "kind": "file", "size": 1 },
+        { "name": "b.jpg", "path": "/p/b.jpg", "kind": "file", "size": 1 }
+      ],
+      "rule": {
+        "targetKind": "both",
+        "targetMatcher": { "kind": "any" },
+        "matchMode": "any",
+        "conditions": [
+          { "id": "c1", "kind": "metadata", "key": "@taken", "operator": "exists", "value": "" },
+          { "id": "c2", "kind": "size", "operator": "empty", "min": "", "max": "", "unit": "B" }
+        ],
+        "combineMode": "replace"
+      },
+      "metaMatches": { "/p/a.jpg": { "c1": false }, "/p/b.jpg": { "c1": true } },
+      "expectMarkedNames": ["b.jpg"],
+      "expectMetaPending": false
+    },
+    {
+      "name": "metadata: only folders wait for nothing",
+      "entries": [{ "name": "Sub", "path": "/p/Sub", "kind": "directory", "size": null }],
+      "rule": {
+        "targetKind": "both",
+        "targetMatcher": { "kind": "any" },
+        "matchMode": "all",
+        "conditions": [
+          { "id": "c1", "kind": "metadata", "key": "@taken", "operator": "missing", "value": "" }
+        ],
+        "combineMode": "replace"
+      },
+      "expectMarkedNames": [],
+      "expectMetaPending": false
     }
   ]
 }

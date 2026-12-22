@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { DirEntry } from '../../core/fs/fs.models';
+import { DirEntry, isNavigableDir, isParentRow, isVirtualPath } from '../../core/fs/fs.models';
+import { isRemotePath } from '../../core/remote/remote-path';
 import { SearchHit } from '../../core/search/search.models';
 import { Side } from '../../core/session/session.models';
 import { DISPLAY } from '../../core/settings/display';
@@ -9,6 +10,7 @@ import { recallDialog, rememberDialog } from '../../shared/dialog-memory';
 import { DialogService } from '../../shared/dialog/dialog.service';
 import { formatSize } from '../../shared/format';
 import { FileTypesStore } from '../config/file-types.store';
+import { MetadataLoader } from '../metadata/metadata-loader';
 import { otherSide, WorkspaceStore } from '../workspace/workspace.store';
 import {
   ConditionKind,
@@ -19,6 +21,7 @@ import {
   MAX_CONDITIONS,
   MAX_TEMPLATE_LABEL,
   MAX_TEMPLATES,
+  metaTestsOf,
   PreviewRole,
   restoreSelectIfRule,
   restoreSelectIfTemplates,
@@ -38,6 +41,8 @@ export interface SelectIfRequest {
   readonly unmarkablePaths: ReadonlySet<string>;
   readonly hasSubfolders: boolean;
   readonly openedAtMs: number;
+  /** Metadata can be read here: not inside an archive, not on a server. */
+  readonly metaAvailable: boolean;
 }
 
 export interface SelectIfGridRow {
@@ -51,6 +56,9 @@ export interface SelectIfGridRow {
 }
 
 let condSeq = 10;
+
+/** "Select if…" asks Rust for tests only, never for values. */
+const NO_KEYS: readonly string[] = [];
 
 export function describeProblem(p: SelectIfProblem): string {
   const t = SI_TEXTS.problems;
@@ -67,6 +75,12 @@ export function describeProblem(p: SelectIfProblem): string {
       return t.invalidDate;
     case 'invalidRange':
       return t.invalidRange;
+    case 'invalidKey':
+      return t.invalidKey;
+    case 'emptyValue':
+      return t.emptyValue;
+    case 'metaNumber':
+      return t.metaNumber;
     case 'noConditions':
       return t.noConditions;
   }
@@ -95,6 +109,63 @@ export class SelectIfStore {
     restoreSelectIfTemplates(this.settings.get('selectIf.templates')),
   );
 
+  // ---- metadata conditions (design 083): without one, nothing of this runs ----
+
+  readonly usesMetadata = computed(() => this.rule().conditions.some((c) => c.kind === 'metadata'));
+  /** The rule asks for metadata where there is none to read. */
+  readonly metaUnavailable = computed(
+    () => this.usesMetadata() && this.request()?.metaAvailable === false,
+  );
+  private readonly metaTests = computed(() => metaTestsOf(this.rule()));
+  private readonly loader = new MetadataLoader<SelectIfRequest>({
+    request: () => this.request(),
+    needed: () => this.usesMetadata() && this.request()?.metaAvailable === true,
+    keys: () => NO_KEYS,
+    tests: () => this.metaTests().tests,
+    paths: (req) =>
+      req.entries
+        .filter(
+          (e) =>
+            !isParentRow(e) &&
+            !isNavigableDir(e) &&
+            !isVirtualPath(e.path) &&
+            !req.unmarkablePaths.has(e.path),
+        )
+        .map((e) => e.path),
+  });
+  /** Set while files are being read. */
+  readonly progress = this.loader.progress;
+  readonly metaError = this.loader.error;
+  /** "Try again" can help: the load failed or a file could not be read. */
+  readonly canRetry = this.loader.canRetry;
+
+  /** How many of the loaded files were not read: they match no metadata condition. */
+  readonly unreadable = computed(() => {
+    const rows = this.usesMetadata() ? this.loader.rows() : null;
+    let n = 0;
+    for (const row of rows?.values() ?? []) {
+      if (row.state !== 'ok') {
+        n++;
+      }
+    }
+    return n;
+  });
+
+  /** Path → condition id → what Rust answered, for exactly the current rule. */
+  private readonly metaMatches = computed(() => {
+    const rows = this.usesMetadata() ? this.loader.rows() : null;
+    if (!rows) {
+      return undefined;
+    }
+    const { ids } = this.metaTests();
+    return new Map(
+      [...rows].map(([path, row]) => [
+        path,
+        new Map(ids.map((id, i) => [id, row.matches[i] ?? false])),
+      ]),
+    );
+  });
+
   readonly evaluation = computed<SelectIfEvaluation>(() => {
     const req = this.request();
     const sizeBase: 1000 | 1024 = DISPLAY.sizeFormat() === 'decimal' ? 1000 : 1024;
@@ -111,6 +182,7 @@ export class SelectIfStore {
       unmarkablePaths: req.unmarkablePaths,
       sizeBase,
       nowMs: req.openedAtMs,
+      metaMatches: this.metaMatches(),
     });
   });
 
@@ -149,7 +221,7 @@ export class SelectIfStore {
 
   readonly summaryText = computed(() => {
     const ev = this.evaluation();
-    if (ev.problems.length > 0) {
+    if (ev.problems.length > 0 || this.metaBlocked()) {
       return '';
     }
     const mode = this.rule().combineMode;
@@ -181,8 +253,19 @@ export class SelectIfStore {
     }
   });
 
+  /** The metadata answers are not complete: the hits must not become marks. */
+  readonly metaBlocked = computed(
+    () =>
+      this.usesMetadata() &&
+      this.request() !== null &&
+      (this.metaUnavailable() ||
+        this.progress() !== null ||
+        this.metaError() !== null ||
+        this.evaluation().metaPending),
+  );
+
   readonly canApply = computed(
-    () => this.request() !== null && this.evaluation().problems.length === 0,
+    () => this.request() !== null && this.evaluation().problems.length === 0 && !this.metaBlocked(),
   );
 
   canOpen(): boolean {
@@ -233,6 +316,10 @@ export class SelectIfStore {
     const otherEntries = (
       other ? (other.controller()?.displayedEntries() ?? other.store.visibleEntries()) : []
     ).filter((e) => !removing.has(e.path));
+    const metaAvailable =
+      panel.store.archive() === null &&
+      !isRemotePath(panel.store.path()) &&
+      !entries.some((e) => isRemotePath(e.path));
     this.request.set({
       side,
       entries,
@@ -242,6 +329,7 @@ export class SelectIfStore {
       unmarkablePaths,
       hasSubfolders,
       openedAtMs: nowMs,
+      metaAvailable,
     });
     return true;
   }
@@ -327,7 +415,7 @@ export class SelectIfStore {
   apply(): boolean {
     const req = this.request();
     const ev = this.evaluation();
-    if (!req || ev.problems.length > 0) {
+    if (!req || !this.canApply()) {
       return false;
     }
     const panel = this.ws.panel(req.side);
@@ -347,7 +435,18 @@ export class SelectIfStore {
     return true;
   }
 
+  /** Reads again what failed. */
+  retry(): void {
+    this.loader.retry();
+  }
+
+  /** "Search again" of the missing-tool hint. */
+  rescanTool(): Promise<void> {
+    return this.loader.rescanTool();
+  }
+
   close(): void {
+    this.loader.stop();
     this.request.set(null);
     if (this.dialogs.open() === 'select-if') {
       this.dialogs.close();

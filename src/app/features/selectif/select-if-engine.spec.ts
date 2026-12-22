@@ -44,6 +44,12 @@ function toEntry(r: RawRow): DirEntry {
   return base;
 }
 
+/** Path → condition id → result, as the catalogue writes it. */
+function toMetaMatches(raw: unknown): ReadonlyMap<string, ReadonlyMap<string, boolean>> {
+  const byPath = raw as Record<string, Record<string, boolean>>;
+  return new Map(Object.entries(byPath).map(([p, r]) => [p, new Map(Object.entries(r))]));
+}
+
 describe('SelectIfEngine – table-driven case catalog (design 046 E2)', () => {
   const fixtures = catalog.fixtures as Record<string, readonly RawRow[]>;
 
@@ -56,8 +62,12 @@ describe('SelectIfEngine – table-driven case catalog (design 046 E2)', () => {
       const entries = rawRows.map(toEntry);
       const res = evaluateSelectIf(entries, c.rule as unknown as SelectIfRule, {
         categories: BUILT_IN_FILE_TYPES,
+        metaMatches: 'metaMatches' in c ? toMetaMatches(c.metaMatches) : undefined,
       });
       expect(res.problems).toEqual([]);
+      if ('expectMetaPending' in c) {
+        expect(res.metaPending).toBe(c.expectMetaPending);
+      }
       if ('expectTotalEntries' in c && c.expectTotalEntries !== undefined) {
         expect(res.totalEntries).toBe(c.expectTotalEntries);
       }

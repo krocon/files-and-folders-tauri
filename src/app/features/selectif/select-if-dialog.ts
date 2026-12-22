@@ -6,10 +6,14 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { describeFsError } from '../../core/fs/fs-error';
+import { MetaOp } from '../../core/metadata/metadata.models';
 import { Modal } from '../../shared/dialog/modal';
 import { DialogKey } from '../../shared/dialog/dialog-key';
 import { GridColumn, PreviewGrid } from '../../shared/preview-grid/preview-grid';
 import { fileTypeLabel } from '../config/config-texts';
+import { MetadataMissing } from '../metadata/metadata-missing';
+import { MetadataStore } from '../metadata/metadata.store';
 import {
   AGE_UNITS,
   AgeUnit,
@@ -30,6 +34,8 @@ import {
   MatcherSpec,
   MAX_CONDITIONS,
   MAX_TEMPLATES,
+  META_OPERATORS,
+  MetadataCondition,
   MODIFIED_OPERATORS,
   ModifiedCondition,
   ModifiedOperator,
@@ -54,6 +60,18 @@ import { describeProblem, SelectIfGridRow, SelectIfStore } from './select-if.sto
 
 const PREVIEW_LABEL_ID = 'fnf-si-preview-label';
 const ERROR_ID = 'fnf-si-error';
+const META_KEYS_ID = 'fnf-si-meta-keys';
+/** Offered at the tag field; any other key can be typed. */
+const META_KEYS = [
+  '@taken',
+  'Artist',
+  'Title',
+  'Album',
+  'Model',
+  'LensModel',
+  'GPSLatitude',
+  'Author',
+] as const;
 
 function rowClass(row: SelectIfGridRow): string | null {
   return row.role === 'excluded' ? 'fnf-mr-unchanged' : null;
@@ -68,7 +86,7 @@ function rowClass(row: SelectIfGridRow): string | null {
  */
 @Component({
   selector: 'app-select-if-dialog',
-  imports: [Modal, DialogKey, PreviewGrid],
+  imports: [Modal, DialogKey, PreviewGrid, MetadataMissing],
   template: `
     @if (store.request(); as req) {
       <app-modal
@@ -585,6 +603,68 @@ function rowClass(row: SelectIfGridRow): string | null {
                           />
                         </label>
                       }
+
+                      @case ('metadata') {
+                        <label class="field">
+                          <span>{{ t.metaKey }}</span>
+                          <input
+                            type="text"
+                            class="meta-key"
+                            [attr.list]="metaKeysId"
+                            autocorrect="off"
+                            autocapitalize="off"
+                            spellcheck="false"
+                            autocomplete="off"
+                            [value]="cond.key"
+                            [attr.aria-invalid]="invalidAttr('cond:' + cond.id + ':key')"
+                            [attr.aria-describedby]="describedBy('cond:' + cond.id + ':key')"
+                            (input)="
+                              onFieldInput('cond:' + cond.id + ':key');
+                              patchMetadata(cond, { key: text($event) })
+                            "
+                            (blur)="touchField('cond:' + cond.id + ':key')"
+                          />
+                        </label>
+                        <label class="field">
+                          <span>{{ t.metaOperator }}</span>
+                          <select
+                            class="meta-op"
+                            (change)="patchMetadata(cond, { operator: asMetaOp(text($event)) })"
+                          >
+                            @for (op of metaOperators; track op) {
+                              <option [value]="op" [selected]="op === cond.operator">
+                                {{ t.metaOperators[op] }}
+                              </option>
+                            }
+                          </select>
+                        </label>
+                        @if (cond.operator !== 'exists' && cond.operator !== 'missing') {
+                          <label class="field grow">
+                            <span>{{ t.metaValue }}</span>
+                            <input
+                              type="text"
+                              class="meta-value"
+                              autocorrect="off"
+                              autocapitalize="off"
+                              spellcheck="false"
+                              autocomplete="off"
+                              [placeholder]="
+                                cond.operator === 'before' || cond.operator === 'after'
+                                  ? t.datePlaceholder
+                                  : ''
+                              "
+                              [value]="cond.value"
+                              [attr.aria-invalid]="invalidAttr('cond:' + cond.id + ':value')"
+                              [attr.aria-describedby]="describedBy('cond:' + cond.id + ':value')"
+                              (input)="
+                                onFieldInput('cond:' + cond.id + ':value');
+                                patchMetadata(cond, { value: text($event) })
+                              "
+                              (blur)="touchField('cond:' + cond.id + ':value')"
+                            />
+                          </label>
+                        }
+                      }
                     }
 
                     @if (r().conditions.length > 1) {
@@ -627,13 +707,57 @@ function rowClass(row: SelectIfGridRow): string | null {
                       }
                     </div>
                   }
+                  @if (cond.kind === 'metadata') {
+                    <p class="help">{{ t.metaExistsHelp }}</p>
+                    @if (!req.metaAvailable) {
+                      <p class="help">{{ t.metaUnavailable }}</p>
+                    }
+                  }
                   @if (cond.kind === 'otherPanel' && !req.hasOtherPanelEntries) {
                     <p class="help">{{ t.noOtherPanelHint }}</p>
                   }
                 </div>
               }
             </div>
+
+            @if (store.usesMetadata() && req.metaAvailable) {
+              <!-- takes its room from the preview: the window keeps its size -->
+              <div class="meta" data-testid="si-meta">
+                <p class="help meta-progress" data-testid="si-progress" aria-live="polite">
+                  @if (store.progress(); as p) {
+                    {{ t.metaProgress(p.done, p.total) }}
+                  }
+                </p>
+                @if (store.unreadable(); as n) {
+                  <p class="help" role="status">{{ t.metaUnreadable(n) }}</p>
+                }
+                <div class="row">
+                  <p class="error meta-error" role="alert">{{ metaErrorText() }}</p>
+                  @if (store.canRetry()) {
+                    <button data-no-dialog-key type="button" class="btn" (click)="retry()">
+                      {{ t.metaRetry }}
+                    </button>
+                  }
+                </div>
+                <app-metadata-missing
+                  [tool]="metadata.tool()"
+                  [searching]="metadata.searching()"
+                  [canInstall]="metadata.canInstall()"
+                  [installing]="metadata.installing()"
+                  [installLines]="metadata.installLines()"
+                  [installError]="metadata.installError()"
+                  (rescan)="store.rescanTool()"
+                  (install)="metadata.install()"
+                  (homepage)="metadata.openHomepage()"
+                />
+              </div>
+            }
           </div>
+          <datalist [id]="metaKeysId">
+            @for (k of metaKeys; track k) {
+              <option [value]="k"></option>
+            }
+          </datalist>
 
           <!-- [4] Effect on current selection (<fieldset> + visible radio buttons, < 6 choices) -->
           <fieldset class="inline-fieldset">
@@ -684,6 +808,7 @@ function rowClass(row: SelectIfGridRow): string | null {
                 appDialogKey="primary"
                 type="submit"
                 class="btn primary"
+                [disabled]="store.metaBlocked()"
                 aria-keyshortcuts="Control+Enter Meta+Enter"
               >
                 {{ t.apply }}
@@ -724,6 +849,10 @@ export class SelectIfDialog {
   protected readonly previewLabelId = PREVIEW_LABEL_ID;
   protected readonly errorId = ERROR_ID;
   protected readonly rowClass = rowClass;
+  protected readonly metadata = inject(MetadataStore);
+  protected readonly metaKeys = META_KEYS;
+  protected readonly metaKeysId = META_KEYS_ID;
+  protected readonly metaOperators = META_OPERATORS;
 
   protected readonly naming = signal(false);
   protected readonly chosenUserTemplate = signal<string | null>(null);
@@ -777,6 +906,11 @@ export class SelectIfDialog {
     }
     const first = this.visibleProblems()[0];
     return first ? describeProblem(first) : '';
+  });
+
+  protected readonly metaErrorText = computed(() => {
+    const e = this.store.metaError();
+    return e ? `${describeFsError(e)} ${e.message}` : '';
   });
 
   protected readonly statusMessage = computed(() => {
@@ -962,6 +1096,20 @@ export class SelectIfDialog {
 
   protected patchName(cond: NameCondition, patch: Partial<NameCondition>): void {
     this.store.replaceCondition(cond.id, { ...cond, ...patch });
+  }
+
+  protected patchMetadata(cond: MetadataCondition, patch: Partial<MetadataCondition>): void {
+    this.store.replaceCondition(cond.id, { ...cond, ...patch });
+  }
+
+  protected retry(): void {
+    this.store.retry();
+    // the button goes away with the error: the focus must stay in the dialog
+    this.hostRef.nativeElement.querySelector<HTMLInputElement>('input.meta-key')?.focus();
+  }
+
+  protected asMetaOp(v: string): MetaOp {
+    return META_OPERATORS.includes(v as MetaOp) ? (v as MetaOp) : 'exists';
   }
 
   protected onSubmit(evt: Event): void {
