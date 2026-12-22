@@ -313,6 +313,23 @@
       ]
     },
     {
+      "name": "multi-rename-metadata",
+      "steps": [
+        {
+          "action": "OPEN_MULTIRENAME_DLG"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "type": "[=@taken]_[C].[E]"
+        },
+        {
+          "wait": 900
+        }
+      ]
+    },
+    {
       "name": "multi-mkdir-dialog",
       "steps": [
         {
@@ -1293,6 +1310,10 @@
       {
         "file": "multi-rename.png",
         "scene": "multi-rename-dialog"
+      },
+      {
+        "file": "metadata.png",
+        "scene": "multi-rename-metadata"
       },
       {
         "file": "search.png",
