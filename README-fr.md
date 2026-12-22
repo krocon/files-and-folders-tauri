@@ -40,23 +40,24 @@ des archives et des serveurs – sans jamais toucher la souris.
 4. [Tâches en arrière-plan](#tâches-en-arrière-plan)
 5. [Sûr par défaut](#sûr-par-défaut)
 6. [Renommage multiple avec aperçu et annulation](#renommage-multiple-avec-aperçu-et-annulation)
-7. [Rechercher dans un onglet](#rechercher-dans-un-onglet)
-8. [Vue à plat](#vue-à-plat)
-9. [Doublons et images similaires](#doublons-et-images-similaires)
-10. [Espace disque](#espace-disque)
-11. [Archives comme dossiers](#archives-comme-dossiers)
-12. [Serveurs FTP, FTPS et SFTP](#serveurs-ftp-ftps-et-sftp)
-13. [Visionneuse et aperçu rapide](#visionneuse-et-aperçu-rapide)
-14. [Comparer des fichiers](#comparer-des-fichiers)
-15. [Comparer et synchroniser des dossiers](#comparer-et-synchroniser-des-dossiers)
-16. [Regrouper des fichiers et nettoyer des dossiers](#regrouper-des-fichiers-et-nettoyer-des-dossiers)
-17. [Télécharger depuis des URL](#télécharger-depuis-des-url)
-18. [Nettoyer le Mac avec Mole](#nettoyer-le-mac-avec-mole)
-19. [Ligne de commandes](#ligne-de-commandes)
-20. [Terminal](#terminal)
-21. [Menu Démarrer](#menu-démarrer)
-22. [Thèmes de couleurs](#thèmes-de-couleurs)
-23. [Et plus encore](#et-plus-encore)
+7. [Métadonnées avec ExifTool](#métadonnées-avec-exiftool)
+8. [Rechercher dans un onglet](#rechercher-dans-un-onglet)
+9. [Vue à plat](#vue-à-plat)
+10. [Doublons et images similaires](#doublons-et-images-similaires)
+11. [Espace disque](#espace-disque)
+12. [Archives comme dossiers](#archives-comme-dossiers)
+13. [Serveurs FTP, FTPS et SFTP](#serveurs-ftp-ftps-et-sftp)
+14. [Visionneuse et aperçu rapide](#visionneuse-et-aperçu-rapide)
+15. [Comparer des fichiers](#comparer-des-fichiers)
+16. [Comparer et synchroniser des dossiers](#comparer-et-synchroniser-des-dossiers)
+17. [Regrouper des fichiers et nettoyer des dossiers](#regrouper-des-fichiers-et-nettoyer-des-dossiers)
+18. [Télécharger depuis des URL](#télécharger-depuis-des-url)
+19. [Nettoyer le Mac avec Mole](#nettoyer-le-mac-avec-mole)
+20. [Ligne de commandes](#ligne-de-commandes)
+21. [Terminal](#terminal)
+22. [Menu Démarrer](#menu-démarrer)
+23. [Thèmes de couleurs](#thèmes-de-couleurs)
+24. [Et plus encore](#et-plus-encore)
 
 Les raccourcis sont indiqués sous la forme _Windows/Linux · macOS_. Tous sont personnalisables.
 
@@ -151,6 +152,32 @@ annuler.
 `Ctrl+M` · macOS : `⌘F6`
 
 ![Renommage multiple : le modèle « Italy 2026 - [C].[E] » transforme quatre photos en « Italy 2026 - 0001.jpg » et ainsi de suite](docs/screenshots/readme/multi-rename.png)
+
+## Métadonnées avec ExifTool
+
+**Nommer les photos d'après le jour de prise de vue, la musique d'après l'artiste et le titre.**
+Avec [ExifTool](https://exiftool.org/) installé, FnF lit ce que contiennent vos fichiers – en lecture seule, les
+métadonnées ne sont jamais modifiées.
+
+- Le **renommage multiple** accepte des champs, choisis dans le menu _Métadonnées…_ ou saisis : `[=@taken]_[C].[E]`
+  → `2026-08-14_17-03-22_0001.jpg`, `[=Artist] - [=Title].[E]`, `[=@track] - [=Title].[E]`. Vous décidez ce qui se
+  passe quand une valeur manque (ignorer le fichier, utiliser la date du fichier, un texte) et si le compteur suit la
+  liste ou la date de prise de vue. Une valeur ne peut pas sortir du dossier : séparateurs et caractères de contrôle
+  sont retirés.
+- **Un tableau de toutes les métadonnées** d'un fichier, avec filtre, copie de la valeur et copie comme champ :
+  `Alt+F3` · `⌥F3`, `M` dans la visionneuse (`F3`), un bouton dans l'aperçu rapide, un onglet dans les propriétés.
+- **Regrouper des fichiers par métadonnées** (par exemple `[=@taken;YM]` – un dossier par mois), **Select if…** avec
+  des conditions sur les métadonnées (_Photos sans date de prise de vue_, _Photos avec GPS_) et **recherche par
+  métadonnées** (jusqu'à trois conditions, comme `Model` contient `X-T5`).
+
+ExifTool **ne fait pas partie de Files and Folders**. Il faut la version 12.38 ou plus récente : sous macOS, l'avis
+affiché dans la boîte de dialogue l'installe avec Homebrew après un clic (`brew install exiftool`), sinon prenez le
+paquet sur exiftool.org ; sous Linux `sudo apt install libimage-exiftool-perl` ou
+`sudo dnf install perl-Image-ExifTool` ; sous Windows, prenez le paquet sur exiftool.org et renommez
+`exiftool(-k).exe` en `exiftool.exe`. Seuls les fichiers locaux sont lus (ni sur les serveurs ni dans les archives).
+Sous KDE, `Alt+F3` ouvre le menu de fenêtre du bureau – donnez-y un autre raccourci à l'action.
+
+![Renommage multiple avec un champ de métadonnées : le modèle « [=@taken]_[C].[E] » donne aux photos un nom fait de la date de prise de vue et d'un compteur](docs/screenshots/readme/metadata.png)
 
 ## Rechercher dans un onglet
 
@@ -476,6 +503,7 @@ Tous les raccourcis sont modifiables dans **Raccourcis clavier…** (`Ctrl+Maj+K
 | Supprimer (corbeille) / supprimer définitivement | `F8` / `Maj+F8`                       | `F8`, `⌘⌫` / `⌘⌥⌫`      |
 | Renommer dans la liste / boîte de dialogue       | `F2` / `Maj+F6`                       | `F2` / `⇧F6`            |
 | Renommage multiple                               | `Ctrl+M`                              | `⌘F6`                   |
+| Afficher les métadonnées                         | `Alt+F3`                              | `⌥F3`                   |
 | Palette de commandes – actions, dossiers, fichiers | `Ctrl+Maj+P`                        | `⌘⇧P`                   |
 | Menu Actions ▴ / menu Démarrer ▴                 | `Alt+A` / `Alt+S`                     | `⌥A` / `⌥S`             |
 | Rechercher                                       | `Alt+F7`                              | `⌥F7`                   |

@@ -40,23 +40,24 @@ ganz ohne Griff zur Maus.
 4. [Jobs im Hintergrund](#jobs-im-hintergrund)
 5. [Standardmäßig sicher](#standardmäßig-sicher)
 6. [Mehrfach-Umbenennen mit Vorschau und Rückgängig](#mehrfach-umbenennen-mit-vorschau-und-rückgängig)
-7. [Suchen in einen Tab](#suchen-in-einen-tab)
-8. [Flache Ansicht](#flache-ansicht)
-9. [Dubletten und ähnliche Bilder](#dubletten-und-ähnliche-bilder)
-10. [Speicherbelegung](#speicherbelegung)
-11. [Archive wie Ordner](#archive-wie-ordner)
-12. [FTP-, FTPS- und SFTP-Server](#ftp--ftps--und-sftp-server)
-13. [Betrachter und Schnellansicht](#betrachter-und-schnellansicht)
-14. [Dateien vergleichen](#dateien-vergleichen)
-15. [Ordner vergleichen und synchronisieren](#ordner-vergleichen-und-synchronisieren)
-16. [Dateien gruppieren und Ordner aufräumen](#dateien-gruppieren-und-ordner-aufräumen)
-17. [Von URLs herunterladen](#von-urls-herunterladen)
-18. [Mac aufräumen mit Mole](#mac-aufräumen-mit-mole)
-19. [Shell-Zeile](#shell-zeile)
-20. [Terminal](#terminal)
-21. [Startermenü](#startermenü)
-22. [Farbschemata](#farbschemata)
-23. [Und noch mehr](#und-noch-mehr)
+7. [Metadaten mit ExifTool](#metadaten-mit-exiftool)
+8. [Suchen in einen Tab](#suchen-in-einen-tab)
+9. [Flache Ansicht](#flache-ansicht)
+10. [Dubletten und ähnliche Bilder](#dubletten-und-ähnliche-bilder)
+11. [Speicherbelegung](#speicherbelegung)
+12. [Archive wie Ordner](#archive-wie-ordner)
+13. [FTP-, FTPS- und SFTP-Server](#ftp--ftps--und-sftp-server)
+14. [Betrachter und Schnellansicht](#betrachter-und-schnellansicht)
+15. [Dateien vergleichen](#dateien-vergleichen)
+16. [Ordner vergleichen und synchronisieren](#ordner-vergleichen-und-synchronisieren)
+17. [Dateien gruppieren und Ordner aufräumen](#dateien-gruppieren-und-ordner-aufräumen)
+18. [Von URLs herunterladen](#von-urls-herunterladen)
+19. [Mac aufräumen mit Mole](#mac-aufräumen-mit-mole)
+20. [Shell-Zeile](#shell-zeile)
+21. [Terminal](#terminal)
+22. [Startermenü](#startermenü)
+23. [Farbschemata](#farbschemata)
+24. [Und noch mehr](#und-noch-mehr)
 
 Tastenkürzel sind als _Windows/Linux · macOS_ angegeben. Alle lassen sich anpassen.
 
@@ -151,6 +152,31 @@ Zeichen) zeigt die Vorschau direkt an. Speichere deine Muster als Vorlagen – u
 `Strg+M` · macOS: `⌘F6`
 
 ![Mehrfach-Umbenennen: das Muster „Italy 2026 - [C].[E]“ macht aus vier Fotos „Italy 2026 - 0001.jpg“ und so weiter](docs/screenshots/readme/multi-rename.png)
+
+## Metadaten mit ExifTool
+
+**Fotos nach dem Aufnahmetag benennen, Musik nach Künstler und Titel.**
+Ist [ExifTool](https://exiftool.org/) installiert, liest FnF, was in deinen Dateien steht – nur lesend, Metadaten
+werden nie verändert.
+
+- Das **Mehrfach-Umbenennen** kennt Platzhalter, aus dem Menü _Metadaten…_ oder getippt: `[=@taken]_[C].[E]` →
+  `2026-08-14_17-03-22_0001.jpg`, `[=Artist] - [=Title].[E]`, `[=@track] - [=Title].[E]`. Du wählst, was bei einem
+  fehlenden Wert passiert (Datei auslassen, Dateidatum nehmen, eigener Text) und ob der Zähler der Liste oder dem
+  Aufnahmedatum folgt. Ein Wert führt nie aus dem Ordner hinaus: Trennzeichen und Steuerzeichen werden entfernt.
+- **Eine Tabelle aller Metadaten** einer Datei mit Filter, Wert kopieren und als Platzhalter kopieren:
+  `Alt+F3` · `⌥F3`, `M` im Betrachter (`F3`), ein Umschalter in der Schnellansicht, ein Reiter in den Eigenschaften.
+- **Dateien nach Metadaten gruppieren** (etwa `[=@taken;YM]` – ein Ordner je Monat), **Select if…** mit
+  Metadaten-Bedingungen (_Fotos ohne Aufnahmedatum_, _Fotos mit GPS_) und **Suche nach Metadaten** (bis zu drei
+  Bedingungen, etwa `Model` enthält `X-T5`).
+
+ExifTool ist **kein Teil von Files and Folders**. Es muss Version 12.38 oder neuer sein: Unter macOS installiert der
+Hinweis im Dialog es nach einem Klick über Homebrew (`brew install exiftool`), sonst gibt es das Paket auf
+exiftool.org; unter Linux `sudo apt install libimage-exiftool-perl` bzw. `sudo dnf install perl-Image-ExifTool`;
+unter Windows das Paket von exiftool.org laden und `exiftool(-k).exe` in `exiftool.exe` umbenennen. Gelesen werden
+nur lokale Dateien (nicht auf Servern und nicht in Archiven). Unter KDE öffnet `Alt+F3` das Fenstermenü des Desktops –
+gib der Aktion dort ein anderes Kürzel.
+
+![Mehrfach-Umbenennen mit Metadaten-Platzhalter: Das Muster "[=@taken]_[C].[E]" macht aus Fotos Namen aus Aufnahmedatum und Zähler](docs/screenshots/readme/metadata.png)
 
 ## Suchen in einen Tab
 
@@ -470,6 +496,7 @@ Alle Kürzel lassen sich unter **Tastenkürzel…** (`Strg+Shift+K` / `⌘⇧K`)
 | Löschen (Papierkorb) / endgültig löschen        | `F8` / `Shift+F8`                     | `F8`, `⌘⌫` / `⌘⌥⌫`      |
 | Umbenennen in Liste / Dialog                    | `F2` / `Shift+F6`                     | `F2` / `⇧F6`            |
 | Mehrfach-Umbenennen                             | `Strg+M`                              | `⌘F6`                   |
+| Metadaten anzeigen                              | `Alt+F3`                              | `⌥F3`                   |
 | Befehlspalette – Aktionen, Ordner und Dateien   | `Strg+Shift+P`                        | `⌘⇧P`                   |
 | Aktionen-Menü ▴ / Startermenü ▴                 | `Alt+A` / `Alt+S`                     | `⌥A` / `⌥S`             |
 | Suchen                                          | `Alt+F7`                              | `⌥F7`                   |

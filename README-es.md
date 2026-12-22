@@ -40,23 +40,24 @@ ratón.
 4. [Trabajos en segundo plano](#trabajos-en-segundo-plano)
 5. [Seguro por defecto](#seguro-por-defecto)
 6. [Renombrado múltiple con vista previa y deshacer](#renombrado-múltiple-con-vista-previa-y-deshacer)
-7. [Buscar en una pestaña](#buscar-en-una-pestaña)
-8. [Vista plana](#vista-plana)
-9. [Duplicados e imágenes similares](#duplicados-e-imágenes-similares)
-10. [Uso de disco](#uso-de-disco)
-11. [Archivos comprimidos como carpetas](#archivos-comprimidos-como-carpetas)
-12. [Servidores FTP, FTPS y SFTP](#servidores-ftp-ftps-y-sftp)
-13. [Visor y vista rápida](#visor-y-vista-rápida)
-14. [Comparar archivos](#comparar-archivos)
-15. [Comparar y sincronizar carpetas](#comparar-y-sincronizar-carpetas)
-16. [Agrupar archivos y limpiar carpetas](#agrupar-archivos-y-limpiar-carpetas)
-17. [Descargar desde URL](#descargar-desde-url)
-18. [Limpiar el Mac con Mole](#limpiar-el-mac-con-mole)
-19. [Línea de comandos](#línea-de-comandos)
-20. [Terminal](#terminal)
-21. [Menú Inicio](#menú-inicio)
-22. [Esquemas de colores](#esquemas-de-colores)
-23. [Y mucho más](#y-mucho-más)
+7. [Metadatos con ExifTool](#metadatos-con-exiftool)
+8. [Buscar en una pestaña](#buscar-en-una-pestaña)
+9. [Vista plana](#vista-plana)
+10. [Duplicados e imágenes similares](#duplicados-e-imágenes-similares)
+11. [Uso de disco](#uso-de-disco)
+12. [Archivos comprimidos como carpetas](#archivos-comprimidos-como-carpetas)
+13. [Servidores FTP, FTPS y SFTP](#servidores-ftp-ftps-y-sftp)
+14. [Visor y vista rápida](#visor-y-vista-rápida)
+15. [Comparar archivos](#comparar-archivos)
+16. [Comparar y sincronizar carpetas](#comparar-y-sincronizar-carpetas)
+17. [Agrupar archivos y limpiar carpetas](#agrupar-archivos-y-limpiar-carpetas)
+18. [Descargar desde URL](#descargar-desde-url)
+19. [Limpiar el Mac con Mole](#limpiar-el-mac-con-mole)
+20. [Línea de comandos](#línea-de-comandos)
+21. [Terminal](#terminal)
+22. [Menú Inicio](#menú-inicio)
+23. [Esquemas de colores](#esquemas-de-colores)
+24. [Y mucho más](#y-mucho-más)
 
 Los atajos se indican como _Windows/Linux · macOS_. Todos pueden personalizarse.
 
@@ -148,6 +149,31 @@ si fue un error: deshacer.
 `Ctrl+M` · macOS: `⌘F6`
 
 ![Renombrado múltiple: el patrón «Italy 2026 - [C].[E]» convierte cuatro fotos en «Italy 2026 - 0001.jpg» y así sucesivamente](docs/screenshots/readme/multi-rename.png)
+
+## Metadatos con ExifTool
+
+**Nombra las fotos por el día en que se hicieron y la música por artista y título.**
+Con [ExifTool](https://exiftool.org/) instalado, FnF lee lo que contienen tus archivos: solo lee, nunca cambia los
+metadatos.
+
+- El **renombrado múltiple** admite marcadores, desde el menú _Metadatos…_ o escritos: `[=@taken]_[C].[E]` →
+  `2026-08-14_17-03-22_0001.jpg`, `[=Artist] - [=Title].[E]`, `[=@track] - [=Title].[E]`. Tú eliges qué ocurre si
+  falta un valor (omitir el archivo, usar la fecha del archivo, un texto) y si el contador sigue la lista o la fecha
+  de captura. Un valor nunca sale de la carpeta: se eliminan separadores y caracteres de control.
+- **Una tabla con todos los metadatos** de un archivo, con filtro, copiar el valor y copiar como marcador:
+  `Alt+F3` · `⌥F3`, `M` en el visor (`F3`), un conmutador en la vista rápida, una pestaña en las propiedades.
+- **Agrupar archivos por metadatos** (por ejemplo `[=@taken;YM]`: una carpeta por mes), **Select if…** con
+  condiciones de metadatos (_Fotos sin fecha de captura_, _Fotos con GPS_) y **búsqueda por metadatos** (hasta tres
+  condiciones, como `Model` contiene `X-T5`).
+
+ExifTool **no forma parte de Files and Folders**. Debe ser la versión 12.38 o posterior: en macOS el aviso del diálogo
+lo instala con Homebrew tras un clic (`brew install exiftool`), o usa el paquete de exiftool.org; en Linux
+`sudo apt install libimage-exiftool-perl` o `sudo dnf install perl-Image-ExifTool`; en Windows descarga el paquete de
+exiftool.org y cambia el nombre de `exiftool(-k).exe` a `exiftool.exe`. Solo se leen archivos locales (ni en
+servidores ni dentro de archivos comprimidos). En KDE, `Alt+F3` abre el menú de ventana del escritorio: asigna allí
+otro atajo a la acción.
+
+![Renombrado múltiple con un marcador de metadatos: el patrón «[=@taken]_[C].[E]» da a las fotos nombres hechos de la fecha de captura y un contador](docs/screenshots/readme/metadata.png)
 
 ## Buscar en una pestaña
 
@@ -470,6 +496,7 @@ Todos los atajos se pueden cambiar en **Atajos de teclado…** (`Ctrl+Mayús+K` 
 | Eliminar (papelera) / eliminar permanentemente    | `F8` / `Mayús+F8`                     | `F8`, `⌘⌫` / `⌘⌥⌫`      |
 | Renombrar en lista / diálogo                      | `F2` / `Mayús+F6`                     | `F2` / `⇧F6`            |
 | Renombrado múltiple                               | `Ctrl+M`                              | `⌘F6`                   |
+| Mostrar metadatos                                 | `Alt+F3`                              | `⌥F3`                   |
 | Paleta de comandos – acciones, carpetas, archivos | `Ctrl+Mayús+P`                        | `⌘⇧P`                   |
 | Menú Acciones ▴ / menú Inicio ▴                   | `Alt+A` / `Alt+S`                     | `⌥A` / `⌥S`             |
 | Buscar                                            | `Alt+F7`                              | `⌥F7`                   |

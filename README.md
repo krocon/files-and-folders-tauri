@@ -39,23 +39,24 @@ once, find duplicates, look into archives and servers – without reaching for t
 4. [Jobs in the background](#jobs-in-the-background)
 5. [Safe by default](#safe-by-default)
 6. [Multi rename with preview and undo](#multi-rename-with-preview-and-undo)
-7. [Search into a tab](#search-into-a-tab)
-8. [Flat view](#flat-view)
-9. [Duplicates and similar images](#duplicates-and-similar-images)
-10. [Disk usage](#disk-usage)
-11. [Archives as folders](#archives-as-folders)
-12. [FTP, FTPS and SFTP servers](#ftp-ftps-and-sftp-servers)
-13. [Viewer and quick view](#viewer-and-quick-view)
-14. [Compare files](#compare-files)
-15. [Compare and synchronise folders](#compare-and-synchronise-folders)
-16. [Group files and clean folders](#group-files-and-clean-folders)
-17. [Download from URLs](#download-from-urls)
-18. [Clean up the Mac with Mole](#clean-up-the-mac-with-mole)
-19. [Shell line](#shell-line)
-20. [Terminal](#terminal)
-21. [Starter menu](#starter-menu)
-22. [Colour schemes](#colour-schemes)
-23. [And more](#and-more)
+7. [Metadata with ExifTool](#metadata-with-exiftool)
+8. [Search into a tab](#search-into-a-tab)
+9. [Flat view](#flat-view)
+10. [Duplicates and similar images](#duplicates-and-similar-images)
+11. [Disk usage](#disk-usage)
+12. [Archives as folders](#archives-as-folders)
+13. [FTP, FTPS and SFTP servers](#ftp-ftps-and-sftp-servers)
+14. [Viewer and quick view](#viewer-and-quick-view)
+15. [Compare files](#compare-files)
+16. [Compare and synchronise folders](#compare-and-synchronise-folders)
+17. [Group files and clean folders](#group-files-and-clean-folders)
+18. [Download from URLs](#download-from-urls)
+19. [Clean up the Mac with Mole](#clean-up-the-mac-with-mole)
+20. [Shell line](#shell-line)
+21. [Terminal](#terminal)
+22. [Starter menu](#starter-menu)
+23. [Colour schemes](#colour-schemes)
+24. [And more](#and-more)
 
 Shortcuts are written _Windows/Linux · macOS_. All of them can be changed.
 
@@ -145,6 +146,31 @@ invalid characters) are shown in the preview. Save your patterns as presets – 
 `Ctrl+M` · macOS: `⌘F6`
 
 ![Multi rename: the pattern "Italy 2026 - [C].[E]" turns four photos into "Italy 2026 - 0001.jpg" and so on](docs/screenshots/readme/multi-rename.png)
+
+## Metadata with ExifTool
+
+**Name photos by the day they were taken and music by artist and title.**
+With [ExifTool](https://exiftool.org/) installed, FnF reads what is inside your files – it only reads, it never
+changes metadata.
+
+- **Multi rename** takes placeholders, from the _Metadata…_ menu or typed: `[=@taken]_[C].[E]` →
+  `2026-08-14_17-03-22_0001.jpg`, `[=Artist] - [=Title].[E]`, `[=@track] - [=Title].[E]`. Choose what happens when
+  a value is missing (leave the file out, use the file date, use a text) and whether the counter follows the list or
+  the capture date. A value can never leave the folder: separators and control characters are cleaned out.
+- **A table of all metadata** of a file, with a filter, _Copy value_ and _Copy as placeholder_: `Alt+F3` · `⌥F3`,
+  `M` in the viewer (`F3`), a switch in the quick view, a tab in _Properties_.
+- **Group files by metadata** (for example `[=@taken;YM]` – one folder per month), **Select if…** with metadata
+  conditions (_Photos without a capture date_, _Photos with GPS_) and **search by metadata** (up to three
+  conditions, such as `Model` contains `X-T5`).
+
+ExifTool is **not part of Files and Folders**. It must be version 12.38 or newer: on macOS the hint in the dialog
+installs it through Homebrew after one click (`brew install exiftool`), or use the package from exiftool.org; on Linux
+`sudo apt install libimage-exiftool-perl` or `sudo dnf install perl-Image-ExifTool`; on Windows take the package
+from exiftool.org and rename `exiftool(-k).exe` to `exiftool.exe`. Metadata is read from local files only (not from
+servers or from inside archives). On KDE, `Alt+F3` opens the window menu of the desktop – give the action another
+shortcut there.
+
+![Multi rename with a metadata placeholder: the pattern "[=@taken]_[C].[E]" turns photos into names made of capture date and counter](docs/screenshots/readme/metadata.png)
 
 ## Search into a tab
 
@@ -455,6 +481,7 @@ All shortcuts can be changed in **Keyboard shortcuts…** (`Ctrl+Shift+K` / `⌘
 | Delete (trash) / delete permanently          | `F8` / `Shift+F8`                     | `F8`, `⌘⌫` / `⌘⌥⌫`    |
 | Rename in list / dialog                      | `F2` / `Shift+F6`                     | `F2` / `⇧F6`          |
 | Multi rename                                 | `Ctrl+M`                              | `⌘F6`                 |
+| Show metadata                                | `Alt+F3`                              | `⌥F3`                 |
 | Command palette – actions, folders and files | `Ctrl+Shift+P`                        | `⌘⇧P`                 |
 | Actions menu ▴ / starter menu ▴              | `Alt+A` / `Alt+S`                     | `⌥A` / `⌥S`           |
 | Find                                         | `Alt+F7`                              | `⌥F7`                 |
