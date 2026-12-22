@@ -14,7 +14,7 @@ import { GridColumn, PreviewGrid } from '../../shared/preview-grid/preview-grid'
 import { MetadataMissing } from '../metadata/metadata-missing';
 import { MetadataStore } from '../metadata/metadata.store';
 import { insertAt } from '../multirename/multirename-logic';
-import { GROUP_MODES, GroupMode, MIN_SIZES } from './group-engine';
+import { GROUP_MODES, GroupMode, META_PATTERN_MAX, MIN_SIZES } from './group-engine';
 import { GF_TEXTS } from './groupfiles-texts';
 import { GroupFilesStore, GroupRow } from './groupfiles.store';
 
@@ -94,7 +94,7 @@ function rowClass(r: GroupRow): string | null {
                     #pattern
                     data-testid="gf-pattern"
                     type="text"
-                    maxlength="255"
+                    [attr.maxlength]="patternMax"
                     spellcheck="false"
                     autocomplete="off"
                     [value]="o().metaPattern"
@@ -126,7 +126,7 @@ function rowClass(r: GroupRow): string | null {
               <div class="row">
                 <p class="error meta-error" role="alert">{{ metaErrorText() }}</p>
                 @if (gf.canRetry()) {
-                  <button data-no-dialog-key type="button" class="btn" (click)="gf.retry()">
+                  <button data-no-dialog-key type="button" class="btn" (click)="retry()">
                     {{ t.retry }}
                   </button>
                 }
@@ -240,6 +240,7 @@ export class GroupFilesDialog {
   protected readonly patternErrorId = PATTERN_ERROR_ID;
   protected readonly dateTokens = DATE_TOKENS;
   protected readonly tagTokens = TAG_TOKENS;
+  protected readonly patternMax = META_PATTERN_MAX;
   protected readonly metadata = inject(MetadataStore);
   private readonly patternInput = viewChild<ElementRef<HTMLInputElement>>('pattern');
 
@@ -273,10 +274,19 @@ export class GroupFilesDialog {
     const value = this.o().metaPattern;
     const start = el.selectionStart ?? value.length;
     const next = insertAt(value, start, el.selectionEnd ?? start, token);
+    if (next.value.length > META_PATTERN_MAX) {
+      return; // like typing: the field takes no more
+    }
     this.gf.update({ metaPattern: next.value });
     el.value = next.value;
     el.focus();
     el.setSelectionRange(next.caret, next.caret);
+  }
+
+  protected retry(): void {
+    this.gf.retry();
+    // the button goes away with the error: the focus must stay in the dialog
+    this.patternInput()?.nativeElement.focus();
   }
 
   protected text(evt: Event): string {

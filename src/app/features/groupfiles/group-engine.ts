@@ -35,6 +35,9 @@ export const GROUP_MODES: readonly GroupMode[] = [
   'metadata',
 ];
 
+/** Longest folder name pattern. */
+export const META_PATTERN_MAX = 255;
+
 export const MIN_SIZES: readonly number[] = [0, 2, 3, 4, 5, 10];
 
 export interface GroupOptions {
@@ -70,7 +73,7 @@ export function restoreGroupOptions(v: unknown): GroupOptions {
     ignoreBrackets: boolOr(r['ignoreBrackets'], d.ignoreBrackets),
     minSize: oneOf(r['minSize'], MIN_SIZES, d.minSize),
     useSourceDir: boolOr(r['useSourceDir'], d.useSourceDir),
-    metaPattern: textOr(r['metaPattern'], d.metaPattern, 255),
+    metaPattern: textOr(r['metaPattern'], d.metaPattern, META_PATTERN_MAX),
   };
 }
 

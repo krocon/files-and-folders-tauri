@@ -355,5 +355,51 @@ describe('group files by metadata (design 083)', () => {
       expect(error.textContent!.trim()).toBe('Unknown placeholder: [X]');
       expect(field.getAttribute('aria-invalid')).toBe('true');
     });
+
+    it('"Try again" reads again and leaves the focus on the pattern field', async () => {
+      await render();
+      await choose('metadata');
+      fail(0, 'metadata_failed');
+      await quiet();
+      f.detectChanges();
+      const button = Array.from(el().querySelectorAll('button')).find(
+        (b) => b.textContent!.trim() === 'Try again',
+      )!;
+      button.focus();
+      expect(document.activeElement).toBe(button);
+      button.click();
+      f.detectChanges();
+      expect(button.isConnected).toBe(false);
+      expect(document.activeElement).toBe(byId('gf-pattern'));
+      await quiet();
+      expect(metaJobs()).toHaveLength(2);
+    });
+
+    it('ignores an insert that would make the pattern too long', async () => {
+      await render();
+      await choose('metadata');
+      const field = byId<HTMLInputElement>('gf-pattern');
+      const insert = byId<HTMLSelectElement>('gf-insert');
+      const choosePlaceholder = () => {
+        insert.value = '[=Artist]'; // 9 characters
+        insert.dispatchEvent(new Event('change'));
+        f.detectChanges();
+      };
+      const long = 'x'.repeat(247);
+      field.value = long;
+      field.dispatchEvent(new Event('input'));
+      f.detectChanges();
+      choosePlaceholder();
+      expect(gf.options().metaPattern).toBe(long);
+      expect(field.value).toBe(long);
+      expect(insert.value).toBe('');
+      // exactly at the limit it goes in
+      field.value = 'x'.repeat(246);
+      field.dispatchEvent(new Event('input'));
+      f.detectChanges();
+      field.setSelectionRange(246, 246);
+      choosePlaceholder();
+      expect(gf.options().metaPattern).toHaveLength(255);
+    });
   });
 });
