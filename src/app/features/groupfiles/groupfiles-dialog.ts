@@ -1,14 +1,32 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  viewChild,
+} from '@angular/core';
 import { describeFsError } from '../../core/fs/fs-error';
 import { FsError } from '../../core/fs/fs.models';
 import { Modal } from '../../shared/dialog/modal';
 import { DialogKey } from '../../shared/dialog/dialog-key';
 import { GridColumn, PreviewGrid } from '../../shared/preview-grid/preview-grid';
+import { MetadataMissing } from '../metadata/metadata-missing';
+import { MetadataStore } from '../metadata/metadata.store';
+import { insertAt } from '../multirename/multirename-logic';
 import { GROUP_MODES, GroupMode, MIN_SIZES } from './group-engine';
 import { GF_TEXTS } from './groupfiles-texts';
 import { GroupFilesStore, GroupRow } from './groupfiles.store';
 
 const LABEL_ID = 'fnf-gf-preview-label';
+const PATTERN_ERROR_ID = 'fnf-gf-pattern-error';
+/** Offered by "Insert…"; the labelled ones are date parts. */
+const DATE_TOKENS = [
+  { token: '[=@taken;Y]', label: 'year' },
+  { token: '[=@taken;YM]', label: 'yearMonth' },
+  { token: '[=@taken;D]', label: 'day' },
+] as const;
+const TAG_TOKENS = ['[=Artist]', '[=Album]', '[=Model]'] as const;
 
 const COLUMNS: readonly GridColumn[] = [
   { property: 'nr', label: GF_TEXTS.colNr, width: 56, align: 'end' },
@@ -28,7 +46,7 @@ function rowClass(r: GroupRow): string | null {
  */
 @Component({
   selector: 'app-group-files-dialog',
-  imports: [Modal, DialogKey, PreviewGrid],
+  imports: [Modal, DialogKey, PreviewGrid, MetadataMissing],
   template: `
     @if (gf.request(); as req) {
       <app-modal [heading]="heading()" width="min(64rem, 92vw)" height="86vh" (closed)="gf.close()">
@@ -66,6 +84,66 @@ function rowClass(r: GroupRow): string | null {
               </label>
             }
           </div>
+          @if (o().mode === 'metadata') {
+            <!-- takes its room from the preview: the window keeps its size -->
+            <div class="meta">
+              <div class="row">
+                <label class="field grow">
+                  <span>{{ t.pattern }}</span>
+                  <input
+                    #pattern
+                    data-testid="gf-pattern"
+                    type="text"
+                    maxlength="255"
+                    spellcheck="false"
+                    autocomplete="off"
+                    [value]="o().metaPattern"
+                    [attr.aria-invalid]="gf.patternError() !== null"
+                    [attr.aria-describedby]="patternErrorId"
+                    (input)="gf.update({ metaPattern: text($event) })"
+                  />
+                </label>
+                <select
+                  data-testid="gf-insert"
+                  [attr.aria-label]="t.insertLabel"
+                  (change)="insert($event)"
+                >
+                  <option value="">{{ t.insert }}</option>
+                  @for (d of dateTokens; track d.token) {
+                    <option [value]="d.token">{{ d.token }} – {{ t[d.label] }}</option>
+                  }
+                  @for (tok of tagTokens; track tok) {
+                    <option [value]="tok">{{ tok }}</option>
+                  }
+                </select>
+              </div>
+              <p class="error" [id]="patternErrorId">{{ gf.patternError() }}</p>
+              <p class="help progress" data-testid="gf-progress" aria-live="polite">
+                @if (gf.progress(); as p) {
+                  {{ t.progress(p.done, p.total) }}
+                }
+              </p>
+              <div class="row">
+                <p class="error meta-error" role="alert">{{ metaErrorText() }}</p>
+                @if (gf.canRetry()) {
+                  <button data-no-dialog-key type="button" class="btn" (click)="gf.retry()">
+                    {{ t.retry }}
+                  </button>
+                }
+              </div>
+              <app-metadata-missing
+                [tool]="metadata.tool()"
+                [searching]="metadata.searching()"
+                [canInstall]="metadata.canInstall()"
+                [installing]="metadata.installing()"
+                [installLines]="metadata.installLines()"
+                [installError]="metadata.installError()"
+                (rescan)="gf.rescanTool()"
+                (install)="metadata.install()"
+                (homepage)="metadata.openHomepage()"
+              />
+            </div>
+          }
           <div class="row options">
             <label class="check">
               <input
@@ -132,6 +210,21 @@ function rowClass(r: GroupRow): string | null {
     }
   `,
   styleUrl: '../../shared/dialog/tool-dialog.css',
+  styles: `
+    .meta {
+      flex: 0 1 auto;
+      min-height: 0;
+      max-height: 50%;
+      overflow: auto;
+    }
+    .meta .error,
+    .meta .progress {
+      min-height: 1.4em;
+    }
+    .meta-error {
+      flex: 1;
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(keydown)': 'onKeydown($event)' },
 })
@@ -144,6 +237,11 @@ export class GroupFilesDialog {
   protected readonly columns = COLUMNS;
   protected readonly rowClass = rowClass;
   protected readonly labelId = LABEL_ID;
+  protected readonly patternErrorId = PATTERN_ERROR_ID;
+  protected readonly dateTokens = DATE_TOKENS;
+  protected readonly tagTokens = TAG_TOKENS;
+  protected readonly metadata = inject(MetadataStore);
+  private readonly patternInput = viewChild<ElementRef<HTMLInputElement>>('pattern');
 
   protected readonly heading = computed(() =>
     this.t.title(this.gf.request()?.entries.length ?? 0, this.gf.outcome().groupCount),
@@ -157,6 +255,29 @@ export class GroupFilesDialog {
     const e: FsError | null = this.gf.runError();
     return e ? `${describeFsError(e)} ${e.message}` : '';
   });
+
+  protected readonly metaErrorText = computed(() => {
+    const e = this.gf.metaError();
+    return e ? `${describeFsError(e)} ${e.message}` : '';
+  });
+
+  /** "Insert…": a placeholder goes to the caret of the pattern field. */
+  protected insert(evt: Event): void {
+    const select = evt.target as HTMLSelectElement;
+    const token = select.value;
+    select.value = '';
+    const el = this.patternInput()?.nativeElement;
+    if (token === '' || !el) {
+      return;
+    }
+    const value = this.o().metaPattern;
+    const start = el.selectionStart ?? value.length;
+    const next = insertAt(value, start, el.selectionEnd ?? start, token);
+    this.gf.update({ metaPattern: next.value });
+    el.value = next.value;
+    el.focus();
+    el.setSelectionRange(next.caret, next.caret);
+  }
 
   protected text(evt: Event): string {
     return (evt.target as HTMLInputElement | HTMLSelectElement).value;

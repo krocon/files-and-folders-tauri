@@ -2,7 +2,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import cases from './meta-tokens.cases.json';
-import { metaKey, parseMetaToken, resolveMeta, placeholderFor } from './meta-tokens';
+import {
+  metaKey,
+  parseMetaPattern,
+  parseMetaToken,
+  resolveMeta,
+  resolveMetaPattern,
+  placeholderFor,
+} from './meta-tokens';
 import { MetaTag } from './metadata.models';
 import { MetaValue } from './metadata.models';
 
@@ -19,6 +26,28 @@ describe('meta tokens – catalog (meta-tokens.cases.json)', () => {
   it.each(cases.resolve)('resolves [$body] to $expected', ({ body, value, expected }) => {
     expect(resolveMeta(parseMetaToken(body)!, value as MetaValue | null)).toBe(expected);
   });
+});
+
+describe('meta patterns (folder names, design 083)', () => {
+  it.each(cases.patterns)('parses "$pattern"', ({ pattern, parts, keys }) => {
+    expect(parseMetaPattern(pattern)).toEqual({ parts, keys });
+  });
+
+  it.each(cases.patternErrors)('refuses "$pattern": $error', ({ pattern, error, detail }) => {
+    expect(parseMetaPattern(pattern)).toEqual(detail ? { error, detail } : { error });
+  });
+
+  it.each(cases.patternResolve)(
+    'resolves "$pattern" to $expected',
+    ({ pattern, values, expected }) => {
+      const parsed = parseMetaPattern(pattern);
+      if ('error' in parsed) {
+        throw new Error(parsed.error);
+      }
+      const map = new Map(Object.entries(values as unknown as Record<string, MetaValue | null>));
+      expect(resolveMetaPattern(parsed.parts, map)).toBe(expected);
+    },
+  );
 });
 
 /** One grammar in two languages: a key only one side takes would refuse the whole load. */

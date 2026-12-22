@@ -96,6 +96,72 @@ export function resolveMeta(t: MetaToken, value: MetaValue | null): string | nul
   return text || null;
 }
 
+export type MetaPatternPart = string | MetaToken;
+
+export interface MetaPatternError {
+  readonly error: 'empty' | 'noPlaceholder' | 'unknownToken';
+  /** The token that is not understood. */
+  readonly detail?: string;
+}
+
+export interface MetaPattern {
+  readonly parts: readonly MetaPatternPart[];
+  /** The distinct keys in order of first appearance. */
+  readonly keys: readonly string[];
+}
+
+// an escaped bracket, a bracket token (closed or not), or one literal character
+const PATTERN_PIECE = /\[\[|\]\]|\[[^\]]*\]?|[^]/g;
+
+/** A folder name pattern: literal text and `[=…]`; `[[` and `]]` are brackets. */
+export function parseMetaPattern(pattern: string): MetaPattern | MetaPatternError {
+  if (pattern.trim() === '') {
+    return { error: 'empty' };
+  }
+  const parts: MetaPatternPart[] = [];
+  const keys = new Set<string>();
+  let text = '';
+  for (const [piece] of pattern.matchAll(PATTERN_PIECE)) {
+    if (piece === '[[' || piece === ']]') {
+      text += piece[0];
+    } else if (piece.startsWith('[')) {
+      const token = piece.endsWith(']') ? parseMetaToken(piece.slice(1, -1)) : null;
+      if (!token) {
+        return { error: 'unknownToken', detail: piece };
+      }
+      if (text) {
+        parts.push(text);
+        text = '';
+      }
+      parts.push(token);
+      keys.add(metaKey(token));
+    } else {
+      text += piece;
+    }
+  }
+  if (text) {
+    parts.push(text);
+  }
+  return keys.size === 0 ? { error: 'noPlaceholder' } : { parts, keys: [...keys] };
+}
+
+/** `null`: at least one placeholder has no value (`values` is keyed by `metaKey`). */
+export function resolveMetaPattern(
+  parts: readonly MetaPatternPart[],
+  values: ReadonlyMap<string, MetaValue | null>,
+): string | null {
+  let name = '';
+  for (const part of parts) {
+    const piece =
+      typeof part === 'string' ? part : resolveMeta(part, values.get(metaKey(part)) ?? null);
+    if (piece === null) {
+      return null;
+    }
+    name += piece;
+  }
+  return name.trim();
+}
+
 // = Rust `BARRED_GROUPS`
 const BARRED: ReadonlySet<string> = new Set(['system', 'exiftool']);
 

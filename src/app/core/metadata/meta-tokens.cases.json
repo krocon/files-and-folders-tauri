@@ -552,5 +552,32 @@
       },
       "expected": null
     }
+  ],
+  "patterns": [
+    {"pattern": "[=@taken;YM]", "parts": [{"key": "@taken", "range": null, "part": "YM"}], "keys": ["@taken"]},
+    {"pattern": "[=Artist] - [=Album]", "parts": [{"key": "Artist", "range": null, "part": null}, " - ", {"key": "Album", "range": null, "part": null}], "keys": ["Artist", "Album"]},
+    {"pattern": "[[[=@Taken;Y]]] shots", "parts": ["[", {"key": "@taken", "range": null, "part": "Y"}, "] shots"], "keys": ["@taken"]},
+    {"pattern": "[=@taken;Y]-[=Model] [=@taken;D]", "parts": [{"key": "@taken", "range": null, "part": "Y"}, "-", {"key": "Model", "range": null, "part": null}, " ", {"key": "@taken", "range": null, "part": "D"}], "keys": ["@taken", "Model"]},
+    {"pattern": "a ] [=Artist;0-2]", "parts": ["a ] ", {"key": "Artist", "range": {"from": 0, "to": 2}, "part": null}], "keys": ["Artist"]}
+  ],
+  "patternErrors": [
+    {"pattern": "", "error": "empty"},
+    {"pattern": "   ", "error": "empty"},
+    {"pattern": "Photos", "error": "noPlaceholder"},
+    {"pattern": "[[=Artist]]", "error": "noPlaceholder"},
+    {"pattern": "[N]", "error": "unknownToken", "detail": "[N]"},
+    {"pattern": "[=Artist] [X]", "error": "unknownToken", "detail": "[X]"},
+    {"pattern": "[=a b]", "error": "unknownToken", "detail": "[=a b]"},
+    {"pattern": "[=Artist;Q]", "error": "unknownToken", "detail": "[=Artist;Q]"},
+    {"pattern": "x [=Artist", "error": "unknownToken", "detail": "[=Artist"},
+    {"pattern": "[]", "error": "unknownToken", "detail": "[]"}
+  ],
+  "patternResolve": [
+    {"pattern": "[=@taken;YM]", "values": {"@taken": {"text": "x", "safe": "x", "raw": null, "date": {"y": 2026, "mo": 8, "d": 14, "h": 17, "mi": 3, "s": 22, "hasTime": true}}}, "expected": "2026-08"},
+    {"pattern": " [=Artist] - [=Album] ", "values": {"Artist": {"text": "Nina", "safe": "Nina", "raw": null, "date": null}, "Album": {"text": "Live", "safe": "Live", "raw": null, "date": null}}, "expected": "Nina - Live"},
+    {"pattern": "[=Artist] - [=Album]", "values": {"Artist": {"text": "Nina", "safe": "Nina", "raw": null, "date": null}, "Album": null}, "expected": null},
+    {"pattern": "[=Artist]", "values": {}, "expected": null},
+    {"pattern": "[=Artist;YM]", "values": {"Artist": {"text": "Nina", "safe": "Nina", "raw": null, "date": null}}, "expected": null},
+    {"pattern": "[[[=Artist]]]", "values": {"Artist": {"text": "Nina", "safe": "Nina", "raw": null, "date": null}}, "expected": "[Nina]"}
   ]
 }

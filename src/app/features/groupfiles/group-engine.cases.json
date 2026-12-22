@@ -240,6 +240,13 @@
       "names": ["Über 1.mp3", "Über 2.mp3"],
       "status": ["ok", "ok"],
       "count": 1
-    }
+    },
+    {"title": "metadata: the given groups count, the names do not", "mode": "metadata", "minSize": 0, "names": ["Band - 1.jpg", "Band - 2.jpg", "c.jpg"], "metaGroups": ["2026-08", "2026-09", null], "status": ["ok", "ok", "none"], "count": 2},
+    {"title": "metadata: the minimum group size applies", "mode": "metadata", "names": ["a", "b", "c"], "metaGroups": ["Nina", "Nina", "Bo"], "status": ["ok", "ok", "small"], "count": 1},
+    {"title": "metadata: group names are checked", "mode": "metadata", "minSize": 0, "names": ["a", "b", "c"], "metaGroups": ["..", "a/b", "end."], "status": ["error", "error", "error"], "count": 0},
+    {"title": "metadata: without values nothing is grouped", "mode": "metadata", "minSize": 0, "names": ["Band - 1.jpg", "b"], "status": ["none", "none"], "count": 0},
+    {"title": "metadata: a shorter list and empty values give no group", "mode": "metadata", "minSize": 0, "names": ["a", "b", "c"], "metaGroups": ["", "  "], "status": ["none", "none", "none"], "count": 0},
+    {"title": "metadata: NFD values group with NFC values", "mode": "metadata", "names": ["a", "b"], "metaGroups": ["\u00dcber", "U\u0308ber"], "status": ["ok", "ok"], "count": 1},
+    {"title": "name modes ignore given groups", "mode": "firstLetter", "minSize": 0, "names": ["abc", "xyz"], "metaGroups": ["2026", null], "status": ["ok", "ok"], "count": 2}
   ]
 }

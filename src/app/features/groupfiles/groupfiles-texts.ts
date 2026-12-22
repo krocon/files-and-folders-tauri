@@ -22,6 +22,7 @@ export const GF_EN = {
     twoLetters: 'Two letters',
     twoLettersLower: 'Two letters lowercase',
     twoLettersUpper: 'Two letters uppercase',
+    metadata: 'By metadata',
   } satisfies Record<GroupMode, string>,
   newFolder: 'New folder',
   minSize: 'Min. group size',
@@ -52,6 +53,24 @@ export const GF_EN = {
   nameChars: 'contains / \\ : * ? " < > | or control characters',
   nameEnd: 'ends with a dot or space',
   nameLong: 'too long',
+  pattern: 'Folder name pattern',
+  insert: 'Insert…',
+  insertLabel: 'Insert a placeholder',
+  year: 'year',
+  yearMonth: 'year-month',
+  day: 'day',
+  patternEmpty: 'Enter a pattern',
+  patternNoPlaceholder: 'The pattern needs a placeholder, for example [=@taken;YM]',
+  patternUnknown: (token: string) => `Unknown placeholder: ${token}`,
+  progress: (done: number, total: number) => `Metadata: ${done} of ${total} read`,
+  retry: 'Try again',
+  metaReasons: {
+    unreadable: 'metadata not readable',
+    noValue: 'no value',
+    reading: 'reading…',
+    needsTool: 'needs ExifTool',
+    notRead: 'metadata not read',
+  },
 };
 
 export const GF_TEXTS = translatable('groupfiles', GF_EN, {
