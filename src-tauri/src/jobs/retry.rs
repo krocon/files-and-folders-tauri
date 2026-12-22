@@ -573,6 +573,7 @@ fn partial(spec: &JobSpec, summary: &Summary, noted: Noted) -> Option<RetryPlan>
         | JobSpec::Count { .. }
         | JobSpec::DirSize { .. }
         | JobSpec::DiskUsage { .. }
+        | JobSpec::Metadata { .. }
         | JobSpec::Simulate { .. }
         | JobSpec::MolePreview {}
         | JobSpec::MoleClean {}

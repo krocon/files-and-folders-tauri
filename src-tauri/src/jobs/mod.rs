@@ -21,6 +21,7 @@ pub mod extract;
 pub mod group;
 pub mod link;
 pub mod manager;
+pub mod metadata;
 pub mod mole;
 pub mod pack;
 pub mod remote_delete;
@@ -50,6 +51,8 @@ mod tests_engine;
 mod tests_formats;
 #[cfg(test)]
 mod tests_link;
+#[cfg(all(test, unix))]
+mod tests_metadata;
 #[cfg(all(test, unix))]
 mod tests_mole;
 #[cfg(test)]
@@ -295,6 +298,15 @@ pub enum JobSpec {
         #[serde(default)]
         options: DiskUsageOptions,
     },
+    /// Metadata of files through ExifTool (design 083 E-e), only reading: rows are
+    /// streamed as `metadataRows`. `keys` are placeholder keys, `tests` comparisons.
+    Metadata {
+        paths: Vec<String>,
+        #[serde(default)]
+        keys: Vec<String>,
+        #[serde(default)]
+        tests: Vec<crate::metadata::matcher::MetaTest>,
+    },
     /// Test job for load and throttling tests – rejected in release builds.
     Simulate { items: u32, item_ms: u32 },
     /// Change permissions, attributes and times (design 024): the selected entries
@@ -377,6 +389,7 @@ impl JobSpec {
             | JobSpec::Count { .. }
             | JobSpec::Search { .. }
             | JobSpec::Compare { .. }
+            | JobSpec::Metadata { .. }
             | JobSpec::Shell { .. }
             // hours of download must not hold up copying – and it touches no file of ours
             | JobSpec::Download { .. }
@@ -490,6 +503,7 @@ impl JobSpec {
                 | JobSpec::Search { .. }
                 | JobSpec::Compare { .. }
                 | JobSpec::Duplicates { .. }
+                | JobSpec::Metadata { .. }
                 | JobSpec::Shell { .. }
         )
     }
@@ -596,6 +610,8 @@ impl JobSpec {
             JobSpec::DiskUsage { roots, .. } => out.extend(roots.iter().cloned()),
             JobSpec::Search { .. }
             | JobSpec::Duplicates { .. }
+            // only reads
+            | JobSpec::Metadata { .. }
             | JobSpec::Shell { .. }
             | JobSpec::MolePreview {}
             | JobSpec::MoleClean {}
@@ -633,6 +649,7 @@ impl JobSpec {
             JobSpec::Simulate { .. } => "simulate",
             JobSpec::Shell { .. } => "shell",
             JobSpec::Download { .. } => "download",
+            JobSpec::Metadata { .. } => "metadata",
             JobSpec::MolePreview {} => "molePreview",
             JobSpec::MoleClean {} => "moleClean",
             JobSpec::MoleInstall {} => "moleInstall",
@@ -945,6 +962,14 @@ pub enum JobEvent {
         /// Every area Mole has started so far, in order – the dialog ticks them off.
         sections: Vec<String>,
     },
+    /// Rows of a metadata job (design 083), one portion per event; `done` of `total`
+    /// files have a row so far.
+    MetadataRows {
+        id: String,
+        rows: Vec<crate::metadata::MetaRow>,
+        done: u32,
+        total: u32,
+    },
     /// Output of a shell command (design 021 E3): cleaned text per stream;
     /// `dropped` = bytes left out by the flood protection since the last event.
     ShellOutput {
@@ -1085,6 +1110,54 @@ mod tests {
                 Err(_) => {}
             }
         }
+        // design 083: what the frontend sends to read metadata, and what comes back
+        let spec: JobSpec = serde_json::from_str(
+            r#"{"kind":"metadata","paths":["/a.jpg"],"keys":["@taken"],"tests":[{"key":"Model","op":"exists"},{"key":"ISO","op":"gt","value":"100"}]}"#,
+        )
+        .unwrap();
+        assert_eq!(spec.kind(), "metadata");
+        assert!(spec.is_parallel() && spec.is_helper());
+        assert!(spec.touched_paths().is_empty());
+        assert!(spec.changed_paths().is_empty() && spec.target_dirs().is_empty());
+        assert!(
+            serde_json::from_str::<JobSpec>(
+                r#"{"kind":"metadata","paths":["/a"],"tests":[{"key":"Model","op":"exists","arg":"-x"}]}"#
+            )
+            .is_err()
+        );
+        let e = serde_json::to_value(JobEvent::MetadataRows {
+            id: "j1".into(),
+            rows: vec![crate::metadata::MetaRow {
+                path: "/a.jpg".into(),
+                state: crate::metadata::MetaState::Ok,
+                values: vec![
+                    Some(crate::metadata::keys::MetaValue {
+                        text: "2026:08:14".into(),
+                        safe: "2026-08-14".into(),
+                        raw: None,
+                        date: crate::metadata::clean::parse_date("2026:08:14"),
+                    }),
+                    None,
+                ],
+                matches: vec![true],
+            }],
+            done: 1,
+            total: 2,
+        })
+        .unwrap();
+        assert_eq!(
+            e,
+            serde_json::json!({
+                "type": "metadataRows", "id": "j1", "done": 1, "total": 2,
+                "rows": [{
+                    "path": "/a.jpg", "state": "ok", "matches": [true],
+                    "values": [{
+                        "text": "2026:08:14", "safe": "2026-08-14", "raw": null,
+                        "date": {"y": 2026, "mo": 8, "d": 14, "h": 0, "mi": 0, "s": 0, "hasTime": false}
+                    }, null]
+                }]
+            })
+        );
         let e = serde_json::to_value(JobEvent::DirsChanged { dirs: vec![] }).unwrap();
         assert_eq!(e["type"], "dirsChanged");
         let spec: JobSpec = serde_json::from_str(

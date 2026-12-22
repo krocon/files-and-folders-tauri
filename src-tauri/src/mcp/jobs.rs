@@ -344,7 +344,14 @@ mod tests {
         let victim = tmp.path().join("keep.txt");
         std::fs::write(&victim, "x").unwrap();
         let p = victim.to_string_lossy().into_owned();
+        // design 083: metadata is not read for a client
+        assert!(!READ_KINDS.contains(&"metadata"));
         let refused = [
+            JobSpec::Metadata {
+                paths: vec![p.clone()],
+                keys: Vec::new(),
+                tests: Vec::new(),
+            },
             JobSpec::Delete {
                 paths: vec![p.clone()],
                 mode: DeleteMode::Permanent,

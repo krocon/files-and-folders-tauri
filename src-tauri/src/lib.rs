@@ -188,6 +188,9 @@ pub fn run() {
                 }));
                 app.state::<commands::JobsState>().manager.set_mole(hub);
             }
+            // ExifTool (design 083): one hub for the job and the commands; the program and
+            // its environment are read when used – never taken from the frontend
+            commands::metadata::init(app.handle());
             // the palette's name index (design 043): built in the background, memory only
             palette::init(app.path().home_dir().ok());
             // server connections (design 034): profiles in the config folder, nothing connects yet
@@ -309,6 +312,8 @@ pub fn run() {
             commands::mole::mole_protect,
             commands::mole::mole_locate_row,
             commands::mole::mole_open_homepage,
+            commands::metadata::metadata_status,
+            commands::metadata::read_metadata,
             commands::disk_access::disk_access_status,
             commands::disk_access::open_disk_access_settings,
             commands::load_session,
@@ -425,6 +430,7 @@ pub fn run() {
                 commands::mcp::shutdown(app);
                 commands::terminal::shutdown(app);
                 commands::local_server::shutdown(app);
+                commands::metadata::shutdown(app);
                 archive::view::cleanup();
                 if let Ok(h) = remote::hub() {
                     h.disconnect_all();

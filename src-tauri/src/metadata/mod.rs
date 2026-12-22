@@ -3,27 +3,28 @@
 //! placeholder keys, making a value safe for a file name and caching what was read
 //! ([`MetadataHub`]). No Tauri. ExifTool's output and the metadata are never logged.
 
-// until task 3 of plan 083 wires the hub into a job and commands
-#![allow(dead_code)]
-
 mod args;
 mod cache;
 pub mod clean;
 pub mod keys;
 pub mod locate;
+pub mod matcher;
 pub mod parse;
 pub mod run;
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 
 pub use locate::MetaTool;
-pub use parse::{FileMeta, MetaState};
+pub use parse::{FileMeta, MetaState, MetaTag};
 pub use run::ToolEnv;
 
 use crate::error::{FsError, FsErrorCode};
 use crate::url_download::tools::{Found, ToolState};
 use cache::{Cache, Stamp};
+use keys::{MetaKey, MetaValue};
+use matcher::CompiledTest;
 use run::Running;
+use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -52,6 +53,36 @@ impl State {
             self.checked = program;
         }
     }
+}
+
+/// What the job `metadata` tells about one file. `values` follows the requested keys,
+/// `matches` the requested tests.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MetaRow {
+    pub path: String,
+    pub state: MetaState,
+    pub values: Vec<Option<MetaValue>>,
+    pub matches: Vec<bool>,
+}
+
+impl MetaRow {
+    pub fn new(path: &str, meta: &FileMeta, keys: &[MetaKey], tests: &[CompiledTest]) -> Self {
+        Self {
+            path: path.to_string(),
+            state: meta.state,
+            values: keys.iter().map(|k| keys::lookup(meta, k)).collect(),
+            matches: tests.iter().map(|t| matcher::matches(meta, t)).collect(),
+        }
+    }
+}
+
+/// All tags of one file (`read_metadata`).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MetaRecord {
+    pub state: MetaState,
+    pub tags: Vec<MetaTag>,
 }
 
 /// The one way to ExifTool: nothing is started that was not checked as it is now.

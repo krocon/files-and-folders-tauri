@@ -109,7 +109,7 @@ fn one_place_builds_the_process_from_constant_arguments() {
 }
 
 #[cfg(unix)]
-mod unix {
+pub(crate) mod unix {
     use super::super::locate::{self, MetaTool};
     use super::super::run::{self, Limits, Running, ToolEnv};
     use super::super::{MetadataHub, args};
@@ -159,6 +159,10 @@ case "$mode" in
   # says nothing at all
   dies) if grep -q crash "$last"; then exit 255; fi;;
   nothing) exit 1;;
+  # hangs only in the portion that lists a file called stuck
+  stuck) if grep -q stuck "$last"; then hang; fi;;
+  # leaves something behind in its working folder, so that the next start is refused
+  dirty) : > ./dirt;;
 esac
 echo '['
 sep=
@@ -172,7 +176,8 @@ echo ']'
 exit 0
 "#;
 
-    struct Fake {
+    /// The fake ExifTool in a folder of its own, also used by the job and command tests.
+    pub(crate) struct Fake {
         dir: TempDir,
         env: ToolEnv,
     }
@@ -188,7 +193,7 @@ exit 0
     }
 
     impl Fake {
-        fn new() -> Self {
+        pub(crate) fn new() -> Self {
             let dir = tempdir().unwrap();
             let bin = dir.path().join("bin");
             fs::create_dir(&bin).unwrap();
@@ -225,16 +230,16 @@ exit 0
             }
         }
 
-        fn set(&self, what: &str, value: &str) {
+        pub(crate) fn set(&self, what: &str, value: &str) {
             fs::write(self.dir.path().join(what), value).unwrap();
         }
 
-        fn log(&self, what: &str) -> String {
+        pub(crate) fn log(&self, what: &str) -> String {
             fs::read_to_string(self.dir.path().join(what)).unwrap_or_default()
         }
 
         /// The number of files of every reading run.
-        fn runs(&self) -> Vec<usize> {
+        pub(crate) fn runs(&self) -> Vec<usize> {
             self.log("runs")
                 .lines()
                 .map(|l| l.trim().parse().unwrap())
@@ -245,7 +250,7 @@ exit 0
             self.log("probes").lines().count()
         }
 
-        fn file(&self, name: &str) -> PathBuf {
+        pub(crate) fn file(&self, name: &str) -> PathBuf {
             let p = self.dir.path().join("files").join(name);
             if !p.exists() {
                 fs::write(&p, "x").unwrap();
@@ -253,12 +258,12 @@ exit 0
             p
         }
 
-        fn files(&self, n: usize) -> Vec<PathBuf> {
+        pub(crate) fn files(&self, n: usize) -> Vec<PathBuf> {
             (0..n).map(|i| self.file(&format!("{i}.jpg"))).collect()
         }
 
         /// A hub whose environment the test can change afterwards.
-        fn hub(&self) -> (MetadataHub, Arc<Mutex<ToolEnv>>) {
+        pub(crate) fn hub(&self) -> (MetadataHub, Arc<Mutex<ToolEnv>>) {
             let env = Arc::new(Mutex::new(self.env.clone()));
             let shared = env.clone();
             (
@@ -267,7 +272,7 @@ exit 0
             )
         }
 
-        fn child_pid(&self) -> i32 {
+        pub(crate) fn child_pid(&self) -> i32 {
             let deadline = Instant::now() + Duration::from_secs(10);
             loop {
                 if let Ok(pid) = self.log("child").trim().parse() {
@@ -279,7 +284,7 @@ exit 0
         }
     }
 
-    fn assert_gone(pid: i32) {
+    pub(crate) fn assert_gone(pid: i32) {
         let deadline = Instant::now() + Duration::from_secs(5);
         // SAFETY: signal 0 only checks for existence.
         while unsafe { libc::kill(pid, 0) } == 0 {

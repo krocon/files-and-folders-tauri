@@ -46,6 +46,8 @@ pub struct FileMeta {
 
 /// One entry per requested path, in that order. A path without an object of its own is
 /// unreadable, and so is every path when the output is not one whole JSON array.
+/// Only the tests take this shortcut; reading needs to know whether the array was whole.
+#[cfg(test)]
 pub fn parse_output(bytes: &[u8], requested: &[String]) -> Vec<FileMeta> {
     parse_complete(bytes, requested).unwrap_or_else(|| {
         let unreadable = FileMeta {
@@ -56,7 +58,8 @@ pub fn parse_output(bytes: &[u8], requested: &[String]) -> Vec<FileMeta> {
     })
 }
 
-/// [`parse_output`], but `None` when `bytes` are not one complete array of at most
+/// One entry per requested path, in that order; a path without an object of its own is
+/// unreadable. `None` when `bytes` are not one complete array of at most
 /// [`MAX_OUTPUT_BYTES`] – then nothing in it says anything about a single file.
 pub fn parse_complete(bytes: &[u8], requested: &[String]) -> Option<Vec<FileMeta>> {
     let unreadable = FileMeta {

@@ -92,6 +92,8 @@ pub struct JobManager {
     /// Mole (design 082): programs, last preview, which Mole job runs – set by the app;
     /// without it Mole counts as not supported.
     mole: Mutex<Option<Arc<crate::mole::MoleHub>>>,
+    /// ExifTool (design 083) – set by the app; without it the program counts as missing.
+    metadata: Mutex<Option<Arc<crate::metadata::MetadataHub>>>,
     fs_guard: Mutex<Option<FsGuard>>,
     /// Marks the folders a job writes into (the watcher holds their reloads; design 029 E8).
     target_guard: Mutex<Option<FsGuard>>,
@@ -114,6 +116,7 @@ impl JobManager {
             retry_log: retry::RetryLog::default(),
             download_env: Mutex::new(None),
             mole: Mutex::new(None),
+            metadata: Mutex::new(None),
             fs_guard: Mutex::new(None),
             target_guard: Mutex::new(None),
             disk_usage: Arc::default(),
@@ -133,6 +136,11 @@ impl JobManager {
     /// Where download jobs get yt-dlp, its environment and the presets from (design 078).
     pub fn set_download_env(&self, provider: super::download::EnvProvider) {
         *self.download_env.lock().unwrap_or_else(|e| e.into_inner()) = Some(provider);
+    }
+
+    /// The hub of the metadata jobs (design 083).
+    pub fn set_metadata_hub(&self, hub: Arc<crate::metadata::MetadataHub>) {
+        *self.metadata.lock().unwrap_or_else(|e| e.into_inner()) = Some(hub);
     }
 
     /// The hub of the Mole jobs (design 082).
@@ -602,6 +610,22 @@ impl JobManager {
                         &control,
                         &emit,
                     ),
+                    JobSpec::Metadata { paths, keys, tests } => {
+                        let hub = self
+                            .metadata
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner())
+                            .clone();
+                        super::metadata::run(
+                            id,
+                            paths,
+                            keys,
+                            tests,
+                            hub.as_deref(),
+                            &control,
+                            &emit,
+                        )
+                    }
                     JobSpec::Simulate { items, item_ms } => {
                         run_simulate(id, *items, *item_ms, &control, &emit)
                     }
@@ -1201,8 +1225,13 @@ impl JobManager {
                 return;
             }
             // a paused download keeps its connections open until the server drops them
-            // (design 078 E-e): no pause for this kind – and none for Mole (design 082 E9)
-            if matches!(e.info.spec, JobSpec::Download { .. }) || e.info.spec.mole_op().is_some() {
+            // (design 078 E-e): no pause for this kind – none for Mole (design 082 E9) and
+            // none for reading metadata (design 083)
+            if matches!(
+                e.info.spec,
+                JobSpec::Download { .. } | JobSpec::Metadata { .. }
+            ) || e.info.spec.mole_op().is_some()
+            {
                 return;
             }
             e.control.set_paused(true);
@@ -1523,6 +1552,11 @@ fn normalize(spec: &mut JobSpec) -> Result<(), FsError> {
                 one(target_dir)
             }
         }
+        // a server path is refused in `validate` with its own message
+        JobSpec::Metadata { paths, .. } => paths
+            .iter_mut()
+            .filter(|p| !crate::remote::is_remote(p))
+            .try_for_each(one),
         JobSpec::Search { .. }
         | JobSpec::Duplicates { .. }
         | JobSpec::Shell { .. }
@@ -1983,6 +2017,7 @@ fn validate(spec: &JobSpec, home: Option<&Path>) -> Result<(), FsError> {
             options.validate()?;
             super::download::check_target(target_dir)?;
         }
+        JobSpec::Metadata { paths, keys, tests } => super::metadata::check(paths, keys, tests)?,
         JobSpec::Shell { cwd, command, .. } => {
             crate::shell::check_cwd(cwd)?;
             crate::shell::validate_command(command)?;
