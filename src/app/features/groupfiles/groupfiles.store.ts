@@ -1,4 +1,4 @@
-import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { toFsError } from '../../core/fs/fs-error';
 import { DirEntry, FsError, isNavigableDir, isParentRow } from '../../core/fs/fs.models';
 import { GroupItem, JobInfo } from '../../core/jobs/jobs.models';
@@ -7,9 +7,8 @@ import { parseMetaPattern, resolveMetaPattern } from '../../core/metadata/meta-t
 import { MetaRow } from '../../core/metadata/metadata.models';
 import { Side } from '../../core/session/session.models';
 import { DialogService } from '../../shared/dialog/dialog.service';
-import { MetaLoad, MetadataStore } from '../metadata/metadata.store';
-import { metaFor, notReadable, selectionInDisplayOrder } from '../multirename/multirename-logic';
-import { META_DEBOUNCE_MS } from '../multirename/multirename.store';
+import { metaFor, MetadataLoader, notReadable } from '../metadata/metadata-loader';
+import { selectionInDisplayOrder } from '../multirename/multirename-logic';
 import { SearchStore } from '../search/search.store';
 import { WorkspaceStore } from '../workspace/workspace.store';
 import {
@@ -40,13 +39,6 @@ export interface GroupRow {
   readonly group: string;
   readonly info: string;
   readonly status: GroupStatus;
-}
-
-/** What was read for one request and one set of keys; rows arrive bit by bit. */
-interface MetaData {
-  readonly req: GroupRequest;
-  readonly id: string;
-  readonly byPath: ReadonlyMap<string, MetaRow>;
 }
 
 /** Why a file has no group from its metadata. */
@@ -83,7 +75,6 @@ export class GroupFilesStore {
   private readonly dialogs = inject(DialogService);
   private readonly search = inject(SearchStore);
   private readonly settings = inject(SettingsStore);
-  private readonly metadata = inject(MetadataStore);
   /** The kept options are read once, at the first opening (design 027 E5). */
   private recalled = false;
 
@@ -128,39 +119,17 @@ export class GroupFilesStore {
     },
     { equal: sameList },
   );
-  private readonly toolOk = computed(() => this.metadata.tool()?.tool.state === 'ok');
-  private readonly metaData = signal<MetaData | null>(null);
+  private readonly loader = new MetadataLoader<GroupRequest>({
+    request: () => this.request(),
+    needed: () => this.byMetadata(),
+    keys: () => this.keys(),
+    paths: (req) => req.entries.filter((e) => !isNavigableDir(e)).map((e) => e.path),
+  });
   /** Set while files are being read. */
-  readonly progress = signal<{ readonly done: number; readonly total: number } | null>(null);
-  readonly metaError = signal<FsError | null>(null);
-  /** The request that looked for ExifTool already. */
-  private toolAsked: GroupRequest | null = null;
-  private metaTimer: ReturnType<typeof setTimeout> | null = null;
-  private metaLoad: MetaLoad | null = null;
-  private metaSeq = 0;
-
-  /**
-   * What was read for exactly this request and these keys, while ExifTool can be used.
-   * The data object, not its map: every batch brings a new object, the map stays.
-   */
-  private readonly currentData = computed<MetaData | null>(() => {
-    const data = this.metaData();
-    const id = this.keys().join('\n');
-    return this.toolOk() && data && data.req === this.request() && data.id === id ? data : null;
-  });
-
+  readonly progress = this.loader.progress;
+  readonly metaError = this.loader.error;
   /** "Try again" can help: the load failed or a file could not be read. */
-  readonly canRetry = computed(() => {
-    if (!this.byMetadata()) {
-      return false;
-    }
-    const error = this.metaError();
-    if (error) {
-      return error.code !== 'too_many'; // would be refused again
-    }
-    const rows = this.progress() === null ? this.currentData()?.byPath : null;
-    return [...(rows?.values() ?? [])].some((r) => r.state === 'unreadable');
-  });
+  readonly canRetry = this.loader.canRetry;
 
   /** Per entry the folder name from its metadata, or why there is none. */
   private readonly meta = computed(() => {
@@ -174,13 +143,12 @@ export class GroupFilesStore {
     if ('error' in p) {
       return { groups, reasons, ready: false };
     }
-    const rows = this.currentData()?.byPath ?? new Map<string, MetaRow>();
-    const missing: MetaReason =
-      this.metadata.tool() !== null && !this.toolOk()
-        ? 'needsTool'
-        : this.metaError()
-          ? 'notRead'
-          : 'reading';
+    const rows = this.loader.rows() ?? new Map<string, MetaRow>();
+    const missing: MetaReason = this.loader.needsTool()
+      ? 'needsTool'
+      : this.metaError()
+        ? 'notRead'
+        : 'reading';
     let ready = true;
     req.entries.forEach((entry, i) => {
       const source = { path: entry.path, isDir: isNavigableDir(entry) };
@@ -198,7 +166,7 @@ export class GroupFilesStore {
         reasons[i] = groups[i] ? null : 'noValue';
       }
     });
-    return { groups, reasons, ready: ready && this.toolOk() };
+    return { groups, reasons, ready: ready && this.loader.toolOk() };
   });
 
   readonly outcome = computed(() => {
@@ -252,117 +220,14 @@ export class GroupFilesStore {
       this.items().length > 0,
   );
 
-  constructor() {
-    // load what the pattern needs, whenever the entries, the keys or ExifTool change
-    effect(() => {
-      const req = this.byMetadata() ? this.request() : null;
-      const keys = this.keys();
-      const ok = this.toolOk();
-      untracked(() => this.syncMetadata(req, keys, ok));
-    });
-  }
-
-  private stopMetadata(): void {
-    if (this.metaTimer !== null) {
-      clearTimeout(this.metaTimer);
-      this.metaTimer = null;
-    }
-    this.metaSeq++; // rows still on their way are stale now
-    this.metaLoad?.cancel();
-    this.metaLoad = null;
-    this.progress.set(null);
-  }
-
-  /** `req` is `null` outside the mode "by metadata". */
-  private syncMetadata(req: GroupRequest | null, keys: readonly string[], ok: boolean): void {
-    this.stopMetadata();
-    this.metaError.set(null);
-    if (!req) {
-      return;
-    }
-    // once per opening, not on every keystroke: the path may have been set since
-    if (!ok && this.toolAsked !== req && !this.metadata.searching()) {
-      this.toolAsked = req;
-      void this.metadata.rescan();
-    }
-    if (!ok) {
-      this.metaData.set(null); // another program may answer differently
-      return;
-    }
-    const id = keys.join('\n');
-    const paths = req.entries.filter((e) => !isNavigableDir(e)).map((e) => e.path);
-    const data = this.metaData();
-    const complete = data?.req === req && data.id === id && paths.every((p) => data.byPath.has(p));
-    if (keys.length === 0 || paths.length === 0 || complete) {
-      return;
-    }
-    this.metaTimer = setTimeout(() => {
-      this.metaTimer = null;
-      this.readMetadata(req, id, paths, keys);
-    }, META_DEBOUNCE_MS);
-  }
-
-  private readMetadata(
-    req: GroupRequest,
-    id: string,
-    paths: readonly string[],
-    keys: readonly string[],
-  ): void {
-    const seq = ++this.metaSeq;
-    const byPath = new Map<string, MetaRow>();
-    this.metaData.set({ req, id, byPath });
-    this.progress.set({ done: 0, total: paths.length });
-    const load = this.metadata.load(paths, keys, [], (rows, done, total) => {
-      if (seq !== this.metaSeq) {
-        return;
-      }
-      for (const row of rows) {
-        byPath.set(row.path, row);
-      }
-      this.metaData.set({ req, id, byPath }); // a new object: the preview follows
-      this.progress.set(done < total ? { done, total } : null);
-    });
-    this.metaLoad = load;
-    load.done.then(
-      () => {
-        if (seq !== this.metaSeq) {
-          return;
-        }
-        // e.g. cancelled by someone else: rows that never arrive must not look busy
-        if (paths.every((p) => byPath.has(p))) {
-          this.progress.set(null);
-        } else {
-          this.loadFailed({
-            code: 'metadata_failed',
-            message: 'metadata job ended without all rows',
-            path: null,
-          });
-        }
-      },
-      (e: unknown) => {
-        if (seq === this.metaSeq) {
-          this.loadFailed(toFsError(e));
-        }
-      },
-    );
-  }
-
-  private loadFailed(error: FsError): void {
-    this.metaError.set(error);
-    this.progress.set(null);
-    // ExifTool may be gone: then the state flips and the hint explains
-    void this.metadata.rescan();
-  }
-
-  /** Reads again what failed; the cache of Rust answers for the files that were read. */
+  /** Reads again what failed. */
   retry(): void {
-    this.metaData.set(null);
-    this.syncMetadata(this.byMetadata() ? this.request() : null, this.keys(), this.toolOk());
+    this.loader.retry();
   }
 
   /** "Search again" of the missing-tool hint. */
   rescanTool(): Promise<void> {
-    return this.metadata.rescan();
+    return this.loader.rescanTool();
   }
 
   /** A folder or a result tab (its hits have full paths; root = the searched folder). */
@@ -403,10 +268,7 @@ export class GroupFilesStore {
   }
 
   close(): void {
-    this.stopMetadata();
-    this.metaData.set(null);
-    this.metaError.set(null);
-    this.toolAsked = null;
+    this.loader.stop();
     this.request.set(null);
     this.dialogs.close();
   }

@@ -15,14 +15,18 @@ import { Side } from '../../core/session/session.models';
 import { DialogService } from '../../shared/dialog/dialog.service';
 import { recordPerf, since } from '../../shared/perf';
 import { SearchHit } from '../../core/search/search.models';
-import { MetaLoad, MetadataStore } from '../metadata/metadata.store';
+import {
+  META_DEBOUNCE_MS,
+  metaFor,
+  MetadataLoader,
+  notReadable,
+} from '../metadata/metadata-loader';
+import { MetadataStore } from '../metadata/metadata.store';
 import { SearchStore } from '../search/search.store';
 import { WorkspaceStore } from '../workspace/workspace.store';
 import {
   counterOrder,
   loadKeys,
-  notReadable,
-  metaFor,
   parentNames,
   PreviewFilter,
   previewRows,
@@ -51,8 +55,7 @@ export const MAX_PRESETS = 100;
 /** From this many entries the names are computed 80 ms after the last change (design 007 E10). */
 export const LARGE_SELECTION = 1000;
 export const ENGINE_DEBOUNCE_MS = 80;
-/** Metadata is read this long after the last change of the placeholders (design 083). */
-export const META_DEBOUNCE_MS = 250;
+export { META_DEBOUNCE_MS };
 
 export interface MrSource extends RenameSource {
   readonly path: string;
@@ -77,13 +80,6 @@ export interface MrRequest {
 export interface FixedRename {
   readonly source: MrSource;
   readonly newName: string;
-}
-
-/** The rows of one load: for exactly this request and these keys (`id`). */
-interface MetaData {
-  readonly req: MrRequest;
-  readonly id: string;
-  readonly byPath: ReadonlyMap<string, MetaRow>;
 }
 
 function sameList(a: readonly string[], b: readonly string[]): boolean {
@@ -150,49 +146,28 @@ export class MultiRenameStore {
     () => (this.request()?.fixed ? [] : patternMetaKeys(this.applied().pattern)),
     { equal: sameList },
   );
-  private readonly toolOk = computed(() => this.metadata.tool()?.tool.state === 'ok');
-  /** The pattern needs metadata, but ExifTool cannot be used. */
-  readonly metaUnavailable = computed(
-    () => this.metaKeys().length > 0 && this.metadata.tool() !== null && !this.toolOk(),
-  );
   private readonly wantedKeys = computed(
     () => loadKeys(this.metaKeys(), this.applied().counterBy),
     { equal: sameList },
   );
-  private readonly metaData = signal<MetaData | null>(null);
-  /** Set while files are being read. */
-  readonly metaProgress = signal<{ readonly done: number; readonly total: number } | null>(null);
-  readonly metaError = signal<FsError | null>(null);
-  /**
-   * "Try again" can help: the load failed or a file could not be read. Not for too many
-   * files (refused again) and not for a skipped one (its name is the reason).
-   */
-  readonly canRetryMetadata = computed(() => {
-    const error = this.metaError();
-    if (error) {
-      return error.code !== 'too_many';
-    }
-    const rows = this.metaProgress() === null ? this.currentData()?.byPath : null;
-    return [...(rows?.values() ?? [])].some((r) => r.state === 'unreadable');
+  private readonly loader = new MetadataLoader<MrRequest>({
+    request: () => this.request(),
+    needed: () => this.metaKeys().length > 0,
+    keys: () => this.wantedKeys(),
+    paths: (req) => req.sources.filter((s) => !s.isDir).map((s) => s.path),
   });
+  /** The pattern needs metadata, but ExifTool cannot be used. */
+  readonly metaUnavailable = this.loader.needsTool;
+  /** Set while files are being read. */
+  readonly metaProgress = this.loader.progress;
+  readonly metaError = this.loader.error;
+  readonly canRetryMetadata = this.loader.canRetry;
   /** Tags of the first file of the selection (the "Metadata" menu). */
   readonly fileTags = signal<{
     readonly req: MrRequest;
     readonly tags: readonly MetaTag[];
   } | null>(null);
   private tagsAsked: MrRequest | null = null;
-  /** The dialog that looked for ExifTool already. */
-  private toolAsked: MrRequest | null = null;
-  private metaTimer: ReturnType<typeof setTimeout> | null = null;
-  private metaLoad: MetaLoad | null = null;
-  private metaSeq = 0;
-
-  /** What was read for exactly this request and these keys, while ExifTool can be used. */
-  private readonly currentData = computed<MetaData | null>(() => {
-    const data = this.metaData();
-    const id = this.wantedKeys().join('\n');
-    return this.toolOk() && data && data.req === this.request() && data.id === id ? data : null;
-  });
 
   /** The sources as the engine sees them, in counter order. */
   private readonly ordered = computed<readonly MrSource[]>(() => {
@@ -204,8 +179,8 @@ export class MultiRenameStore {
     if (keys.length === 0) {
       return req.sources;
     }
-    const rows = this.currentData()?.byPath ?? new Map<string, MetaRow>();
-    const ok = this.toolOk();
+    const rows = this.loader.rows() ?? new Map<string, MetaRow>();
+    const ok = this.loader.toolOk();
     const sources = req.sources.map((s) => ({
       ...s,
       meta: ok ? metaFor(s, keys, rows) : undefined,
@@ -315,13 +290,6 @@ export class MultiRenameStore {
   });
 
   constructor() {
-    // load what the pattern needs, whenever the entries, the keys or ExifTool change
-    effect(() => {
-      const req = this.request();
-      const keys = this.wantedKeys();
-      const ok = this.toolOk();
-      untracked(() => this.syncMetadata(req, keys, ok));
-    });
     // names that arrive with the metadata are checked like typed ones
     effect(() => {
       if (this.metaKeys().length > 0 && this.items() !== null && !this.anyPending()) {
@@ -330,106 +298,14 @@ export class MultiRenameStore {
     });
   }
 
-  private stopMetadata(): void {
-    if (this.metaTimer !== null) {
-      clearTimeout(this.metaTimer);
-      this.metaTimer = null;
-    }
-    this.metaSeq++; // rows still on their way are stale now
-    this.metaLoad?.cancel();
-    this.metaLoad = null;
-    this.metaProgress.set(null);
-  }
-
-  private syncMetadata(req: MrRequest | null, keys: readonly string[], ok: boolean): void {
-    this.stopMetadata();
-    this.metaError.set(null);
-    if (!req || keys.length === 0) {
-      return;
-    }
-    // once per dialog, not on every keystroke: the path may have been set since
-    if (!ok && this.toolAsked !== req && !this.metadata.searching()) {
-      this.toolAsked = req;
-      void this.metadata.rescan();
-    }
-    if (!ok) {
-      this.metaData.set(null); // another program may answer differently
-      return;
-    }
-    const id = keys.join('\n');
-    const paths = req.sources.filter((s) => !s.isDir).map((s) => s.path);
-    const data = this.metaData();
-    const complete = data?.req === req && data.id === id && paths.every((p) => data.byPath.has(p));
-    if (paths.length === 0 || complete) {
-      return;
-    }
-    this.metaTimer = setTimeout(() => {
-      this.metaTimer = null;
-      this.readMetadata(req, id, paths, keys);
-    }, META_DEBOUNCE_MS);
-  }
-
-  private readMetadata(
-    req: MrRequest,
-    id: string,
-    paths: readonly string[],
-    keys: readonly string[],
-  ): void {
-    const seq = ++this.metaSeq;
-    const byPath = new Map<string, MetaRow>();
-    this.metaData.set({ req, id, byPath });
-    this.metaProgress.set({ done: 0, total: paths.length });
-    const load = this.metadata.load(paths, keys, [], (rows, done, total) => {
-      if (seq !== this.metaSeq) {
-        return;
-      }
-      for (const row of rows) {
-        byPath.set(row.path, row);
-      }
-      this.metaData.set({ req, id, byPath }); // a new object: the preview follows
-      this.metaProgress.set(done < total ? { done, total } : null);
-    });
-    this.metaLoad = load;
-    load.done.then(
-      () => {
-        if (seq !== this.metaSeq) {
-          return;
-        }
-        // e.g. cancelled by someone else: rows that never arrive must not look busy
-        if (paths.every((p) => byPath.has(p))) {
-          this.metaProgress.set(null);
-        } else {
-          this.loadFailed({
-            code: 'metadata_failed',
-            message: 'metadata job ended without all rows',
-            path: null,
-          });
-        }
-      },
-      (e: unknown) => {
-        if (seq === this.metaSeq) {
-          this.loadFailed(toFsError(e));
-        }
-      },
-    );
-  }
-
-  private loadFailed(error: FsError): void {
-    this.metaError.set(error);
-    this.metaProgress.set(null);
-    // ExifTool may be gone: then the state flips and the hint explains
-    void this.metadata.rescan();
-  }
-
-  /** Reads again what failed; the cache of Rust answers for the files that were read. */
+  /** Reads again what failed. */
   retryMetadata(): void {
-    this.metaData.set(null);
-    this.syncMetadata(this.request(), this.wantedKeys(), this.toolOk());
+    this.loader.retry();
   }
 
   /** "Search again" of the missing-tool hint. */
   rescanTool(): Promise<void> {
-    return this.metadata.rescan();
+    return this.loader.rescanTool();
   }
 
   /** Reads the tags of the first file of the selection, once per dialog. */
@@ -440,11 +316,7 @@ export class MultiRenameStore {
       return;
     }
     this.tagsAsked = req;
-    if (!this.toolOk() && (this.metadata.tool() === null || this.toolAsked !== req)) {
-      this.toolAsked = req;
-      await this.metadata.rescan();
-    }
-    if (this.toolOk()) {
+    if (await this.loader.checkTool()) {
       try {
         const record = await this.metadata.readOne(first.path, 'rename');
         if (this.request() === req) {
@@ -551,11 +423,9 @@ export class MultiRenameStore {
       this.applyTimer = null;
     }
     this.seq++; // answers still on their way are stale now
-    this.stopMetadata();
-    this.metaData.set(null);
+    this.loader.stop();
     this.fileTags.set(null);
     this.tagsAsked = null;
-    this.toolAsked = null;
     this.request.set(null);
     this.planned.set(null);
     this.dialogs.close();

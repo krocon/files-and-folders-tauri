@@ -1,5 +1,5 @@
 import { DirEntry, isParentRow, PathSegment } from '../../core/fs/fs.models';
-import { MetaDate, MetaRow, MetaValue } from '../../core/metadata/metadata.models';
+import { MetaDate } from '../../core/metadata/metadata.models';
 import { RenameItem, RenamePlan } from '../../core/rename/rename.models';
 import { describeFsError } from '../../core/fs/fs-error';
 import { MR_TEXTS } from './multirename-texts';
@@ -45,7 +45,7 @@ export function parentNames(segments: readonly PathSegment[]): [string, string, 
 
 // ---- metadata (design 083) ----
 
-const NO_META: ReadonlyMap<string, MetaValue | null> = new Map();
+export { metaFor, notReadable } from '../metadata/metadata-loader';
 
 /** What to ask for: the pattern's keys, plus the capture date for the counter. */
 export function loadKeys(
@@ -55,30 +55,6 @@ export function loadKeys(
   return metaKeys.length > 0 && counterBy === 'taken' && !metaKeys.includes('@taken')
     ? [...metaKeys, '@taken']
     : metaKeys;
-}
-
-/**
- * The metadata of one entry; `undefined`: its row has not arrived. A folder has none.
- * `rows` holds the answers for exactly `keys`.
- */
-export function metaFor(
-  source: { readonly path: string; readonly isDir: boolean },
-  keys: readonly string[],
-  rows: ReadonlyMap<string, MetaRow>,
-): ReadonlyMap<string, MetaValue | null> | undefined {
-  if (source.isDir) {
-    return NO_META;
-  }
-  const row = rows.get(source.path);
-  return row && new Map(keys.map((key, i) => [key, row.values[i] ?? null]));
-}
-
-/** Its row says that it was not read: a value may exist, so no rule for a missing one applies. */
-export function notReadable(
-  source: { readonly path: string; readonly isDir: boolean },
-  rows: ReadonlyMap<string, MetaRow>,
-): boolean {
-  return !source.isDir && (rows.get(source.path)?.state ?? 'ok') !== 'ok';
 }
 
 /**
