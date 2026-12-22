@@ -185,9 +185,10 @@ struct Registered<'a> {
 }
 
 impl Registered<'_> {
-    fn exited(&self) -> Option<bool> {
+    /// `Some` once it ended; the code is `None` after a signal.
+    fn exited(&self) -> Option<Option<i32>> {
         let status = lock(&self.child).child.try_wait().ok()??;
-        Some(status.success())
+        Some(status.code())
     }
 
     fn wait_for(&self, limit: Duration) -> bool {
@@ -230,7 +231,7 @@ impl Drop for Registered<'_> {
 
 pub(super) enum Outcome {
     /// The process ended by itself (ExifTool's status 1 only says that a file failed).
-    Done { stdout: Vec<u8>, success: bool },
+    Done { stdout: Vec<u8>, code: Option<i32> },
     /// Too long or too much output.
     Limit,
     /// Cancelled, or the app ends.
@@ -291,8 +292,8 @@ pub(super) fn execute(
     let deadline = Instant::now() + timeout;
     let mut stdout = Vec::new();
     let mut eof = false;
-    let mut exit: Option<(Instant, bool)> = None;
-    let success = loop {
+    let mut exit: Option<(Instant, Option<i32>)> = None;
+    let code = loop {
         if stopped() {
             child.terminate();
             return Ok(Outcome::Stopped);
@@ -311,12 +312,12 @@ pub(super) fn execute(
             return Ok(Outcome::Limit);
         }
         if exit.is_none() {
-            exit = child.exited().map(|ok| (Instant::now(), ok));
+            exit = child.exited().map(|code| (Instant::now(), code));
         }
-        if let Some((at, ok)) = exit
+        if let Some((at, code)) = exit
             && (eof || at.elapsed() >= LINGER)
         {
-            break ok;
+            break code;
         }
     };
     // whatever is left of the group ends here
@@ -325,7 +326,7 @@ pub(super) fn execute(
     if stopped() {
         return Ok(Outcome::Stopped);
     }
-    Ok(Outcome::Done { stdout, success })
+    Ok(Outcome::Done { stdout, code })
 }
 
 /// The argument file of one run; removed when dropped.
@@ -365,16 +366,19 @@ impl Drop for ArgFile {
 }
 
 /// A path ExifTool can be given: one line of the argument file that cannot be read as an
-/// option or a comment.
+/// option or a comment, and not a name ending in `|` – ExifTool before 12.38 ran such a
+/// name as a command (CVE-2022-23935); the version check is the first barrier, this is
+/// the second.
 pub(super) fn line_of(path: &Path) -> Option<&str> {
     path.to_str()
-        .filter(|p| path.is_absolute() && !p.contains(['\n', '\r']))
+        .filter(|p| path.is_absolute() && !p.contains(['\n', '\r']) && !p.trim_end().ends_with('|'))
 }
 
-/// One start for `files`; `false` = a bound was hit, nothing was taken over.
+/// What one start for some files came to.
 enum Portion {
     Read,
-    Limit,
+    /// A bound was hit or the output broke off: nothing was taken over.
+    Broken,
     Stopped,
 }
 
@@ -407,15 +411,24 @@ impl Reading<'_> {
             self.running,
         )?;
         Ok(match outcome {
-            Outcome::Done { stdout, .. } => {
+            Outcome::Done { stdout, code } => {
                 let asked: Vec<String> = files.iter().map(|f| f.1.clone()).collect();
-                let metas = parse::parse_output(&stdout, &asked);
-                for ((at, _), meta) in files.iter().zip(metas) {
-                    self.out[*at] = meta;
+                let metas = parse::parse_complete(&stdout, &asked).or_else(|| {
+                    // no file could be read: ExifTool prints nothing and ends with 1
+                    (stdout.is_empty() && matches!(code, Some(0 | 1)))
+                        .then(|| vec![empty(MetaState::Unreadable); files.len()])
+                });
+                match metas {
+                    Some(metas) => {
+                        for ((at, _), meta) in files.iter().zip(metas) {
+                            self.out[*at] = meta;
+                        }
+                        Portion::Read
+                    }
+                    None => Portion::Broken,
                 }
-                Portion::Read
             }
-            Outcome::Limit => Portion::Limit,
+            Outcome::Limit => Portion::Broken,
             Outcome::Stopped => Portion::Stopped,
         })
     }
@@ -473,11 +486,11 @@ pub fn read_with(
             Portion::Read => {}
             Portion::Stopped => break,
             // one file spoils the portion: each one on its own
-            Portion::Limit => {
+            Portion::Broken => {
                 for one in chunk.chunks(1) {
                     match reading.portion(one, limits.single_output, limits.single_timeout)? {
                         Portion::Read => {}
-                        Portion::Limit => reading.out[one[0].0] = empty(MetaState::Unreadable),
+                        Portion::Broken => reading.out[one[0].0] = empty(MetaState::Unreadable),
                         Portion::Stopped => break 'all,
                     }
                 }

@@ -100,7 +100,7 @@ export const FS_ERROR_RU: Translation<typeof FS_ERROR_EN> = {
   brew_missing: 'Homebrew не найден.',
   brew_failed: 'Homebrew сообщил об ошибке.',
   metadata_tool_missing: 'ExifTool не найден.',
-  metadata_tool_too_old: 'Эта версия ExifTool слишком старая (нужна 12.24 или новее).',
+  metadata_tool_too_old: 'Эта версия ExifTool слишком старая (нужна 12.38 или новее).',
   metadata_unsupported: 'Метаданные здесь недоступны.',
   metadata_failed: 'Не удалось запустить ExifTool.',
   io: 'Ошибка чтения или записи.',

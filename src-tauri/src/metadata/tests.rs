@@ -148,6 +148,17 @@ case "$mode" in
   hangbatch) if [ "$n" -gt 1 ] || grep -q stuck "$last"; then hang; fi;;
   bigbatch) if [ "$n" -gt 1 ] || grep -q stuck "$last"; then head -c 200000 /dev/zero; exit 0; fi;;
   noisy) head -c 1000000 /dev/zero >&2;;
+  # dies in the middle of its output at a file called crash
+  crash)
+    if grep -q crash "$last"; then
+      printf '[{"SourceFile":"'
+      grep -v crash "$last" | head -n 1 | tr -d '\n'
+      printf '","File:FileType":{"desc":"File Type","val":"JPEG"}},\n{"SourceF'
+      exit 1
+    fi;;
+  # says nothing at all
+  dies) if grep -q crash "$last"; then exit 255; fi;;
+  nothing) exit 1;;
 esac
 echo '['
 sep=
@@ -157,6 +168,8 @@ while IFS= read -r f; do
   sep=,
 done < "$last"
 echo ']'
+[ "$mode" = status1 ] && exit 1
+exit 0
 "#;
 
     struct Fake {
@@ -431,6 +444,56 @@ echo ']'
         assert_eq!(f.runs(), [3, 1, 1, 1]);
     }
 
+    /// An output that breaks off says nothing about the other files of the portion.
+    #[test]
+    fn a_portion_whose_output_breaks_off_is_read_file_by_file() {
+        for mode in ["crash", "dies"] {
+            let f = Fake::new();
+            f.set("mode", mode);
+            let files = [f.file("a.jpg"), f.file("crash.jpg"), f.file("b.jpg")];
+            let got = f.hub().0.get(&files, &go()).unwrap();
+            assert_eq!(
+                states(&got),
+                [MetaState::Ok, MetaState::Unreadable, MetaState::Ok],
+                "{mode}"
+            );
+            assert_eq!(f.runs(), [3, 1, 1, 1], "{mode}");
+        }
+    }
+
+    /// Status 1 only says that a file failed.
+    #[test]
+    fn status_one_with_a_complete_answer_is_not_read_again() {
+        let f = Fake::new();
+        f.set("mode", "status1");
+        let files = f.files(3);
+        let got = f.hub().0.get(&files, &go()).unwrap();
+        assert_eq!(states(&got), [MetaState::Ok; 3]);
+        assert_eq!(f.runs(), [3]);
+        // no file of the portion could be read: ExifTool prints nothing
+        f.set("mode", "nothing");
+        let files = [f.file("x.jpg"), f.file("y.jpg")];
+        let got = f.hub().0.get(&files, &go()).unwrap();
+        assert_eq!(states(&got), [MetaState::Unreadable; 2]);
+        assert_eq!(f.runs(), [3, 2]);
+    }
+
+    /// CVE-2022-23935: ExifTool before 12.38 ran a name ending in `|` as a command.
+    #[test]
+    fn a_name_ending_in_a_pipe_is_never_given_to_the_program() {
+        let f = Fake::new();
+        let pipes = [f.file("x;touch RAN;echo|"), f.file("y| ")];
+        let files = [pipes[0].clone(), f.file("a|b.jpg"), pipes[1].clone()];
+        let want = [MetaState::Skipped, MetaState::Ok, MetaState::Skipped];
+        let got = f.hub().0.get(&files, &go()).unwrap();
+        assert_eq!(states(&got), want);
+        let got = run::read(&f.resolved(), &files, &go(), &Running::default()).unwrap();
+        assert_eq!(states(&got), want);
+        assert_eq!(f.runs(), [1, 1]);
+        let listed = f.log("listed");
+        assert!(listed.lines().all(|l| l.ends_with("a|b.jpg")), "{listed}");
+    }
+
     #[test]
     fn a_flood_on_stderr_does_not_block() {
         let f = Fake::new();
@@ -548,20 +611,20 @@ echo ']'
     fn old_versions_are_locked_out_or_warned_about() {
         let f = Fake::new();
         let hub = f.hub().0;
-        f.set("version", "12.23");
+        f.set("version", "12.37");
         let status = hub.status();
         assert_eq!(status.tool.state, ToolState::TooOld);
         let e = hub.get(&[f.file("a.jpg")], &go()).unwrap_err();
         assert_eq!(e.code, FsErrorCode::MetadataToolTooOld);
         assert!(f.runs().is_empty());
-        for (version, hint) in [("12.24", true), ("13.60", true), ("13.68", false)] {
+        for (version, hint) in [("12.38", true), ("13.60", true), ("13.68", false)] {
             f.set("version", version);
             let status = hub.status();
             assert_eq!(status.tool.state, ToolState::Ok, "{version}");
             assert_eq!(status.tool.version.as_deref(), Some(version));
             assert_eq!(status.security_hint, hint, "{version}");
         }
-        assert_eq!(locate::MIN_VERSION, [12, 24, 0]);
+        assert_eq!(locate::MIN_VERSION, [12, 38, 0]);
         assert_eq!(locate::SECURITY_VERSION, [13, 68, 0]);
         let json = serde_json::to_value(hub.status()).unwrap();
         assert_eq!(json["securityHint"], false);
@@ -772,5 +835,27 @@ echo ']'
             assert_eq!(Some(name.text.as_str()), file.file_name().unwrap().to_str());
         }
         assert_eq!(fs::read_dir(&folder).unwrap().count(), files.len());
+    }
+
+    #[test]
+    #[ignore = "needs the installed ExifTool"]
+    fn real_exiftool_never_sees_a_pipe_name() {
+        let dir = tempdir().unwrap();
+        let Some(env) = real_env(dir.path()) else {
+            return;
+        };
+        let folder = dir.path().join("samples");
+        fs::create_dir(&folder).unwrap();
+        let files = ["x;touch RAN;echo|", "normal.jpg"].map(|name| {
+            let p = folder.join(name);
+            fs::copy(samples().join("photo.jpg"), &p).unwrap();
+            p
+        });
+        let got = real_hub(env.clone()).get(&files, &go()).unwrap();
+        assert_eq!(states(&got), [MetaState::Skipped, MetaState::Ok]);
+        let cwd = std::env::current_dir().unwrap();
+        for place in [&env.home, &env.args_dir, &folder, &cwd] {
+            assert!(!place.join("RAN").exists(), "{}", place.display());
+        }
     }
 }

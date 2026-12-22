@@ -47,6 +47,18 @@ pub struct FileMeta {
 /// One entry per requested path, in that order. A path without an object of its own is
 /// unreadable, and so is every path when the output is not one whole JSON array.
 pub fn parse_output(bytes: &[u8], requested: &[String]) -> Vec<FileMeta> {
+    parse_complete(bytes, requested).unwrap_or_else(|| {
+        let unreadable = FileMeta {
+            state: MetaState::Unreadable,
+            tags: Vec::new(),
+        };
+        vec![unreadable; requested.len()]
+    })
+}
+
+/// [`parse_output`], but `None` when `bytes` are not one complete array of at most
+/// [`MAX_OUTPUT_BYTES`] – then nothing in it says anything about a single file.
+pub fn parse_complete(bytes: &[u8], requested: &[String]) -> Option<Vec<FileMeta>> {
     let unreadable = FileMeta {
         state: MetaState::Unreadable,
         tags: Vec::new(),
@@ -56,25 +68,25 @@ pub fn parse_output(bytes: &[u8], requested: &[String]) -> Vec<FileMeta> {
         wanted.entry(as_reported(path)).or_default().push(i);
     }
     let mut found = vec![None; requested.len()];
-    if bytes.len() <= MAX_OUTPUT_BYTES {
+    if bytes.len() > MAX_OUTPUT_BYTES {
+        return None;
+    }
+    {
         let text = String::from_utf8_lossy(bytes);
         let mut json = serde_json::Deserializer::from_str(&text);
         let files = Files {
             wanted: &wanted,
             found: &mut found,
         };
-        if json
-            .deserialize_seq(files)
-            .and_then(|()| json.end())
-            .is_err()
-        {
-            found.fill(None);
-        }
+        json.deserialize_seq(files).ok()?;
+        json.end().ok()?;
     }
-    found
-        .into_iter()
-        .map(|meta| meta.unwrap_or_else(|| unreadable.clone()))
-        .collect()
+    Some(
+        found
+            .into_iter()
+            .map(|meta| meta.unwrap_or_else(|| unreadable.clone()))
+            .collect(),
+    )
 }
 
 /// ExifTool writes forward slashes into `SourceFile` on Windows.

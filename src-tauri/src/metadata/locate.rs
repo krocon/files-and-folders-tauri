@@ -12,8 +12,9 @@ use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
-/// Below this ExifTool is not used.
-pub const MIN_VERSION: [u32; 3] = [12, 24, 0];
+/// Below this ExifTool is not used: before it a file name ending in `|` ran as a command
+/// (CVE-2022-23935).
+pub const MIN_VERSION: [u32; 3] = [12, 38, 0];
 /// Below this there is a hint that a security update exists.
 pub const SECURITY_VERSION: [u32; 3] = [13, 68, 0];
 const VERSION_TIMEOUT: Duration = Duration::from_secs(10);
@@ -63,7 +64,7 @@ pub fn probe(found: &Found, env: &ToolEnv, cancel: &AtomicBool, running: &Runnin
         );
         if let Ok(Outcome::Done {
             stdout,
-            success: true,
+            code: Some(0),
         }) = outcome
         {
             tool.version = String::from_utf8_lossy(&stdout)
