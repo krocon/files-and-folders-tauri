@@ -41,6 +41,8 @@ case "$1 $2" in
     echo "  ↳ /keep/*"
     printf '\033[0;32m➤ Dev tools\033[0m\n'
     echo "  → npm cache · would clean"
+    echo "➤ Browsers"
+    echo "  ✓ Nothing to clean"
     if [ "$mode" != stale ]; then
       printf '# Mole Cleanup Preview - now\n\n=== Dev tools ===\n/tmp/fake cache ä  # 1KB\n' > "$FAKE_LIST"
     fi
@@ -56,7 +58,14 @@ case "$1 $2" in
         echo "  System-level cleanup enabled, sudo session active"
         sleep 1
         : > "$FAKE_LOG/marker";;
+      nosysline)
+        # a Mole that words its lines differently: nothing says the system is skipped
+        echo "Running in non-interactive mode"
+        echo "➤ Dev tools"
+        sleep 1
+        : > "$FAKE_LOG/marker";;
       hang)
+        echo "  System-level cleanup skipped, requires sudo"
         echo "➤ Dev tools"
         sleep 300 &
         echo $! > "$FAKE_LOG/child"
@@ -171,6 +180,21 @@ fn reports(h: &Harness, id: &str) -> Vec<(bool, Option<Report>, Vec<String>)> {
                 lines,
                 ..
             } if of == id => Some((*partial, report.as_deref().cloned(), lines.clone())),
+            _ => None,
+        })
+        .collect()
+}
+
+/// The areas each Mole event of job `id` names (all of them so far, in order).
+fn sections(h: &Harness, id: &str) -> Vec<Vec<String>> {
+    h.events
+        .lock()
+        .unwrap()
+        .iter()
+        .filter_map(|e| match e {
+            JobEvent::MoleReport {
+                id: of, sections, ..
+            } if of == id => Some(sections.clone()),
             _ => None,
         })
         .collect()
@@ -645,4 +669,65 @@ fn real_mole_preview() {
         .filter(|l| !l.starts_with(&format!("{}/", home.join(".Trash").display())))
         .count();
     assert_eq!(report.rows.iter().filter(|r| !r.trash).count(), listed);
+}
+
+/// The dialog ticks the areas off one by one (Marc, 22.12.2026): every event names all
+/// areas Mole has started so far – a new area is reported at once, none is ever dropped.
+#[test]
+fn the_areas_are_reported_as_a_growing_list() {
+    let h = Harness::new();
+    let f = fake(&h);
+    let id = h.mgr.start(JobSpec::MolePreview {}).unwrap();
+    assert_eq!(h.finish(&id).state, JobState::Done);
+    let seen = sections(&h, &id);
+    assert!(seen.contains(&vec!["Dev tools".to_string()]), "{seen:?}");
+    assert_eq!(seen.last().unwrap(), &["Dev tools", "Browsers"]);
+    // the list only grows
+    assert!(seen.windows(2).all(|w| w[1].starts_with(&w[0])), "{seen:?}");
+    // while it runs these are partial events without lines of the preview
+    let events = reports(&h, &id);
+    assert!(
+        events
+            .iter()
+            .any(|(partial, _, lines)| *partial && lines.is_empty())
+    );
+
+    let id = h.mgr.start(JobSpec::MoleClean {}).unwrap();
+    assert_eq!(h.finish(&id).state, JobState::Done);
+    assert_eq!(sections(&h, &id).last().unwrap(), &["Dev tools"]);
+    let _ = &f;
+}
+
+/// Review 082 #1: a preview that failed or was cancelled leaves no older preview behind –
+/// the cleanup must never run on what an earlier scan said.
+#[test]
+fn a_failed_preview_ends_the_one_before() {
+    let h = Harness::new();
+    let f = fake(&h);
+    assert_eq!(preview(&h).state, JobState::Done);
+    assert!(f.hub.last().is_some());
+    mode(&f, "previewfail");
+    assert_eq!(preview(&h).state, JobState::Failed);
+    assert_eq!(f.hub.last(), None);
+    assert_eq!(
+        start_code(&h, JobSpec::MoleClean {}),
+        Some(FsErrorCode::MoleNoPreview)
+    );
+    assert_eq!(runs(&f, "args").len(), 2, "two previews, no cleanup");
+}
+
+/// Review 082 #3: the second safeguard does not hang on one wording. Mole says before its
+/// first area whether the system is skipped; without that line the cleanup is ended.
+#[test]
+fn clean_stops_when_mole_does_not_say_the_system_is_skipped() {
+    let h = Harness::new();
+    let f = fake(&h);
+    assert_eq!(preview(&h).state, JobState::Done);
+    mode(&f, "nosysline");
+    let id = h.mgr.start(JobSpec::MoleClean {}).unwrap();
+    let info = h.finish(&id);
+    assert_eq!(info.state, JobState::Failed);
+    assert_eq!(code(&info), Some(FsErrorCode::MoleAdminSession));
+    thread::sleep(Duration::from_millis(1300));
+    assert!(!f.log.join("marker").exists(), "Mole ran on");
 }

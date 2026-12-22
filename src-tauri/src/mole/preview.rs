@@ -135,10 +135,11 @@ fn leading_size(text: &str) -> Option<(&str, u64, &str)> {
     }
     let after = &text[digits..];
     let (unit, factor) = [
-        ("KB", 1024f64),
-        ("MB", 1024f64 * 1024.0),
-        ("GB", 1024f64 * 1024.0 * 1024.0),
-        ("TB", 1024f64 * 1024.0 * 1024.0 * 1024.0),
+        // Mole counts like macOS: powers of 1000 (`bytes_to_human` in its `base.sh`)
+        ("KB", 1e3),
+        ("MB", 1e6),
+        ("GB", 1e9),
+        ("TB", 1e12),
         ("B", 1.0),
     ]
     .into_iter()
@@ -156,7 +157,7 @@ fn leading_size(text: &str) -> Option<(&str, u64, &str)> {
     Some((&text[..digits + unit.len()], bytes as u64, rest))
 }
 
-/// `0B`, `18KB`, `48.3MB`, `27.69GB`, `1.2TB` in bytes (powers of 1024).
+/// `0B`, `18KB`, `48.3MB`, `27.69GB`, `1.2TB` in bytes (powers of 1000, as Mole counts).
 pub fn parse_size(text: &str) -> Option<u64> {
     match leading_size(text) {
         Some((_, bytes, "")) => Some(bytes),
@@ -299,7 +300,8 @@ pub fn parse(stdout: &[u8], list: Option<&str>, home: &Path) -> Report {
     let mut section = String::new();
     let mut in_whitelist = false;
     let (mut skipped, mut included) = (false, false);
-    let mut trash_in_text = None;
+    // (entries, section) of the line `Trash · would empty, N items`
+    let mut trash_in_text: Option<(u64, String)> = None;
     for line in &lines {
         let t = line.trim();
         skipped |= t.contains("System caches need sudo");
@@ -317,7 +319,11 @@ pub fn parse(stdout: &[u8], list: Option<&str>, home: &Path) -> Report {
             report.summary = report.summary.or_else(|| summary_of(t));
         } else if let Some(text) = t.strip_prefix('→') {
             let text = text.trim();
-            trash_in_text = trash_in_text.or_else(|| trash_count(text));
+            if let Some(count) = trash_count(text) {
+                // the Trash gets a row of its own (below), not a remark
+                trash_in_text.get_or_insert((count, section.clone()));
+                continue;
+            }
             if !section.is_empty() && !text.ends_with(" dry") {
                 report.notes.push(Note {
                     section: section.clone(),
@@ -351,8 +357,20 @@ pub fn parse(stdout: &[u8], list: Option<&str>, home: &Path) -> Report {
         let (rows, in_trash) = collapse_trash(rows, &trash_dir);
         report.rows = rows;
         report.trash_items = (in_trash > 0).then_some(in_trash);
+        // Mole 1.53 names the Trash in its text only: the row stands for it all the same,
+        // so the whole Trash can be protected (design 082 E7)
+        if let (None, Some((_, section))) = (report.trash_items, &trash_in_text) {
+            report.rows.push(Row {
+                section: section.clone(),
+                path: trash_text.to_string(),
+                size_text: String::new(),
+                size_bytes: None,
+                note: None,
+                trash: true,
+            });
+        }
     }
-    report.trash_items = report.trash_items.or(trash_in_text);
+    report.trash_items = report.trash_items.or(trash_in_text.map(|(count, _)| count));
     report.raw = lines.into_iter().take(MAX_RAW_LINES).collect();
     report
 }
@@ -388,7 +406,7 @@ mod tests {
 
     const FIXTURE_OUT: &[u8] = include_bytes!("testdata/preview-1.53.0.txt");
     const FIXTURE_LIST: &str = include_str!("testdata/clean-list-1.53.0.txt");
-    const GIB: f64 = 1024.0 * 1024.0 * 1024.0;
+    const GB: f64 = 1e9;
 
     fn home() -> PathBuf {
         PathBuf::from("/Users/demo")
@@ -426,7 +444,7 @@ mod tests {
             x.path == "/Library/Developer/CoreSimulator/Caches/dyld"
                 && x.section == "Developer tools"
                 && x.size_text == "27.69GB"
-                && x.size_bytes == Some((27.69 * GIB) as u64)
+                && x.size_bytes == Some((27.69 * GB) as u64)
         }));
         assert!(r.rows.iter().any(|x| {
             x.path == "/Users/demo/Library/Caches/Google/Chrome/Profile 1"
@@ -450,10 +468,10 @@ mod tests {
     #[test]
     fn sizes() {
         assert_eq!(parse_size("0B"), Some(0));
-        assert_eq!(parse_size("18KB"), Some(18 * 1024));
-        assert_eq!(parse_size("48.3MB"), Some((48.3 * 1024.0 * 1024.0) as u64));
-        assert_eq!(parse_size("27.69GB"), Some((27.69 * GIB) as u64));
-        assert_eq!(parse_size("1.2TB"), Some((1.2 * GIB * 1024.0) as u64));
+        assert_eq!(parse_size("18KB"), Some(18_000));
+        assert_eq!(parse_size("48.3MB"), Some(48_300_000));
+        assert_eq!(parse_size("27.69GB"), Some((27.69 * GB) as u64));
+        assert_eq!(parse_size("1.2TB"), Some(1_200_000_000_000));
         for bad in [
             "size unknown",
             "x",
@@ -484,7 +502,7 @@ mod tests {
         let trash: Vec<&Row> = r.rows.iter().filter(|x| x.trash).collect();
         assert_eq!(trash.len(), 1);
         assert_eq!(trash[0].path, "/Users/d ä/.Trash");
-        assert_eq!(trash[0].size_bytes, Some(1024 + 2 * 1024 * 1024));
+        assert_eq!(trash[0].size_bytes, Some(1000 + 2_000_000));
         assert_eq!(trash[0].size_text, "");
         assert_eq!(r.trash_items, Some(3));
         // an entry further down is a row of its own, and so is everything else
@@ -498,14 +516,38 @@ mod tests {
         assert!(r.rows[1].trash);
     }
 
+    /// Seen with the real Mole 1.53.0: the entries of the Trash are not in the list, only
+    /// the line in the text – the Trash still gets its one row, so it can be protected (E7).
     #[test]
-    fn the_trash_count_from_the_text_when_the_list_has_none() {
+    fn the_trash_gets_its_row_when_only_the_text_names_it() {
         let r = parse(
-            &out("➤ User essentials\n  → Trash · would empty, 12 items"),
+            &out(
+                "➤ User essentials\n  → Trash · would empty, 12 items\n  → npm cache · would clean",
+            ),
             Some(&list("/a  # 1KB")),
             &home(),
         );
+        assert!(r.recognised);
         assert_eq!(r.trash_items, Some(12));
+        let trash: Vec<&Row> = r.rows.iter().filter(|x| x.trash).collect();
+        assert_eq!(trash.len(), 1);
+        assert_eq!(trash[0].path, "/Users/demo/.Trash");
+        assert_eq!(trash[0].section, "User essentials");
+        assert_eq!(
+            (trash[0].size_bytes, trash[0].size_text.as_str()),
+            (None, "")
+        );
+        // the row says it: the remark is not shown a second time
+        assert!(!r.notes.iter().any(|n| n.text.starts_with("Trash")));
+        assert!(r.notes.iter().any(|n| n.text == "npm cache · would clean"));
+        // not recognised: no table, so no row either – the count stays for the confirmation
+        let text = parse(
+            &out("➤ User essentials\n  → Trash · would empty, 12 items"),
+            None,
+            &home(),
+        );
+        assert!(text.rows.is_empty());
+        assert_eq!(text.trash_items, Some(12));
     }
 
     #[test]
@@ -584,7 +626,7 @@ mod tests {
         let r = parse(&out(""), Some(&list("/a/b  # c.txt  # 1KB")), &home());
         assert!(r.recognised);
         assert_eq!(r.rows[0].path, "/a/b  # c.txt");
-        assert_eq!(r.rows[0].size_bytes, Some(1024));
+        assert_eq!(r.rows[0].size_bytes, Some(1000));
     }
 
     #[test]
@@ -695,7 +737,7 @@ mod tests {
         let v = serde_json::to_value(&r).unwrap();
         assert_eq!(v["system"], "skipped");
         assert_eq!(v["trashProtected"], false);
-        assert_eq!(v["rows"][0]["sizeBytes"], 1024);
+        assert_eq!(v["rows"][0]["sizeBytes"], 1000);
         assert_eq!(v["summary"]["spaceText"], "1.00GB");
     }
 }

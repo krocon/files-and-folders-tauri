@@ -35,17 +35,16 @@ pub struct Protected {
 const MAX_FILE_BYTES: u64 = 1024 * 1024;
 
 /// Mole trims a line, expands `~` and `$HOME`, matches `*`, `?` and `[` as wildcards and
-/// refuses `..`, `//`, control characters and relative paths: only a path that survives
-/// all of that unchanged protects exactly itself.
+/// refuses `//`, control characters, relative paths and two dots **anywhere** in the line
+/// (also inside a name): only a path that survives all of that unchanged protects exactly
+/// itself.
 fn literal(path: &str) -> bool {
     path.starts_with('/')
         && path.trim() == path
         && !path.contains("//")
+        && !path.contains("..")
         && !path.contains(['*', '?', '[', '$'])
         && !path.chars().any(char::is_control)
-        && !Path::new(path)
-            .components()
-            .any(|c| matches!(c, std::path::Component::ParentDir))
 }
 
 fn patterns_in(text: &str) -> impl Iterator<Item = &str> {
@@ -233,8 +232,25 @@ mod tests {
     fn not_literal() {
         let (_d, file, home) = setup();
         for bad in [
-            "/a/*", "/a?", "/a[b]", "/a/$HOME", "~/a", " /a", "/a ", "/a/../b", "/a//b", "a/b",
-            "/a\nb", "/a\tb", "", "/a\u{7}",
+            "/a/*",
+            "/a?",
+            "/a[b]",
+            "/a/$HOME",
+            "~/a",
+            " /a",
+            "/a ",
+            "/a/../b",
+            "/a//b",
+            "a/b",
+            "/a\nb",
+            "/a\tb",
+            "",
+            "/a\u{7}",
+            // review 082 #2: Mole drops every line with two dots anywhere – a name like this
+            // would be "protected" and deleted all the same
+            "/Users/x/Library/Caches/foo..bar",
+            "/a/..hidden",
+            "/a/b..",
         ] {
             assert_eq!(
                 protect(&file, &active(), bad, &home),

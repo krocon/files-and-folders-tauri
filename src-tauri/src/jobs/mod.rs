@@ -942,6 +942,8 @@ pub enum JobEvent {
         partial: bool,
         report: Option<Box<crate::mole::preview::Report>>,
         lines: Vec<String>,
+        /// Every area Mole has started so far, in order – the dialog ticks them off.
+        sections: Vec<String>,
     },
     /// Output of a shell command (design 021 E3): cleaned text per stream;
     /// `dropped` = bytes left out by the flood protection since the last event.

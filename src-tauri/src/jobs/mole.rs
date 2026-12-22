@@ -38,7 +38,11 @@ const BATCH_INTERVAL: Duration = Duration::from_millis(100);
 const BATCH_LINES: usize = 20;
 /// The line Mole prints before it deletes anything when it has administrator access.
 const SUDO_LINE: &str = "sudo session active";
+/// … and the one it prints when it leaves the system caches alone.
+const SKIPPED_LINE: &str = "System-level cleanup skipped";
 const SECTION_CHARS: usize = 80;
+/// Areas reported to the dialog (Mole has about fifteen).
+const MAX_SECTIONS: usize = 100;
 const READ_BLOCK: usize = 8 * 1024;
 const CHANNEL_BLOCKS: usize = 16;
 
@@ -186,8 +190,11 @@ struct Live<'a> {
     pending: Vec<String>,
     last_batch: Instant,
     last_output: Instant,
-    section: Option<String>,
-    /// Mole reported a sudo session during a cleanup.
+    /// Every area so far, in order (the last one is where Mole is).
+    sections: Vec<String>,
+    /// Mole said that it skips the system caches (a cleanup must hear it before its first area).
+    system_skipped: bool,
+    /// A cleanup that has, or might have, administrator access: it is ended.
     admin: bool,
 }
 
@@ -195,17 +202,25 @@ impl Live<'_> {
     fn line(&mut self, line: String) {
         self.last_output = Instant::now();
         let text = line.trim();
-        if self.op == MoleOp::Clean && text.contains(SUDO_LINE) {
-            self.admin = true;
+        if self.op == MoleOp::Clean {
+            self.system_skipped |= text.contains(SKIPPED_LINE);
+            // fail-closed (review 082 #3): Mole says before its first area whether the
+            // system is skipped – a cleanup that did not say so does not go on, however a
+            // later version words the other case
+            let first_area = self.sections.is_empty() && text.starts_with('➤');
+            if text.contains(SUDO_LINE) || (first_area && !self.system_skipped) {
+                self.admin = true;
+            }
         }
         let heading = text
             .strip_prefix('➤')
             .or_else(|| text.strip_prefix("==>"))
             .map(|h| h.trim().chars().take(SECTION_CHARS).collect::<String>());
         if let Some(section) = heading.filter(|h| !h.is_empty())
-            && self.section.as_deref() != Some(section.as_str())
+            && self.sections.last() != Some(&section)
+            && self.sections.len() < MAX_SECTIONS
         {
-            self.section = Some(section.clone());
+            self.sections.push(section.clone());
             (self.emit)(JobEvent::Progress {
                 id: self.id.to_string(),
                 progress: Progress {
@@ -213,6 +228,8 @@ impl Live<'_> {
                     ..Progress::default()
                 },
             });
+            // at once, and never dropped: the dialog's list of areas
+            self.report(true, None, Vec::new());
         }
         if self.lines.len() == MAX_RAW_LINES {
             self.lines.pop_front();
@@ -241,6 +258,7 @@ impl Live<'_> {
             partial,
             report: report.map(Box::new),
             lines,
+            sections: self.sections.clone(),
         });
     }
 }
@@ -280,7 +298,14 @@ fn watch(mut g: GroupChild, env: &MoleEnv, control: &Control, live: &mut Live<'_
         let silent = live.last_output.elapsed() >= env.silence_limit;
         if term_at.is_none() && (control.is_cancelled() || live.admin || silent) {
             timed_out = silent && !control.is_cancelled() && !live.admin;
-            g.terminate();
+            if live.admin {
+                // no grace: Mole must not get to its first deletion. What already runs as
+                // root (a `sudo rm` of Mole's) is beyond a signal of ours.
+                g.kill();
+                killed = true;
+            } else {
+                g.terminate();
+            }
             term_at = Some(Instant::now());
         }
         if let Some(t) = term_at
@@ -363,6 +388,11 @@ pub fn run(
         Ok(r) => r,
         Err(e) => return failed(e),
     };
+    if op == MoleOp::Preview {
+        // review 082 #1: from now on the older preview says nothing – if this one fails or
+        // is cancelled, there is none
+        hub.forget();
+    }
     let program = match program_for(op, &env) {
         Ok(p) => p,
         Err(e) => return failed(e),
@@ -395,7 +425,8 @@ pub fn run(
             .checked_sub(BATCH_INTERVAL)
             .unwrap_or_else(Instant::now),
         last_output: Instant::now(),
-        section: None,
+        sections: Vec::new(),
+        system_skipped: false,
         admin: false,
     };
     let ended = watch(g, &env, control, &mut live);
