@@ -78,7 +78,7 @@ Three tiers. **There is no tier 3.**
 | `get_selection` | folder, cursor entry and marked entries of one side (`side`: `active`/`other`/`left`/`right`) |
 | `list_directory` | entries of a folder (`showHidden`, `offset`, `limit`); archives only if open in a tab; servers only if already connected |
 | `get_properties` | properties (kind, size, timestamps, permissions, link target, detected format) – no contents |
-| `search` | recursive search (name as glob/regex/text, size, time, optional content); `showAsTab` also opens a result tab |
+| `search` | recursive search (name as glob/regex/text, size, time, optional content); `showAsTab` also opens a result tab. File metadata (ExifTool, 083) is not available over MCP, and a search started by a client cannot carry metadata conditions |
 | `find_files` | Command Palette name index |
 | `disk_usage` | size of a folder, largest subfolders and files |
 | `find_duplicates` | groups of identical files (`content`) or similar images (`similarImages`), wasted bytes |

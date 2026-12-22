@@ -54,12 +54,12 @@
   Menü-Icons `MenuItem.icon`, Pfadleiste, Actions-Menü-Wording/Ellipse `OPENS_DIALOG`, Hauptmenü „Commands“/
   „Configuration“, Dialog-Tasten, Löschdialog-Zähler, Token `--color-dialog-danger-text`, „Open folder in new tab“ in
   Ergebnis-Tabs) und Prompt 072 (Doppelklick-Aktionen: Muster → Kommando, `file-actions.json`) und Prompt 073 (Doppelklick mit gehaltenen Tasten: `modifiers`, Hook `doubleClick(entry, modifiers)` → `'rule'|'handled'|'open'`, Markierung zurück bei Treffer) und Prompt 074 (Bilder-Übersicht: Fenstermodus über beiden Panels, GuiExpert Cover-Grid wie Comic Commander, Schema `fnfthumb`, `image_overview/`, `images/raw.rs`, `Mod+Shift+I`) und Prompt 075 (Nach Updates suchen: feste GitHub-URL in `update_check.rs`, `reqwest` mit eigener rustls-Konfiguration, `update-check.json`, `general.checkForUpdates` Default aus, Aktion `CHECK_FOR_UPDATES`) und Prompt 076 (Dialog-Kürzel dauerhaft als Tastenkappe an jedem Knopf, `data-no-dialog-key`, Rolle `hint:`; Option `view.dialogKeys` = unterstrichener Buchstabe mit Alt, `mnemonic.ts`) und die Farbschemata 062–068 (One Dark, True Dark/Black/Light, Matrix, Solarized Light, Mystico C64,
-  Rainglow; `EXTRA_THEMES`, `scripts/rainglow-theme.mjs`, `docs/themes.md`) und Prompt 041 (Spalten wählen/anordnen: `view.columns` global, Breiten je Tab, `column-layout.ts`; neue Listing-Felder `createdMs`/`accessedMs`/`mode`/`winAttrs`; Ansicht je Tab `TabSession.view` = Voll/Kurz/Miniaturen über `file-grid/` = GuiExpert Cover-Grid vor der verdeckten Table, Miniaturen aus der Bilder-Übersicht `fnfthumb`; `OPEN_COLUMNS_DLG`, `VIEW_MODE_*`) und Prompt 071 (MCP-Schnittstelle: Brücke `--mcp` ↔ Unix-Socket nur für den Nutzer, Tools in drei Stufen – lesen, Ansicht steuern, vorschlagen –, Kopplung im Fenster, `mcp.enabled` Default aus, `docs/mcp.md`; offen: Windows-Transport, `propose_pack`/`propose_extract`/`propose_dedupe`) und Prompt 077 (Rückstände aufräumen: „Ordner aufräumen“ mit Urteil je Startordner `CleanScan.roots`, Profile, Größengrenzen, `clean::plan_tree` im Job, `core/folders/release-extras.ts`; externes Review offen) und Prompt 078 (URL-Download: „Von URLs laden…“ `Mod+Alt+U`, yt-dlp als Job `download` ohne Shell, `url_download/`, `url-download.json` mit Erlaubnisliste, Einstellungstyp `string` für `download.*Path`; Abnahme mit echtem yt-dlp und externes Review offen) und Prompt 079 (Dateipfad im Pfadfeld: Enter wechselt in den Ordner und öffnet die Datei wie ein Doppelklick ohne Taste, Shift+Enter springt nur hin; `EntryActivator`, `LoadOptions.fresh`/`onListed`; Klick-Durchlauf im echten Fenster offen) und Prompt 080 (Terminal: PTY-Terminal aus Dev Commander als Feld unten, `Mod+J`, Tabs/Split/Suche/Shell-Profile, `terminal/` in Rust mit `portable-pty`, xterm im Frontend, nur Profil-Id per IPC; Klick-Durchlauf im echten Fenster und Windows offen) und Prompt 082 (Mac aufräumen mit Mole, nur macOS: Vorschau von `mo clean` als Tabelle, Schützen über Moles Schutzliste, Aufräumen nach eigener Bestätigung, Installation per Klick über Homebrew; Jobs `molePreview`/`moleClean`/`moleInstall` ohne Parameter, `mole/` in Rust, `features/mole/`; offen: echter Aufräumlauf und echte Installation – Abnahme Marc) sind fertig, 022–031, 042 und 080 mit externem Review, 082 mit Review durch einen frischen Reviewer. **023 (eingebauter Editor) ist verworfen.** Als Nächstes: die offenen Prompts
+  Rainglow; `EXTRA_THEMES`, `scripts/rainglow-theme.mjs`, `docs/themes.md`) und Prompt 041 (Spalten wählen/anordnen: `view.columns` global, Breiten je Tab, `column-layout.ts`; neue Listing-Felder `createdMs`/`accessedMs`/`mode`/`winAttrs`; Ansicht je Tab `TabSession.view` = Voll/Kurz/Miniaturen über `file-grid/` = GuiExpert Cover-Grid vor der verdeckten Table, Miniaturen aus der Bilder-Übersicht `fnfthumb`; `OPEN_COLUMNS_DLG`, `VIEW_MODE_*`) und Prompt 071 (MCP-Schnittstelle: Brücke `--mcp` ↔ Unix-Socket nur für den Nutzer, Tools in drei Stufen – lesen, Ansicht steuern, vorschlagen –, Kopplung im Fenster, `mcp.enabled` Default aus, `docs/mcp.md`; offen: Windows-Transport, `propose_pack`/`propose_extract`/`propose_dedupe`) und Prompt 077 (Rückstände aufräumen: „Ordner aufräumen“ mit Urteil je Startordner `CleanScan.roots`, Profile, Größengrenzen, `clean::plan_tree` im Job, `core/folders/release-extras.ts`; externes Review offen) und Prompt 078 (URL-Download: „Von URLs laden…“ `Mod+Alt+U`, yt-dlp als Job `download` ohne Shell, `url_download/`, `url-download.json` mit Erlaubnisliste, Einstellungstyp `string` für `download.*Path`; Abnahme mit echtem yt-dlp und externes Review offen) und Prompt 079 (Dateipfad im Pfadfeld: Enter wechselt in den Ordner und öffnet die Datei wie ein Doppelklick ohne Taste, Shift+Enter springt nur hin; `EntryActivator`, `LoadOptions.fresh`/`onListed`; Klick-Durchlauf im echten Fenster offen) und Prompt 080 (Terminal: PTY-Terminal aus Dev Commander als Feld unten, `Mod+J`, Tabs/Split/Suche/Shell-Profile, `terminal/` in Rust mit `portable-pty`, xterm im Frontend, nur Profil-Id per IPC; Klick-Durchlauf im echten Fenster und Windows offen) und Prompt 082 (Mac aufräumen mit Mole, nur macOS: Vorschau von `mo clean` als Tabelle, Schützen über Moles Schutzliste, Aufräumen nach eigener Bestätigung, Installation per Klick über Homebrew; Jobs `molePreview`/`moleClean`/`moleInstall` ohne Parameter, `mole/` in Rust, `features/mole/`; offen: echter Aufräumlauf und echte Installation – Abnahme Marc) und Prompt 083 (Metadaten lesen mit ExifTool, nur lesend: `[=Tag]`-Platzhalter im Multi-Rename, Tabelle in F3/Schnellvorschau/Eigenschaften (`Alt+F3`), Gruppieren, „Select if…“ und Suche nach Metadaten; Job `metadata`, `read_metadata`, `src-tauri/src/metadata/`, `features/metadata/`; Programm des Nutzers, unter macOS Installation per Klick über Homebrew (`jobs/brew.rs`); offen: keine der neuen Flächen im echten Fenster gesehen, Windows nur von der CI kompiliert, echtes `brew install exiftool` = Abnahme Marc, kein Tastaturweg zum Metadaten-Umschalter der Schnellvorschau) sind fertig, 022–031, 042 und 080 mit externem Review, 082 und 083 mit Review durch einen frischen Reviewer. **023 (eingebauter Editor) ist verworfen.** Als Nächstes: die offenen Prompts
   (Reihenfolge `prompts/README.md` „Nächste Prompts“), vor allem aber die CI für macOS/Windows (`TODO.md` §3).
   Details: `docs/roadmap.md`, `prompts/README.md`.
 - **Vorlage/SOLL** ist die alte Version `files-and-folders-mr`, Quellcode lokal unter **`old_project/`** (gitignored;
   in Remote-Sitzungen per `device_bash` als `tar` ohne Bilder/Fonts holen). Nur lesen, Lizenz §8.
-- Weiterentwicklung über **Feature-Prompts** in `prompts/` (erledigte 001–082 ohne 023 und 081 samt Design-Dokumenten unter `prompts/done/`; Kürzel wie „029 E11“ im Code verweisen dorthin) (Index und Reihenfolge: `prompts/README.md`, gemeinsame
+- Weiterentwicklung über **Feature-Prompts** in `prompts/` (erledigte 001–083 ohne 023 und 081 samt Design-Dokumenten unter `prompts/done/`; Kürzel wie „029 E11“ im Code verweisen dorthin) (Index und Reihenfolge: `prompts/README.md`, gemeinsame
   Regeln: `prompts/000-arbeitsweise.md`). Fachliche Grundlage: `docs/legacy-analysis.md` (AngularJS/Node 2016),
   `docs/legacy-analysis-mr.md` (Angular 20/NestJS 2025, maßgeblich bei Abweichungen), **`docs/ui-layout.md`**
   (verbindlicher Fensteraufbau: zwei Seiten mit Header, Tabs, Liste, Statuszeile; Button-Leiste) und
@@ -80,6 +80,7 @@
 | Screenshots | `pnpm screenshots` (alle Farbschemata × Szenen → `screenshots/`, s. `docs/screenshots.md`), `pnpm screenshots:docs` (Doku-Bilder in `docs/screenshots/`), `pnpm screenshots:readme` (je README-Feature ein Norton-Bild in `docs/screenshots/readme/`), einmalig `pnpm screenshots:install` |
 | Werbeseite | `pnpm site` → `site/dist/` (Seite + `img/` + Favicon) zum Hochladen nach krocon.de/products/fnf (`site/README.md`) |
 | Mole prüfen | `cargo test --lib mole:: jobs::tests_mole` (Fake-`mo`/-`brew`), `cargo test real_mole_preview -- --ignored --nocapture` (Vorschau mit dem installierten Mole – löscht nichts; Mole schreibt dabei seine Liste neu) |
+| ExifTool prüfen | `cargo test --lib metadata:: jobs::tests_metadata` (Fake-`exiftool`/-`brew`, Unix), `cargo test --lib metadata:: -- --ignored` gegen das installierte ExifTool (liest nur, eigene Testdateien) |
 | MCP prüfen | `cargo test --lib mcp::` (E2E im Prozess), `node scripts/mcp-bridge-check.mjs` (Brücke der Debug-Binary ohne App), `node scripts/mcp-e2e.mjs` (startet die Debug-App in einem eigenen HOME, Fenster für einige Sekunden) |
 | Lizenzen | `pnpm notices` schreibt `THIRD-PARTY-NOTICES.txt` (nach jeder Abhängigkeitsänderung; `pnpm check` prüft per `notices:check`), `pnpm licenses:report` = Übersicht `docs/licenses.md` |
 | Version | `pnpm version:check`, `pnpm version:set X.Y.Z` (Quelle `package.json`), `pnpm release:notes` |
@@ -107,10 +108,19 @@ src/                         Angular 22 (zoneless, Signals, OnPush, Standalone)
   app/features/ops/          Dateioperationen: OpsStore (Auswahl, Ziele, Ausführung), Dialoge Kopieren/Verschieben,
                              Löschen, Name (Ordner/Datei anlegen, Umbenennen), Aktionen F2/F5–F8
   app/features/multirename/  rename-engine.ts (reine Regel-Engine + Testkatalog .cases.json), MultiRenameStore,
-                             Dialog mit Vorschau-Table, Aktionen OPEN_MULTIRENAME_DLG/UNDO_RENAME
+                             Dialog mit Vorschau-Table, Aktionen OPEN_MULTIRENAME_DLG/UNDO_RENAME; 083: Token `[=…]`,
+                             `missing`/`counterBy`, Menü „Metadata…“, `PATTERN_PRESETS`; die Engine bekommt Werte als Daten
+  app/core/metadata/         Metadaten (083): MetadataApi + DTOs, meta-tokens.ts (rein: `[=…]`-Platzhalter, Muster,
+                             Katalog .cases.json), meta-test.ts (rein: Prüfung einer Bedingung Tag/Operator/Wert für
+                             „Select if…“ und Suche – verglichen wird nur in Rust)
+  app/features/metadata/     MetadataStore (Root: Zustand des Programms, `load` = Job `metadata`, `readOne`, `install`),
+                             MetadataLoader (ein Ladeweg für Multi-Rename, Gruppieren, „Select if…“: entprellt,
+                             veraltete Antworten, Abbruch, „Try again“), `<app-metadata-missing>` (Hinweis + Knöpfe,
+                             immer gerendert, nie unter `@if` auf den Zustand), Texte
   app/core/folders/          FoldersApi (find_empty_dirs, collect_files, create_folders), DTOs der Ordner-Werkzeuge,
                              release-extras.ts (Beiwerk-Listen `RELEASE_EXTRAS`/`RELEASE_SAMPLES` für 045 und 077)
-  app/features/groupfiles/   group-engine.ts (rein, Testkatalog .cases.json), GroupFilesStore + Dialog (Job `group`)
+  app/features/groupfiles/   group-engine.ts (rein, Testkatalog .cases.json), GroupFilesStore + Dialog (Job `group`); Art
+                             `metadata` (083): Ordnername aus einem Muster, Default `[=@taken;YM]`
   app/features/cleanfolders/ Ordner aufräumen (008, 077): clean-logic.ts (rein: Profile → Optionen, Eingabe wie F8, Zeilen,
                              Gründe, Summen), CleanFoldersStore (Root: Suche in Rust mit Urteil je Startordner, Abwählen,
                              Job `clean`, Papierkorb als Default, MCP-Schutz) + Dialog
@@ -126,7 +136,8 @@ src/                         Angular 22 (zoneless, Signals, OnPush, Standalone)
   app/features/selectif/     Bedingt markieren „Select if…“ (046): select-if-engine.ts (rein: Begleitdatei exact/prefix,
                              anderes Panel, Größe/Alter/Name, Katalog .cases.json), SelectIfStore (Root: Live-Auswertung,
                              Vorlagen in `selectIf.templates`, letzte Regel in `dialogs.recent`), Dialog, Aktion
-                             OPEN_SELECT_IF_DLG (Mod+Alt+S)
+                             OPEN_SELECT_IF_DLG (Mod+Alt+S); Bedingung `metadata` (083): Ergebnisse kommen als
+                             `ctx.metaMatches`, „Apply“ gesperrt, solange nicht alles gelesen ist
   app/core/os/               OsApi (Laufwerke, Dateimanager, Terminal, Tools), ClipboardApi + clipboardText,
                              FileClipboardApi (`clipboard_files`: Dateien aus der System-Zwischenablage, `PASTE_FILES`)
   app/core/file-icon/        FileIconService (Icon-Zuordnung nach Dateiendung/Kategorie zu Font Awesome)
@@ -134,11 +145,13 @@ src/                         Angular 22 (zoneless, Signals, OnPush, Standalone)
                              im Ordnermenü), Tool-Konfigurationsdialog
   app/core/search/           Such-DTOs (Kriterien, Treffer, Statistik) – Treffer kommen als Job-Ereignis `searchHits`
   app/features/search/       SearchStore (Root: Ergebnisse je Ergebnis-Tab, Drosselung), FindStore + Suchdialog
-                             (find-form.ts rein, search-presets.json), Ordner-Finder (Store, Logik, Dialog), Aktionen
+                             (find-form.ts rein, search-presets.json), Ordner-Finder (Store, Logik, Dialog), Aktionen;
+                             Suchdialog-Abschnitt „Metadata“ (083, bis 3 Bedingungen)
   app/core/preview/          PreviewApi (read_preview, get_properties, Bild-URL über Schema `fnfpreview`), DTOs
   app/features/preview/      Ansicht (ViewerStore + Dialog), Schnellvorschau (QuickViewStore, im Ziel-Panel),
                              Eigenschaften, Provider-Liste (views/: Text per textContent, Bild, Hex, Info), reine
-                             Helfer (text-search, hex, permissions)
+                             Helfer (text-search, hex, permissions); 083: views/metadata-view.ts + metadata-rows.ts
+                             (rein) als Ansicht in F3 (`M`), Schnellvorschau und Reiter der Eigenschaften
   app/core/theme/            Farbschemata: Token-Katalog (tokens.ts), eingebaute Schemata (themes/*.json = styles.css),
                              Kontrast/Farben (color.ts, theme-logic.ts), ThemeService (Root), ThemeApi; alte Designs:
                              legacy/*.json (= docs/legacy-themes), legacy-theme-map.ts (76 `--fnf-*` → Tokens),
@@ -370,6 +383,18 @@ src-tauri/                   Rust (Tauri 2)
                              whitelist.rs (`protect`: Moles Vorgaben nie verlieren), mod.rs (MoleHub: Umgebung, letzte
                              Vorschau, nie zwei Jobs zugleich); Jobs `jobs/mole.rs` (+ tests_mole.rs mit Fake-`mo`
                              und -`brew`), Commands `commands/mole.rs`
+  src/metadata/              Metadaten mit ExifTool (083, rein): args.rs (alle Argumente als Konstanten), run.rs
+                             (`command` = einziges `Command::new`, Portionen ≤ 40, Argumentdatei, Grenzen, `Running`),
+                             locate.rs (Programm suchen, `-ver`, Mindestversion 12.38, `can_install`), parse.rs
+                             (feindliche JSON-Ausgabe, begrenzt), keys.rs (`Tag`, `Gruppe:Tag`, `@taken`, `@track`),
+                             clean.rs (Namensteil säubern, Datum lesen), matcher.rs (die einzigen Vergleichsregeln),
+                             cache.rs (LRU 48 MiB nach Pfad/Größe/Zeit), mod.rs (MetadataHub, `ReadSlot`, `shutdown`),
+                             tests.rs (Fake-Programm + `--ignored` echt), testdata/ (aufgezeichnete Ausgaben, Kataloge)
+  src/jobs/metadata.rs       Job `metadata` (liest, parallel, Helfer-Job, Zeilen als `metadataRows`, ≤ 20 000 Pfade) und
+                             `metadataInstall`; Tests tests_metadata.rs, tests_metadata_install.rs
+  src/jobs/brew.rs           `brew install <Formula>` für Mole und ExifTool, eine gemeinsame Sperre (`BrewLock`)
+  src/jobs/watched.rs        Kindprozess mit Zeilen überwachen (Stille, Abbruch), genutzt von Mole und Homebrew
+  src/commands/metadata.rs   `metadata_status`, `read_metadata(path, slot)`, `metadata_open_homepage`
   src/rename_presets.rs      Multi-Rename-Vorlagen (`rename-presets.json`, nur Form/Größe geprüft)
   src/themes.rs              Farbschemata (`themes.json`, harmlose CSS-Werte), Import/Export von `.theme.json`
   src/tools.rs               externe Tools: `tools.json` (Defaults je OS, mr-Import), Platzhalter je Argument, Start ohne Shell
@@ -482,8 +507,9 @@ prompts/                     Feature-Prompts (s. o.)
   yt-dlp darf **keinen Helfer per bloßem Namen suchen**: immer `--ffmpeg-location` und `--no-js-runtimes`, `PATH` des
   Prozesses nur mit absoluten Ordnern (`jobs/download.rs::child_env`), unter Windows ein leerer Arbeitsordner +
   `--paths` (`DownloadEnv.neutral_cwd`). `download.*Path` wird nie importiert (`settings::LOCAL_ONLY_KEYS`).
-- **Mole (Design 082) ist keine weitere Shell-Ausnahme, aber die einzige Stelle, an der der Commander ein fremdes
-  Programm installiert.** Die Jobs `molePreview`, `moleClean`, `moleInstall` haben keine Parameter; Programm
+- **Mole (Design 082) ist keine weitere Shell-Ausnahme, aber eine der zwei Stellen, an denen der Commander ein
+  fremdes Programm installiert** (die andere ist ExifTool, 083) – beide nur über `jobs/brew.rs` mit **einer** Sperre
+  (`brew_busy`): nie zwei Homebrew-Läufe, und ein Aufräumen (`moleClean`) und eine Installation überschneiden sich nie. Die Jobs `molePreview`, `moleClean`, `moleInstall` haben keine Parameter; Programm
   (absoluter Pfad aus `mole::locate`, `brew` nur aus `/opt/homebrew/bin` oder `/usr/local/bin`, nie aus dem `PATH`),
   Argumente (`jobs::mole::args`) und Umgebung baut nur Rust. Die Standard-Eingabe ist immer geschlossen – Mole fragt
   dann nichts. Der Commander startet nie etwas mit sudo und fragt nie nach einem Passwort; weil Mole selbst
@@ -498,6 +524,21 @@ prompts/                     Feature-Prompts (s. o.)
   Bestätigungsdialog, nie über MCP (keine der drei Arten steht in `READ_KINDS`), nie per Retry. In Moles Schutzliste
   schreibt nur `mole::whitelist::protect`, nur einen Pfad aus der aktuellen Vorschau (das Frontend nennt Report-Id und
   Zeile, nie den Pfad), nie einen einzelnen Eintrag des Papierkorbs, und nie so, dass Moles Vorgaben verloren gehen.
+- **ExifTool (Design 083) ist keine Shell-Ausnahme und liest nur.** Das Frontend schickt Pfade, Schlüssel und Tests
+  als Daten – nie ein Programm, ein Argument oder eine Umgebung. Argumente sind Konstanten in `metadata::args`; ein
+  Tag-Name erreicht ExifTool **nie** (`-if`, `-config`, `-o` sehen aus wie Tags). Genau eine Funktion baut jeden
+  ExifTool-Prozess (`metadata::run::command`, auch für `-ver`): `-config ""` zuerst (eine `.ExifTool_config` ist
+  Perl-Code), `env_clear()` + Positivliste, leerer eigener Ordner als Home und Arbeitsordner, Standard-Eingabe zu.
+  Pfade nur absolut, je Zeile einer, in einer Argumentdatei – **nie ein Pfad, der auf `|` endet**, und Mindestversion
+  **12.38**: davor führte schon das Lesen einer Datei `x;befehl|` einen Befehl aus (CVE-2022-23935). Ausgabe und
+  Metadaten sind feindlich: begrenzt, nur Text, nie geloggt, nicht in Job-Berichten; in einen Dateinamen kommt ein
+  Wert nur über `metadata::clean`, verglichen wird nur in `metadata::matcher`. Eine nicht gelesene Datei erfüllt
+  **keinen** Test (auch nicht `missing`) und wird nie mit einem Ersatzwert umbenannt. Eine Datei liest
+  `read_metadata(path, slot)` – je Slot höchstens ein Lesen, das neue bricht das alte ab. Nicht über MCP: weder die
+  Jobs (nicht in `READ_KINDS`) noch eine Suche mit Metadaten-Bedingungen. `metadata.exiftoolPath` wird nie importiert
+  (`settings::LOCAL_ONLY_KEYS`). Installiert wird nur unter macOS, nur nach einem Klick im Hinweis, nur
+  `brew install exiftool` über `jobs/brew.rs`; nichts aktualisiert oder entfernt ExifTool. Beim App-Ende bleibt kein
+  Leseprozess übrig (`MetadataHub::shutdown`).
 - **Ein Pfad öffnet nur nach Enter im Pfadfeld** (079): `EntryActivator.activate` hat genau einen Rufer
   (`FilePanel.submitPath`, Spec prüft das am Quelltext). Navigieren – Verlauf, Favoriten, Restore, `GOTO_FILE`,
   Palette, Drag & Drop, MCP `navigate` – öffnet nie eine Datei; es gibt keinen Command „Pfad öffnen“, `opener.rs`

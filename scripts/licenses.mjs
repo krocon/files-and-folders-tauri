@@ -116,6 +116,10 @@ const BUNDLED_SOURCE = [
   '  `PATH`, never bundled, downloaded or updated by Files and Folders, and no code of them is part',
   '  of the app. yt-dlp: Unlicense (its official PyInstaller executables as a whole: GPLv3+);',
   '  ffmpeg: LGPL/GPL depending on the build; deno: MIT; node: MIT.',
+  '- **ExifTool** reads file metadata (design 083) when the user has installed it (12.38 or newer;',
+  '  on macOS also on request through Homebrew). It is searched in the `PATH` or set in the settings,',
+  '  never bundled or updated by Files and Folders, and no code of it is part of the app.',
+  '  ExifTool: same terms as Perl (Artistic License or GPL).',
   '',
 ];
 
