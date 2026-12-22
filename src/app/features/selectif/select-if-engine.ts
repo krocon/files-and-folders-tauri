@@ -1,8 +1,9 @@
 import { FileType } from '../../core/config/config.models';
 import { DirEntry, isNavigableDir, isParentRow, isVirtualPath } from '../../core/fs/fs.models';
-import { parseMetaToken } from '../../core/metadata/meta-tokens';
+import { checkMetaTest, META_OPERATORS } from '../../core/metadata/meta-test';
 import { MetaOp, MetaTest } from '../../core/metadata/metadata.models';
 import { SearchHit } from '../../core/search/search.models';
+import { parseLocalDayMs } from '../../shared/local-day';
 import { boolOr, oneOf, record, textOr } from '../../shared/restore-fields';
 import { compilePattern } from '../actions/pattern';
 import { stemLength } from '../ops/ops-logic';
@@ -23,6 +24,8 @@ export const MAX_TEMPLATE_LABEL = 100;
 
 export type EntryKindFilter = 'files' | 'dirs' | 'both';
 export type MatcherKind = 'any' | 'category' | 'glob' | 'regex';
+export { META_OPERATORS };
+
 export type ConditionKind = 'companion' | 'otherPanel' | 'size' | 'modified' | 'name' | 'metadata';
 export type StemMatchMode = 'exact' | 'prefix';
 export type ConditionJoin = 'all' | 'any';
@@ -68,18 +71,6 @@ export const MODIFIED_OPERATORS: readonly ModifiedOperator[] = [
 ];
 export const NAME_OPERATORS: readonly NameOperator[] = ['matches', 'notMatches'];
 export const NAME_MODES: readonly ('glob' | 'regex')[] = ['glob', 'regex'];
-export const META_OPERATORS: readonly MetaOp[] = [
-  'exists',
-  'missing',
-  'equals',
-  'contains',
-  'regex',
-  'gt',
-  'lt',
-  'before',
-  'after',
-];
-
 export type MatcherSpec =
   | { readonly kind: 'any' }
   | { readonly kind: 'category'; readonly category: string }
@@ -678,22 +669,6 @@ function compileSizeCondition(
       : MISS_NO_COMPANIONS;
 }
 
-/** Local midnight of `yyyy-mm-dd` (or end of that calendar day when `endOfDay === true`). */
-function parseLocalDayMs(raw: string, endOfDay: boolean): number | null {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw.trim());
-  if (!m) {
-    return null;
-  }
-  const y = Number(m[1]);
-  const mo = Number(m[2]) - 1;
-  const d = Number(m[3]);
-  const dt = new Date(y, mo, d);
-  if (dt.getFullYear() !== y || dt.getMonth() !== mo || dt.getDate() !== d) {
-    return null;
-  }
-  return endOfDay ? new Date(y, mo, d + 1).getTime() - 1 : dt.getTime();
-}
-
 function compileModifiedCondition(
   cond: ModifiedCondition,
   nowMs: number,
@@ -777,55 +752,12 @@ function compileNameCondition(
     (fn ? fn(cand.normName) : false) === wantMatch ? MATCH_NO_COMPANIONS : MISS_NO_COMPANIONS;
 }
 
-// a finite decimal number as Rust parses it (no hex, no `Infinity`)
-const META_NUMBER = /^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/;
-
-/** The argument as Rust gets it; `gt`/`lt` also take a decimal comma. */
-function metaArgument(cond: MetadataCondition): string {
-  switch (cond.operator) {
-    case 'exists':
-    case 'missing':
-      return '';
-    case 'gt':
-    case 'lt':
-      return cond.value.trim().replace(',', '.');
-    case 'before':
-    case 'after':
-      return cond.value.trim();
-    default:
-      return cond.value;
-  }
-}
-
-/**
- * Why the condition cannot be sent to Rust. A regular expression is only checked for
- * being there: its dialect is Rust's, which refuses a bad one itself.
- */
+/** Why the condition cannot be sent to Rust. */
 function metaProblem(cond: MetadataCondition): SelectIfProblem | null {
-  const token = parseMetaToken(`=${cond.key.trim()}`);
-  if (!token || token.range !== null || token.part !== null) {
-    return { field: `cond:${cond.id}:key`, code: 'invalidKey' };
-  }
-  const field = `cond:${cond.id}:value`;
-  const value = metaArgument(cond);
-  switch (cond.operator) {
-    case 'exists':
-    case 'missing':
-      return null;
-    case 'gt':
-    case 'lt':
-      if (value === '') {
-        return { field, code: 'emptyValue' };
-      }
-      return META_NUMBER.test(value) && Number.isFinite(Number(value))
-        ? null
-        : { field, code: 'metaNumber' };
-    case 'before':
-    case 'after':
-      return parseLocalDayMs(value, false) === null ? { field, code: 'invalidDate' } : null;
-    default:
-      return value === '' ? { field, code: 'emptyValue' } : null;
-  }
+  const checked = checkMetaTest(cond.key, cond.operator, cond.value);
+  return 'problem' in checked
+    ? { field: `cond:${cond.id}:${checked.problem.field}`, code: checked.problem.code }
+    : null;
 }
 
 /** The tests Rust runs for `rule`: the i-th test belongs to the condition `ids[i]`. */
@@ -833,9 +765,13 @@ export function metaTestsOf(rule: SelectIfRule): { ids: string[]; tests: MetaTes
   const ids: string[] = [];
   const tests: MetaTest[] = [];
   for (const cond of rule.conditions) {
-    if (cond.kind === 'metadata' && !metaProblem(cond)) {
+    if (cond.kind !== 'metadata') {
+      continue;
+    }
+    const checked = checkMetaTest(cond.key, cond.operator, cond.value);
+    if ('test' in checked) {
       ids.push(cond.id);
-      tests.push({ key: cond.key.trim(), op: cond.operator, value: metaArgument(cond) });
+      tests.push(checked.test);
     }
   }
   return { ids, tests };

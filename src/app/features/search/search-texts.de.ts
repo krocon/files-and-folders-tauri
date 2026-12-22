@@ -80,4 +80,33 @@ export const SEARCH_DE: Translation<typeof SEARCH_EN> = {
       : `${formatCount(shown)} von ${formatCount(all)} Ordnern`,
   depthAll: '∞',
   own: 'Eigene',
+  metaSection: 'Metadaten (ExifTool)',
+  metaTag: 'Tag',
+  metaOperator: 'Vergleich',
+  metaValue: 'Wert',
+  metaOperators: {
+    exists: 'existiert',
+    missing: 'fehlt',
+    equals: 'ist gleich',
+    contains: 'enthält',
+    regex: 'passt auf (regulärer Ausdruck)',
+    gt: 'größer als',
+    lt: 'kleiner als',
+    before: 'vor',
+    after: 'nach',
+  },
+  metaDatePlaceholder: 'JJJJ-MM-TT',
+  metaHelp: 'Nur Dateien können passen. Eine Zeile ohne Tag zählt nicht.',
+  metaBlocked: 'Diese Bedingungen brauchen ExifTool. Installieren oder Bedingungen entfernen.',
+  metaClear: 'Bedingungen entfernen',
+  metaProblems: {
+    invalidKey: 'Bitte einen Tag wie Artist, EXIF:Model oder @taken eingeben.',
+    emptyValue: 'Bitte einen Wert eingeben.',
+    metaNumber: 'Bitte eine Zahl eingeben.',
+    invalidDate: 'Bitte ein gültiges Datum als JJJJ-MM-TT eingeben.',
+  },
+  metaChecked: (n) =>
+    n === 1 ? '1 Datei auf Metadaten geprüft' : `${formatCount(n)} Dateien auf Metadaten geprüft`,
+  metaLimit: (max) =>
+    `nach ${formatCount(max)} auf Metadaten geprüften Dateien angehalten – Suche eingrenzen`,
 };

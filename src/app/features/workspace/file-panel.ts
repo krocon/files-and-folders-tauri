@@ -45,6 +45,8 @@ import { FileBrowserStore } from '../browser/file-browser.store';
 import { SearchStore } from '../search/search.store';
 import { FindStore } from '../search/find.store';
 import { SEARCH_TEXTS } from '../search/search-texts';
+import { FsError } from '../../core/fs/fs.models';
+import { MAX_META_CHECKED } from '../../core/search/search.models';
 import { FileList } from '../browser/file-list/file-list';
 import { QuickView } from '../preview/quick-view';
 import { QuickViewStore } from '../preview/quick-view.store';
@@ -198,6 +200,12 @@ export class FilePanel implements OnInit {
   protected readonly search = inject(SearchStore);
   private readonly find = inject(FindStore);
   protected readonly searchTexts = SEARCH_TEXTS;
+  protected readonly metaLimit = MAX_META_CHECKED;
+
+  /** What a result tab says went wrong; for ExifTool in the user's language. */
+  protected searchError(e: FsError): string {
+    return e.code.startsWith('metadata_') ? describeFsError(e) : e.message;
+  }
   protected readonly flatTexts = FLAT_TEXTS;
   protected readonly dupTexts = DUP_TEXTS;
   protected readonly archiveTexts = ARCHIVE_TEXTS;

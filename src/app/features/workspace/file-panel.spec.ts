@@ -13,7 +13,10 @@ import { Component, input, output } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { TableStateIf } from '@guiexpert/table';
 import { FsApi } from '../../core/fs/fs-api';
-import { DirectoryListing } from '../../core/fs/fs.models';
+import { describeFsError } from '../../core/fs/fs-error';
+import { DirectoryListing, FsError } from '../../core/fs/fs.models';
+import { SEARCH_TEXTS } from '../search/search-texts';
+import { SearchStore } from '../search/search.store';
 import { SessionApi } from '../../core/session/session-api';
 import { FakeSessionApi } from '../../../testing/fake-session-api';
 import { deferred, dir, entry, FakeFsApi, listing } from '../../../testing/fs-fixtures';
@@ -1279,5 +1282,57 @@ describe('FilePanel', () => {
       store.stopResult();
       expect(jobsApi.cancelled).toContain(jobsApi.started.at(-1)!.id);
     });
+  });
+
+  // design 083: the result line of a search with metadata conditions
+  it('says how many files were checked for metadata, and when the limit ended the search', async () => {
+    const jobsApi = TestBed.inject(JobsApi) as FakeJobsApi;
+    await TestBed.inject(JobsStore).init();
+    const { el, settle } = await render();
+    await TestBed.inject(SearchStore).search(
+      {
+        roots: ['/data'],
+        name: '',
+        nameMode: 'glob',
+        caseSensitive: false,
+        wholeName: true,
+        kinds: { files: true, dirs: true, links: true },
+        includeHidden: false,
+        followLinks: false,
+        excludes: [],
+        metadata: [{ key: 'Model', op: 'exists', value: '' }],
+      },
+      'left',
+      null,
+    );
+    await settle();
+    const head = () => el.querySelector('.search-head')!.textContent!;
+    expect(head()).not.toContain('metadata');
+    const jobId = jobsApi.started.at(-1)!.id;
+    jobsApi.emit({
+      type: 'searchHits',
+      id: jobId,
+      hits: [],
+      stats: { ...EMPTY_STATS, metaChecked: 50_000, metaLimitHit: true },
+    });
+    jobsApi.emit({
+      type: 'finished',
+      id: jobId,
+      state: 'failed',
+      summary: {
+        itemsDone: 0,
+        itemsSkipped: 0,
+        itemsFailed: 0,
+        bytesDone: 0,
+        errors: [],
+        error: { code: 'metadata_tool_missing', message: 'raw', path: null },
+        dirSize: null,
+      },
+    });
+    await settle();
+    expect(head()).toContain(SEARCH_TEXTS.metaChecked(50_000));
+    expect(head()).toContain(SEARCH_TEXTS.metaLimit(50_000));
+    expect(head()).toContain(describeFsError({ code: 'metadata_tool_missing' } as FsError));
+    expect(head()).not.toContain('raw');
   });
 });

@@ -1,4 +1,6 @@
 import { FsError } from '../../core/fs/fs.models';
+import { checkMetaTest, META_OPERATORS } from '../../core/metadata/meta-test';
+import { MetaOp, MetaTest } from '../../core/metadata/metadata.models';
 import {
   DEFAULT_MAX_HITS,
   MAX_HITS,
@@ -37,6 +39,16 @@ export interface FindForm {
   readonly maxDepth: string;
   readonly excludes: string;
   readonly maxHits: string;
+  /** Conditions on metadata values (design 083): a row without a tag is not used. */
+  readonly meta1Key: string;
+  readonly meta1Op: string;
+  readonly meta1Value: string;
+  readonly meta2Key: string;
+  readonly meta2Op: string;
+  readonly meta2Value: string;
+  readonly meta3Key: string;
+  readonly meta3Op: string;
+  readonly meta3Value: string;
 }
 
 export const DEFAULT_FORM: FindForm = {
@@ -63,7 +75,31 @@ export const DEFAULT_FORM: FindForm = {
   maxDepth: '',
   excludes: '.git; node_modules',
   maxHits: String(DEFAULT_MAX_HITS),
+  meta1Key: '',
+  meta1Op: 'exists',
+  meta1Value: '',
+  meta2Key: '',
+  meta2Op: 'exists',
+  meta2Value: '',
+  meta3Key: '',
+  meta3Op: 'exists',
+  meta3Value: '',
 };
+
+/** The fields of the three metadata rows. */
+export const META_ROWS = [
+  { nr: 1, key: 'meta1Key', op: 'meta1Op', value: 'meta1Value' },
+  { nr: 2, key: 'meta2Key', op: 'meta2Op', value: 'meta2Value' },
+  { nr: 3, key: 'meta3Key', op: 'meta3Op', value: 'meta3Value' },
+] as const;
+
+export function hasMetaRows(f: FindForm): boolean {
+  return META_ROWS.some((r) => f[r.key].trim() !== '');
+}
+
+export function metaOpOf(raw: string): MetaOp {
+  return META_OPERATORS.includes(raw as MetaOp) ? (raw as MetaOp) : 'exists';
+}
 
 export interface Preset {
   readonly label: string;
@@ -96,7 +132,10 @@ export type FormField =
   | 'maxDepth'
   | 'maxHits'
   | 'kinds'
-  | 'content';
+  | 'content'
+  | (typeof META_ROWS)[number]['key' | 'value']
+  /** The metadata section as a whole. */
+  | 'metadata';
 
 export interface FormError {
   readonly field: FormField;
@@ -117,6 +156,9 @@ export function restoreForm(raw: unknown): FindForm | null {
     if (typeof rec[k] === typeof def) {
       out[k] = rec[k];
     }
+  }
+  for (const row of META_ROWS) {
+    out[row.op] = metaOpOf(out[row.op] as string);
   }
   return out as unknown as FindForm;
 }
@@ -190,6 +232,18 @@ export function formToCriteria(
       return { error: { field: 'to', message: SEARCH_TEXTS.invalidNumber } };
     }
   }
+  const metadata: MetaTest[] = [];
+  for (const row of META_ROWS) {
+    if (f[row.key].trim() === '') {
+      continue;
+    }
+    const checked = checkMetaTest(f[row.key], metaOpOf(f[row.op]), f[row.value]);
+    if ('problem' in checked) {
+      const { field, code } = checked.problem;
+      return { error: { field: row[field], message: SEARCH_TEXTS.metaProblems[code] } };
+    }
+    metadata.push(checked.test);
+  }
   const content = f.content.trim() === '' ? null : f.content;
   return {
     criteria: {
@@ -218,6 +272,7 @@ export function formToCriteria(
           }
         : null,
       maxHits: Math.min(MAX_HITS, Math.floor((hits as number | null) ?? DEFAULT_MAX_HITS)),
+      ...(metadata.length > 0 ? { metadata } : {}),
     },
   };
 }

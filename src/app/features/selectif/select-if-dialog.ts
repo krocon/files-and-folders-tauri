@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { describeFsError } from '../../core/fs/fs-error';
+import { META_KEYS } from '../../core/metadata/meta-test';
 import { MetaOp } from '../../core/metadata/metadata.models';
 import { Modal } from '../../shared/dialog/modal';
 import { DialogKey } from '../../shared/dialog/dialog-key';
@@ -61,17 +62,6 @@ import { describeProblem, SelectIfGridRow, SelectIfStore } from './select-if.sto
 const PREVIEW_LABEL_ID = 'fnf-si-preview-label';
 const ERROR_ID = 'fnf-si-error';
 const META_KEYS_ID = 'fnf-si-meta-keys';
-/** Offered at the tag field; any other key can be typed. */
-const META_KEYS = [
-  '@taken',
-  'Artist',
-  'Title',
-  'Album',
-  'Model',
-  'LensModel',
-  'GPSLatitude',
-  'Author',
-] as const;
 
 function rowClass(row: SelectIfGridRow): string | null {
   return row.role === 'excluded' ? 'fnf-mr-unchanged' : null;

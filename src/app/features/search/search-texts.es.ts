@@ -84,4 +84,35 @@ export const SEARCH_ES: Translation<typeof SEARCH_EN> = {
       : `${formatCount(shown)} de ${formatCount(all)} carpetas`,
   depthAll: '∞',
   own: 'Propias',
+  metaSection: 'Metadatos (ExifTool)',
+  metaTag: 'Etiqueta',
+  metaOperator: 'Operador',
+  metaValue: 'Valor',
+  metaOperators: {
+    exists: 'existe',
+    missing: 'falta',
+    equals: 'es igual a',
+    contains: 'contiene',
+    regex: 'coincide (expresión regular)',
+    gt: 'mayor que',
+    lt: 'menor que',
+    before: 'antes de',
+    after: 'después de',
+  },
+  metaDatePlaceholder: 'AAAA-MM-DD',
+  metaHelp: 'Solo pueden coincidir archivos. Una fila sin etiqueta no se usa.',
+  metaBlocked: 'Estas condiciones necesitan ExifTool. Instálalo o quítalas.',
+  metaClear: 'Quitar condiciones',
+  metaProblems: {
+    invalidKey: 'Introduce una etiqueta como Artist, EXIF:Model o @taken.',
+    emptyValue: 'Introduce un valor.',
+    metaNumber: 'Introduce un número.',
+    invalidDate: 'Introduce una fecha válida con el formato AAAA-MM-DD.',
+  },
+  metaChecked: (n) =>
+    n === 1
+      ? '1 archivo comprobado en busca de metadatos'
+      : `${formatCount(n)} archivos comprobados en busca de metadatos`,
+  metaLimit: (max) =>
+    `detenida tras comprobar los metadatos de ${formatCount(max)} archivos – acota la búsqueda`,
 };

@@ -82,4 +82,35 @@ export const SEARCH_FR: Translation<typeof SEARCH_EN> = {
       : `${formatCount(shown)} sur ${formatCount(all)} dossiers`,
   depthAll: '∞',
   own: 'Personnels',
+  metaSection: 'Métadonnées (ExifTool)',
+  metaTag: 'Balise',
+  metaOperator: 'Opérateur',
+  metaValue: 'Valeur',
+  metaOperators: {
+    exists: 'existe',
+    missing: 'est absente',
+    equals: 'est égale à',
+    contains: 'contient',
+    regex: 'correspond (expression régulière)',
+    gt: 'supérieure à',
+    lt: 'inférieure à',
+    before: 'avant',
+    after: 'après',
+  },
+  metaDatePlaceholder: 'AAAA-MM-JJ',
+  metaHelp: 'Seuls des fichiers peuvent correspondre. Une ligne sans balise est ignorée.',
+  metaBlocked: 'Ces conditions nécessitent ExifTool. Installez-le ou supprimez-les.',
+  metaClear: 'Supprimer les conditions',
+  metaProblems: {
+    invalidKey: 'Saisissez une balise comme Artist, EXIF:Model ou @taken.',
+    emptyValue: 'Saisissez une valeur.',
+    metaNumber: 'Saisissez un nombre.',
+    invalidDate: 'Saisissez une date valide au format AAAA-MM-JJ.',
+  },
+  metaChecked: (n) =>
+    n === 0 || n === 1
+      ? `${formatCount(n)} fichier examiné pour ses métadonnées`
+      : `${formatCount(n)} fichiers examinés pour leurs métadonnées`,
+  metaLimit: (max) =>
+    `arrêtée après ${formatCount(max)} fichiers examinés pour leurs métadonnées – restreignez la recherche`,
 };

@@ -3,6 +3,7 @@ import {
   errorField,
   formToCriteria,
   presetGlob,
+  restoreForm,
   PRESETS_BUILT_IN,
 } from './find-form';
 import { SEARCH_TEXTS } from './search-texts';
@@ -101,5 +102,58 @@ describe('find form → criteria (design 009 E3/E5)', () => {
     );
     const comics = PRESETS_BUILT_IN.find((p) => p.label.startsWith('Comics'))!;
     expect(presetGlob(comics)).toBe('*.cbr;*.cbz');
+  });
+
+  // design 083: conditions on metadata values
+  it('a row without a tag is ignored; no filled row, no `metadata`', () => {
+    expect(ok({})).not.toHaveProperty('metadata');
+    expect(ok({ meta1Key: '  ', meta1Op: 'equals', meta1Value: 'x' })).not.toHaveProperty(
+      'metadata',
+    );
+  });
+
+  it('filled rows become tests, in order', () => {
+    const c = ok({
+      meta1Key: ' Model ',
+      meta1Value: 'left over',
+      meta3Key: 'FNumber',
+      meta3Op: 'gt',
+      meta3Value: ' 2,8 ',
+    });
+    expect(c.metadata).toEqual([
+      { key: 'Model', op: 'exists', value: '' },
+      { key: 'FNumber', op: 'gt', value: '2.8' },
+    ]);
+  });
+
+  it('an invalid row is an error at its field', () => {
+    const error = (patch: Partial<typeof DEFAULT_FORM>) => {
+      const r = formToCriteria({ ...DEFAULT_FORM, ...patch }, ['/r'], NOW);
+      return 'error' in r ? r.error : null;
+    };
+    expect(error({ meta2Key: 'bad key' })).toEqual({
+      field: 'meta2Key',
+      message: SEARCH_TEXTS.metaProblems.invalidKey,
+    });
+    expect(error({ meta1Key: 'Title', meta1Op: 'equals' })).toEqual({
+      field: 'meta1Value',
+      message: SEARCH_TEXTS.metaProblems.emptyValue,
+    });
+    expect(error({ meta3Key: '@taken', meta3Op: 'before', meta3Value: '1.1.2026' })?.field).toBe(
+      'meta3Value',
+    );
+  });
+
+  it('restores a form stored without the metadata fields, and unknown operators', () => {
+    const old: Record<string, unknown> = { ...DEFAULT_FORM, name: '*.jpg' };
+    for (const k of Object.keys(old).filter((k) => k.startsWith('meta'))) {
+      delete old[k];
+    }
+    expect(restoreForm(old)).toEqual({ ...DEFAULT_FORM, name: '*.jpg' });
+    expect(DEFAULT_FORM.meta1Op).toBe('exists');
+    expect(restoreForm({ meta1Key: 'Model', meta1Op: 'sounds like', meta2Key: 3 })).toEqual({
+      ...DEFAULT_FORM,
+      meta1Key: 'Model',
+    });
   });
 });

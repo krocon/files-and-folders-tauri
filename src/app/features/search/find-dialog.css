@@ -38,3 +38,31 @@ input.num.small {
 .row > span {
   align-self: center;
 }
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+
+  > * {
+    flex: none;
+  }
+}
+
+.meta {
+  summary {
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  > :not(summary) {
+    margin-block-start: var(--spacing-2);
+  }
+
+  .meta-blocked:empty {
+    display: none;
+  }
+}
