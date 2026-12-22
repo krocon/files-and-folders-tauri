@@ -19,8 +19,11 @@ export const MOLE_RU: Translation<typeof MOLE_EN> = {
     version
       ? `Mole ${version} слишком старый – Files and Folders нужна версия 1.53.0 или новее. Обновите его в терминале:`
       : 'Этот Mole не сообщает свою версию – Files and Folders нужна версия 1.53.0 или новее. Обновите его в терминале:',
-  scanning: 'Mole ищет, что можно очистить…',
-  now: (section) => `Сейчас: ${section}`,
+  scanning: 'Шаг 1 из 2 – предпросмотр. Mole ищет, что можно очистить; пока ничего не удаляется.',
+  stepsLabel: 'Области, которые Mole уже прошёл',
+  stepDone: 'готово',
+  stepRunning: 'выполняется',
+  starting: 'Запуск…',
   idle: 'Предпросмотра пока нет.',
   makePreview: 'Создать предпросмотр',
   refresh: 'Обновить предпросмотр',
@@ -46,7 +49,7 @@ export const MOLE_RU: Translation<typeof MOLE_EN> = {
   clean: 'Очистить…',
   close: 'Закрыть',
   cancel: 'Отмена',
-  cleaning: 'Mole выполняет очистку…',
+  cleaning: 'Шаг 2 из 2 – Mole выполняет очистку…',
   done: 'Mole закончил.',
   cancelledClean: 'Отменено. То, что Mole удалил до этого, остаётся удалённым.',
   newPreview: 'Новый предпросмотр',

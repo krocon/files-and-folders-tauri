@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+} from '@angular/core';
 import { describeFsError } from '../../core/fs/fs-error';
 import { ClipboardApi } from '../../core/os/clipboard';
 import { DialogKey } from '../../shared/dialog/dialog-key';
@@ -103,14 +110,7 @@ function columns(): readonly GridColumn[] {
             <pre class="command">{{ upgradeCommand }}</pre>
           }
           @case ('preview') {
-            <div
-              class="grid"
-              tabindex="0"
-              data-autofocus
-              data-testid="mole-grid"
-              [attr.aria-label]="t.tableLabel"
-              (keydown)="onGridKey($event)"
-            >
+            <div class="grid" tabindex="0" data-testid="mole-grid" [attr.aria-label]="t.tableLabel">
               <app-preview-grid
                 [columns]="columns"
                 [rows]="gridRows()"
@@ -125,8 +125,22 @@ function columns(): readonly GridColumn[] {
           }
         }
 
-        @if (running() && v().section; as section) {
-          <p class="muted">{{ t.now(section) }}</p>
+        @if (showSteps()) {
+          <ol class="steps" data-testid="mole-steps" [attr.aria-label]="t.stepsLabel">
+            @for (step of steps(); track $index) {
+              <li [attr.data-state]="step.done ? 'done' : 'running'">
+                @if (step.done) {
+                  <i class="fa fa-check" aria-hidden="true"></i>
+                } @else {
+                  <i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"></i>
+                }
+                <span class="step-name">{{ step.name }}</span>
+                <span class="sr-only">{{ step.done ? t.stepDone : t.stepRunning }}</span>
+              </li>
+            } @empty {
+              <li class="muted" data-state="starting">{{ t.starting }}</li>
+            }
+          </ol>
         }
         @if (showLines()) {
           <pre class="raw" tabindex="0">{{ linesText() }}</pre>
@@ -249,7 +263,7 @@ function columns(): readonly GridColumn[] {
             </button>
           }
           <span class="spacer"></span>
-          @if (running()) {
+          @if (canCancelRun()) {
             <button
               appDialogKey="secondary:B"
               type="button"
@@ -266,20 +280,9 @@ function columns(): readonly GridColumn[] {
               type="button"
               class="btn"
               data-testid="mole-refresh"
-              (click)="store.refresh()"
+              (click)="again()"
             >
               {{ refreshLabel() }}
-            </button>
-          }
-          @if (hasPreview() && !v().adminSession) {
-            <button
-              appDialogKey="secondary:U"
-              type="button"
-              class="btn danger"
-              data-testid="mole-clean"
-              (click)="store.askClean()"
-            >
-              {{ t.clean }}
             </button>
           }
           @if (v().phase === 'missing') {
@@ -294,6 +297,7 @@ function columns(): readonly GridColumn[] {
               {{ t.install }}
             </button>
           }
+          <!-- "Cancel" where leaving ends something (the scan, or the way to the cleanup) -->
           <button
             appDialogKey="cancel"
             type="button"
@@ -301,19 +305,48 @@ function columns(): readonly GridColumn[] {
             data-testid="mole-close"
             (click)="store.close()"
           >
-            {{ t.close }}
+            {{ leavesByCancel() ? t.cancel : t.close }}
           </button>
+          @if (canAskClean()) {
+            <!-- the default of the preview (Marc): last, preselected, Enter – it opens the
+                 confirmation, which never runs on Enter alone -->
+            <button
+              appDialogKey="primary"
+              type="button"
+              class="btn primary"
+              data-autofocus
+              data-testid="mole-clean"
+              (click)="store.askClean()"
+            >
+              {{ t.clean }}
+            </button>
+          }
         </div>
       </div>
     </app-modal>
   `,
   styleUrl: './mole-dialog.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // the cursor of the table follows the arrow keys wherever the focus is in the dialog
+  host: { '(keydown)': 'onGridKey($event)' },
 })
 export class MoleDialog {
   protected readonly t = MOLE_TEXTS;
   protected readonly store = inject(MoleStore);
   private readonly clipboard = inject(ClipboardApi);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  constructor() {
+    // the preview usually arrives while the dialog is open (after the scan): its default
+    // button takes the focus then – the modal only places it when the dialog opens
+    effect(() => {
+      if (this.canAskClean()) {
+        setTimeout(() =>
+          this.host.nativeElement.querySelector<HTMLElement>('[data-testid="mole-clean"]')?.focus(),
+        );
+      }
+    });
+  }
 
   protected readonly v = this.store.view;
   protected readonly columns = columns();
@@ -332,7 +365,7 @@ export class MoleDialog {
     this.shown().map((r) => ({
       section: r.section,
       path: r.trash ? `${r.path}  ${this.t.trashEntries(r.trashItems ?? 0)}` : r.path,
-      size: r.trash ? `≈ ${formatSize(r.sizeBytes)}` : r.sizeText,
+      size: r.trash ? (r.sizeBytes === null ? '' : `≈ ${formatSize(r.sizeBytes)}`) : r.sizeText,
     })),
   );
 
@@ -380,8 +413,46 @@ export class MoleDialog {
         return this.t.refresh;
     }
   });
-  /** A tall dialog for the table and for output; a small one for a message. */
-  protected readonly tall = computed(() => this.hasPreview() || this.showLines());
+  /** The areas as a list to tick off: all but the last are done while Mole runs. */
+  protected readonly steps = computed(() => {
+    const sections = this.v().sections;
+    const running = this.running();
+    return sections.map((name, i) => ({ name, done: !running || i < sections.length - 1 }));
+  });
+  /** While Mole scans or cleans, and after a cleanup (what it went through). */
+  protected readonly showSteps = computed(() => {
+    const phase = this.v().phase;
+    return (
+      phase === 'scanning' ||
+      phase === 'cleaning' ||
+      ((phase === 'done' || phase === 'error') && this.v().sections.length > 0)
+    );
+  });
+  /** The preview ends with the dialog – one button does both; other runs go on without it. */
+  protected readonly canCancelRun = computed(() => {
+    const phase = this.v().phase;
+    return phase === 'installing' || phase === 'cleaning';
+  });
+  protected readonly canAskClean = computed(() => this.hasPreview() && !this.v().adminSession);
+  protected readonly leavesByCancel = computed(
+    () => this.v().phase === 'scanning' || this.canAskClean(),
+  );
+  /**
+   * One size from the scan to the preview (Marc: the small window first was irritating);
+   * a small dialog only for a message.
+   */
+  protected readonly tall = computed(
+    () => this.hasPreview() || this.showLines() || this.showSteps(),
+  );
+
+  /** "Refresh preview" – after an error: look what is there first (review 082 #4). */
+  protected again(): void {
+    if (this.v().phase === 'error') {
+      this.store.retry();
+    } else {
+      this.store.refresh();
+    }
+  }
 
   protected setActive(position: number): void {
     const row = this.shown()[position];
@@ -390,10 +461,14 @@ export class MoleDialog {
     }
   }
 
-  /** The cursor of the table (the grid itself takes no keys). */
+  /**
+   * The cursor of the table (the grid itself takes no keys) – from anywhere in the dialog,
+   * since the default button has the focus; a box that scrolls keeps its own arrow keys.
+   */
   protected onGridKey(evt: KeyboardEvent): void {
     const last = this.shown().length - 1;
-    if (last < 0) {
+    const target = evt.target instanceof Element ? evt.target : null;
+    if (last < 0 || this.v().phase !== 'preview' || target?.closest('.notes, pre')) {
       return;
     }
     const at = Math.max(this.active(), 0);

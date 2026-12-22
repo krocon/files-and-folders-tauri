@@ -26,8 +26,12 @@ export const MOLE_EN = {
     version
       ? `Mole ${version} is too old – Files and Folders needs 1.53.0 or newer. Update it in a terminal:`
       : 'This Mole does not say its version – Files and Folders needs 1.53.0 or newer. Update it in a terminal:',
-  scanning: 'Mole is looking what could be cleaned up…',
-  now: (section: string) => `Now: ${section}`,
+  scanning:
+    'Step 1 of 2 – preview. Mole is looking what could be cleaned up; nothing is deleted yet.',
+  stepsLabel: 'Areas Mole has gone through',
+  stepDone: 'done',
+  stepRunning: 'in progress',
+  starting: 'Starting…',
   idle: 'There is no preview yet.',
   makePreview: 'Create preview',
   refresh: 'Refresh preview',
@@ -53,7 +57,7 @@ export const MOLE_EN = {
   clean: 'Clean up…',
   close: 'Close',
   cancel: 'Cancel',
-  cleaning: 'Mole is cleaning up…',
+  cleaning: 'Step 2 of 2 – Mole is cleaning up…',
   done: 'Mole has finished.',
   cancelledClean: 'Cancelled. What Mole deleted until then stays deleted.',
   newPreview: 'New preview',

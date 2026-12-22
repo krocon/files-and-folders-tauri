@@ -28,6 +28,8 @@ export interface MoleView {
   readonly report: MoleReport | null;
   /** Lines of the running or finished cleanup/installation. */
   readonly lines: readonly string[];
+  /** The areas Mole has started in this run, in order – the dialog ticks them off. */
+  readonly sections: readonly string[];
   /** The section Mole is at. */
   readonly section: string | null;
   readonly error: FsError | null;

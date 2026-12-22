@@ -317,10 +317,15 @@ fn watch(mut g: GroupChild, env: &MoleEnv, control: &Control, live: &mut Live<'_
         }
         match super::download::next_block(&rx) {
             Some(Msg::Out(bytes)) => {
+                // any byte is a sign of life – progress may come without a line end
+                live.last_output = Instant::now();
                 keep(&bytes);
                 out.push(&bytes, |l| live.line(l));
             }
-            Some(Msg::Err(bytes)) => err.push(&bytes, |l| live.line(l)),
+            Some(Msg::Err(bytes)) => {
+                live.last_output = Instant::now();
+                err.push(&bytes, |l| live.line(l));
+            }
             Some(Msg::Eof) => open_pipes -= 1,
             None => {}
         }

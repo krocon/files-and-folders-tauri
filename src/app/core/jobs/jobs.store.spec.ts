@@ -276,6 +276,7 @@ describe('JobsStore', () => {
       partial: true,
       report: null,
       lines: ['a'],
+      sections: [],
     });
     api.emit({
       type: 'moleReport',
@@ -284,6 +285,7 @@ describe('JobsStore', () => {
       partial: false,
       report: null,
       lines: ['a', 'b'],
+      sections: [],
     });
     off();
     api.emit({
@@ -293,6 +295,7 @@ describe('JobsStore', () => {
       partial: false,
       report: null,
       lines: [],
+      sections: [],
     });
     expect(got).toEqual(['j1:clean:true:1', 'j1:clean:false:2']);
   });

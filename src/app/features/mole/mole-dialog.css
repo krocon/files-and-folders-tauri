@@ -96,3 +96,34 @@ p {
 .spacer {
   flex: 1;
 }
+
+.steps {
+  flex: 1;
+  min-height: 6rem;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-1) 0;
+}
+
+.steps .fa {
+  width: 1.25em;
+  text-align: center;
+}
+
+.steps li[data-state='running'] {
+  font-weight: 600;
+}
+
+/* with output below it, the list is as tall as its entries */
+.mole:has(.raw) .steps {
+  flex: none;
+  max-height: 12rem;
+}

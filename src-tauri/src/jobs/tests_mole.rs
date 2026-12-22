@@ -29,6 +29,11 @@ echo "$PATH" >> "$FAKE_LOG/path"
 echo "$TERM" >> "$FAKE_LOG/term"
 mode=$(cat "$FAKE_LOG/mode" 2>/dev/null)
 [ "$mode" = silent ] && sleep 300
+if [ "$mode" = dots ]; then
+  # progress without a line end (a download): output all the same
+  for i in 1 2 3 4 5; do printf '.'; sleep 0.2; done
+  echo
+fi
 case "$1 $2" in
   "clean --dry-run")
     echo "Clean Your Mac"
@@ -730,4 +735,22 @@ fn clean_stops_when_mole_does_not_say_the_system_is_skipped() {
     assert_eq!(code(&info), Some(FsErrorCode::MoleAdminSession));
     thread::sleep(Duration::from_millis(1300));
     assert!(!f.log.join("marker").exists(), "Mole ran on");
+}
+
+/// Review 082: output without a line end (the progress of a download) is output – the
+/// silence watchdog must not end a run that is visibly working.
+#[test]
+fn progress_without_line_ends_is_not_silence() {
+    let h = Harness::new();
+    let f = fake(&h);
+    set_env(
+        &f.hub,
+        MoleEnv {
+            silence_limit: Duration::from_millis(500),
+            ..f.env.clone()
+        },
+    );
+    mode(&f, "dots");
+    let info = preview(&h);
+    assert_eq!(info.state, JobState::Done, "{:?}", info.summary);
 }

@@ -48,7 +48,7 @@ describe('MoleStore (design 082)', () => {
   const finish = (id: string, state: JobState = 'done', code?: string) =>
     jobsApi.emit({ type: 'finished', id, state, summary: summary(code) });
   const report = (id: string, op: MoleOp, r: MoleReport | null, lines: string[] = []) =>
-    jobsApi.emit({ type: 'moleReport', id, op, partial: false, report: r, lines });
+    jobsApi.emit({ type: 'moleReport', id, op, partial: false, report: r, lines, sections: [] });
 
   /** Opens the dialog with Mole installed and lets the first preview finish. */
   async function previewed(r: MoleReport = moleReport()): Promise<void> {
@@ -128,6 +128,7 @@ describe('MoleStore (design 082)', () => {
       partial: true,
       report: null,
       lines: ['==> Pouring mole'],
+      sections: [],
     });
     expect(store.view().lines).toEqual(['==> Pouring mole']);
     finish(lastId());
@@ -358,5 +359,120 @@ describe('MoleStore (design 082)', () => {
     await tick();
     expect(store.view().phase).toBe('error');
     expect(store.view().error?.code).toBe('no_backend');
+  });
+
+  it('lists the areas Mole has started, to tick them off (Marc, 22.12.2026)', async () => {
+    store.open();
+    await tick();
+    const id = lastId();
+    const areas = (sections: string[]) =>
+      jobsApi.emit({
+        type: 'moleReport',
+        id,
+        op: 'preview',
+        partial: true,
+        report: null,
+        lines: [],
+        sections,
+      });
+    expect(store.view().sections).toEqual([]);
+    areas(['User essentials']);
+    areas(['User essentials', 'Browsers']);
+    expect(store.view().sections).toEqual(['User essentials', 'Browsers']);
+    // an event without areas (older Rust, a line batch) does not empty the list
+    jobsApi.emit({
+      type: 'moleReport',
+      id,
+      op: 'preview',
+      partial: true,
+      report: null,
+      lines: ['x'],
+      sections: [],
+    });
+    expect(store.view().sections).toEqual(['User essentials', 'Browsers']);
+    report(id, 'preview', moleReport());
+    finish(id);
+    await tick();
+    // the next run starts with an empty list
+    store.refresh();
+    await tick();
+    expect(store.view().sections).toEqual([]);
+  });
+
+  it('a new preview ends the one before – also when it fails (review 082 #1)', async () => {
+    await previewed(moleReport({ id: 'first' }));
+    store.refresh();
+    await tick();
+    expect(store.view().report).toBeNull();
+    finish(lastId(), 'failed', 'mole_failed');
+    await tick();
+    expect(store.view().phase).toBe('error');
+    expect(store.view().report).toBeNull();
+    store.askClean();
+    expect(store.view().phase).toBe('error');
+    expect(kinds()).toEqual(['molePreview', 'molePreview']);
+  });
+
+  it('after a failed installation "try again" looks for Mole again (review 082 #4)', async () => {
+    api.answer = moleStatus({ state: 'missing', version: null, brew: true });
+    store.open();
+    await tick();
+    store.install();
+    await tick();
+    finish(lastId(), 'failed', 'brew_failed');
+    await tick();
+    expect(store.view().phase).toBe('error');
+    store.retry();
+    await tick();
+    // not a preview of a Mole that is not there: the way to install it is back
+    expect(kinds()).toEqual(['moleInstall']);
+    expect(store.view().phase).toBe('missing');
+    // and with Mole there (a failed preview), it previews again
+    api.answer = moleStatus();
+    store.retry();
+    await tick();
+    expect(kinds()).toEqual(['moleInstall', 'molePreview']);
+  });
+
+  it('shows how a cleanup ended that finished while the dialog was closed (review 082)', async () => {
+    await previewed();
+    store.askClean();
+    store.confirmClean();
+    await tick();
+    const clean = lastId();
+    store.close();
+    report(clean, 'clean', null, ['sudo session active']);
+    finish(clean, 'failed', 'mole_admin_session');
+    await tick();
+    const before = jobsApi.started.length;
+    store.open();
+    await tick();
+    // not a new preview over it: first what happened
+    expect(store.view().phase).toBe('error');
+    expect(store.view().error?.code).toBe('mole_admin_session');
+    expect(store.view().lines).toEqual(['sudo session active']);
+    expect(jobsApi.started.length).toBe(before);
+    // seen once: the next opening starts afresh
+    store.close();
+    store.open();
+    await tick();
+    expect(store.view().phase).toBe('scanning');
+  });
+
+  it('does not scan behind a closed dialog after an installation (review 082)', async () => {
+    api.answer = moleStatus({ state: 'missing', version: null, brew: true });
+    store.open();
+    await tick();
+    store.install();
+    await tick();
+    store.close();
+    api.answer = moleStatus();
+    finish(lastId());
+    await tick();
+    expect(kinds()).toEqual(['moleInstall']);
+    // the next opening finds Mole and previews
+    store.open();
+    await tick();
+    expect(kinds()).toEqual(['moleInstall', 'molePreview']);
   });
 });

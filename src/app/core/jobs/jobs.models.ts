@@ -439,6 +439,8 @@ export type JobEvent =
       readonly partial: boolean;
       readonly report: MoleReport | null;
       readonly lines: readonly string[];
+      /** Every area Mole has started so far, in order (the last one is where it is). */
+      readonly sections: readonly string[];
     }
   | { readonly type: 'quitRequested'; readonly running: number };
 

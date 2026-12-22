@@ -50,6 +50,7 @@ export class MoleStore {
   private readonly status = signal<MoleStatus | null>(null);
   private readonly report = signal<MoleReport | null>(null);
   private readonly lines = signal<readonly string[]>([]);
+  private readonly sections = signal<readonly string[]>([]);
   private readonly error = signal<FsError | null>(null);
   private readonly notice = signal<FsError | null>(null);
   private readonly cancelled = signal(false);
@@ -60,6 +61,8 @@ export class MoleStore {
 
   /** Answers of older checks and starts are dropped. */
   private seq = 0;
+  /** The result of a run that ended while the dialog was closed is still to be shown. */
+  private unseen = false;
   /** Reports that overtook the id of the job they belong to. */
   private early: MoleReportEvent[] | null = null;
 
@@ -71,6 +74,7 @@ export class MoleStore {
       status: this.status(),
       report,
       lines: this.lines(),
+      sections: this.sections(),
       section: run ? (this.jobs.find(run.id)?.progress?.current ?? null) : null,
       error: this.error(),
       notice: this.notice(),
@@ -86,6 +90,11 @@ export class MoleStore {
   open(): void {
     this.isOpen.set(true);
     this.dialogs.show('mole-clean');
+    if (this.unseen) {
+      // a cleanup or installation ended while the dialog was closed: first how it ended
+      this.unseen = false;
+      return;
+    }
     void this.check();
   }
 
@@ -103,6 +112,17 @@ export class MoleStore {
   refresh(): void {
     if (!this.run()) {
       void this.start('preview');
+    }
+  }
+
+  /**
+   * "Try again" after an error: looks what is installed first – after a failed
+   * installation there is no Mole to preview with, and the way to install it comes back.
+   */
+  retry(): void {
+    if (!this.run()) {
+      this.report.set(null);
+      void this.check();
     }
   }
 
@@ -251,6 +271,11 @@ export class MoleStore {
     this.notice.set(null);
     this.cancelled.set(false);
     this.lines.set([]);
+    this.sections.set([]);
+    if (op === 'preview') {
+      // from now on the older preview says nothing – Rust forgets it too
+      this.report.set(null);
+    }
     this.phase.set(phaseOfRun(op));
     this.early = [];
     let id: string;
@@ -284,6 +309,9 @@ export class MoleStore {
     if (event.id !== this.run()?.id) {
       return;
     }
+    if (event.sections.length) {
+      this.sections.set(event.sections);
+    }
     if (event.partial) {
       this.lines.update((old) => tailLines(old, event.lines, MAX_LINES));
     } else if (event.report) {
@@ -300,6 +328,8 @@ export class MoleStore {
       return;
     }
     this.run.set(null);
+    // a preview ends with the dialog; what the other runs came to is shown on the next opening
+    this.unseen = run.op !== 'preview' && !this.isOpen();
     if (run.op === 'clean') {
       // whatever happened: the preview no longer describes the disk
       this.report.set(null);
@@ -327,9 +357,15 @@ export class MoleStore {
         this.phase.set('done');
         break;
       case 'install':
-        // look again: Mole should be there now – then preview
+        // look again: Mole should be there now – then preview. Not behind a closed
+        // dialog: the next opening does it.
         this.report.set(null);
-        void this.check();
+        if (this.isOpen()) {
+          void this.check();
+        } else {
+          this.unseen = false;
+          this.phase.set('checking');
+        }
         break;
       case 'preview':
         await this.takePreview(job.id);

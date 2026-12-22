@@ -19,6 +19,7 @@ const base: MoleView = {
   status: moleStatus(),
   report: null,
   lines: [],
+  sections: [],
   section: null,
   error: null,
   notice: null,
@@ -39,6 +40,7 @@ function stubStore() {
     open: call('open'),
     close: call('close'),
     refresh: call('refresh'),
+    retry: call('retry'),
     install: call('install'),
     askClean: call('askClean'),
     confirmClean: call('confirmClean'),
@@ -102,7 +104,8 @@ describe('Mole dialog (design 082)', () => {
       [{ phase: 'tooOld' }, ['mole-close', 'mole-copy']],
       [{ phase: 'idle' }, ['mole-close', 'mole-refresh']],
       [{ phase: 'installing' }, ['mole-cancel-run', 'mole-close']],
-      [{ phase: 'scanning' }, ['mole-cancel-run', 'mole-close']],
+      // one button: leaving the dialog ends the preview
+      [{ phase: 'scanning' }, ['mole-close']],
       [
         { phase: 'preview', ...preview },
         [
@@ -233,8 +236,116 @@ describe('Mole dialog (design 082)', () => {
     expect(clipboard.written).toEqual(['mo clean']);
   });
 
+  it('ticks the areas off as a list while Mole scans, and says it is step 1 (Marc)', () => {
+    const fixture = show({
+      phase: 'scanning',
+      sections: ['User essentials', 'App caches', 'Browsers'],
+    });
+    expect(text(fixture)).toContain('Step 1 of 2');
+    expect(text(fixture)).toContain('nothing is deleted');
+    const items = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
+        '[data-testid="mole-steps"] li',
+      ),
+    ];
+    expect(items.map((li) => li.dataset['state'])).toEqual(['done', 'done', 'running']);
+    expect(items.map((li) => li.querySelector('.step-name')!.textContent)).toEqual([
+      'User essentials',
+      'App caches',
+      'Browsers',
+    ]);
+    expect(items[0].querySelector('.fa-check')).not.toBeNull();
+    expect(items[2].querySelector('.fa-check')).toBeNull();
+    // the same window size as the preview that follows: no small window first
+    expect((fixture.nativeElement as HTMLElement).querySelector('.mole.tall')).not.toBeNull();
+    const close = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="mole-close"]',
+    )!;
+    expect(close.textContent).toContain('Cancel');
+  });
+
+  it('shows the areas as done once the cleanup has ended', () => {
+    const fixture = show({ phase: 'done', sections: ['A', 'B'], lines: ['x'] });
+    const states = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
+        '[data-testid="mole-steps"] li',
+      ),
+    ].map((li) => li.dataset['state']);
+    expect(states).toEqual(['done', 'done']);
+  });
+
+  it('makes "Clean up…" the default of the preview: last, preselected, Enter (Marc)', () => {
+    const fixture = show({ phase: 'preview', report: moleReport() });
+    const el = fixture.nativeElement as HTMLElement;
+    const buttons = [...el.querySelectorAll<HTMLElement>('.buttons button')];
+    const clean = el.querySelector<HTMLElement>('[data-testid="mole-clean"]')!;
+    expect(buttons[buttons.length - 1]).toBe(clean);
+    expect(clean.hasAttribute('data-autofocus')).toBe(true);
+    expect(clean.classList.contains('primary')).toBe(true);
+    expect(el.querySelectorAll('[data-autofocus]')).toHaveLength(1);
+    // the other button leaves without doing it: "Cancel"
+    const close = el.querySelector<HTMLElement>('[data-testid="mole-close"]')!;
+    expect(close.textContent).toContain('Cancel');
+    expect(buttons[buttons.length - 2]).toBe(close);
+  });
+
+  it('puts the focus on "Clean up…" when the preview arrives after the scan (Marc)', async () => {
+    const fixture = show({ phase: 'scanning', sections: ['A'] });
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelector<HTMLElement>('[data-testid="mole-close"]')!.focus();
+    store.view.set({ ...base, phase: 'preview', report: moleReport() });
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(document.activeElement).toBe(el.querySelector('[data-testid="mole-clean"]'));
+    // a refresh takes the table away: when the new preview is there, so is the default again
+    const grid = el.querySelector<HTMLElement>('[data-testid="mole-grid"]')!;
+    grid.focus();
+    store.view.set({ ...base, phase: 'scanning' });
+    fixture.detectChanges();
+    store.view.set({ ...base, phase: 'preview', report: moleReport({ id: 'r2' }) });
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(document.activeElement).toBe(el.querySelector('[data-testid="mole-clean"]'));
+  });
+
+  it('says "Close" where there is nothing to cancel', () => {
+    const admin = show({
+      phase: 'preview',
+      report: moleReport({ system: 'included' }),
+      adminSession: true,
+    });
+    expect(
+      (admin.nativeElement as HTMLElement).querySelector('[data-testid="mole-close"]')!.textContent,
+    ).toContain('Close');
+  });
+
+  it('"try again" after an error looks what is there first', () => {
+    const fixture = show({
+      phase: 'error',
+      error: { code: 'brew_failed', message: 'x', path: null },
+    });
+    click(fixture, 'mole-refresh');
+    expect(store.calls).toEqual(['retry']);
+  });
+
+  it('shows the Trash row without a size when Mole names no entries', () => {
+    const fixture = show({
+      phase: 'preview',
+      report: moleReport({
+        trashItems: 17,
+        rows: [moleRow('/Users/demo/.Trash', { trash: true, sizeBytes: null, sizeText: '' })],
+      }),
+    });
+    const rows = (
+      fixture.componentInstance as unknown as { gridRows: () => { path: string; size: string }[] }
+    ).gridRows();
+    expect(rows).toEqual([
+      { section: 'Developer tools', path: '/Users/demo/.Trash  (17 entries)', size: '' },
+    ]);
+  });
+
   it('shows where Mole is and what it printed while it runs', () => {
-    const fixture = show({ phase: 'cleaning', section: 'Developer tools', lines: ['a', 'b'] });
+    const fixture = show({ phase: 'cleaning', sections: ['Developer tools'], lines: ['a', 'b'] });
     expect(text(fixture)).toContain('Developer tools');
     expect((fixture.nativeElement as HTMLElement).querySelector('pre')!.textContent).toBe('a\nb');
     click(fixture, 'mole-cancel-run');

@@ -19,8 +19,11 @@ export const MOLE_PL: Translation<typeof MOLE_EN> = {
     version
       ? `Mole ${version} jest zbyt stary – Files and Folders wymaga wersji 1.53.0 lub nowszej. Zaktualizuj go w terminalu:`
       : 'Ten Mole nie podaje swojej wersji – Files and Folders wymaga wersji 1.53.0 lub nowszej. Zaktualizuj go w terminalu:',
-  scanning: 'Mole szuka, co można wyczyścić…',
-  now: (section) => `Teraz: ${section}`,
+  scanning: 'Krok 1 z 2 – podgląd. Mole szuka, co można wyczyścić; nic nie jest jeszcze usuwane.',
+  stepsLabel: 'Obszary, które Mole już sprawdził',
+  stepDone: 'gotowe',
+  stepRunning: 'w toku',
+  starting: 'Uruchamianie…',
   idle: 'Nie ma jeszcze podglądu.',
   makePreview: 'Utwórz podgląd',
   refresh: 'Odśwież podgląd',
@@ -45,7 +48,7 @@ export const MOLE_PL: Translation<typeof MOLE_EN> = {
   clean: 'Wyczyść…',
   close: 'Zamknij',
   cancel: 'Anuluj',
-  cleaning: 'Mole czyści…',
+  cleaning: 'Krok 2 z 2 – Mole czyści…',
   done: 'Mole zakończył pracę.',
   cancelledClean: 'Anulowano. To, co Mole usunął do tej pory, pozostaje usunięte.',
   newPreview: 'Nowy podgląd',

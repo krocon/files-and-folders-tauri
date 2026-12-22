@@ -627,6 +627,12 @@
       "steps": [{ "action": "OPEN_MOLE_CLEAN_DLG" }, { "wait": 500 }]
     },
     {
+      "name": "mole-scanning",
+      "platform": "macos",
+      "mock": { "mole": { "scanning": true } },
+      "steps": [{ "action": "OPEN_MOLE_CLEAN_DLG" }, { "wait": 500 }]
+    },
+    {
       "name": "mole-confirm",
       "platform": "macos",
       "steps": [

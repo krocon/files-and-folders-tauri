@@ -471,16 +471,22 @@
     if (spec.kind === 'diskUsage') scans[id] = buildScan(spec.roots ?? []);
     setTimeout(() => {
       if (spec.kind === 'molePreview') {
-        // Mole (design 082): the preview arrives at once
+        // Mole (design 082): the areas come one by one; `mock.mole.scanning` stops in the
+        // middle of the scan, else the preview arrives at once
+        const areas = [
+          'User essentials',
+          'App caches',
+          'Browsers',
+          'Cloud & Office',
+          'Developer tools',
+        ];
+        const event = (extra) => ({ type: 'moleReport', id, op: 'preview', lines: [], ...extra });
         send({ type: 'added', job: jobInfo(id, spec, 'running') });
-        send({
-          type: 'moleReport',
-          id,
-          op: 'preview',
-          partial: false,
-          report: moleReport(),
-          lines: [],
-        });
+        if (cfg.mock?.mole?.scanning) {
+          send(event({ partial: true, report: null, sections: areas }));
+          return;
+        }
+        send(event({ partial: false, report: moleReport(), sections: areas }));
         send({ type: 'finished', id, state: 'done', summary: summary() });
         return;
       }

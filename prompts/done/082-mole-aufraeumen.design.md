@@ -443,7 +443,7 @@ sie noch nicht gibt.
 | Im Design | Gebaut | Warum |
 |---|---|---|
 | eigene Table `mole-table.ts`, Sortieren per Spaltenkopf | geteiltes `PreviewGrid`, feste Reihenfolge „größte zuerst“, Cursor über Pfeil-/Bild-/Pos1-/Ende-Tasten des Dialogs | `PreviewGrid` hat Cursor-Hervorhebung und Scrollen schon; Sortieren per Kopf ist offen (s. u.) |
-| Größen in der Zahlenschreibweise der Einstellungen | Moles Text unverändert (`48.3MB`); nur die Papierkorb-Zeile rechnet (`≈ 312 MB`) | Mole rundet selbst; nachrechnen hieße, eine Genauigkeit vorzutäuschen |
+| Größen in der Zahlenschreibweise der Einstellungen | Moles Text unverändert (`48.3MB`, Zehnerpotenzen wie bei macOS); nur die Papierkorb-Zeile rechnet (`≈ 312 MB`), wenn Mole ihre Einträge einzeln nennt | Mole rundet selbst; nachrechnen hieße, eine Genauigkeit vorzutäuschen |
 | Aufräumen in der Bestätigung per `Mod+Enter` (Rolle `confirm`) | Rolle `destructive:D` (`Mod+Shift+D`), „Abbrechen“ hat den Fokus | `confirm` ist die Rolle für MCP-Vorschläge; `destructive` ist die für „endgültig löschen“ |
 | Homebrew zeigt die letzten 20 Zeilen | alle Zeilen (≤ 2 000), das Feld rollt | einfacher, und nichts geht verloren |
 | Zustände ohne „Leerlauf“ | zusätzlich `idle` („Es gibt noch keine Vorschau“ + Knopf) | nach einer abgebrochenen Vorschau braucht der Dialog einen Zustand |
@@ -460,6 +460,40 @@ sie noch nicht gibt.
   wie vorgesehen auf Text zurück (E5), Test „name with a line break“. Einen solchen Ordner (`mole` + Umbruch + `,` in
   `~/Library/Logs`, leer) hatte Mole selbst bei `mo uninstall --list` angelegt; er ist entfernt.
 - Die Vorschau dauert auf Marcs Mac knapp eine Minute.
+
+## Nach Marcs erstem Durchlauf im echten Fenster (22.12.2026)
+
+Marc hat den Dialog in der echten App geöffnet (Scan und Vorschau mit Mole 1.53.0, 556 Einträge) und vier Dinge
+angemerkt – alle umgesetzt:
+
+| Rückmeldung | Umsetzung |
+|---|---|
+| „können wir die einzelnen Schritte so anhaken? als Liste untereinander“ | Rust nennt in jedem `moleReport` alle Bereiche, die Mole bisher begonnen hat (`sections`, sofort bei jedem neuen Bereich, nie gedrosselt). Der Dialog zeigt sie als Liste: fertige mit Haken, der laufende mit Drehzeichen – beim Scannen und beim Aufräumen. |
+| „das kleine Fenster hatte mich irritiert … deutlich machen, dass es das erste Scanning ist“ | Das Scan-Fenster ist so groß wie die Vorschau (kein Sprung) und beginnt mit „Schritt 1 von 2 – Vorschau. … gelöscht wird noch nichts.“; das Aufräumen heißt „Schritt 2 von 2“. Ein Knopf „Abbrechen“ (Esc) statt „Abbrechen“ + „Schließen“. |
+| „der ‚Clean up…‘-Button sollte der Default sein, ganz rechts und vorbelegt“ | Rolle `primary` (Enter), ganz rechts, Fokus – auch wenn die Vorschau erst nach dem Scan erscheint. Enter öffnet nur die Bestätigung; dort hat weiter „Abbrechen“ den Fokus und das Löschen braucht `Mod+Shift+D` oder einen Klick. Die Pfeiltasten bewegen den Cursor der Tabelle von überall im Dialog. |
+| „‚Close‘ → ‚Cancel‘, da der Button die Aktion abbricht“ | In der Vorschau (und beim Scannen) heißt der Esc-Knopf „Abbrechen“; „Schließen“ nur dort, wo es nichts abzubrechen gibt. |
+
+Sein Bild zeigte außerdem: Mole 1.53 nennt den **Papierkorb nur im Text** („Trash · would empty, 17 items“), nicht in
+`clean-list.txt`. Der Papierkorb bekommt deshalb auch dann seine eine Zeile (ohne Größe), damit er sich schützen lässt
+(E7); die Notiz entfällt dafür.
+
+## Review durch einen frischen Reviewer (22.12.2026) – Befunde und was daraus wurde
+
+Urteil: „with fixes“, nichts Kritisches.
+
+| # | Befund | Erledigt |
+|---|---|---|
+| 1 | Eine gescheiterte oder abgebrochene Vorschau ließ die alte gültig – Aufräumen auf einem alten Stand möglich | ✅ Rust vergisst die alte Vorschau beim Start einer neuen, der Store ebenso; Tests `a_failed_preview_ends_the_one_before`, „a new preview ends the one before“ |
+| 2 | „Schützen“ meldete Erfolg für Pfade mit `..` im Namen, die Mole ignoriert | ✅ `..` irgendwo im Pfad → abgelehnt; Test `not_literal` |
+| 3 | Die zweite sudo-Sicherung hing an einem Wortlaut („sudo session active“) | ✅ fail-closed: ohne „System-level cleanup skipped“ vor dem ersten Bereich wird der Lauf beendet, ohne Schonfrist; Test `clean_stops_when_mole_does_not_say_the_system_is_skipped`. Grenze: ein schon laufendes `sudo rm` von Mole erreicht unser Signal nicht. |
+| 4 | Nach gescheiterter Installation führte „Erneut versuchen“ in eine Sackgasse | ✅ `retry()` sieht zuerst nach, was installiert ist; Test „after a failed installation …“ |
+| klein | Größen: Mole rechnet mit 1000, nicht 1024 | ✅ |
+| klein | Ergebnis eines Aufräumens, das bei geschlossenem Dialog endete, wurde nie gezeigt; nach einer Installation lief ein Scan hinter dem geschlossenen Dialog | ✅ Tests in `mole.store.spec.ts` |
+| klein | Fortschritt ohne Zeilenende galt als Stille (10-Minuten-Wächter) | ✅ jedes Byte zählt; Test `progress_without_line_ends_is_not_silence` |
+| klein | Ein Ordner namens `x  # 1KB⏎/pfad` kann zwei gültig aussehende Zeilen vortäuschen | offen – Wirkung: Anzeige und ein harmloses „Schützen“ |
+| klein | 2 s Toleranz beim Alter der Liste | offen |
+| klein | Die Notiz einer Zeile (`note`) wird nicht gezeigt; „18 Muster“, wo Mole 19 sagt (ein internes Kennzeichen zählt mit) | offen |
+| klein | Das Aufräumen ist nicht an genau die Mole-Datei der Vorschau gebunden (nur: `mo` ≥ 1.53.0) | offen |
 
 ## Stand der Akzeptanzkriterien
 
@@ -479,7 +513,7 @@ sie noch nicht gibt.
 
 ## Offen
 
-- Abnahme durch Marc: ein echter Aufräumlauf, eine echte Installation (`brew uninstall mole` vorher), der
-  Klick-Durchlauf im echten Fenster (auch „Schützen“ und „Im Panel zeigen“).
+- Abnahme durch Marc: ein echter Aufräumlauf, eine echte Installation (`brew uninstall mole` vorher), im echten
+  Fenster noch „Schützen“ und „Im Panel zeigen“ (Scan und Vorschau hat Marc am 22.12.2026 gesehen).
 - Sortieren der Tabelle per Spaltenkopf; Größen in der Zahlenschreibweise der Einstellungen.
 - `pnpm rust:cross` (Windows/Linux-Typprüfung) lief in dieser Sitzung nicht.
