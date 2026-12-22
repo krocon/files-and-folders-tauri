@@ -168,6 +168,9 @@ export const JOB_EN = {
       `Change attributes of ${what}${recursive ? ' and their contents' : ''}`,
     download: (n: number, target: string) =>
       `Download ${n === 1 ? '1 URL' : `${n} URLs`} → ${target}`,
+    molePreview: 'Mole: preview',
+    moleClean: 'Mole: clean up',
+    moleInstall: 'Install Mole (Homebrew)',
   },
 } as const;
 
@@ -282,6 +285,13 @@ export function jobTitle(job: JobInfo): string {
     // the URLs are not part of the title (design 078 E-k): they show in the details
     case 'download':
       return t.download(spec.urls.length, spec.targetDir);
+    // design 082: these jobs take nothing – there is nothing to name but the tool
+    case 'molePreview':
+      return t.molePreview;
+    case 'moleClean':
+      return t.moleClean;
+    case 'moleInstall':
+      return t.moleInstall;
   }
 }
 

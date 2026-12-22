@@ -263,6 +263,39 @@ describe('JobsStore', () => {
     api.emit({ type: 'state', id, state: 'running' });
     expect(store.find(id)?.pauseReason).toBeNull();
   });
+
+  it('hands Mole reports to their listeners until they unsubscribe (design 082)', async () => {
+    const got: string[] = [];
+    const off = store.onMoleReport((e) =>
+      got.push(`${e.id}:${e.op}:${e.partial}:${e.lines.length}`),
+    );
+    api.emit({
+      type: 'moleReport',
+      id: 'j1',
+      op: 'clean',
+      partial: true,
+      report: null,
+      lines: ['a'],
+    });
+    api.emit({
+      type: 'moleReport',
+      id: 'j1',
+      op: 'clean',
+      partial: false,
+      report: null,
+      lines: ['a', 'b'],
+    });
+    off();
+    api.emit({
+      type: 'moleReport',
+      id: 'j2',
+      op: 'preview',
+      partial: false,
+      report: null,
+      lines: [],
+    });
+    expect(got).toEqual(['j1:clean:true:1', 'j1:clean:false:2']);
+  });
 });
 
 describe('JobsStore retry (design 048)', () => {

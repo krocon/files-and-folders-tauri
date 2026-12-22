@@ -88,6 +88,17 @@ export const FS_ERROR_RU: Translation<typeof FS_ERROR_EN> = {
   terminal_closed: 'Этот терминал завершил работу.',
   terminal_spawn_failed: 'Не удалось запустить оболочку.',
   terminal_invalid_input: 'Терминал отклонил этот ввод.',
+  mole_missing: 'Mole не установлен.',
+  mole_too_old: 'Эта версия Mole слишком старая (нужна 1.53.0 или новее).',
+  mole_busy: 'Mole уже запущен.',
+  mole_no_preview: 'Сначала выполните предпросмотр.',
+  mole_admin_session:
+    'Возможно, у Mole на этом Mac есть права администратора (sudo без пароля). Тогда он очистил бы и системные кэши – Files and Folders этого не делает. Запустите «mo clean» в терминале.',
+  mole_failed: 'Mole сообщил об ошибке.',
+  mole_not_protectable: 'Mole не может защитить этот путь как отдельную запись.',
+  mole_unsupported: 'Mole доступен только в macOS.',
+  brew_missing: 'Homebrew не найден.',
+  brew_failed: 'Homebrew сообщил об ошибке.',
   io: 'Ошибка чтения или записи.',
   unknown: 'Ошибка чтения или записи.',
 };

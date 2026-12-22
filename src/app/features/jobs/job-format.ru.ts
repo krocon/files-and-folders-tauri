@@ -162,5 +162,8 @@ export const JOB_RU: Translation<typeof JOB_EN> = {
     attributes: (what, recursive) =>
       `Изменить атрибуты: ${what}${recursive ? ' вместе с содержимым' : ''}`,
     download: (n, target) => `Скачать ${n} URL → ${target}`,
+    molePreview: 'Mole: предпросмотр',
+    moleClean: 'Mole: очистка',
+    moleInstall: 'Установить Mole (Homebrew)',
   },
 };

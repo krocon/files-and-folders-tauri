@@ -1,6 +1,7 @@
 /**
  * Job DTOs. Keep in sync with `src-tauri/src/jobs/mod.rs`.
  */
+import { MoleOp, MoleReport } from '../mole/mole.models';
 import { DiskUsageOptions, DiskUsageSummary } from '../diskusage/disk-usage.models';
 import type { ShellChunk, ShellSummary } from '../shell/shell.models';
 import { ArchiveFormat, DirSize, EntryKind, FsError } from '../fs/fs.models';
@@ -239,6 +240,13 @@ export type JobSpec =
       readonly targetDir: string;
       readonly options: DownloadOptions;
     }
+  /**
+   * Mole (design 082): preview `mo clean --dry-run`, the real `mo clean`, and
+   * `brew install mole`. No parameters – program, arguments and environment are Rust's.
+   */
+  | { readonly kind: 'molePreview' }
+  | { readonly kind: 'moleClean' }
+  | { readonly kind: 'moleInstall' }
   /** Shell bar (design 021): only Rust creates it (`run_shell`), never `start`. */
   | { readonly kind: 'shell'; readonly cwd: string; readonly command: string };
 
@@ -423,7 +431,18 @@ export type JobEvent =
       /** Bytes left out by the flood protection since the last event. */
       readonly dropped: number;
     }
+  | {
+      /** Mole (design 082): lines while a cleanup/installation runs, the report at the end. */
+      readonly type: 'moleReport';
+      readonly id: string;
+      readonly op: MoleOp;
+      readonly partial: boolean;
+      readonly report: MoleReport | null;
+      readonly lines: readonly string[];
+    }
   | { readonly type: 'quitRequested'; readonly running: number };
+
+export type MoleReportEvent = Extract<JobEvent, { type: 'moleReport' }>;
 
 export const EMPTY_PROGRESS: Progress = {
   bytesDone: 0,

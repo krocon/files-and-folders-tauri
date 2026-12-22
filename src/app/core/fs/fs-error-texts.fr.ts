@@ -92,6 +92,17 @@ export const FS_ERROR_FR: Translation<typeof FS_ERROR_EN> = {
   terminal_closed: 'Ce terminal est fermé.',
   terminal_spawn_failed: 'Impossible de démarrer le shell.',
   terminal_invalid_input: 'Le terminal a refusé cette saisie.',
+  mole_missing: 'Mole n’est pas installé.',
+  mole_too_old: 'Cette version de Mole est trop ancienne (1.53.0 ou plus récente requise).',
+  mole_busy: 'Mole est déjà en cours d’exécution.',
+  mole_no_preview: 'Lancez d’abord un aperçu.',
+  mole_admin_session:
+    'Mole a peut-être les droits d’administrateur sur ce Mac (sudo sans mot de passe). Il nettoierait alors aussi les caches système – Files and Folders ne le fait pas. Exécutez « mo clean » dans un terminal.',
+  mole_failed: 'Mole a signalé une erreur.',
+  mole_not_protectable: 'Mole ne peut pas protéger ce chemin comme entrée unique.',
+  mole_unsupported: 'Mole n’est disponible que sous macOS.',
+  brew_missing: 'Homebrew est introuvable.',
+  brew_failed: 'Homebrew a signalé une erreur.',
   io: 'Erreur de lecture ou d’écriture.',
   unknown: 'Erreur de lecture ou d’écriture.',
 };

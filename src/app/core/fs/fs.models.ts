@@ -118,6 +118,17 @@ export type FsErrorCode =
   | 'terminal_closed'
   | 'terminal_spawn_failed'
   | 'terminal_invalid_input'
+  /** Mole (design 082): the cleaner `mo clean` and its installation with Homebrew. */
+  | 'mole_missing'
+  | 'mole_too_old'
+  | 'mole_busy'
+  | 'mole_no_preview'
+  | 'mole_admin_session'
+  | 'mole_failed'
+  | 'mole_not_protectable'
+  | 'mole_unsupported'
+  | 'brew_missing'
+  | 'brew_failed'
   /** An external program (tool, terminal, file manager) is not installed. */
   | 'program_not_found'
   /** The tool id is not in the configuration (anymore). */
