@@ -89,6 +89,17 @@ export const FS_ERROR_PL: Translation<typeof FS_ERROR_EN> = {
   terminal_closed: 'Ten terminal został zakończony.',
   terminal_spawn_failed: 'Nie udało się uruchomić powłoki.',
   terminal_invalid_input: 'Terminal odrzucił te dane wejściowe.',
+  mole_missing: 'Mole nie jest zainstalowany.',
+  mole_too_old: 'Ta wersja Mole jest zbyt stara (wymagana 1.53.0 lub nowsza).',
+  mole_busy: 'Mole jest już uruchomiony.',
+  mole_no_preview: 'Najpierw uruchom podgląd.',
+  mole_admin_session:
+    'Mole może mieć na tym Macu uprawnienia administratora (sudo bez hasła). Wyczyściłby wtedy także pamięci podręczne systemu – Files and Folders tego nie robi. Uruchom „mo clean” w terminalu.',
+  mole_failed: 'Mole zgłosił błąd.',
+  mole_not_protectable: 'Mole nie może chronić tej ścieżki jako pojedynczego wpisu.',
+  mole_unsupported: 'Mole jest dostępny tylko w systemie macOS.',
+  brew_missing: 'Nie znaleziono Homebrew.',
+  brew_failed: 'Homebrew zgłosił błąd.',
   io: 'Błąd odczytu lub zapisu.',
   unknown: 'Błąd odczytu lub zapisu.',
 };

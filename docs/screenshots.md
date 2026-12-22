@@ -109,8 +109,9 @@ Schritte:
 
 Weitere Felder sind `"prelude": false` (ohne gemeinsamen Vorlauf), `"ready": "text"` (der Runner wartet auf
 diesen Text statt auf `IMG_4711.jpg`, z. B. wenn die Szene in einem Archiv startet), `"settings": { … }`
-(Einstellungen nur dieser Szene, z. B. `"view.dateFormat": "locale"` oder `"view.columns"` – 041) und `"mock"`
-mit:
+(Einstellungen nur dieser Szene, z. B. `"view.dateFormat": "locale"` oder `"view.columns"` – 041),
+`"platform": "macos"` (diese Szene läuft als dieses System, egal was `--platform` sagt – 082: den Mole-Dialog gibt
+es nur unter macOS) und `"mock"` mit:
 
 | Option                                                                                               | Wirkung                                                                                        |
 | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |

@@ -89,6 +89,9 @@ pub struct JobManager {
     /// Programs, environment and presets of a download job (design 078 E-i) – set by the
     /// app, read when a job runs; without it yt-dlp counts as missing.
     download_env: Mutex<Option<super::download::EnvProvider>>,
+    /// Mole (design 082): programs, last preview, which Mole job runs – set by the app;
+    /// without it Mole counts as not supported.
+    mole: Mutex<Option<Arc<crate::mole::MoleHub>>>,
     fs_guard: Mutex<Option<FsGuard>>,
     /// Marks the folders a job writes into (the watcher holds their reloads; design 029 E8).
     target_guard: Mutex<Option<FsGuard>>,
@@ -110,6 +113,7 @@ impl JobManager {
             undo_log: Mutex::new(VecDeque::new()),
             retry_log: retry::RetryLog::default(),
             download_env: Mutex::new(None),
+            mole: Mutex::new(None),
             fs_guard: Mutex::new(None),
             target_guard: Mutex::new(None),
             disk_usage: Arc::default(),
@@ -129,6 +133,25 @@ impl JobManager {
     /// Where download jobs get yt-dlp, its environment and the presets from (design 078).
     pub fn set_download_env(&self, provider: super::download::EnvProvider) {
         *self.download_env.lock().unwrap_or_else(|e| e.into_inner()) = Some(provider);
+    }
+
+    /// The hub of the Mole jobs (design 082).
+    pub fn set_mole(&self, hub: Arc<crate::mole::MoleHub>) {
+        *self.mole.lock().unwrap_or_else(|e| e.into_inner()) = Some(hub);
+    }
+
+    fn mole_hub(&self) -> Result<Arc<crate::mole::MoleHub>, FsError> {
+        self.mole
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
+            .ok_or_else(|| {
+                FsError::new(
+                    FsErrorCode::MoleUnsupported,
+                    "Mole is not available here",
+                    None,
+                )
+            })
     }
 
     pub fn set_fs_guard(&self, guard: FsGuard) {
@@ -158,6 +181,11 @@ impl JobManager {
     ) -> Result<String, FsError> {
         let home = self.home.lock().unwrap_or_else(|e| e.into_inner()).clone();
         let mut spec = spec;
+        // Mole: an answer at once when it cannot start (busy, no preview, admin access);
+        // the job itself decides again when it runs (design 082 E9/E11)
+        if let Some(op) = spec.mole_op() {
+            self.mole_hub()?.check(op)?;
+        }
         normalize(&mut spec)?;
         validate(&spec, home.as_deref())?;
         let parallel = spec.is_parallel();
@@ -604,6 +632,19 @@ impl JobManager {
                         // blocks for the first read of the login shell (design 061)
                         let env = provider.map(|p| p()).unwrap_or_default();
                         super::download::run(id, urls, target_dir, options, &env, &control, &emit)
+                    }
+                    JobSpec::MolePreview {} | JobSpec::MoleClean {} | JobSpec::MoleInstall {} => {
+                        match (spec.mole_op(), self.mole_hub()) {
+                            (Some(op), Ok(hub)) => super::mole::run(id, op, &hub, &control, &emit),
+                            (_, Err(e)) => (
+                                JobState::Failed,
+                                Summary {
+                                    error: Some(e),
+                                    ..Summary::default()
+                                },
+                            ),
+                            (None, _) => unreachable!("a Mole spec has an op"),
+                        }
                     }
                     JobSpec::Rename { .. } => unreachable!("handled above"),
                 };
@@ -1160,8 +1201,8 @@ impl JobManager {
                 return;
             }
             // a paused download keeps its connections open until the server drops them
-            // (design 078 E-e): no pause for this kind
-            if matches!(e.info.spec, JobSpec::Download { .. }) {
+            // (design 078 E-e): no pause for this kind – and none for Mole (design 082 E9)
+            if matches!(e.info.spec, JobSpec::Download { .. }) || e.info.spec.mole_op().is_some() {
                 return;
             }
             e.control.set_paused(true);
@@ -1485,6 +1526,9 @@ fn normalize(spec: &mut JobSpec) -> Result<(), FsError> {
         JobSpec::Search { .. }
         | JobSpec::Duplicates { .. }
         | JobSpec::Shell { .. }
+        | JobSpec::MolePreview {}
+        | JobSpec::MoleClean {}
+        | JobSpec::MoleInstall {}
         | JobSpec::Simulate { .. } => Ok(()),
     }
 }
@@ -1943,6 +1987,8 @@ fn validate(spec: &JobSpec, home: Option<&Path>) -> Result<(), FsError> {
             crate::shell::check_cwd(cwd)?;
             crate::shell::validate_command(command)?;
         }
+        // nothing to check: these specs carry nothing (design 082 E3)
+        JobSpec::MolePreview {} | JobSpec::MoleClean {} | JobSpec::MoleInstall {} => {}
         JobSpec::Simulate { .. } => {
             if !cfg!(debug_assertions) {
                 return Err(FsError::new(

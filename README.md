@@ -50,11 +50,12 @@ once, find duplicates, look into archives and servers – without reaching for t
 15. [Compare and synchronise folders](#compare-and-synchronise-folders)
 16. [Group files and clean folders](#group-files-and-clean-folders)
 17. [Download from URLs](#download-from-urls)
-18. [Shell line](#shell-line)
-19. [Terminal](#terminal)
-20. [Starter menu](#starter-menu)
-21. [Colour schemes](#colour-schemes)
-22. [And more](#and-more)
+18. [Clean up the Mac with Mole](#clean-up-the-mac-with-mole)
+19. [Shell line](#shell-line)
+20. [Terminal](#terminal)
+21. [Starter menu](#starter-menu)
+22. [Colour schemes](#colour-schemes)
+23. [And more](#and-more)
 
 Shortcuts are written _Windows/Linux · macOS_. All of them can be changed.
 
@@ -303,6 +304,23 @@ download the content.
 `Ctrl+Alt+U` · macOS: `⌘⌥U`
 
 ![Download from URLs: target folder, three addresses of which one is refused, the preset Best video and the file name template](docs/screenshots/readme/url-download.png)
+
+## Clean up the Mac with Mole
+
+**See what a cleanup would remove – before anything is removed.** _(macOS)_
+Files and Folders drives [Mole](https://github.com/tw93/Mole), the open-source cleaner `mo clean`. Its preview
+becomes a table – area, path, size, largest first – with Mole's remarks and Mole's own total below. _Show in panel_
+jumps to an entry, _Protect_ adds it to Mole's whitelist. _Clean up…_ asks once more and says what it means: Mole
+deletes for good and empties the Trash. The run is a task you can cancel.
+
+Mole is **not part of Files and Folders**. If it is missing, the dialog offers to install it with Homebrew
+(`brew install mole`) – one click, and nothing happens without it; updates stay with Homebrew. The app never uses
+`sudo` and never asks for a password: system caches stay untouched, and on a Mac where `sudo` works without a
+password the dialog sends you to the terminal instead.
+
+Menu _Commands → Clean up Mac (Mole)…_ or the Command Palette.
+
+![Clean up Mac with Mole: the preview as a table with area, path and size, Mole's remarks and total, and the buttons Show in panel, Protect and Clean up](docs/screenshots/readme/mole.png)
 
 ## Shell line
 

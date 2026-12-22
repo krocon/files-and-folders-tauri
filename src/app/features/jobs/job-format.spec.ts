@@ -105,6 +105,13 @@ describe('job format', () => {
     expect(jobTooltip(job('j', spec))).toBe('Download 2 URLs → /z');
   });
 
+  it('titles the Mole jobs – they have nothing to list (design 082)', () => {
+    expect(jobTitle(job('j', { kind: 'molePreview' }))).toBe('Mole: preview');
+    expect(jobTitle(job('j', { kind: 'moleClean' }))).toBe('Mole: clean up');
+    expect(jobTitle(job('j', { kind: 'moleInstall' }))).toBe('Install Mole (Homebrew)');
+    expect(jobPaths(job('j', { kind: 'moleClean' }))).toEqual([]);
+  });
+
   it('computes progress from bytes, else items', () => {
     expect(fraction(EMPTY_PROGRESS)).toBeNull();
     expect(fraction({ ...EMPTY_PROGRESS, bytesDone: 1, bytesTotal: 4 })).toBe(0.25);

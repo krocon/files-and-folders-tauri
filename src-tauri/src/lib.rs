@@ -75,6 +75,7 @@ pub mod local_server;
 pub mod mcp;
 pub mod missing;
 pub mod model;
+pub mod mole;
 pub mod mr_import;
 pub mod opener;
 pub mod os_drag;
@@ -124,6 +125,7 @@ pub fn run() {
         .manage(commands::shell::ShellState::default())
         .manage(commands::terminal::TerminalState::default())
         .manage(commands::local_server::LocalServerState::default())
+        .manage(commands::mole::MoleState::default())
         .manage(commands::config::ButtonsState::default())
         .manage(commands::config::FileTypesState::default())
         .manage(commands::config::FolderMemoryState::default())
@@ -175,6 +177,15 @@ pub fn run() {
                     .set_download_env(std::sync::Arc::new(move || {
                         commands::url_download::download_env(&dir)
                     }));
+            }
+            // Mole (design 082): one hub for the jobs and the commands; programs and
+            // environment are resolved when a job runs – never taken from the frontend
+            if let (Ok(dir), Ok(home)) = (app.path().app_config_dir(), app.path().home_dir()) {
+                let hub = app.state::<commands::mole::MoleState>().hub.clone();
+                hub.set_env(std::sync::Arc::new(move || {
+                    commands::mole::mole_env(&dir, &home)
+                }));
+                app.state::<commands::JobsState>().manager.set_mole(hub);
             }
             // the palette's name index (design 043): built in the background, memory only
             palette::init(app.path().home_dir().ok());
@@ -293,6 +304,10 @@ pub fn run() {
             commands::update::load_update_state,
             commands::update::skip_update_version,
             commands::update::open_release_page,
+            commands::mole::mole_status,
+            commands::mole::mole_protect,
+            commands::mole::mole_locate_row,
+            commands::mole::mole_open_homepage,
             commands::disk_access::disk_access_status,
             commands::disk_access::open_disk_access_settings,
             commands::load_session,

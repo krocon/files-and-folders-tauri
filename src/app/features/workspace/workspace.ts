@@ -119,6 +119,10 @@ import { UpdateStore } from '../update/update.store';
 import { registerUrlDownloadActions } from '../urldownload/url-download-actions';
 import { UrlDownloadDialog } from '../urldownload/url-download-dialog';
 import { UrlDownloadStore } from '../urldownload/url-download.store';
+import { registerMoleActions } from '../mole/mole-actions';
+import { MoleConfirmDialog } from '../mole/mole-confirm-dialog';
+import { MoleDialog } from '../mole/mole-dialog';
+import { MoleStore } from '../mole/mole.store';
 import { UPDATE_TEXTS } from '../update/update-texts';
 import { DiskAccessDialog } from '../diskaccess/disk-access-dialog';
 import { registerDiskAccessActions } from '../diskaccess/disk-access-actions';
@@ -212,6 +216,8 @@ import { PackageScriptsDialog } from '../packagescripts/package-scripts-dialog';
     UpdateDialog,
     DiskAccessDialog,
     UrlDownloadDialog,
+    MoleDialog,
+    MoleConfirmDialog,
     ContextMenu,
     ShellBar,
     TerminalPanel,
@@ -295,6 +301,7 @@ export class Workspace implements OnInit {
   protected readonly modalOpen = computed(() => this.dialogs.open() !== null);
   protected readonly update = inject(UpdateStore);
   private readonly urlDownload = inject(UrlDownloadStore);
+  private readonly mole = inject(MoleStore);
   protected readonly updateTexts = UPDATE_TEXTS;
 
   protected readonly diskAccess = inject(DiskAccessStore);
@@ -469,6 +476,7 @@ export class Workspace implements OnInit {
     this.destroyRef.onDestroy(registerAboutActions(this.actions, this.dialogs));
     this.destroyRef.onDestroy(registerUpdateActions(this.actions, this.update, this.dialogs));
     this.destroyRef.onDestroy(registerUrlDownloadActions(this.actions, this.urlDownload));
+    this.destroyRef.onDestroy(registerMoleActions(this.actions, this.mole));
     this.destroyRef.onDestroy(this.update.startAuto());
     this.destroyRef.onDestroy(
       registerDiskAccessActions(this.actions, this.diskAccess, this.dialogs),

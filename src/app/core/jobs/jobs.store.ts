@@ -11,6 +11,7 @@ import {
   EMPTY_PROGRESS,
   isFinished,
   JobEvent,
+  MoleReportEvent,
   JobInfo,
   JobSpec,
   StartNowResult,
@@ -79,6 +80,8 @@ export class JobsStore {
   private readonly shellListeners = new Set<
     (id: string, chunks: readonly ShellChunk[], dropped: number) => void
   >();
+  /** Receivers of Mole reports (design 082) – the Mole dialog's store. */
+  private readonly moleListeners = new Set<(event: MoleReportEvent) => void>();
   /** Events received while the snapshot is on its way – replayed after it. */
   private buffer: JobEvent[] | null = null;
 
@@ -245,6 +248,15 @@ export class JobsStore {
   ): () => void {
     this.shellListeners.add(listener);
     return () => this.shellListeners.delete(listener);
+  }
+
+  /**
+   * Receives the reports of the Mole jobs (design 082): lines of a running cleanup or
+   * installation, and the final report. Returns the unsubscribe function.
+   */
+  onMoleReport(listener: (event: MoleReportEvent) => void): () => void {
+    this.moleListeners.add(listener);
+    return () => this.moleListeners.delete(listener);
   }
 
   /**
@@ -488,6 +500,9 @@ export class JobsStore {
         break;
       case 'shellOutput':
         this.shellListeners.forEach((l) => l(event.id, event.chunks, event.dropped));
+        break;
+      case 'moleReport':
+        this.moleListeners.forEach((l) => l(event));
         break;
       case 'quitRequested':
         this.quitRequest.set({ running: event.running, seq: ++this.seq });

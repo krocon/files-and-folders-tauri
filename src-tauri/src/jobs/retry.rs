@@ -217,6 +217,11 @@ pub fn build(
     if spec.is_helper() || matches!(spec, JobSpec::Simulate { .. }) {
         return None;
     }
+    // a cleanup deletes for good: a second run needs a new preview and a new
+    // confirmation, never a click on "retry" (design 082 E9)
+    if matches!(spec, JobSpec::MoleClean {}) {
+        return None;
+    }
     match state {
         JobState::Failed => Some(RetryPlan::whole(spec)),
         JobState::DoneWithErrors => partial(spec, summary, noted),
@@ -569,6 +574,9 @@ fn partial(spec: &JobSpec, summary: &Summary, noted: Noted) -> Option<RetryPlan>
         | JobSpec::DirSize { .. }
         | JobSpec::DiskUsage { .. }
         | JobSpec::Simulate { .. }
+        | JobSpec::MolePreview {}
+        | JobSpec::MoleClean {}
+        | JobSpec::MoleInstall {}
         | JobSpec::Shell { .. } => None,
     }
 }

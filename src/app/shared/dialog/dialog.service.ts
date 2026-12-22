@@ -52,6 +52,8 @@ export type DialogKind =
   | 'diff'
   | 'sync'
   | 'url-download'
+  | 'mole-clean'
+  | 'mole-confirm'
   | 'package-scripts';
 
 /**

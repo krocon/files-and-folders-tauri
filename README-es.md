@@ -51,11 +51,12 @@ ratón.
 15. [Comparar y sincronizar carpetas](#comparar-y-sincronizar-carpetas)
 16. [Agrupar archivos y limpiar carpetas](#agrupar-archivos-y-limpiar-carpetas)
 17. [Descargar desde URL](#descargar-desde-url)
-18. [Línea de comandos](#línea-de-comandos)
-19. [Terminal](#terminal)
-20. [Menú Inicio](#menú-inicio)
-21. [Esquemas de colores](#esquemas-de-colores)
-22. [Y mucho más](#y-mucho-más)
+18. [Limpiar el Mac con Mole](#limpiar-el-mac-con-mole)
+19. [Línea de comandos](#línea-de-comandos)
+20. [Terminal](#terminal)
+21. [Menú Inicio](#menú-inicio)
+22. [Esquemas de colores](#esquemas-de-colores)
+23. [Y mucho más](#y-mucho-más)
 
 Los atajos se indican como _Windows/Linux · macOS_. Todos pueden personalizarse.
 
@@ -312,6 +313,24 @@ descargar el contenido.
 `Ctrl+Alt+U` · macOS: `⌘⌥U`
 
 ![Descargar desde URL: carpeta destino, tres direcciones de las cuales una es rechazada, perfil Mejor vídeo y plantilla de nombre](docs/screenshots/readme/url-download.png)
+
+## Limpiar el Mac con Mole
+
+**Ve lo que eliminaría una limpieza antes de que se elimine nada.** _(macOS)_
+Files and Folders maneja [Mole](https://github.com/tw93/Mole), el limpiador de código abierto `mo clean`. Su vista
+previa se convierte en una tabla – área, ruta, tamaño, lo más grande primero – con las notas de Mole y su propio
+total debajo. _Mostrar en el panel_ salta a una entrada, _Proteger_ la añade a la lista de protección de Mole.
+_Limpiar…_ pregunta una vez más y dice lo que significa: Mole elimina definitivamente y vacía la papelera. La
+ejecución es una tarea que puedes cancelar.
+
+Mole **no forma parte de Files and Folders**. Si falta, el diálogo ofrece instalarlo con Homebrew
+(`brew install mole`): un clic, y sin él no ocurre nada; las actualizaciones quedan en manos de Homebrew. La
+aplicación nunca usa `sudo` ni pide una contraseña: las cachés del sistema no se tocan, y en un Mac donde `sudo`
+funciona sin contraseña el diálogo te remite al terminal.
+
+Menú _Commands → Limpiar el Mac (Mole)…_ o la paleta de comandos.
+
+![Limpiar el Mac con Mole: la vista previa como tabla con área, ruta y tamaño, las notas y el total de Mole y los botones Mostrar en el panel, Proteger y Limpiar](docs/screenshots/readme/mole.png)
 
 ## Línea de comandos
 

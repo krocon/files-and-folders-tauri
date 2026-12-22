@@ -21,6 +21,7 @@ pub mod extract;
 pub mod group;
 pub mod link;
 pub mod manager;
+pub mod mole;
 pub mod pack;
 pub mod remote_delete;
 pub mod rename;
@@ -49,6 +50,8 @@ mod tests_engine;
 mod tests_formats;
 #[cfg(test)]
 mod tests_link;
+#[cfg(all(test, unix))]
+mod tests_mole;
 #[cfg(test)]
 mod tests_ops;
 #[cfg(test)]
@@ -313,6 +316,14 @@ pub enum JobSpec {
         #[serde(default)]
         options: crate::url_download::DownloadOptions,
     },
+    /// Mole (design 082): the preview `mo clean --dry-run`. No parameters – program,
+    /// arguments and environment are Rust's (`jobs/mole.rs`).
+    MolePreview {},
+    /// Mole: the real `mo clean`. Deletes for good and empties the Trash; refused
+    /// without a preview that reported the system caches as skipped (design 082 E11).
+    MoleClean {},
+    /// Mole: `brew install mole`, only from Homebrew's known places (design 082 E2).
+    MoleInstall {},
     /// A command of the shell bar (design 021 E1/E3). Built only by the command
     /// `run_shell` – `start_job` cannot create it (no deserialising).
     #[serde(skip_deserializing)]
@@ -325,6 +336,17 @@ pub enum JobSpec {
 }
 
 impl JobSpec {
+    /// Which Mole job this is, if any (design 082).
+    pub fn mole_op(&self) -> Option<crate::mole::MoleOp> {
+        use crate::mole::MoleOp;
+        match self {
+            JobSpec::MolePreview {} => Some(MoleOp::Preview),
+            JobSpec::MoleClean {} => Some(MoleOp::Clean),
+            JobSpec::MoleInstall {} => Some(MoleOp::Install),
+            _ => None,
+        }
+    }
+
     /// Runs immediately instead of waiting in the serial queue.
     pub fn is_parallel(&self) -> bool {
         match self {
@@ -358,6 +380,10 @@ impl JobSpec {
             | JobSpec::Shell { .. }
             // hours of download must not hold up copying – and it touches no file of ours
             | JobSpec::Download { .. }
+            // Mole works on caches, not on the folders the panels show (design 082 E9)
+            | JobSpec::MolePreview {}
+            | JobSpec::MoleClean {}
+            | JobSpec::MoleInstall {}
             | JobSpec::Simulate { .. } => true,
         }
     }
@@ -571,6 +597,9 @@ impl JobSpec {
             JobSpec::Search { .. }
             | JobSpec::Duplicates { .. }
             | JobSpec::Shell { .. }
+            | JobSpec::MolePreview {}
+            | JobSpec::MoleClean {}
+            | JobSpec::MoleInstall {}
             | JobSpec::Simulate { .. } => {}
         }
         out
@@ -604,6 +633,9 @@ impl JobSpec {
             JobSpec::Simulate { .. } => "simulate",
             JobSpec::Shell { .. } => "shell",
             JobSpec::Download { .. } => "download",
+            JobSpec::MolePreview {} => "molePreview",
+            JobSpec::MoleClean {} => "moleClean",
+            JobSpec::MoleInstall {} => "moleInstall",
             JobSpec::Attributes { .. } => "attributes",
         }
     }
@@ -901,6 +933,17 @@ pub enum JobEvent {
         id: String,
         rows: Vec<crate::compare::CompareRow>,
         stats: crate::compare::CompareStats,
+    },
+    /// Mole (design 082): lines of a running cleanup or installation (`partial`), and at
+    /// the end the report of a preview or all lines of the run.
+    MoleReport {
+        id: String,
+        op: crate::mole::MoleOp,
+        partial: bool,
+        report: Option<Box<crate::mole::preview::Report>>,
+        lines: Vec<String>,
+        /// Every area Mole has started so far, in order – the dialog ticks them off.
+        sections: Vec<String>,
     },
     /// Output of a shell command (design 021 E3): cleaned text per stream;
     /// `dropped` = bytes left out by the flood protection since the last event.

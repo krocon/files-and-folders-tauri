@@ -622,6 +622,33 @@
       ]
     },
     {
+      "name": "mole-preview",
+      "platform": "macos",
+      "steps": [{ "action": "OPEN_MOLE_CLEAN_DLG" }, { "wait": 500 }]
+    },
+    {
+      "name": "mole-scanning",
+      "platform": "macos",
+      "mock": { "mole": { "scanning": true } },
+      "steps": [{ "action": "OPEN_MOLE_CLEAN_DLG" }, { "wait": 500 }]
+    },
+    {
+      "name": "mole-confirm",
+      "platform": "macos",
+      "steps": [
+        { "action": "OPEN_MOLE_CLEAN_DLG" },
+        { "wait": 500 },
+        { "click": "[data-testid=mole-clean]" },
+        { "wait": 300 }
+      ]
+    },
+    {
+      "name": "mole-missing",
+      "platform": "macos",
+      "mock": { "mole": { "missing": true } },
+      "steps": [{ "action": "OPEN_MOLE_CLEAN_DLG" }, { "wait": 400 }]
+    },
+    {
       "name": "url-download-row",
       "mock": { "arriving": true },
       "ready": "setup.exe",
@@ -1330,6 +1357,10 @@
       {
         "file": "url-download.png",
         "scene": "url-download-dialog"
+      },
+      {
+        "file": "mole.png",
+        "scene": "mole-preview"
       }
     ]
   }

@@ -1,0 +1,111 @@
+
+Clean Your Mac
+
+Dry Run Mode, Preview only, no deletions
+
+◎ System caches need sudo, run sudo -v && mo clean --dry-run for full preview
+
+⚙ Apple Silicon | Free space: 353.85GB
+✓ Whitelist: 19 core patterns active
+  ↳ /Users/demo/Library/Caches/ms-playwright*
+  ↳ /Users/demo/.gradle/caches/*
+  ↳ /Users/demo/.gradle/daemon/*
+  ↳ /Users/demo/.ollama/models/*
+  ↳ /Users/demo/Library/Caches/com.nssurge.surge-mac/*
+  ↳ /Users/demo/Library/Application Support/com.nssurge.surge-mac/*
+  ↳ /Users/demo/Library/Caches/org.R-project.R/R/renv/*
+  ↳ /Users/demo/Library/Caches/JetBrains*
+  ↳ /Users/demo/Library/Caches/com.jetbrains.toolbox*
+  ↳ /Users/demo/Library/Caches/tealdeer/tldr-pages
+  ↳ /Users/demo/Library/Application Support/JetBrains*
+  ↳ /Users/demo/Library/Caches/com.apple.finder
+  ↳ /Users/demo/Library/Mobile Documents*
+  ↳ /Users/demo/Library/Caches/com.apple.FontRegistry*
+  ↳ /Users/demo/Library/Caches/com.apple.spotlight*
+  ↳ /Users/demo/Library/Caches/com.apple.Spotlight*
+  ↳ /Users/demo/Library/Caches/CloudKit*
+  ↳ /Users/demo/Library/Caches/pypoetry/virtualenvs*
+
+➤ User essentials
+  → User app cache · 5 items, 91.2MB dry
+
+➤ App caches
+  ✓ Nothing to clean
+
+➤ Browsers
+  → Chrome cache · 48.3MB dry
+
+➤ Cloud & Office
+  ✓ Nothing to clean
+
+➤ Developer tools
+  → npm cache · would clean
+  → npm cache directory · 4 items, 3.7MB dry
+  → npm npx cache · 4.9MB dry
+  → npm logs · 4 items, 18KB dry
+  → pnpm cache · would skip (pnpm busy)
+  → Corepack cache · would clean
+  → pip cache · would clean
+  → uv cache · would clean
+  ⊙ Rust toolchains · 2 found (rustup toolchain list)
+  ⊙ Docker unused data · review with docker system df
+  ◎ Project caches · skipped 1 slow/incomplete root scan
+  → Xcode Simulator system cache · would remove 1 entries (27.69GB)
+  → Xcode runtime volumes · 1 unused, 8 in use
+  • Runtime volume size: unused 0B (in-use not scanned)
+    UNUSED 0B · /Library/Developer/CoreSimulator/Cryptex/Caches
+    IN_USE not scanned · /Library/Developer/CoreSimulator/Volumes/iOS_23F77
+    IN_USE not scanned · /Library/Developer/CoreSimulator/Volumes/iOS_23C54
+    IN_USE not scanned · /Library/Developer/CoreSimulator/Volumes/iOS_23B86
+    IN_USE not scanned · /Library/Developer/CoreSimulator/Volumes/iOS_23B80
+    IN_USE not scanned · /Library/Developer/CoreSimulator/Volumes/iOS_23A343
+    IN_USE not scanned · /Library/Developer/CoreSimulator/Volumes/iOS_23A339
+    IN_USE not scanned · /Library/Developer/CoreSimulator/Volumes/iOS_22G86
+    IN_USE not scanned · /Library/Developer/CoreSimulator/Cryptex/Images
+  → Claude cache · 2 items, 43.8MB dry
+  → Claude code cache · 3 items, 492KB dry
+  → Claude GPU cache · 5 items, 558KB dry
+  → Claude Dawn cache · 5 items, 558KB dry
+  → Claude WebGPU cache · 5 items, 558KB dry
+  → Claude sentry cache · 4 items, 32KB dry
+  ⊙ Codex runtimes · manual review (1.34GB)
+  → Homebrew · would cleanup
+
+➤ Apps & utilities
+  → Claude logs · 2 items, 8KB dry
+  → Zsh completion cache · 50KB dry
+
+➤ Virtualization
+  ✓ Nothing to clean
+
+➤ Application Support
+  ✓ Nothing to clean
+
+➤ App leftovers
+  ◎ Stale login item · ~/Library/LaunchAgents/com.adobe.ccxprocess.plist · Missing app/helper target: /Applications/Utilities/Adobe Creative Cloud Experience/CCXProcess/CCXProcess.app/Contents/MacOS/CCXProcess · review before removing
+  ◎ Stale login item · ~/Library/LaunchAgents/com.openai.atlas.update-helper.plist · Missing app/helper target: /Applications/ChatGPT Atlas.app/Contents/Library/AtlasUpdateHelper · review before removing
+  ◎ Stale login item · ~/Library/LaunchAgents/com.grammarly.ProjectLlama.Shepherd.plist · Missing app/helper target: /Applications/Grammarly Desktop.app//Contents/Library//LaunchAgents/Grammarly Desktop Helper.app/Contents/MacOS/Grammarly Desktop Helper · review before removing
+
+➤ Apple Silicon updates
+  ✓ Nothing to clean
+
+➤ Device backups & firmware
+  ✓ Nothing to clean
+
+➤ Time Machine
+  ✓ Nothing to clean
+
+➤ Large files
+  ✓ Nothing to clean
+
+➤ Project artifacts
+  ⊙ Build artifacts · 143+ dirs, 38.2MB+ · mo purge
+
+
+======================================================================
+Dry run complete - no changes made
+Potential space: 27.89GB | Items: 44 | Categories: 4
+Detailed file list: /Users/demo/.config/mole/clean-list.txt
+Use mo clean --whitelist to add protection rules
+======================================================================
+
