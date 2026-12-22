@@ -66,8 +66,10 @@ describe('MetadataStore', () => {
     expect(store.tool()).toEqual(metaTool());
     api.statusAnswer = EXIFTOOL_MISSING;
     const again = store.rescan();
-    expect(store.tool()).toBeNull(); // looking again
+    expect(store.searching()).toBe(true);
+    expect(store.tool()).toEqual(metaTool()); // the last answer stays while looking again
     await again;
+    expect(store.searching()).toBe(false);
     expect(store.tool()?.tool.state).toBe('missing');
   });
 
@@ -82,6 +84,7 @@ describe('MetadataStore', () => {
     release();
     await old;
     expect(store.tool()?.tool.state).toBe('ok');
+    expect(store.searching()).toBe(false);
   });
 
   it('shows a failing status request as a program that does not start', async () => {
@@ -264,6 +267,61 @@ describe('app-metadata-missing', () => {
     expect(el.textContent).toContain('ExifTool could not be started.');
     expect(codes()).toEqual(['/x/<b>exiftool']);
     expect(el.querySelector('b')).toBeNull();
+  });
+
+  it('shows the path of a program that does not start, also a found one', () => {
+    const failed = metaTool({ state: 'failed', path: '/usr/bin/exiftool', configured: false });
+    expect(render(failed).codes()).toEqual(['/usr/bin/exiftool']);
+  });
+
+  it('keeps the focused button and one status element while it searches again', async () => {
+    const { fixture, el, buttons } = render(EXIFTOOL_MISSING, 'macos', true);
+    document.body.appendChild(el);
+    const status = el.querySelector('[role="status"]');
+    expect(status?.textContent).toContain('ExifTool is not installed.');
+    let rescans = 0;
+    let installs = 0;
+    fixture.componentInstance.rescan.subscribe(() => rescans++);
+    fixture.componentInstance.install.subscribe(() => installs++);
+    const [again, install] = buttons();
+    again.focus();
+    again.click();
+    fixture.componentRef.setInput('searching', true);
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(again);
+    expect(again.getAttribute('aria-disabled')).toBe('true');
+    expect(again.disabled).toBe(false);
+    expect(el.querySelector('[role="status"]')).toBe(status);
+    expect(status?.textContent).toContain('Looking for ExifTool');
+    again.click();
+    install.click();
+    expect([rescans, installs]).toEqual([1, 0]);
+
+    fixture.componentRef.setInput('tool', metaTool({ state: 'missing', path: null }));
+    fixture.componentRef.setInput('searching', false);
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(again);
+    expect(again.hasAttribute('aria-disabled')).toBe(false);
+    expect(status?.textContent).toContain('ExifTool is not installed.');
+    el.remove();
+  });
+
+  it('keeps the focus inside and says so when the new search finds ExifTool', async () => {
+    const { fixture, el, buttons } = render(EXIFTOOL_MISSING);
+    document.body.appendChild(el);
+    const status = el.querySelector<HTMLElement>('[role="status"]');
+    buttons()[0].focus();
+    buttons()[0].click();
+    fixture.componentRef.setInput('searching', true);
+    await fixture.whenStable();
+    fixture.componentRef.setInput('tool', metaTool());
+    fixture.componentRef.setInput('searching', false);
+    await fixture.whenStable();
+    expect(buttons()).toEqual([]);
+    expect(el.querySelector('[role="status"]')).toBe(status);
+    expect(status?.textContent).toContain('ExifTool found.');
+    expect(document.activeElement).toBe(status);
+    el.remove();
   });
 
   it('follows the language', () => {

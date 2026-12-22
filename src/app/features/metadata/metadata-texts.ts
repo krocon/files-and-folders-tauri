@@ -8,6 +8,7 @@ import { METADATA_RU } from './metadata-texts.ru';
 /** Texts of reading metadata (083); German in `metadata-texts.de.ts`. */
 export const METADATA_EN = {
   searching: 'Looking for ExifTool…',
+  found: 'ExifTool found.',
   missing: 'ExifTool is not installed.',
   tooOld: (found: string) => `ExifTool is too old (found ${found}, needed 12.38).`,
   failed: 'ExifTool could not be started.',

@@ -4,6 +4,7 @@ import type { METADATA_EN } from './metadata-texts';
 /** Русские тексты метаданных (083). */
 export const METADATA_RU: Translation<typeof METADATA_EN> = {
   searching: 'Поиск ExifTool…',
+  found: 'ExifTool найден.',
   missing: 'ExifTool не установлен.',
   tooOld: (found) => `ExifTool слишком старый (найдена версия ${found}, нужна 12.38).`,
   failed: 'Не удалось запустить ExifTool.',

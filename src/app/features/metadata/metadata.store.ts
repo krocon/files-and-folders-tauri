@@ -29,12 +29,14 @@ export class MetadataStore {
   private readonly jobs = inject(JobsStore);
   private toolSeq = 0;
 
-  /** `null` until the first `rescan` has answered, and while one is on its way. */
+  /** The last answer; `null` only until the first one. A rescan keeps it. */
   readonly tool = signal<MetaTool | null>(null);
+  /** A `rescan` is on its way. */
+  readonly searching = signal(false);
 
   async rescan(): Promise<void> {
     const seq = ++this.toolSeq;
-    this.tool.set(null);
+    this.searching.set(true);
     let tool: MetaTool;
     try {
       tool = await this.api.status();
@@ -43,6 +45,7 @@ export class MetadataStore {
     }
     if (seq === this.toolSeq) {
       this.tool.set(tool);
+      this.searching.set(false);
     }
   }
 
