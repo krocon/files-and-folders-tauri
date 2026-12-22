@@ -1,7 +1,7 @@
-# Design 081: Mac aufräumen mit Mole
+# Design 082: Mac aufräumen mit Mole
 
-> **Status:** Entwurf, wartet auf Freigabe (Phase 1 🛑) · **Datum:** 22.12.2026
-> · **Auftrag:** [081-mole-aufraeumen.md](081-mole-aufraeumen.md) · **Branch:** `feat/mole-aufraeumen`
+> **Status:** freigegeben (Marc, 22.12.2026), Umsetzung nach [Plan](082-mole-aufraeumen.plan.md) · **Datum:** 22.12.2026
+> · **Auftrag:** [082-mole-aufraeumen.md](082-mole-aufraeumen.md) · **Branch:** `feat/mole-aufraeumen`
 > Von Marc entschieden (22.12.2026): Zuschnitt „nur `mo clean`“, Installation bei Bedarf, Weg „Homebrew“.
 > Alles andere unten sind Vorschläge von Claude und als solche markiert („mein Vorschlag“).
 
@@ -347,7 +347,7 @@ sie noch nicht gibt.
 
 ## 5. Sicherheitsmodell (kurz) – so soll es in `CLAUDE.md` §4 stehen
 
-> **Mole (Design 081) ist keine weitere Shell-Ausnahme, aber die einzige Stelle, an der der Commander ein fremdes
+> **Mole (Design 082) ist keine weitere Shell-Ausnahme, aber die einzige Stelle, an der der Commander ein fremdes
 > Programm installiert.** Die Jobs `molePreview`, `moleClean`, `moleInstall` haben keine Parameter; Programm
 > (absoluter Pfad aus `mole::locate`, `brew` nur aus `/opt/homebrew/bin` oder `/usr/local/bin`), Argumente und
 > Umgebung baut nur Rust. Die Standard-Eingabe ist immer geschlossen – Mole fragt dann nichts. Der Commander startet
@@ -424,7 +424,9 @@ sie noch nicht gibt.
 
 - [x] Phase 1: Recherche an Mole 1.53.0/1.77.0, Design geschrieben, gegengelesen (22.12.2026): Papierkorb (E7), sudo
       ohne Passwort (E11), eigene Table statt `PreviewGrid`, fünf Sprachen, Registrierung je OS korrigiert
-- [ ] 🛑 Freigabe durch Marc
+- [x] 🛑 Freigabe durch Marc (22.12.2026, einschließlich E7 und E11)
+- [x] Umsetzungsplan [082-mole-aufraeumen.plan.md](082-mole-aufraeumen.plan.md); Nummer 082 statt 081 (081 steht im
+      Aktionskatalog schon für den lokalen Webserver)
 - [ ] Phase 2: Rust (`mole/`, Jobs, Commands)
 - [ ] Phase 3: Frontend
 - [ ] Phase 4: Ende-zu-Ende

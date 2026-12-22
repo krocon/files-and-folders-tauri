@@ -1,10 +1,10 @@
-# Prompt 081: Mac aufräumen mit Mole – Vorschau, Schützen, Aufräumen, Installation über Homebrew
+# Prompt 082: Mac aufräumen mit Mole – Vorschau, Schützen, Aufräumen, Installation über Homebrew
 
 > **Slug:** `mole-aufraeumen` · **Braucht:** 002 (Aktionen), 005 (Jobs), 011 (`tools.rs`: Start ohne Shell), 021/061
 > (Prozessgruppe `platform/process.rs`, Login-`PATH`), 056 (Hauptmenü „Commands“), 057/076 (Dialog-Tasten), 071
 > (MCP-Sperre), 078 (Muster „fremdes Programm als Job“) · **Umfang:** M–L · **Nur macOS**
 > Lies zuerst `prompts/000-arbeitsweise.md`, dann `prompts/done/078-url-download.design.md` (Sicherheitsmodell,
-> Prozess-Start, Fake-Programm im Test) und das Design [081-mole-aufraeumen.design.md](081-mole-aufraeumen.design.md).
+> Prozess-Start, Fake-Programm im Test) und das Design [082-mole-aufraeumen.design.md](082-mole-aufraeumen.design.md).
 
 ## Auftrag (Marc, 22.12.2026)
 
