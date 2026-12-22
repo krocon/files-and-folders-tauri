@@ -205,6 +205,20 @@ pub fn run_version(
     env: &[(String, String)],
     timeout: Duration,
 ) -> Option<String> {
+    run_output(program, arg, env, timeout)?
+        .lines()
+        .next()
+        .map(str::to_string)
+}
+
+/// Everything a program prints for one argument (bounded), under the same conditions as
+/// [`run_version`] – for programs whose answer is not their first line (Mole, design 082).
+pub fn run_output(
+    program: &Path,
+    arg: &str,
+    env: &[(String, String)],
+    timeout: Duration,
+) -> Option<String> {
     let mut cmd = Command::new(program);
     cmd.arg(arg);
     for (k, v) in env {
@@ -250,10 +264,7 @@ pub fn run_version(
         return None;
     }
     let bytes = rx.recv_timeout(Duration::from_secs(1)).ok()?;
-    String::from_utf8_lossy(&bytes)
-        .lines()
-        .next()
-        .map(str::to_string)
+    Some(String::from_utf8_lossy(&bytes).into_owned())
 }
 
 /// The version in a first line: `2026.11.23`, `ffmpeg version 9.1 Copyright …`,

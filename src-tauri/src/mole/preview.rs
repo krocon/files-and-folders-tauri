@@ -617,6 +617,12 @@ mod tests {
             ("relative path", out(""), Some(list("a/b  # 1KB"))),
             ("dot dot", out(""), Some(list("/a/../b  # 1KB"))),
             ("no separator", out(""), Some(list("/a/b 1KB"))),
+            // seen with the real Mole: a folder whose name has a line break in it
+            (
+                "name with a line break",
+                out(""),
+                Some(list("/a  # 1KB\n/Users/demo/Library/Logs/mole\n,  # 0B")),
+            ),
             ("no size", out(""), Some(list("/a/b  # soon"))),
             ("control character", out(""), Some(list("/a\u{7}b  # 1KB"))),
             ("long line", out(""), Some(list(&long))),

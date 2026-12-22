@@ -587,3 +587,62 @@ fn mcp_cannot_start_a_mole_job() {
     assert!(runs(&f, "args").is_empty());
     assert!(runs(&f, "brew-args").is_empty());
 }
+
+/// The installed Mole, for real: the preview only (`mo clean --dry-run` – nothing is
+/// deleted; Mole rewrites its list file and notes the run in its own log). Checks that
+/// the non-interactive mode and the formats are what the parser expects.
+/// `cargo test real_mole_preview -- --ignored --nocapture`
+#[test]
+#[ignore = "runs the installed Mole (preview only)"]
+fn real_mole_preview() {
+    let home = PathBuf::from(std::env::var_os("HOME").expect("HOME"));
+    let config = tempdir().unwrap();
+    let env = crate::commands::mole::mole_env(config.path(), &home);
+    assert!(env.supported, "macOS only");
+    let mole = env.mole.clone().expect("Mole is installed");
+    let h = Harness::new();
+    let hub = MoleHub::new();
+    set_env(&hub, env.clone());
+    h.mgr.set_mole(hub.clone());
+    let id = h.mgr.start(JobSpec::MolePreview {}).unwrap();
+    let info = h
+        .mgr
+        .wait_finished(&id, Duration::from_secs(600))
+        .expect("the preview did not finish");
+    assert_eq!(info.state, JobState::Done, "{:?}", info.summary);
+    let report = hub.last().expect("a report");
+    println!(
+        "{} · recognised {} · system {:?} · {} rows · {} notes · {} protected · trash {:?} · {:?}",
+        mole.display(),
+        report.recognised,
+        report.system,
+        report.rows.len(),
+        report.notes.len(),
+        report.protected.len(),
+        report.trash_items,
+        report.summary
+    );
+    assert!(
+        report.recognised,
+        "format not recognised:\n{}",
+        report.raw.join("\n")
+    );
+    assert_ne!(report.system, System::Unknown);
+    assert!(report.summary.is_some());
+    // every row is a line of the list Mole just wrote (Trash entries are one row)
+    let list = fs::read_to_string(&env.list_file).unwrap();
+    for row in report.rows.iter().filter(|r| !r.trash) {
+        assert!(
+            list.lines()
+                .any(|l| l.starts_with(&format!("{}  # ", row.path))),
+            "{} is not in the list",
+            row.path
+        );
+    }
+    let listed = list
+        .lines()
+        .filter(|l| l.starts_with('/'))
+        .filter(|l| !l.starts_with(&format!("{}/", home.join(".Trash").display())))
+        .count();
+    assert_eq!(report.rows.iter().filter(|r| !r.trash).count(), listed);
+}

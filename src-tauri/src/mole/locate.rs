@@ -2,7 +2,7 @@
 //! absolute folders of the login `PATH`; `brew` **only** at its two places – it installs
 //! software, so it is never taken from a `PATH` something else may have extended.
 
-use crate::url_download::tools::{find_in, run_version};
+use crate::url_download::tools::{find_in, run_output};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -47,9 +47,13 @@ pub fn parse_version(first_line: &str) -> Option<Version> {
     parts.next().is_none().then_some(version)
 }
 
-/// Asks `mo --version`; `None` when it does not answer in time or not as expected.
+/// Asks `mo --version`; `None` when it does not answer in time or not as expected. The
+/// version is the first line that reads as one – Mole prints an empty line before it
+/// when the terminal type is `dumb`.
 pub fn version_of(mole: &Path, env: &[(String, String)]) -> Option<Version> {
-    parse_version(&run_version(mole, "--version", env, VERSION_TIMEOUT)?)
+    run_output(mole, "--version", env, VERSION_TIMEOUT)?
+        .lines()
+        .find_map(parse_version)
 }
 
 #[cfg(all(test, unix))]
@@ -136,6 +140,20 @@ mod tests {
         assert!(Version(1, 53, 0) >= MIN_VERSION);
         assert!(Version(2, 0, 0) > MIN_VERSION);
         assert_eq!(MIN_VERSION.to_string(), "1.53.0");
+    }
+
+    /// Found with the real Mole 1.53.0: with `TERM=dumb` it prints an empty line first.
+    #[test]
+    fn the_version_need_not_be_the_first_line() {
+        let d = tempdir().unwrap();
+        let mo = d.path().join("mo");
+        fs::write(
+            &mo,
+            "#!/bin/sh\necho\necho \"Mole version 1.53.0\"\necho \"macOS: 27.3\"\n",
+        )
+        .unwrap();
+        fs::set_permissions(&mo, fs::Permissions::from_mode(0o755)).unwrap();
+        assert_eq!(version_of(&mo, &[]), Some(Version(1, 53, 0)));
     }
 
     #[test]
