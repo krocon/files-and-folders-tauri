@@ -1,0 +1,69 @@
+# Mole Cleanup Preview - 2026-12-22 19:40:48
+#
+# How to protect files:
+# 1. Copy any path below to ~/.config/mole/whitelist
+# 2. Run: mo clean --whitelist
+#
+# Example:
+#   /Users/*/Library/Caches/com.example.app
+#
+
+
+=== User essentials ===
+/Users/demo/Library/Caches/Google  # 48.3MB
+/Users/demo/Library/Caches/Homebrew  # 42.9MB
+/Users/demo/Library/Caches/familycircled  # 0B
+/Users/demo/Library/Caches/claude-cli-nodejs  # 45KB
+/Users/demo/Library/Caches/claude-hostloop-plugins  # 0B
+
+=== Browsers ===
+/Users/demo/Library/Caches/Google/Chrome/Profile 1  # 48.3MB
+
+=== Developer tools ===
+/Users/demo/.npm/_cacache/tmp  # 0B
+/Users/demo/.npm/_cacache/index-v5  # 106KB
+/Users/demo/.npm/_cacache/content-v2  # 3.6MB
+/Users/demo/.npm/_cacache/CACHEDIR.TAG  # 1KB
+/Users/demo/.npm/_npx/705d23756ff7dacc  # 4.9MB
+/Users/demo/.npm/_logs/2026-12-22T18_36_32_684Z-debug-0.log  # 13KB
+/Users/demo/.npm/_logs/2026-12-22T18_37_35_419Z-debug-0.log  # 2KB
+/Users/demo/.npm/_logs/2026-12-22T18_38_47_334Z-debug-0.log  # 2KB
+/Users/demo/.npm/_logs/2026-12-22T18_40_12_171Z-debug-0.log  # 1KB
+/Library/Developer/CoreSimulator/Caches/dyld  # 27.69GB
+/Library/Developer/CoreSimulator/Cryptex/Caches  # 0B
+/Users/demo/Library/Application Support/Claude/Cache/Cache_Data  # 43.8MB
+/Users/demo/Library/Application Support/Claude/Cache/No_Vary_Search  # 8KB
+/Users/demo/Library/Application Support/Claude/Code Cache/js  # 8KB
+/Users/demo/Library/Application Support/Claude/Code Cache/wasm  # 8KB
+/Users/demo/Library/Application Support/Claude/Code Cache/electron-preload  # 475KB
+/Users/demo/Library/Application Support/Claude/GPUCache/index  # 263KB
+/Users/demo/Library/Application Support/Claude/GPUCache/data_0  # 8KB
+/Users/demo/Library/Application Support/Claude/GPUCache/data_1  # 270KB
+/Users/demo/Library/Application Support/Claude/GPUCache/data_2  # 8KB
+/Users/demo/Library/Application Support/Claude/GPUCache/data_3  # 8KB
+/Users/demo/Library/Application Support/Claude/DawnGraphiteCache/index  # 263KB
+/Users/demo/Library/Application Support/Claude/DawnGraphiteCache/data_0  # 8KB
+/Users/demo/Library/Application Support/Claude/DawnGraphiteCache/data_1  # 270KB
+/Users/demo/Library/Application Support/Claude/DawnGraphiteCache/data_2  # 8KB
+/Users/demo/Library/Application Support/Claude/DawnGraphiteCache/data_3  # 8KB
+/Users/demo/Library/Application Support/Claude/DawnWebGPUCache/index  # 263KB
+/Users/demo/Library/Application Support/Claude/DawnWebGPUCache/data_0  # 8KB
+/Users/demo/Library/Application Support/Claude/DawnWebGPUCache/data_1  # 270KB
+/Users/demo/Library/Application Support/Claude/DawnWebGPUCache/data_2  # 8KB
+/Users/demo/Library/Application Support/Claude/DawnWebGPUCache/data_3  # 8KB
+/Users/demo/Library/Application Support/Claude/sentry/queue  # 4KB
+/Users/demo/Library/Application Support/Claude/sentry/session.json  # 1KB
+/Users/demo/Library/Application Support/Claude/sentry/scope_v3.json  # 26KB
+/Users/demo/Library/Application Support/Claude/sentry/dump-organizations.json  # 1KB
+
+=== Apps & utilities ===
+/Users/demo/Library/Logs/Claude/swift.log  # 1KB
+/Users/demo/Library/Logs/Claude/mcp.log  # 7KB
+/Users/demo/.zcompdump  # 50KB
+
+# ============================================
+# Summary
+# ============================================
+# Potential cleanup: 27.89GB
+# Items: 44
+# Categories: 4

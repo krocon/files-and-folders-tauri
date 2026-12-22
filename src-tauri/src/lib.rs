@@ -75,6 +75,7 @@ pub mod local_server;
 pub mod mcp;
 pub mod missing;
 pub mod model;
+pub mod mole;
 pub mod mr_import;
 pub mod opener;
 pub mod os_drag;
