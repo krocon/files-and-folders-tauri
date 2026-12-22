@@ -84,6 +84,8 @@ pub struct MoleStatus {
     /// Homebrew is at one of its known places (the app could install Mole).
     pub brew: bool,
     pub whitelist_path: String,
+    /// The folder of the whitelist, for "show the whitelist" (the frontend splits no paths).
+    pub whitelist_dir: String,
     /// The Mole job that runs now.
     pub running: Option<MoleOp>,
     /// The last preview of this session.
@@ -110,6 +112,11 @@ pub fn status_of(env: &MoleEnv, hub: &MoleHub) -> MoleStatus {
         version,
         brew: env.brew.is_some(),
         whitelist_path: env.whitelist_file.to_string_lossy().into_owned(),
+        whitelist_dir: env
+            .whitelist_file
+            .parent()
+            .map(|d| d.to_string_lossy().into_owned())
+            .unwrap_or_default(),
         running: hub.running(),
         last_report: hub.last(),
     }
@@ -367,6 +374,10 @@ mod tests {
         assert_eq!(s.running, Some(MoleOp::Install));
         assert_eq!(s.last_report.as_ref().map(|r| r.id.as_str()), Some("r1"));
         assert_eq!(s.whitelist_path, env.whitelist_file.to_string_lossy());
+        assert_eq!(
+            s.whitelist_dir,
+            env.whitelist_file.parent().unwrap().to_string_lossy()
+        );
         drop(run);
         let v = serde_json::to_value(status_of(&env, &hub)).unwrap();
         assert_eq!(v["state"], "missing");

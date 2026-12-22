@@ -58,6 +58,8 @@ export interface MoleStatus {
   /** Homebrew is at one of its known places – the app could install Mole. */
   readonly brew: boolean;
   readonly whitelistPath: string;
+  /** The folder of the whitelist (from Rust – paths are opaque here). */
+  readonly whitelistDir: string;
   /** The Mole job that runs now. */
   readonly running: MoleOp | null;
   /** The last preview of this session. */

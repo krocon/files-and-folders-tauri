@@ -43,6 +43,7 @@ export function moleStatus(over: Partial<MoleStatus> = {}): MoleStatus {
     version: '1.53.0',
     brew: true,
     whitelistPath: '/Users/demo/.config/mole/whitelist',
+    whitelistDir: '/Users/demo/.config/mole',
     running: null,
     lastReport: null,
     ...over,
