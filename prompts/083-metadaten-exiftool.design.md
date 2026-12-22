@@ -1,7 +1,8 @@
 # Design 083: Metadaten lesen mit ExifTool – Multi-Rename, Eigenschaften/F3, Gruppieren, „Select if…“, Suche
 
-> **Status:** Entwurf, wartet auf Freigabe 🛑 · **Datum:** 22.12.2026
-> · **Auftrag:** [083-metadaten-exiftool.md](083-metadaten-exiftool.md) · **Branch:** `feat/metadaten-exiftool` (noch nicht angelegt, s. „Vor-Start-Befund“)
+> **Status:** freigegeben (Marc, 22.12.2026), in Umsetzung nach [Plan](083-metadaten-exiftool.plan.md) · **Datum:** 22.12.2026
+> · **Auftrag:** [083-metadaten-exiftool.md](083-metadaten-exiftool.md) · **Branch:** `feat/metadaten-exiftool` (von `feat/mole-aufraeumen`: 082 ist nicht in `main`, sein Brew-Teil wird gebraucht)
+> Mit der Freigabe gelten die Empfehlungen aus §6: Datum `2026-08-14_17-03-22`, Reiter im Eigenschaften-Dialog.
 
 ## Kurzfassung der Entscheidungen
 
@@ -84,6 +85,15 @@ Nur aus Zusammenfassungen, **am echten Programm zu prüfen** (Phase 2, erster Sc
 
 Der Parser wird gegen **aufgezeichnete echte Ausgaben** gebaut; weicht eine Annahme ab, ändert sich `args.rs` oder
 `parse.rs`, nicht das Modell darüber.
+
+**Nachtrag 22.12.2026 – am installierten ExifTool 13.68 geprüft** (Einzelheiten im Plan): A1 bestätigt (`-ver` ohne
+`-config ""` führt eine `.ExifTool_config` aus, mit `-config ""` nicht; in einer Argumentdatei wird `-config`
+ignoriert). A2 bestätigt, auch für Namen mit Leerzeichen am Ende, `#` und führendem `-` als absolute Pfade.
+A3 bestätigt mit einer Feinheit: heißen beide Familien gleich, steht die Gruppe nur einmal (`PDF:Title`); `val` kann
+Zahl oder Array sein, `num` fehlt, wenn es nicht abweicht. A4 bestätigt. **A5 anders:** eine fehlende Datei
+erscheint gar nicht in der Ausgabe (Zeile auf stderr, Exit 1), die übrigen kommen trotzdem – „nicht lesbar“ heißt
+also „kein Objekt für diesen Pfad“; eine kaputte Datei trägt `ExifTool:Warning`. A6 bestätigt. Messung: 100 kleine
+JPEGs in 0,36 s, `-ver` in 0,05 s – E-d bleibt, `-fast` entfällt. A7 bleibt ungeprüft (nur die Seite).
 
 ### Vor-Start-Befund
 
@@ -399,8 +409,8 @@ Priorität bei gleichnamigen Tags, Zeitzonen-Korrektur für Videos, ein gemeinsa
 
 ## Fortschritt
 
-- [x] Phase 1: Bestand, Fakten, Design (22.12.2026) – **wartet auf Freigabe**
-- [ ] Phase 2a: ExifTool-Annahmen A1–A7 prüfen, Aufzeichnungen, Messung
+- [x] Phase 1: Bestand, Fakten, Design (22.12.2026) – freigegeben
+- [x] Phase 2a: ExifTool-Annahmen geprüft, Messung (22.12.2026); Aufzeichnungen entstehen in Aufgabe 1 des Plans
 - [ ] Phase 2b: Rust `metadata/`, Job, Commands (Stufe 1)
 - [ ] Phase 3: Frontend-Kern, Multi-Rename, Betrachter/Eigenschaften (Stufe 1) → Review
 - [ ] Stufe 2: Gruppieren · Select if · Suche (je ein Commit) → Review
