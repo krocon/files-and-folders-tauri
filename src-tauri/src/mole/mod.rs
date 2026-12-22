@@ -3,3 +3,4 @@
 //! processes run as jobs (`jobs/mole.rs`), the commands are in `commands/mole.rs`.
 
 pub mod preview;
+pub mod whitelist;
