@@ -157,6 +157,27 @@ pub enum FsErrorCode {
     TerminalSpawnFailed,
     /// Size or input of a terminal call is out of range.
     TerminalInvalidInput,
+    /// Mole (design 082): `mo` was not found.
+    MoleMissing,
+    /// The installed Mole is older than the version the app was checked against.
+    MoleTooOld,
+    /// A preview, a cleanup or the installation is running already.
+    MoleBusy,
+    /// A cleanup without a preview in this session.
+    MoleNoPreview,
+    /// Mole has (or might have) administrator access – sudo without a password: the app
+    /// does not run a cleanup that reaches system caches (design 082 E11).
+    MoleAdminSession,
+    /// `mo` ended with an error.
+    MoleFailed,
+    /// The path cannot be protected as a single entry of Mole's whitelist.
+    MoleNotProtectable,
+    /// Mole is driven on macOS only.
+    MoleUnsupported,
+    /// Homebrew was not found at its known places.
+    BrewMissing,
+    /// `brew install mole` ended with an error.
+    BrewFailed,
     Io,
 }
 
