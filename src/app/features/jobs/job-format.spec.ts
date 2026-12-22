@@ -105,6 +105,14 @@ describe('job format', () => {
     expect(jobTooltip(job('j', spec))).toBe('Download 2 URLs → /z');
   });
 
+  it('titles a metadata job (design 083)', () => {
+    expect(jobTitle(job('j', { kind: 'metadata', paths: ['/a'] }))).toBe('Read metadata of /a');
+    expect(jobTitle(job('j', { kind: 'metadata', paths: ['/a', '/b'] }))).toBe(
+      'Read metadata of 2 entries',
+    );
+    expect(jobPaths(job('j', { kind: 'metadata', paths: ['/a', '/b'] }))).toEqual(['/a', '/b']);
+  });
+
   it('titles the Mole jobs – they have nothing to list (design 082)', () => {
     expect(jobTitle(job('j', { kind: 'molePreview' }))).toBe('Mole: preview');
     expect(jobTitle(job('j', { kind: 'moleClean' }))).toBe('Mole: clean up');

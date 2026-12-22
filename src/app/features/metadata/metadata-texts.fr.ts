@@ -1,0 +1,17 @@
+import type { Translation } from '../../core/i18n/i18n';
+import type { METADATA_EN } from './metadata-texts';
+
+/** Textes français des métadonnées (083). */
+export const METADATA_FR: Translation<typeof METADATA_EN> = {
+  searching: 'Recherche d’ExifTool…',
+  missing: 'ExifTool n’est pas installé.',
+  tooOld: (found) => `ExifTool est trop ancien (${found} trouvé, 12.38 nécessaire).`,
+  failed: 'Impossible de démarrer ExifTool.',
+  macPackage: 'Ou installez le paquet macOS d’exiftool.org.',
+  windowsPackage: 'Installez le paquet Windows d’exiftool.org.',
+  windowsRename: 'Renommez le programme du paquet, sinon il n’est pas trouvé :',
+  setting:
+    'Installé ailleurs ? Indiquez le chemin complet dans Paramètres → Outils → « Programme ExifTool ».',
+  rescan: 'Rechercher à nouveau',
+  install: 'Installer avec Homebrew',
+};

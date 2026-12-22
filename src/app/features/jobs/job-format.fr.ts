@@ -151,6 +151,7 @@ export const JOB_FR: Translation<typeof JOB_EN> = {
     attributes: (what, recursive) =>
       `Modifier les attributs de ${what}${recursive ? ' et leur contenu' : ''}`,
     download: (n, target) => `Télécharger ${n} URL → ${target}`,
+    metadata: (what) => `Lire les métadonnées : ${what}`,
     molePreview: 'Mole : aperçu',
     moleClean: 'Mole : nettoyage',
     moleInstall: 'Installer Mole (Homebrew)',

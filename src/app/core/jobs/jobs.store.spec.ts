@@ -254,6 +254,31 @@ describe('JobsStore', () => {
     expect((await store.whenFinished(id)).summary?.itemsDone).toBe(1);
   });
 
+  it('keeps the rows of a metadata job until someone subscribes, then drops late ones', async () => {
+    const id = await store.start({ kind: 'metadata', paths: ['/a', '/b'] });
+    const row = (path: string) => ({ path, state: 'ok' as const, values: [], matches: [] });
+    api.emit({ type: 'metadataRows', id, rows: [row('/a')], done: 1, total: 2 });
+    const got: [string[], number, number][] = [];
+    const off = store.onMetadataRows(id, (rows, done, total) =>
+      got.push([rows.map((r) => r.path), done, total]),
+    );
+    api.emit({ type: 'metadataRows', id, rows: [row('/b')], done: 2, total: 2 });
+    expect(got).toEqual([
+      [['/a'], 1, 2],
+      [['/b'], 2, 2],
+    ]);
+    off();
+    api.emit({ type: 'metadataRows', id, rows: [row('/late')], done: 2, total: 2 });
+    store.onMetadataRows(id, () => got.push([[], 0, 0]));
+    expect(got).toHaveLength(2);
+  });
+
+  it('a metadata job is a helper job, not a task', async () => {
+    await store.start({ kind: 'metadata', paths: ['/a'] });
+    expect(store.visible().map((j) => j.spec.kind)).toEqual(['copy']);
+    expect(store.active().map((j) => j.spec.kind)).toEqual(['copy']);
+  });
+
   it('shows why a job paused itself (disk full) until it runs again', async () => {
     const id = await store.start(copy);
     const error = { code: 'disk_full' as const, message: 'No space left on device', path: '/b/x' };

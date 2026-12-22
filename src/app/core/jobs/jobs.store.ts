@@ -3,6 +3,7 @@ import type { ShellChunk } from '../shell/shell.models';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { errorText, toFsError } from '../fs/fs-error';
 import { JobsApi } from './jobs-api';
+import { MetaRow } from '../metadata/metadata.models';
 import { SearchHit, SearchStats } from '../search/search.models';
 import { CompareRow, CompareStats } from '../sync/sync.models';
 import {
@@ -40,6 +41,17 @@ interface RowBuffer {
 /** At most this many comparison rows are buffered per job without a listener (Rust's limit). */
 const MAX_BUFFERED_ROWS = 200_000;
 
+type MetaRowsListener = (rows: readonly MetaRow[], done: number, total: number) => void;
+
+interface MetaBuffer {
+  rows: MetaRow[];
+  done: number;
+  total: number;
+}
+
+/** At most this many metadata rows are buffered per job without a listener (Rust's limit). */
+const MAX_BUFFERED_META_ROWS = 20_000;
+
 /**
  * All jobs of the app (root): kept in sync with the Rust job manager through
  * one event subscription; the snapshot of `subscribe` restores the state after
@@ -72,6 +84,10 @@ export class JobsStore {
   >();
   private readonly rowBuffers = new Map<string, RowBuffer>();
   private readonly rowsClosed = new Set<string>();
+  /** Rows of metadata jobs (design 083) – same rules as the search hits. */
+  private readonly metaListeners = new Map<string, MetaRowsListener>();
+  private readonly metaBuffers = new Map<string, MetaBuffer>();
+  private readonly metaClosed = new Set<string>();
   /** In-flight dirSize starts to prevent concurrent duplicate calls. */
   private readonly startingDirSizes = new Map<string, Promise<string>>();
   /** Finished jobs Rust removed (helper jobs, review 009 #10), newest last. */
@@ -333,6 +349,46 @@ export class JobsStore {
     this.rowBuffers.set(id, b);
   }
 
+  /**
+   * Receives the rows of metadata job `id` (design 083); rows that arrived before
+   * `start` resolved are delivered at once. After unsubscribing, late rows are dropped.
+   */
+  onMetadataRows(id: string, listener: MetaRowsListener): () => void {
+    this.metaListeners.set(id, listener);
+    this.metaClosed.delete(id);
+    const buffered = this.metaBuffers.get(id);
+    if (buffered) {
+      this.metaBuffers.delete(id);
+      listener(buffered.rows, buffered.done, buffered.total);
+    }
+    return () => {
+      if (this.metaListeners.get(id) === listener) {
+        this.metaListeners.delete(id);
+        this.metaClosed.add(id);
+        if (this.metaClosed.size > RETIRED_KEPT * 16) {
+          this.metaClosed.delete(this.metaClosed.values().next().value!);
+        }
+        this.metaBuffers.delete(id);
+      }
+    };
+  }
+
+  private deliverMetaRows(id: string, rows: readonly MetaRow[], done: number, total: number): void {
+    const listener = this.metaListeners.get(id);
+    if (listener) {
+      listener(rows, done, total);
+      return;
+    }
+    if (this.metaClosed.has(id)) {
+      return;
+    }
+    const b = this.metaBuffers.get(id) ?? { rows: [], done, total };
+    b.rows.push(...rows.slice(0, MAX_BUFFERED_META_ROWS - b.rows.length));
+    b.done = done;
+    b.total = total;
+    this.metaBuffers.set(id, b);
+  }
+
   /** A job by id – also a finished one Rust has removed meanwhile (helper jobs). */
   find(id: string): JobInfo | undefined {
     return this.jobs().find((j) => j.id === id) ?? this.retired().find((j) => j.id === id);
@@ -469,6 +525,9 @@ export class JobsStore {
             }
           }, HIT_BUFFER_GRACE_MS);
         }
+        if (this.metaBuffers.has(event.id)) {
+          setTimeout(() => this.metaBuffers.delete(event.id), HIT_BUFFER_GRACE_MS);
+        }
         const job = this.find(event.id);
         const waiting = this.waiters.get(event.id);
         this.waiters.delete(event.id);
@@ -497,6 +556,9 @@ export class JobsStore {
         break;
       case 'compareRows':
         this.deliverRows(event.id, event.rows, event.stats);
+        break;
+      case 'metadataRows':
+        this.deliverMetaRows(event.id, event.rows, event.done, event.total);
         break;
       case 'shellOutput':
         this.shellListeners.forEach((l) => l(event.id, event.chunks, event.dropped));
@@ -551,8 +613,8 @@ export class JobsStore {
 }
 
 /**
- * Folder sizes, the copy dialog's count, searches, duplicate searches, disk-usage scans
- * and shell commands are not tasks of the user.
+ * Folder sizes, the copy dialog's count, searches, duplicate searches, disk-usage scans,
+ * reading metadata and shell commands are not tasks of the user.
  */
 export function isHelperJob(job: JobInfo): boolean {
   const k = job.spec.kind;
@@ -563,6 +625,7 @@ export function isHelperJob(job: JobInfo): boolean {
     k === 'compare' ||
     k === 'duplicates' ||
     k === 'diskUsage' ||
+    k === 'metadata' ||
     k === 'shell'
   );
 }

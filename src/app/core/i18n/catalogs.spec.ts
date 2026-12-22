@@ -39,6 +39,7 @@ import '../../features/groupfiles/groupfiles-texts';
 import '../../features/jobs/job-format';
 import '../../features/localserver/local-server-texts';
 import '../../features/menus/menu-texts';
+import '../../features/metadata/metadata-texts';
 import '../../features/mcp/mcp-texts';
 import '../../features/multimkdir/multimkdir-texts';
 import '../../features/multirename/multirename-texts';

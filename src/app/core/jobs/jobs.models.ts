@@ -1,6 +1,7 @@
 /**
  * Job DTOs. Keep in sync with `src-tauri/src/jobs/mod.rs`.
  */
+import { MetaRow, MetaTest } from '../metadata/metadata.models';
 import { MoleOp, MoleReport } from '../mole/mole.models';
 import { DiskUsageOptions, DiskUsageSummary } from '../diskusage/disk-usage.models';
 import type { ShellChunk, ShellSummary } from '../shell/shell.models';
@@ -189,6 +190,16 @@ export type JobSpec =
       readonly volume?: boolean;
       readonly rescan?: { readonly scanId: string; readonly nodeId: number } | null;
       readonly options?: DiskUsageOptions;
+    }
+  /**
+   * Read metadata with ExifTool (design 083): rows come as `metadataRows` events, with
+   * a value per key and a verdict per test. Keys and tests are data, never arguments.
+   */
+  | {
+      readonly kind: 'metadata';
+      readonly paths: readonly string[];
+      readonly keys?: readonly string[];
+      readonly tests?: readonly MetaTest[];
     }
   /** Debug builds only (load tests). */
   | { readonly kind: 'simulate'; readonly items: number; readonly itemMs: number }
@@ -423,6 +434,14 @@ export type JobEvent =
       readonly id: string;
       readonly rows: readonly CompareRow[];
       readonly stats: CompareStats;
+    }
+  | {
+      /** Job `metadata` (design 083): one portion; `done` of `total` files are read. */
+      readonly type: 'metadataRows';
+      readonly id: string;
+      readonly rows: readonly MetaRow[];
+      readonly done: number;
+      readonly total: number;
     }
   | {
       readonly type: 'shellOutput';
