@@ -119,6 +119,7 @@ export const ACTION_LABELS_PL: Readonly<Record<ActionId, string>> = {
   CHECKSUM_VERIFY: 'Sprawdź sumy kontrolne',
   COPY_CHECKSUM: 'Kopiuj SHA-256 do schowka',
   OPEN_URL_DOWNLOAD_DLG: 'Pobierz z adresów URL…',
+  OPEN_MOLE_CLEAN_DLG: 'Wyczyść Maca (Mole)…',
   LOCAL_SERVER_OPEN: 'Otwórz w lokalnym serwerze WWW',
   LOCAL_SERVER_STOP: 'Zatrzymaj lokalny serwer WWW',
   OPEN_DISK_USAGE: 'Użycie dysku…',

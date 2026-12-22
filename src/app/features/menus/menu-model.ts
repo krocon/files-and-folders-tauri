@@ -358,6 +358,8 @@ export const MENU_BAR: readonly TopMenu[] = [
       'OPEN_GROUPFILES_DLG',
       'OPEN_SERIES_GROUP_DLG',
       'OPEN_DELETE_EMPTY_FOLDERS_DLG',
+      // Mole drives a macOS program (design 082)
+      { when: 'macos', items: ['OPEN_MOLE_CLEAN_DLG'] },
       '-',
       'COMPARE_FILES',
       'COMPARE_DIRS',

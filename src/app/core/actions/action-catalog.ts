@@ -132,6 +132,7 @@ export const ACTION_IDS = [
   'CHECKSUM_VERIFY',
   'COPY_CHECKSUM',
   'OPEN_URL_DOWNLOAD_DLG',
+  'OPEN_MOLE_CLEAN_DLG',
   'LOCAL_SERVER_OPEN',
   'LOCAL_SERVER_STOP',
   'OPEN_DISK_USAGE',
@@ -342,6 +343,8 @@ const ACTIONS_EN: Readonly<Record<ActionId, ActionMeta>> = {
   COPY_CHECKSUM: m('Copy SHA-256 to clipboard', 'files', '039', true),
   // design 078: category `files` – vetoed right after an MCP client changed the view
   OPEN_URL_DOWNLOAD_DLG: m('Download from URLs…', 'files', '078'),
+  // design 082: macOS only (the handler is registered there); category `files` like 078
+  OPEN_MOLE_CLEAN_DLG: m('Clean up Mac (Mole)…', 'files', '082'),
   LOCAL_SERVER_OPEN: m('Open in local web server', 'files', '081'),
   LOCAL_SERVER_STOP: m('Stop local web server', 'config', '081'),
   OPEN_DISK_USAGE: m('Disk usage…', 'files', '033'),

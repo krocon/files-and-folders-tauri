@@ -14,6 +14,7 @@ import {
   MoleView,
   phaseAfterStatus,
   phaseOfRun,
+  tableRows,
   tailLines,
 } from './mole-logic';
 
@@ -288,7 +289,7 @@ export class MoleStore {
     } else if (event.report) {
       this.report.set(event.report);
       this.lastPreviewOf = event.id;
-      this.cursor.set(0);
+      this.cursor.set(tableRows(event.report)[0]?.index ?? 0);
     } else {
       this.lines.set(tailLines([], event.lines, MAX_LINES));
     }
