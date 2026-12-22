@@ -54,7 +54,7 @@ Auftrag [083-metadaten-exiftool.md](083-metadaten-exiftool.md). Regeln: `CLAUDE.
 
 ## Stufe 1
 
-### Aufgabe 1: Rust rein – Schlüssel, Parser, Säubern
+### Task 1: Rust rein – Schlüssel, Parser, Säubern
 
 **Files:**
 - Create: `src-tauri/src/metadata/mod.rs` (nur `pub mod …` und Re-Exports), `keys.rs`, `parse.rs`, `clean.rs`, `testdata/` (aufgezeichnete Ausgaben `*.json`, Kataloge `clean.cases.json`, `keys.cases.json`, Beispieldateien `photo.jpg`, `song.mp3`, `report.pdf`, `doc.docx`, `voice.m4a` aus dem Scratchpad `…/scratchpad/exif/samples/`)
@@ -67,7 +67,7 @@ Auftrag [083-metadaten-exiftool.md](083-metadaten-exiftool.md). Regeln: `CLAUDE.
 - [ ] Implementieren. Die Reihenfolge der JSON-Schlüssel über einen eigenen `serde`-Visitor (`MapAccess`) in einen `Vec` – nicht `serde_json::Map`.
 - [ ] `cargo test --lib metadata::` grün, clippy, Commit `feat(metadata): parse ExifTool's output, keys and safe name parts`.
 
-### Aufgabe 2: Rust – Programm finden, starten, Hub mit Cache
+### Task 2: Rust – Programm finden, starten, Hub mit Cache
 
 **Files:**
 - Create: `src-tauri/src/metadata/locate.rs`, `args.rs`, `run.rs`, `cache.rs`, `tests.rs`
@@ -80,7 +80,7 @@ Auftrag [083-metadaten-exiftool.md](083-metadaten-exiftool.md). Regeln: `CLAUDE.
 - [ ] Echte Tests `#[ignore]`: `real_exiftool_reads_the_samples`, `real_exiftool_ignores_a_config_file` (künstliches Home mit einer Konfigurationsdatei, die eine Datei anlegen würde), `real_exiftool_argfile_edge_names`.
 - [ ] Implementieren; `cargo test --lib metadata::` und `cargo test --lib metadata:: -- --ignored` grün; Commit `feat(metadata): find and run ExifTool with a clean environment, cache`.
 
-### Aufgabe 3: Rust – Vergleicher, Job `metadata`, Commands
+### Task 3: Rust – Vergleicher, Job `metadata`, Commands
 
 **Files:**
 - Create: `src-tauri/src/metadata/matcher.rs` (+ `testdata/match.cases.json`), `src-tauri/src/jobs/metadata.rs`, `src-tauri/src/jobs/tests_metadata.rs`, `src-tauri/src/commands/metadata.rs`
@@ -91,7 +91,7 @@ Auftrag [083-metadaten-exiftool.md](083-metadaten-exiftool.md). Regeln: `CLAUDE.
 - [ ] Tests zuerst: Katalog `match.cases.json`; Job (Fake-Programm): Zeilen in Bündeln ≤ 50, `values` und `matches` in der Reihenfolge von `keys`/`tests`, `done`/`total`, Abbruch, Serverpfad → `remote_unsupported`, 20 001 Pfade → `too_many`, ungültiger Schlüssel → Fehler vor dem Start, fehlendes Programm → `metadata_tool_missing`; `"metadata"` nicht in `READ_KINDS`; `command_rules` grün.
 - [ ] Implementieren; Commit `feat(metadata): job "metadata" and the commands`.
 
-### Aufgabe 4: Frontend-Kern
+### Task 4: Frontend-Kern
 
 **Files:**
 - Create: `src/app/core/metadata/{metadata.models.ts, metadata-api.ts, meta-tokens.ts, meta-tokens.spec.ts, meta-tokens.cases.json}`, `src/testing/fake-metadata-api.ts`, `src/app/features/metadata/{metadata.store.ts, metadata.store.spec.ts, metadata-missing.ts, metadata-texts.ts, metadata-texts.{de,es,fr,pl,ru}.ts}`
@@ -102,7 +102,7 @@ Auftrag [083-metadaten-exiftool.md](083-metadaten-exiftool.md). Regeln: `CLAUDE.
 - [ ] Specs zuerst (Katalog für `meta-tokens`: Datum ohne Zusatz `2026-08-14_17-03-22`, `;D`, `;T`, `;Y`, `;YM`, `;compact`, Ausschnitt in Codepoints, Datumsteil an Nicht-Datum → `null`, ungültige Formen → `null`; Store: veraltete Antworten, `cancel`, Zustand des Programms).
 - [ ] Implementieren; Frontend-Checks grün; Commit `feat(metadata): frontend core – tokens, store, missing-tool hint`.
 
-### Aufgabe 5: Multi-Rename
+### Task 5: Multi-Rename
 
 **Files:**
 - Modify: `src/app/features/multirename/{rename-engine.ts, rename-engine.spec.ts, rename-engine.cases.json, multirename-logic.ts, multirename.store.ts, multirename.spec.ts, multirename-dialog.ts, multirename-dialog.html, multirename-dialog.css, multirename-texts*.ts}`
@@ -112,7 +112,7 @@ Auftrag [083-metadaten-exiftool.md](083-metadaten-exiftool.md). Regeln: `CLAUDE.
 - [ ] Specs zuerst: Katalogfälle mit `meta`; alte Vorlagen laden unverändert (`sanitizeRules`); `[=delete_original]`/`[=FileName<x]` → unbekannt bzw. kein Wert; `missing` in allen drei Arten; `counterBy: 'taken'` (Gleichstand, ohne Wert am Ende); Store lädt nur bei `[=…]`, 250 ms Ruhe, `seq`, Abbruch beim Schließen, Zeilen `pending`, ausgelassene Dateien gehen nicht an `plan_rename`, fehlendes Programm sperrt nur Muster mit `[=…]`.
 - [ ] Implementieren (Menü „Metadaten ▾“, Zeilen „Fehlt ein Wert“/„Zähler nach“ nur bei `[=…]`, Fortschritt in einer Live-Region); Checks; Commit `feat(multirename): metadata placeholders`.
 
-### Aufgabe 6: Betrachter, Schnellvorschau, Eigenschaften, Aktion
+### Task 6: Betrachter, Schnellvorschau, Eigenschaften, Aktion
 
 **Files:**
 - Create: `src/app/features/preview/views/metadata-view.{ts,css,spec.ts}`, `src/app/features/preview/metadata-rows.ts` (rein: Filter, Reihenfolge, Platzhalter je Zeile)
@@ -121,7 +121,7 @@ Auftrag [083-metadaten-exiftool.md](083-metadaten-exiftool.md). Regeln: `CLAUDE.
 - [ ] Specs zuerst: `metadata-rows` (Filter über Gruppe/Tag/Wert, A–Z, Platzhalter `[=Tag]` nur für die erste Zeile eines Namens, sonst `[=Gruppe:Tag]`, gesperrte Gruppen ohne Platzhalter); Ansicht (kein `innerHTML`, leer/nicht lesbar/nicht verfügbar, Pfeiltasten); `pane` und Taste `M`; Schnellvorschau liest nur im Zustand `metadata` und verwirft Veraltetes; Reiter nach APG; Spiegel-Test des Menüs.
 - [ ] Implementieren; Checks; Commit `feat(preview): metadata view in the viewer, quick view and properties`.
 
-### Aufgabe 7: Installation über Homebrew
+### Task 7: Installation über Homebrew
 
 **Files:**
 - Create: `src-tauri/src/jobs/brew.rs`
@@ -130,11 +130,11 @@ Auftrag [083-metadaten-exiftool.md](083-metadaten-exiftool.md). Regeln: `CLAUDE.
 - [ ] Tests zuerst: Mole-Tests unverändert grün nach dem Herausziehen; Fake-`brew` bekommt genau `install exiftool`; `brew` nur aus `mole::locate::KNOWN_DIRS`; zweiter Lauf neben einer Mole-Installation → `brew_busy`; nicht macOS → `metadata_unsupported`; nicht in `READ_KINDS`; kein Retry.
 - [ ] Implementieren; Commit `feat(metadata): install ExifTool through Homebrew on request`.
 
-### Aufgabe 8: Review Stufe 1 (frischer Agent) und Befunde einarbeiten
+### Task 8: Review Stufe 1 (frischer Agent) und Befunde einarbeiten
 
 ## Stufe 2 (je Aufgabe ein Commit)
 
-### Aufgabe 9: Gruppieren – `GroupMode 'metadata'`, `GroupOptions.metaPattern`, `groupEntries(names, o, metaGroups?)`, Dialog
-### Aufgabe 10: „Select if…“ – Bedingung `metadata`, `SelectIfContext.metaMatches`, Laden im Store, Schnellvorlagen
-### Aufgabe 11: Suche – `SearchCriteria.metadata`, Puffer hinter `walk`, `SearchStats.metaChecked/metaLimitHit`, MCP lehnt ab, Formular
-### Aufgabe 12: Doku (`CLAUDE.md` §3/§4, `docs/architecture.md`, `docs/licenses.md`, README + Screenshot-Szene, `docs/roadmap.md`, `docs/feature-parity.md`, Index), Review Stufe 2, Abschlussbericht
+### Task 9: Gruppieren – `GroupMode 'metadata'`, `GroupOptions.metaPattern`, `groupEntries(names, o, metaGroups?)`, Dialog
+### Task 10: „Select if…“ – Bedingung `metadata`, `SelectIfContext.metaMatches`, Laden im Store, Schnellvorlagen
+### Task 11: Suche – `SearchCriteria.metadata`, Puffer hinter `walk`, `SearchStats.metaChecked/metaLimitHit`, MCP lehnt ab, Formular
+### Task 12: Doku (`CLAUDE.md` §3/§4, `docs/architecture.md`, `docs/licenses.md`, README + Screenshot-Szene, `docs/roadmap.md`, `docs/feature-parity.md`, Index), Review Stufe 2, Abschlussbericht
