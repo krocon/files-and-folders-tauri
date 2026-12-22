@@ -39,6 +39,15 @@
  ],
  "cases": [
   {
+   "name": "a barred group has no value",
+   "test": {
+    "key": "System:FileName",
+    "op": "exists",
+    "value": ""
+   },
+   "expected": false
+  },
+  {
    "name": "exists",
    "test": {
     "key": "Model",
@@ -314,14 +323,6 @@
    "name": "a key that is none",
    "test": {
     "key": "bad key",
-    "op": "exists",
-    "value": ""
-   }
-  },
-  {
-   "name": "a barred group",
-   "test": {
-    "key": "System:FileName",
     "op": "exists",
     "value": ""
    }

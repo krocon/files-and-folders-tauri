@@ -419,7 +419,7 @@ export class MultiRenameStore {
     }
     if (this.toolOk()) {
       try {
-        const record = await this.metadata.readOne(first.path);
+        const record = await this.metadata.readOne(first.path, 'rename');
         if (this.request() === req) {
           this.fileTags.set({ req, tags: record.tags });
         }

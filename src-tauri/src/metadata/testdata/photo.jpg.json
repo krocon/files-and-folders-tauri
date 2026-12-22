@@ -2,7 +2,7 @@
   "SourceFile": "/samples/photo.jpg",
   "ExifTool:ExifToolVersion": {
     "desc": "ExifTool Version Number",
-    "val": 13.68
+    "val": "13.68"
   },
   "File:System:FileName": {
     "desc": "File Name",
@@ -14,7 +14,7 @@
   },
   "File:System:FileSize": {
     "desc": "File Size",
-    "num": 4525,
+    "num": "4525",
     "val": "4.5 kB"
   },
   "File:System:FileModifyDate": {
@@ -31,7 +31,7 @@
   },
   "File:System:FilePermissions": {
     "desc": "File Permissions",
-    "num": 100644,
+    "num": "100644",
     "val": "-rw-r--r--"
   },
   "File:FileType": {
@@ -58,24 +58,24 @@
   },
   "File:ImageWidth": {
     "desc": "Image Width",
-    "val": 32
+    "val": "32"
   },
   "File:ImageHeight": {
     "desc": "Image Height",
-    "val": 32
+    "val": "32"
   },
   "File:EncodingProcess": {
     "desc": "Encoding Process",
-    "num": 0,
+    "num": "0",
     "val": "Baseline DCT, Huffman coding"
   },
   "File:BitsPerSample": {
     "desc": "Bits Per Sample",
-    "val": 8
+    "val": "8"
   },
   "File:ColorComponents": {
     "desc": "Color Components",
-    "val": 3
+    "val": "3"
   },
   "File:YCbCrSubSampling": {
     "desc": "Y Cb Cr Sub Sampling",
@@ -85,20 +85,20 @@
   "JFIF:JFIFVersion": {
     "desc": "JFIF Version",
     "num": "1 1",
-    "val": 1.01
+    "val": "1.01"
   },
   "JFIF:ResolutionUnit": {
     "desc": "Resolution Unit",
-    "num": 0,
+    "num": "0",
     "val": "None"
   },
   "JFIF:XResolution": {
     "desc": "X Resolution",
-    "val": 72
+    "val": "72"
   },
   "JFIF:YResolution": {
     "desc": "Y Resolution",
-    "val": 72
+    "val": "72"
   },
   "EXIF:IFD0:Make": {
     "desc": "Make",
@@ -122,16 +122,16 @@
   },
   "EXIF:ExifIFD:ColorSpace": {
     "desc": "Color Space",
-    "num": 1,
+    "num": "1",
     "val": "sRGB"
   },
   "EXIF:ExifIFD:ExifImageWidth": {
     "desc": "Exif Image Width",
-    "val": 32
+    "val": "32"
   },
   "EXIF:ExifIFD:ExifImageHeight": {
     "desc": "Exif Image Height",
-    "val": 32
+    "val": "32"
   },
   "EXIF:GPS:GPSVersionID": {
     "desc": "GPS Version ID",
@@ -145,7 +145,7 @@
   },
   "EXIF:GPS:GPSLatitude": {
     "desc": "GPS Latitude",
-    "num": 48.137,
+    "num": "48.137",
     "val": "48 deg 8' 13.20\""
   },
   "Photoshop:IPTCDigest": {
@@ -167,12 +167,12 @@
   },
   "Composite:Megapixels": {
     "desc": "Megapixels",
-    "num": 0.001024,
-    "val": 0.001
+    "num": "0.001024",
+    "val": "0.001"
   },
   "Composite:GPSLatitude": {
     "desc": "GPS Latitude",
-    "num": 48.137,
+    "num": "48.137",
     "val": "48 deg 8' 13.20\" N"
   }
 }]

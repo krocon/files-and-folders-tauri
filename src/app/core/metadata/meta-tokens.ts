@@ -7,16 +7,16 @@ import { MetaDate, MetaTag, MetaValue } from './metadata.models';
 export type MetaDatePart = 'D' | 'T' | 'Y' | 'YM' | 'compact';
 
 export interface MetaToken {
-  /** What goes to Rust, as the user wrote it: `Artist`, `EXIF:Model`, `@taken`. */
+  /** What goes to Rust: `Artist`, `EXIF:Model` as the user wrote it; `@taken` in lower case. */
   readonly key: string;
   /** Code points, end exclusive (like `[N2-5]`). */
   readonly range: { readonly from: number; readonly to: number | null } | null;
   readonly part: MetaDatePart | null;
 }
 
-// = Rust `MetaKey::parse` (at most 64 characters each)
+// = Rust `MetaKey::parse` (at most 64 characters each, any case; `keys.cases.json`)
 const NAME = '[A-Za-z][A-Za-z0-9_-]{0,63}';
-const KEY = new RegExp(`^=(@taken|@track|(?:${NAME}:)?${NAME})$`);
+const KEY = new RegExp(`^=(@taken|@track|(?:${NAME}:)?${NAME})$`, 'i');
 const RANGE = /^(\d*)-(\d*)$/;
 const PARTS: ReadonlySet<string> = new Set<MetaDatePart>(['D', 'T', 'Y', 'YM', 'compact']);
 
@@ -44,7 +44,7 @@ export function parseMetaToken(body: string): MetaToken | null {
       return null;
     }
   }
-  return { key, range, part };
+  return { key: key.startsWith('@') ? key.toLowerCase() : key, range, part };
 }
 
 export function metaKey(t: MetaToken): string {

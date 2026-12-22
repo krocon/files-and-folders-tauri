@@ -13,5 +13,6 @@
   { "name": "dot dot", "input": "..", "expected": "" },
   { "name": "path escape", "input": "../../etc", "expected": "-..-etc" },
   { "name": "only removed characters", "input": "\n\u202e ", "expected": "" },
+  { "name": "a blank EXIF date keeps its separators (keys.rs: no value)", "input": "    :  :     :  :  ", "expected": "- - - -" },
   { "name": "empty", "input": "", "expected": "" }
 ]

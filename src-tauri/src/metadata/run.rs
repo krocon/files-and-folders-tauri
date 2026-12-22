@@ -480,6 +480,15 @@ pub fn read_with(
         running,
         out: vec![empty(MetaState::Skipped); files.len()],
     };
+    // one file asked for: there is nothing to tell apart, so no portion before the single run
+    if let ([_], [(at, _)]) = (files, &lines[..]) {
+        if let Portion::Broken =
+            reading.portion(&lines, limits.single_output, limits.single_timeout)?
+        {
+            reading.out[*at] = empty(MetaState::Unreadable);
+        }
+        return Ok(reading.out);
+    }
     'all: for chunk in lines.chunks(PORTION) {
         let timeout = limits.portion_timeout + limits.per_file * chunk.len() as u32;
         match reading.portion(chunk, limits.portion_output, timeout)? {

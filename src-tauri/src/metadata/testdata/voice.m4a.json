@@ -2,7 +2,7 @@
   "SourceFile": "/samples/voice.m4a",
   "ExifTool:ExifToolVersion": {
     "desc": "ExifTool Version Number",
-    "val": 13.68
+    "val": "13.68"
   },
   "File:System:FileName": {
     "desc": "File Name",
@@ -14,7 +14,7 @@
   },
   "File:System:FileSize": {
     "desc": "File Size",
-    "num": 33914,
+    "num": "33914",
     "val": "34 kB"
   },
   "File:System:FileModifyDate": {
@@ -31,7 +31,7 @@
   },
   "File:System:FilePermissions": {
     "desc": "File Permissions",
-    "num": 100644,
+    "num": "100644",
     "val": "-rw-r--r--"
   },
   "File:FileType": {
@@ -62,7 +62,7 @@
   },
   "QuickTime:MovieHeaderVersion": {
     "desc": "Movie Header Version",
-    "val": 0
+    "val": "0"
   },
   "QuickTime:CreateDate": {
     "desc": "Create Date",
@@ -74,20 +74,20 @@
   },
   "QuickTime:TimeScale": {
     "desc": "Time Scale",
-    "val": 22050
+    "val": "22050"
   },
   "QuickTime:Duration": {
     "desc": "Duration",
-    "num": 0.676145124716553,
+    "num": "0.676145124716553",
     "val": "0.68 s"
   },
   "QuickTime:PreferredRate": {
     "desc": "Preferred Rate",
-    "val": 1
+    "val": "1"
   },
   "QuickTime:PreferredVolume": {
     "desc": "Preferred Volume",
-    "num": 1,
+    "num": "1",
     "val": "100.00%"
   },
   "QuickTime:MatrixStructure": {
@@ -96,49 +96,49 @@
   },
   "QuickTime:PreviewTime": {
     "desc": "Preview Time",
-    "num": 0,
+    "num": "0",
     "val": "0 s"
   },
   "QuickTime:PreviewDuration": {
     "desc": "Preview Duration",
-    "num": 0,
+    "num": "0",
     "val": "0 s"
   },
   "QuickTime:PosterTime": {
     "desc": "Poster Time",
-    "num": 0,
+    "num": "0",
     "val": "0 s"
   },
   "QuickTime:SelectionTime": {
     "desc": "Selection Time",
-    "num": 0,
+    "num": "0",
     "val": "0 s"
   },
   "QuickTime:SelectionDuration": {
     "desc": "Selection Duration",
-    "num": 0,
+    "num": "0",
     "val": "0 s"
   },
   "QuickTime:CurrentTime": {
     "desc": "Current Time",
-    "num": 0,
+    "num": "0",
     "val": "0 s"
   },
   "QuickTime:NextTrackID": {
     "desc": "Next Track ID",
-    "val": 2
+    "val": "2"
   },
   "QuickTime:MediaDataSize": {
     "desc": "Media Data Size",
-    "val": 29818
+    "val": "29818"
   },
   "QuickTime:MediaDataOffset": {
     "desc": "Media Data Offset",
-    "val": 4096
+    "val": "4096"
   },
   "QuickTime:Track1:TrackHeaderVersion": {
     "desc": "Track Header Version",
-    "val": 0
+    "val": "0"
   },
   "QuickTime:Track1:TrackCreateDate": {
     "desc": "Track Create Date",
@@ -150,20 +150,20 @@
   },
   "QuickTime:Track1:TrackID": {
     "desc": "Track ID",
-    "val": 1
+    "val": "1"
   },
   "QuickTime:Track1:TrackDuration": {
     "desc": "Track Duration",
-    "num": 0.676145124716553,
+    "num": "0.676145124716553",
     "val": "0.68 s"
   },
   "QuickTime:Track1:TrackLayer": {
     "desc": "Track Layer",
-    "val": 0
+    "val": "0"
   },
   "QuickTime:Track1:TrackVolume": {
     "desc": "Track Volume",
-    "num": 1,
+    "num": "1",
     "val": "100.00%"
   },
   "QuickTime:Track1:MatrixStructure": {
@@ -172,7 +172,7 @@
   },
   "QuickTime:Track1:MediaHeaderVersion": {
     "desc": "Media Header Version",
-    "val": 0
+    "val": "0"
   },
   "QuickTime:Track1:MediaCreateDate": {
     "desc": "Media Create Date",
@@ -184,11 +184,11 @@
   },
   "QuickTime:Track1:MediaTimeScale": {
     "desc": "Media Time Scale",
-    "val": 22050
+    "val": "22050"
   },
   "QuickTime:Track1:MediaDuration": {
     "desc": "Media Duration",
-    "num": 0.676145124716553,
+    "num": "0.676145124716553",
     "val": "0.68 s"
   },
   "QuickTime:Track1:HandlerType": {
@@ -198,7 +198,7 @@
   },
   "QuickTime:Track1:Balance": {
     "desc": "Balance",
-    "val": 0
+    "val": "0"
   },
   "QuickTime:Track1:AudioFormat": {
     "desc": "Audio Format",
@@ -206,19 +206,19 @@
   },
   "QuickTime:Track1:AudioChannels": {
     "desc": "Audio Channels",
-    "val": 1
+    "val": "1"
   },
   "QuickTime:Track1:AudioBitsPerSample": {
     "desc": "Audio Bits Per Sample",
-    "val": 16
+    "val": "16"
   },
   "QuickTime:Track1:AudioSampleRate": {
     "desc": "Audio Sample Rate",
-    "val": 22050
+    "val": "22050"
   },
   "Composite:AvgBitrate": {
     "desc": "Avg Bitrate",
-    "num": 352800,
+    "num": "352800",
     "val": "353 kbps"
   }
 }]

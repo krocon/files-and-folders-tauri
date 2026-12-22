@@ -177,8 +177,9 @@ describe('MetadataStore', () => {
 
   it('reads a single file directly', async () => {
     api.records['/a.jpg'] = { state: 'ok', tags: [] };
-    expect(await store.readOne('/a.jpg')).toEqual({ state: 'ok', tags: [] });
+    expect(await store.readOne('/a.jpg', 'viewer')).toEqual({ state: 'ok', tags: [] });
     expect(api.reads).toEqual(['/a.jpg']);
+    expect(api.slots).toEqual(['viewer']);
     expect(jobs.started).toEqual([]);
   });
 });

@@ -514,6 +514,7 @@ describe('viewer, quick view and properties (design 010)', () => {
       expect(el.querySelector('app-metadata-view')).not.toBeNull();
       expect(el.querySelector('app-preview-content')).toBeNull();
       expect(meta.reads).toEqual(['/src/a.txt']);
+      expect(meta.slots).toEqual(['viewer']);
       const toggle = el.querySelector<HTMLButtonElement>('.pane-toggle')!;
       expect(toggle.getAttribute('aria-pressed')).toBe('true');
       const filter = el.querySelector<HTMLInputElement>('input[type="search"]')!;
@@ -613,6 +614,7 @@ describe('viewer, quick view and properties (design 010)', () => {
       el.querySelector<HTMLButtonElement>('.pane-toggle')!.click();
       await settle(fixture);
       expect(meta.reads).toEqual(['/src/a.txt']);
+      expect(meta.slots).toEqual(['quick']);
 
       left.setCursor('/src/bild.txt');
       await settle(fixture);
@@ -696,6 +698,7 @@ describe('viewer, quick view and properties (design 010)', () => {
       expect(panel.getAttribute('aria-labelledby')).toBe(tabs()[1].id);
       expect(panel.id).toBe(tabs()[1].getAttribute('aria-controls'));
       expect(meta.reads).toEqual(['/src/a.txt']);
+      expect(meta.slots).toEqual(['properties']);
       const copy = () =>
         [...el.querySelectorAll<HTMLButtonElement>('.buttons button')].find(
           (b) => b.textContent!.trim() === 'Copy',

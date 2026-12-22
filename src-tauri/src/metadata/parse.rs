@@ -350,6 +350,9 @@ mod tests {
             tag(&voice, "QuickTime", "CompatibleBrands").text,
             "M4A , mp42, isom"
         );
+        // `StructFormat=JSONQ`: as the file has it, not JSON's `false`
+        let song = recording("song.mp3");
+        assert_eq!(tag(&song, "MPEG", "CopyrightFlag").text, "False");
         let meta = one(r#""X:A":{"val":1.10,"num":[1,2]},"X:B":{"val":false}"#);
         assert_eq!(meta.tags[0].text, "1.10", "a number stays as written");
         assert_eq!(meta.tags[0].raw.as_deref(), Some("1, 2"));

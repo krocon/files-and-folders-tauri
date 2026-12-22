@@ -46,7 +46,7 @@ import { MetadataView } from './views/metadata-view';
     <div class="body" [attr.aria-busy]="q.pane() === 'content' && q.loading()">
       @if (q.pane() === 'metadata') {
         @if (q.metaEntry()) {
-          <app-metadata-view [path]="metaPath()" />
+          <app-metadata-view [path]="metaPath()" slot="quick" />
         } @else {
           <p class="note">{{ t.quickViewEmpty }}</p>
         }

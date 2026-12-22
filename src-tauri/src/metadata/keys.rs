@@ -18,7 +18,7 @@ pub enum MetaKey {
 }
 
 /// Tags of the file system (name, folder – it holds the full path) and ExifTool's own
-/// messages are no placeholders.
+/// messages are never given out: a key that names such a group has no value.
 const BARRED_GROUPS: [&str; 2] = ["System", "ExifTool"];
 /// `@taken`, the best first.
 const TAKEN: [&str; 3] = ["DateTimeOriginal", "CreateDate", "MediaCreateDate"];
@@ -52,9 +52,6 @@ impl MetaKey {
         };
         if !is_name(name) || group.is_some_and(|g| !is_name(g)) {
             return Err("not a metadata key".into());
-        }
-        if group.is_some_and(is_barred) {
-            return Err("this group is no placeholder".into());
         }
         Ok(MetaKey::Tag {
             group: group.map(String::from),
@@ -90,14 +87,15 @@ fn named<'a>(
     })
 }
 
-/// `None` for binary data, an all-zero date and a text of which nothing is left.
+/// `None` for binary data, an all-zero date and a text of which nothing is left – also one
+/// without any letter or digit, such as the blank date of a camera without a set clock.
 fn value_of(tag: &MetaTag) -> Option<MetaValue> {
     let source = tag.raw.as_deref().unwrap_or(&tag.text);
     if tag.binary || source.starts_with("0000:00:00") {
         return None;
     }
     let safe = safe_name(&tag.text);
-    (!safe.is_empty()).then(|| MetaValue {
+    safe.contains(char::is_alphanumeric).then(|| MetaValue {
         text: tag.text.clone(),
         safe,
         raw: tag.raw.clone(),
@@ -257,6 +255,24 @@ mod tests {
         assert_eq!(value(&meta, "Thumbnail"), None);
     }
 
+    /// Cameras without a set clock write a date of blanks.
+    #[test]
+    fn a_text_without_a_letter_or_digit_is_no_value() {
+        for text in ["    :  :     :  :  ", "---", ". .", "?!"] {
+            let meta = meta(vec![tag("X", "DateTimeOriginal", text)]);
+            assert_eq!(value(&meta, "DateTimeOriginal"), None, "{text:?}");
+            assert_eq!(value(&meta, "@taken"), None, "{text:?}");
+        }
+        // the raw value alone does not make it one
+        let mut shown = tag("X", "Artist", "---");
+        shown.raw = Some("7".into());
+        assert_eq!(value(&meta(vec![shown]), "Artist"), None);
+        for text in ["-7-", "é", "東京", "٣"] {
+            let meta = meta(vec![tag("X", "Artist", text)]);
+            assert_eq!(safe(&meta, "Artist").as_deref(), Some(text));
+        }
+    }
+
     #[test]
     fn system_and_exiftool_tags_are_never_given_out() {
         let meta = meta(vec![
@@ -266,16 +282,18 @@ mod tests {
             tag("x:SYSTEM", "Title", "no"),
             tag("XMP:XMP-dc", "Title", "yes"),
         ]);
-        for key in ["FileName", "File:FileName", "Directory", "Warning"] {
+        for key in [
+            "FileName",
+            "File:FileName",
+            "Directory",
+            "Warning",
+            "System:FileName",
+            "system:Directory",
+            "ExifTool:Warning",
+        ] {
             assert_eq!(value(&meta, key), None, "{key}");
         }
         assert_eq!(safe(&meta, "Title").unwrap(), "yes");
-        // even a key built without parse
-        let key = MetaKey::Tag {
-            group: Some("System".into()),
-            name: "FileName".into(),
-        };
-        assert_eq!(lookup(&meta, &key), None);
     }
 
     #[test]

@@ -48,12 +48,13 @@ pub fn safe_name(text: &str) -> String {
     cut.trim_end_matches(['.', ' ']).to_string()
 }
 
-/// `YYYY:MM:DD[ HH:MM:SS[.fff][Z|±HH:MM]]`; the offset is not applied.
+/// `YYYY:MM:DD[ HH:MM[:SS[.fff]][Z|±HH:MM]]`; without seconds they are 0, the offset is
+/// not applied.
 static DATE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(concat!(
         "^([0-9]{4}):([0-9]{2}):([0-9]{2})",
-        "(?: ([0-9]{2}):([0-9]{2}):([0-9]{2})",
-        r"(?:\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})?)?$",
+        "(?: ([0-9]{2}):([0-9]{2})(?::([0-9]{2})",
+        r"(?:\.[0-9]+)?)?(?:Z|[+-][0-9]{2}:[0-9]{2})?)?$",
     ))
     .expect("the date pattern is constant")
 });
@@ -130,6 +131,14 @@ mod tests {
             assert_eq!(parse_date(text), full, "{text}");
         }
         assert_eq!(parse_date("2026:08:14"), date(0, 0, 0, false));
+        // ID3v2.4 and XMP may leave the seconds out
+        for text in [
+            "2026:08:14 17:03",
+            "2026:08:14 17:03Z",
+            "2026:08:14 17:03+02:00",
+        ] {
+            assert_eq!(parse_date(text), date(17, 3, 0, true), "{text}");
+        }
     }
 
     #[test]
@@ -144,7 +153,10 @@ mod tests {
             "2026:08:32",
             "2026:08:14 24:00:00",
             "2026:08:14 17:60:00",
-            "2026:08:14 17:03",
+            "2026:08:14 17",
+            "2026:08:14 17:03:",
+            "2026:08:14 17:03.5",
+            "2026:08:14 17:60",
             "2026:08:14 17:03:22 later",
             "2026:08:14 17:03:22.",
             "2026:08:14 17:03:22+2",

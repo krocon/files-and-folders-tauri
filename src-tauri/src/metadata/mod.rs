@@ -25,7 +25,8 @@ use cache::{Cache, Stamp};
 use keys::{MetaKey, MetaValue};
 use matcher::CompiledTest;
 use run::Running;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -86,11 +87,23 @@ pub struct MetaRecord {
     pub tags: Vec<MetaTag>,
 }
 
+/// Who reads a single file: a new read ends the one still running for the same place.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ReadSlot {
+    Viewer,
+    Quick,
+    Properties,
+    Rename,
+}
+
 /// The one way to ExifTool: nothing is started that was not checked as it is now.
 pub struct MetadataHub {
     provider: EnvProvider,
     state: Mutex<State>,
     running: Running,
+    /// The cancel flag of the last read of each slot.
+    slots: Mutex<HashMap<ReadSlot, Arc<AtomicBool>>>,
 }
 
 fn stamp(path: &Path) -> Option<(Stamp, bool)> {
@@ -125,6 +138,7 @@ impl MetadataHub {
                 generation: 0,
             }),
             running: Running::default(),
+            slots: Mutex::default(),
         }
     }
 
@@ -250,6 +264,27 @@ impl MetadataHub {
             out[at] = meta;
         }
         Ok(out)
+    }
+
+    /// Announces a read in `slot` and ends the one before. The flag is for [`Self::read_one`];
+    /// the next `begin` in the slot sets it.
+    pub fn begin(&self, slot: ReadSlot) -> Arc<AtomicBool> {
+        let flag = Arc::new(AtomicBool::new(false));
+        let mut slots = self.slots.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(before) = slots.insert(slot, flag.clone()) {
+            before.store(true, Ordering::SeqCst);
+        }
+        flag
+    }
+
+    /// One file (blocks). An error when a newer read ended it.
+    pub fn read_one(&self, file: &Path, cancel: &AtomicBool) -> Result<Arc<FileMeta>, FsError> {
+        let meta = self.get(&[file.to_path_buf()], cancel)?.into_iter().next();
+        let failed = |message| FsError::new(FsErrorCode::MetadataFailed, message, None);
+        if cancel.load(Ordering::SeqCst) {
+            return Err(failed("Cancelled by a newer request"));
+        }
+        meta.ok_or_else(|| failed("Nothing was read"))
     }
 
     /// Empties the cache; the program is checked again on the next use.

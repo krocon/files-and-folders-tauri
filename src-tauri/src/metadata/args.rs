@@ -17,6 +17,9 @@ pub const READ: &[&str] = &[
     "QuickTimeUTC=1",
     "-api",
     "LargeFileSupport=1",
+    // every value as a string: JSON's own `true` and `false` would lose the case
+    "-api",
+    "StructFormat=JSONQ",
     "-q",
     "-q",
 ];

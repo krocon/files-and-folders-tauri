@@ -2,7 +2,7 @@
   "SourceFile": "/samples/broken.jpg",
   "ExifTool:ExifToolVersion": {
     "desc": "ExifTool Version Number",
-    "val": 13.68
+    "val": "13.68"
   },
   "ExifTool:Warning": {
     "desc": "Warning",
@@ -18,7 +18,7 @@
   },
   "File:System:FileSize": {
     "desc": "File Size",
-    "num": 11,
+    "num": "11",
     "val": "11 bytes"
   },
   "File:System:FileModifyDate": {
@@ -35,7 +35,7 @@
   },
   "File:System:FilePermissions": {
     "desc": "File Permissions",
-    "num": 100644,
+    "num": "100644",
     "val": "-rw-r--r--"
   },
   "File:FileType": {

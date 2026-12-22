@@ -47,6 +47,20 @@ fn the_cache_drops_the_least_recently_used_beyond_its_budget() {
     probe.insert(Path::new("/a"), stamp, meta(&"x".repeat(100)));
     let one = probe.bytes();
     assert!(one >= 100);
+    // many tags with short texts: the structures weigh more than the letters
+    let mut tags = meta("x").as_ref().clone();
+    tags.tags = vec![tags.tags[0].clone(); 1000];
+    let mut many = Cache::new(1 << 20);
+    many.insert(Path::new("/a"), stamp, Arc::new(tags));
+    assert!(many.bytes() >= 1000 * (std::mem::size_of::<MetaTag>() + 4));
+    // and a file without any tag is not free
+    let mut none = Cache::new(1 << 20);
+    let bare = FileMeta {
+        state: MetaState::Ok,
+        tags: Vec::new(),
+    };
+    none.insert(Path::new("/a"), stamp, Arc::new(bare));
+    assert!(none.bytes() >= 128);
 
     let mut cache = Cache::new(2 * one);
     cache.insert(Path::new("/a"), stamp, meta(&"x".repeat(100)));
@@ -112,7 +126,7 @@ fn one_place_builds_the_process_from_constant_arguments() {
 pub(crate) mod unix {
     use super::super::locate::{self, MetaTool};
     use super::super::run::{self, Limits, Running, ToolEnv};
-    use super::super::{MetadataHub, args};
+    use super::super::{MetadataHub, ReadSlot, args};
     use super::MetaState;
     use crate::error::FsErrorCode;
     use crate::url_download::tools::ToolState;
@@ -147,6 +161,7 @@ case "$mode" in
   hang) hang;;
   hangbatch) if [ "$n" -gt 1 ] || grep -q stuck "$last"; then hang; fi;;
   bigbatch) if [ "$n" -gt 1 ] || grep -q stuck "$last"; then head -c 200000 /dev/zero; exit 0; fi;;
+  slow) sleep 1;;
   noisy) head -c 1000000 /dev/zero >&2;;
   # dies in the middle of its output at a file called crash
   crash)
@@ -272,6 +287,15 @@ exit 0
             )
         }
 
+        /// Until the fake wrote this log.
+        fn wait_for(&self, what: &str) {
+            let deadline = Instant::now() + Duration::from_secs(10);
+            while self.log(what).is_empty() {
+                assert!(Instant::now() < deadline, "no {what}");
+                thread::sleep(Duration::from_millis(10));
+            }
+        }
+
         pub(crate) fn child_pid(&self) -> i32 {
             let deadline = Instant::now() + Duration::from_secs(10);
             loop {
@@ -334,6 +358,8 @@ exit 0
                 "<QuickTimeUTC=1>",
                 "<-api>",
                 "<LargeFileSupport=1>",
+                "<-api>",
+                "<StructFormat=JSONQ>",
                 "<-q>",
                 "<-q>",
                 "<-@>",
@@ -433,6 +459,82 @@ exit 0
         );
         assert_eq!(f.runs(), [3, 1, 1, 1]);
         assert_gone(f.child_pid());
+    }
+
+    /// Nothing else to tell apart: no second run for the same file.
+    #[test]
+    fn one_file_gets_the_single_limits_and_one_run() {
+        let limits = Limits {
+            portion_timeout: Duration::from_secs(20),
+            portion_output: 1_000_000,
+            ..short()
+        };
+        for mode in ["hangbatch", "bigbatch"] {
+            let f = Fake::new();
+            f.set("mode", mode);
+            let start = Instant::now();
+            let files = [f.file("stuck.jpg")];
+            let got =
+                run::read_with(&f.resolved(), &files, &go(), &Running::default(), &limits).unwrap();
+            assert_eq!(states(&got), [MetaState::Unreadable], "{mode}");
+            assert_eq!(f.runs(), [1], "{mode}");
+            assert!(start.elapsed() < Duration::from_secs(10), "{mode}");
+        }
+    }
+
+    #[test]
+    fn a_new_read_in_a_slot_ends_the_one_before() {
+        let f = Fake::new();
+        f.set("mode", "stuck");
+        let hub = f.hub().0;
+        let (stuck, other) = (f.file("stuck.jpg"), f.file("a.jpg"));
+        thread::scope(|s| {
+            let first = hub.begin(ReadSlot::Quick);
+            let hub = &hub;
+            let old = s.spawn(move || hub.read_one(&stuck, &first));
+            let pid = f.child_pid();
+            let start = Instant::now();
+            let second = hub.begin(ReadSlot::Quick);
+            let new = hub.read_one(&other, &second).unwrap();
+            assert_eq!(new.state, MetaState::Ok);
+            let error = old.join().unwrap().unwrap_err();
+            assert_eq!(error.code, FsErrorCode::MetadataFailed);
+            assert!(start.elapsed() < Duration::from_secs(5));
+            assert_gone(pid);
+        });
+    }
+
+    #[test]
+    fn slots_do_not_disturb_each_other() {
+        let f = Fake::new();
+        f.set("mode", "slow");
+        let hub = f.hub().0;
+        let (a, b) = (f.file("a.jpg"), f.file("b.jpg"));
+        thread::scope(|s| {
+            let first = hub.begin(ReadSlot::Viewer);
+            let hub = &hub;
+            let one = s.spawn(move || hub.read_one(&a, &first));
+            f.wait_for("runs");
+            let second = hub.begin(ReadSlot::Properties);
+            assert_eq!(hub.read_one(&b, &second).unwrap().state, MetaState::Ok);
+            assert_eq!(one.join().unwrap().unwrap().state, MetaState::Ok);
+        });
+    }
+
+    #[test]
+    fn the_slots_on_the_wire() {
+        for (name, slot) in [
+            ("viewer", ReadSlot::Viewer),
+            ("quick", ReadSlot::Quick),
+            ("properties", ReadSlot::Properties),
+            ("rename", ReadSlot::Rename),
+        ] {
+            assert_eq!(
+                serde_json::from_value::<ReadSlot>(name.into()).unwrap(),
+                slot
+            );
+        }
+        assert!(serde_json::from_value::<ReadSlot>("other".into()).is_err());
     }
 
     #[test]
@@ -766,6 +868,38 @@ exit 0
         );
         assert_eq!(fs::read_dir(&env.home).unwrap().count(), 0);
         assert_eq!(fs::read_dir(&env.args_dir).unwrap().count(), 0);
+    }
+
+    /// JSON's own `true` would lose the case, and a number its digits.
+    #[test]
+    #[ignore = "needs the installed ExifTool"]
+    fn real_exiftool_keeps_values_as_written() {
+        let dir = tempdir().unwrap();
+        let Some(env) = real_env(dir.path()) else {
+            return;
+        };
+        let files: Vec<PathBuf> = ["True", "FALSE", "1.10", "007"]
+            .iter()
+            .map(|title| {
+                let p = dir.path().join(format!("{title}.xmp"));
+                let xmp = format!(
+                    "<x:xmpmeta xmlns:x='adobe:ns:meta/'><rdf:RDF \
+                     xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>\
+                     <rdf:Description xmlns:dc='http://purl.org/dc/elements/1.1/'>\
+                     <dc:source>{title}</dc:source></rdf:Description></rdf:RDF></x:xmpmeta>"
+                );
+                fs::write(&p, xmp).unwrap();
+                p
+            })
+            .collect();
+        let got = real_hub(env).get(&files, &go()).unwrap();
+        for (file, meta) in files.iter().zip(&got) {
+            let source = meta.tags.iter().find(|t| t.name == "Source").unwrap();
+            assert_eq!(
+                Some(source.text.as_str()),
+                file.file_stem().unwrap().to_str()
+            );
+        }
     }
 
     /// A configuration file is Perl code ExifTool would run: `-config ""` keeps it out

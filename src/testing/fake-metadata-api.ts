@@ -1,5 +1,5 @@
 import { MetadataApi } from '../app/core/metadata/metadata-api';
-import { MetaRecord, MetaRow, MetaTool } from '../app/core/metadata/metadata.models';
+import { MetaRecord, MetaRow, MetaTool, ReadSlot } from '../app/core/metadata/metadata.models';
 
 export function metaTool(over: Partial<MetaTool['tool']> = {}, securityHint = false): MetaTool {
   return {
@@ -34,6 +34,8 @@ export class FakeMetadataApi extends MetadataApi {
   gate: Promise<void> | null = null;
   records: Record<string, MetaRecord> = {};
   readonly reads: string[] = [];
+  /** The slot of every read. */
+  readonly slots: ReadSlot[] = [];
   homepageCalls = 0;
   /** When set, `openHomepage` rejects with it. */
   homepageError: unknown = null;
@@ -56,8 +58,9 @@ export class FakeMetadataApi extends MetadataApi {
     return answer;
   }
 
-  read(path: string): Promise<MetaRecord> {
+  read(path: string, slot: ReadSlot): Promise<MetaRecord> {
     this.reads.push(path);
+    this.slots.push(slot);
     return Promise.resolve(this.records[path] ?? { state: 'unreadable', tags: [] });
   }
 }

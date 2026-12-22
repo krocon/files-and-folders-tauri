@@ -144,7 +144,7 @@ const MODES: readonly ViewMode[] = ['auto', 'text', 'hex'];
             [attr.aria-label]="entry.name"
           >
             @if (v.pane() === 'metadata') {
-              <app-metadata-view [path]="entry.path" />
+              <app-metadata-view [path]="entry.path" slot="viewer" />
             } @else if (v.preview(); as p) {
               <app-preview-content [preview]="p" [context]="v.context()" />
             } @else if (v.loading()) {

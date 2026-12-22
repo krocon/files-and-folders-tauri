@@ -184,7 +184,7 @@ export function propertyRows(p: Properties): PropertyRow[] {
           [hidden]="s.tab() !== 'metadata'"
         >
           @if (s.tab() === 'metadata') {
-            <app-metadata-view [path]="metaPath()" />
+            <app-metadata-view [path]="metaPath()" slot="properties" />
           }
         </div>
         <div class="buttons">

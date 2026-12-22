@@ -1,3 +1,5 @@
+// @ts-expect-error -- node types are not part of the app's tsconfig; vitest runs in node
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import cases from './meta-tokens.cases.json';
 import { metaKey, parseMetaToken, resolveMeta, placeholderFor } from './meta-tokens';
@@ -16,6 +18,21 @@ describe('meta tokens – catalog (meta-tokens.cases.json)', () => {
 
   it.each(cases.resolve)('resolves [$body] to $expected', ({ body, value, expected }) => {
     expect(resolveMeta(parseMetaToken(body)!, value as MetaValue | null)).toBe(expected);
+  });
+});
+
+/** One grammar in two languages: a key only one side takes would refuse the whole load. */
+describe('meta tokens – the catalog of Rust (keys.cases.json)', () => {
+  const rust = JSON.parse(
+    readFileSync('src-tauri/src/metadata/testdata/keys.cases.json', 'utf8'),
+  ) as { input: string; name?: string; special?: string }[];
+
+  it.each(rust)('agrees on "$input"', ({ input, name, special }) => {
+    const accepted = name !== undefined || special !== undefined;
+    expect(parseMetaToken(`=${input}`) !== null).toBe(accepted);
+    if (special) {
+      expect(metaKey(parseMetaToken(`=${input}`)!)).toBe(`@${special}`);
+    }
   });
 });
 

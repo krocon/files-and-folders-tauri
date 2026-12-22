@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { describeFsError, toFsError } from '../../../core/fs/fs-error';
 import { FsError } from '../../../core/fs/fs.models';
-import { MetaRecord } from '../../../core/metadata/metadata.models';
+import { MetaRecord, ReadSlot } from '../../../core/metadata/metadata.models';
 import { ClipboardApi } from '../../../core/os/clipboard';
 import { GridColumn, PreviewGrid } from '../../../shared/preview-grid/preview-grid';
 import { Tips } from '../../../shared/tooltip/tips';
@@ -128,6 +128,8 @@ function columns(): readonly GridColumn[] {
 })
 export class MetadataView {
   readonly path = input.required<string | null>();
+  /** The host: its next read ends the one still running for it. */
+  readonly slot = input.required<ReadSlot>();
 
   protected readonly metadata = inject(MetadataStore);
   private readonly clipboard = inject(ClipboardApi);
@@ -191,7 +193,8 @@ export class MetadataView {
   });
 
   constructor() {
-    if (this.metadata.tool() === null && !this.metadata.searching()) {
+    // also after "missing": it may have been installed or configured since
+    if (!this.ready() && !this.metadata.searching()) {
       void this.metadata.rescan();
     }
     effect(() => {
@@ -227,7 +230,7 @@ export class MetadataView {
   private async load(path: string, seq: number): Promise<void> {
     let next: State;
     try {
-      const record = await this.metadata.readOne(path);
+      const record = await this.metadata.readOne(path, this.slot());
       next = record.state === 'ok' ? { kind: 'record', record } : { kind: 'unreadable' };
     } catch (err) {
       const error = toFsError(err);

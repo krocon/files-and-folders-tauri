@@ -60,6 +60,9 @@ export interface MetaTest {
   readonly value: string;
 }
 
+/** Who reads a single file: a new read ends the one still running for the same place. */
+export type ReadSlot = 'viewer' | 'quick' | 'properties' | 'rename';
+
 /** ExifTool as Rust found it. */
 export interface MetaTool {
   readonly tool: ToolStatus;

@@ -85,6 +85,7 @@ describe('metadata view (design 083 E-m)', () => {
     el = fixture.nativeElement as HTMLElement;
     document.body.appendChild(el);
     fixture.componentRef.setInput('path', path);
+    fixture.componentRef.setInput('slot', 'quick');
     await settle();
   }
 
@@ -114,6 +115,7 @@ describe('metadata view (design 083 E-m)', () => {
     await show('/a.jpg');
     expect(api.statusCalls).toBe(1);
     expect(api.reads).toEqual(['/a.jpg']);
+    expect(api.slots).toEqual(['quick']);
     expect(rows().map((r) => r.tag)).toEqual(['Model', 'Artist', 'FileName']);
     expect(el.querySelector('img')).toBeNull();
   });
@@ -130,6 +132,22 @@ describe('metadata view (design 083 E-m)', () => {
     expect(el.querySelector('app-metadata-missing')).not.toBeNull();
     expect(el.querySelector('app-metadata-missing .missing')).toBeNull();
     expect(api.reads).toEqual(['/a.jpg']);
+  });
+
+  it('looks for ExifTool again when it is created and it was not usable', async () => {
+    api.statusAnswer = EXIFTOOL_MISSING;
+    await show('/a.jpg');
+    await change('/b.jpg');
+    expect(api.statusCalls).toBe(1);
+    fixture.destroy();
+    // the path was set in the settings meanwhile
+    api.statusAnswer = metaTool();
+    await show('/a.jpg');
+    expect(api.statusCalls).toBe(2);
+    expect(api.reads).toEqual(['/a.jpg']);
+    fixture.destroy();
+    await show('/a.jpg');
+    expect(api.statusCalls).toBe(2);
   });
 
   it('installs ExifTool from the hint', async () => {

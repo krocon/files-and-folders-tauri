@@ -49,6 +49,14 @@
       }
     },
     {
+      "body": "=@Taken",
+      "token": {
+        "key": "@taken",
+        "range": null,
+        "part": null
+      }
+    },
+    {
       "body": "=@track",
       "token": {
         "key": "@track",
@@ -195,7 +203,6 @@
     "=:Model",
     "=EXIF:",
     "=A:B:C",
-    "=@Taken",
     "=@foo",
     "=EXIF:@taken",
     "=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",

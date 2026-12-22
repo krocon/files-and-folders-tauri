@@ -24,7 +24,7 @@
   { "input": ":Model" },
   { "input": "EXIF:" },
   { "input": "EXIF:ExifIFD:Model" },
-  { "input": "System:FileName" },
-  { "input": "system:Directory" },
-  { "input": "ExifTool:Warning" }
+  { "input": "System:FileName", "group": "System", "name": "FileName" },
+  { "input": "system:Directory", "group": "system", "name": "Directory" },
+  { "input": "ExifTool:Warning", "group": "ExifTool", "name": "Warning" }
 ]

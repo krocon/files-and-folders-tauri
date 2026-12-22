@@ -1,7 +1,7 @@
 //! What was read before (design 083 E-k): per path, valid while size and modification
 //! time are the same, the least recently used dropped beyond a budget. In memory only.
 
-use super::parse::FileMeta;
+use super::parse::{FileMeta, MetaTag};
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -26,18 +26,27 @@ pub struct Cache {
     order: BTreeMap<u64, PathBuf>,
 }
 
-/// An estimate: the lengths of the strings.
-fn size_of(path: &Path, meta: &FileMeta) -> usize {
-    path.as_os_str().len()
+/// What the allocator needs for one string beyond its bytes, roughly.
+const STRING_OVERHEAD: usize = 16;
+/// An entry beside its path and tags: both maps, the `Arc`, the vector.
+const ENTRY_OVERHEAD: usize = 256;
+
+/// An estimate of the memory an entry holds, structures included.
+fn weight(path: &Path, meta: &FileMeta) -> usize {
+    let text = |len: usize| len + STRING_OVERHEAD;
+    // the path is held twice: by the entries and by their order
+    ENTRY_OVERHEAD
+        + 2 * text(path.as_os_str().len())
         + meta
             .tags
             .iter()
             .map(|t| {
-                t.group0.len()
-                    + t.group1.len()
-                    + t.name.len()
-                    + t.text.len()
-                    + t.raw.as_ref().map_or(0, String::len)
+                size_of::<MetaTag>()
+                    + text(t.group0.len())
+                    + text(t.group1.len())
+                    + text(t.name.len())
+                    + text(t.text.len())
+                    + t.raw.as_ref().map_or(0, |raw| text(raw.len()))
             })
             .sum::<usize>()
 }
@@ -74,7 +83,7 @@ impl Cache {
 
     pub fn insert(&mut self, path: &Path, stamp: Stamp, meta: Arc<FileMeta>) {
         self.remove(path);
-        let bytes = size_of(path, &meta);
+        let bytes = weight(path, &meta);
         if bytes > self.limit {
             return;
         }

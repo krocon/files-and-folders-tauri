@@ -2,7 +2,7 @@
   "SourceFile": "/samples/voice.flac",
   "ExifTool:ExifToolVersion": {
     "desc": "ExifTool Version Number",
-    "val": 13.68
+    "val": "13.68"
   },
   "File:System:FileName": {
     "desc": "File Name",
@@ -14,7 +14,7 @@
   },
   "File:System:FileSize": {
     "desc": "File Size",
-    "num": 17176,
+    "num": "17176",
     "val": "17 kB"
   },
   "File:System:FileModifyDate": {
@@ -31,7 +31,7 @@
   },
   "File:System:FilePermissions": {
     "desc": "File Permissions",
-    "num": 100644,
+    "num": "100644",
     "val": "-rw-r--r--"
   },
   "File:FileType": {
@@ -49,35 +49,35 @@
   },
   "FLAC:BlockSizeMin": {
     "desc": "Block Size Min",
-    "val": 4608
+    "val": "4608"
   },
   "FLAC:BlockSizeMax": {
     "desc": "Block Size Max",
-    "val": 4608
+    "val": "4608"
   },
   "FLAC:FrameSizeMin": {
     "desc": "Frame Size Min",
-    "val": 383
+    "val": "383"
   },
   "FLAC:FrameSizeMax": {
     "desc": "Frame Size Max",
-    "val": 7179
+    "val": "7179"
   },
   "FLAC:SampleRate": {
     "desc": "Sample Rate",
-    "val": 22050
+    "val": "22050"
   },
   "FLAC:Channels": {
     "desc": "Channels",
-    "val": 1
+    "val": "1"
   },
   "FLAC:BitsPerSample": {
     "desc": "Bits Per Sample",
-    "val": 16
+    "val": "16"
   },
   "FLAC:TotalSamples": {
     "desc": "Total Samples",
-    "val": 14909
+    "val": "14909"
   },
   "FLAC:MD5Signature": {
     "desc": "MD5 Signature",
@@ -93,7 +93,7 @@
   },
   "Composite:Duration": {
     "desc": "Duration",
-    "num": 0.676145124716553,
+    "num": "0.676145124716553",
     "val": "0.68 s"
   }
 }]

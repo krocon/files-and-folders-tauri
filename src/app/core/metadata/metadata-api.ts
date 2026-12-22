@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { toFsError } from '../fs/fs-error';
-import { MetaRecord, MetaTool } from './metadata.models';
+import { MetaRecord, MetaTool, ReadSlot } from './metadata.models';
 
 /**
  * Facade of the metadata commands (Rust `commands/metadata.rs`, design 083). Lists of
@@ -12,8 +12,11 @@ import { MetaRecord, MetaTool } from './metadata.models';
 export abstract class MetadataApi {
   /** Whether ExifTool is there and new enough (runs `-ver`). */
   abstract status(): Promise<MetaTool>;
-  /** All tags of one file. */
-  abstract read(path: string): Promise<MetaRecord>;
+  /**
+   * All tags of one file. It ends a read still running in the same `slot`; that one
+   * rejects with `metadata_failed`.
+   */
+  abstract read(path: string, slot: ReadSlot): Promise<MetaRecord>;
   /** ExifTool's project page in the browser; the address is Rust's. */
   abstract openHomepage(): Promise<void>;
 }
@@ -35,8 +38,8 @@ export class TauriMetadataApi extends MetadataApi {
     return this.call('metadata_status');
   }
 
-  read(path: string): Promise<MetaRecord> {
-    return this.call('read_metadata', { path });
+  read(path: string, slot: ReadSlot): Promise<MetaRecord> {
+    return this.call('read_metadata', { path, slot });
   }
 
   openHomepage(): Promise<void> {

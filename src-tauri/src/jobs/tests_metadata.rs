@@ -249,7 +249,7 @@ fn what_is_refused_before_the_job_starts() {
         )),
         Some(FsErrorCode::TooMany)
     );
-    for key in ["-overwrite_original", "System:FileName", ""] {
+    for key in ["-overwrite_original", "a b", ""] {
         assert_eq!(
             code(spec(file.clone(), &[key], Vec::new())),
             Some(FsErrorCode::InvalidPattern),
@@ -266,6 +266,19 @@ fn what_is_refused_before_the_job_starts() {
     );
     assert_eq!(h.count(|e| matches!(e, JobEvent::Added { .. })), 0);
     assert!(f.runs().is_empty());
+    // a barred group has no value, but it does not stop the others
+    let id = h
+        .mgr
+        .start(spec(
+            file.clone(),
+            &["System:FileName", "FileType"],
+            Vec::new(),
+        ))
+        .unwrap();
+    assert_eq!(h.finish(&id).state, JobState::Done);
+    let row = batches(&h).remove(0).0.remove(0);
+    assert_eq!(row.values[0], None);
+    assert_eq!(row.values[1].as_ref().unwrap().text, "JPEG");
     // the limits themselves are allowed
     let id = h
         .mgr

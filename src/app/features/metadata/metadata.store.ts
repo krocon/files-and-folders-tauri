@@ -4,7 +4,13 @@ import { FsError } from '../../core/fs/fs.models';
 import { isFinished } from '../../core/jobs/jobs.models';
 import { JobsStore } from '../../core/jobs/jobs.store';
 import { MetadataApi } from '../../core/metadata/metadata-api';
-import { MetaRecord, MetaRow, MetaTest, MetaTool } from '../../core/metadata/metadata.models';
+import {
+  MetaRecord,
+  MetaRow,
+  MetaTest,
+  MetaTool,
+  ReadSlot,
+} from '../../core/metadata/metadata.models';
 
 export interface MetaLoad {
   /** No rows are handed over after this; the job is cancelled. */
@@ -185,7 +191,7 @@ export class MetadataStore {
     };
   }
 
-  readOne(path: string): Promise<MetaRecord> {
-    return this.api.read(path);
+  readOne(path: string, slot: ReadSlot): Promise<MetaRecord> {
+    return this.api.read(path, slot);
   }
 }

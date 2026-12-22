@@ -2,7 +2,7 @@
   "SourceFile": "/samples/song.mp3",
   "ExifTool:ExifToolVersion": {
     "desc": "ExifTool Version Number",
-    "val": 13.68
+    "val": "13.68"
   },
   "File:System:FileName": {
     "desc": "File Name",
@@ -14,7 +14,7 @@
   },
   "File:System:FileSize": {
     "desc": "File Size",
-    "num": 1772,
+    "num": "1772",
     "val": "1772 bytes"
   },
   "File:System:FileModifyDate": {
@@ -31,7 +31,7 @@
   },
   "File:System:FilePermissions": {
     "desc": "File Permissions",
-    "num": 100644,
+    "num": "100644",
     "val": "-rw-r--r--"
   },
   "File:FileType": {
@@ -49,56 +49,56 @@
   },
   "File:ID3Size": {
     "desc": "ID3 Size",
-    "val": 104
+    "val": "104"
   },
   "MPEG:MPEGAudioVersion": {
     "desc": "MPEG Audio Version",
-    "num": 3,
-    "val": 1
+    "num": "3",
+    "val": "1"
   },
   "MPEG:AudioLayer": {
     "desc": "Audio Layer",
-    "num": 1,
-    "val": 3
+    "num": "1",
+    "val": "3"
   },
   "MPEG:AudioBitrate": {
     "desc": "Audio Bitrate",
-    "num": 128000,
+    "num": "128000",
     "val": "128 kbps"
   },
   "MPEG:SampleRate": {
     "desc": "Sample Rate",
-    "num": 0,
-    "val": 44100
+    "num": "0",
+    "val": "44100"
   },
   "MPEG:ChannelMode": {
     "desc": "Channel Mode",
-    "num": 0,
+    "num": "0",
     "val": "Stereo"
   },
   "MPEG:MSStereo": {
     "desc": "MS Stereo",
-    "num": 0,
+    "num": "0",
     "val": "Off"
   },
   "MPEG:IntensityStereo": {
     "desc": "Intensity Stereo",
-    "num": 0,
+    "num": "0",
     "val": "Off"
   },
   "MPEG:CopyrightFlag": {
     "desc": "Copyright Flag",
-    "num": 0,
-    "val": false
+    "num": "0",
+    "val": "False"
   },
   "MPEG:OriginalMedia": {
     "desc": "Original Media",
-    "num": 0,
-    "val": false
+    "num": "0",
+    "val": "False"
   },
   "MPEG:Emphasis": {
     "desc": "Emphasis",
-    "num": 0,
+    "num": "0",
     "val": "None"
   },
   "ID3:ID3v2_3:Title": {
@@ -119,15 +119,15 @@
   },
   "ID3:ID3v2_3:Year": {
     "desc": "Year",
-    "val": 1980
+    "val": "1980"
   },
   "Composite:DateTimeOriginal": {
     "desc": "Date/Time Original",
-    "val": 1980
+    "val": "1980"
   },
   "Composite:Duration": {
     "desc": "Duration",
-    "num": 0.10425,
+    "num": "0.10425",
     "val": "0.10 s (approx)"
   }
 }]

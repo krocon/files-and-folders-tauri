@@ -7,7 +7,7 @@ use crate::commands::{MAIN_WINDOW, blocking, config_dir, resolve_input};
 use crate::error::{FsError, FsErrorCode};
 use crate::jobs::brew::BrewEnv;
 use crate::jobs::metadata::InstallSetup;
-use crate::metadata::{MetaRecord, MetaTool, MetadataHub, ToolEnv};
+use crate::metadata::{MetaRecord, MetaTool, MetadataHub, ReadSlot, ToolEnv};
 use crate::mole::locate::{find_brew, known_dirs};
 use crate::settings;
 use crate::url_download::tools::path_dirs;
@@ -131,7 +131,7 @@ fn local_only(path: &str) -> Result<(), FsError> {
 }
 
 /// All tags of one file (blocks). Folders and entries of archives are refused.
-fn record_of(hub: &MetadataHub, file: &Path) -> Result<MetaRecord, FsError> {
+fn record_of(hub: &MetadataHub, file: &Path, cancel: &AtomicBool) -> Result<MetaRecord, FsError> {
     let virtual_entry =
         std::fs::symlink_metadata(file).is_err() && crate::archive::resolve(file).is_some();
     if virtual_entry || file.is_dir() {
@@ -141,12 +141,7 @@ fn record_of(hub: &MetadataHub, file: &Path) -> Result<MetaRecord, FsError> {
             Some(file),
         ));
     }
-    let metas = hub.get(&[file.to_path_buf()], &AtomicBool::new(false))?;
-    // one entry per file
-    let meta = metas
-        .into_iter()
-        .next()
-        .ok_or_else(|| FsError::new(FsErrorCode::MetadataFailed, "Nothing was read", Some(file)))?;
+    let meta = hub.read_one(file, cancel)?;
     Ok(MetaRecord {
         state: meta.state,
         tags: meta.tags.clone(),
@@ -180,18 +175,26 @@ pub async fn metadata_open_homepage<R: Runtime>(window: WebviewWindow<R>) -> Res
     .await
 }
 
-/// The metadata of one file.
+/// The metadata of one file. A read still running for the same `slot` is ended and returns
+/// `metadata_failed`.
 #[tauri::command]
 pub async fn read_metadata<R: Runtime>(
     app: AppHandle<R>,
     window: WebviewWindow<R>,
     path: String,
+    slot: ReadSlot,
 ) -> Result<MetaRecord, FsError> {
     main_only(&window)?;
+    let hub = hub_of(&app)?;
+    // first and not on the worker: also a path that is refused ends the read before, and
+    // two requests keep their order
+    let cancel = hub.begin(slot);
     local_only(&path)?;
     let file = resolve_input(&app, &path)?;
-    let hub = hub_of(&app)?;
-    blocking("Reading the metadata", move || record_of(&hub, &file)).await
+    blocking("Reading the metadata", move || {
+        record_of(&hub, &file, &cancel)
+    })
+    .await
 }
 
 #[cfg(all(test, unix))]
@@ -229,7 +232,7 @@ mod tests {
     fn one_file_is_read_with_all_its_tags() {
         let f = Fake::new();
         let hub = f.hub().0;
-        let record = record_of(&hub, &f.file("a.jpg")).unwrap();
+        let record = record_of(&hub, &f.file("a.jpg"), &AtomicBool::new(false)).unwrap();
         assert_eq!(
             serde_json::to_value(record).unwrap(),
             json!({"state": "ok", "tags": [{
@@ -251,7 +254,9 @@ mod tests {
             .unwrap();
         writer.finish().unwrap();
         for path in [dir.path().to_path_buf(), zip.join("in.jpg")] {
-            let error = record_of(&hub, &path).err().unwrap();
+            let error = record_of(&hub, &path, &AtomicBool::new(false))
+                .err()
+                .unwrap();
             assert_eq!(error.code, FsErrorCode::MetadataUnsupported, "{path:?}");
         }
         assert!(f.runs().is_empty());
