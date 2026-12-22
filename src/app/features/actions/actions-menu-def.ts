@@ -1,7 +1,12 @@
 import { ActionId } from '../../core/actions/action-catalog';
+import { Platform } from '../../core/actions/platform';
 
-/** `'-'` = divider, `'@tools'` = the configured tools (tools.json). */
-export type ActionsMenuEntry = ActionId | '-' | '@tools';
+/**
+ * `'-'` = divider, `'@tools'` = the configured tools (tools.json), `{ when: 'macos' }` = entries
+ * only macOS has (the same form as in the menu bar, `MenuDef`).
+ */
+export type ActionsMenuEntry =
+  ActionId | '-' | '@tools' | { readonly when: 'macos'; readonly items: readonly ActionId[] };
 
 /**
  * The four columns of the Actions menu ▴ as in the old version (mr
@@ -13,8 +18,9 @@ export type ActionsMenuEntry = ActionId | '-' | '@tools';
  * Target = Source (040, next to the panel entries), Toggle Flat View (038, under Toggle Hidden Files),
  * Quick View (010, under Toggle Shell – Marc, 2026-10-24), Double-click actions (072, next to the starter
  * menu – Marc, 2026-11-07), Go to anything / Do anything (the palette with files and folders only / with
- * actions only, under Command Palette – Marc, 2026-11-19), Download from URLs (078, at the end of the file
- * column – mr had "Download" there; here it is yt-dlp as a job).
+ * actions only, under Command Palette – Marc, 2026-11-19), Download from URLs (078) and Clean up Mac (Mole,
+ * 082, macOS only) in the last column under the tools, after a divider of their own – both drive a program
+ * the user installed (Marc, 2026-12-22; the download stood at the end of the file column before).
  */
 export const ACTIONS_MENU_COLUMNS: readonly (readonly ActionsMenuEntry[])[] = [
   [
@@ -77,8 +83,6 @@ export const ACTIONS_MENU_COLUMNS: readonly (readonly ActionsMenuEntry[])[] = [
     'OPEN_DELETE_EMPTY_FOLDERS_DLG',
     'OPEN_FIND_DUPLICATES_DLG',
     'OPEN_DISK_USAGE',
-    '-',
-    'OPEN_URL_DOWNLOAD_DLG',
   ],
   [
     'OPEN_SETUP_DLG',
@@ -91,8 +95,21 @@ export const ACTIONS_MENU_COLUMNS: readonly (readonly ActionsMenuEntry[])[] = [
     'OPEN_ABOUT_DLG',
     '-',
     '@tools',
+    '-',
+    'OPEN_URL_DOWNLOAD_DLG',
+    { when: 'macos', items: ['OPEN_MOLE_CLEAN_DLG'] },
   ],
 ];
+
+/** The actions of the menu on `platform`, in reading order (no dividers, no tools). */
+export function actionsMenuIds(platform: Platform): ActionId[] {
+  return ACTIONS_MENU_COLUMNS.flat().flatMap((entry) => {
+    if (typeof entry === 'object') {
+      return platform === 'macos' ? [...entry.items] : [];
+    }
+    return entry === '-' || entry === '@tools' ? [] : [entry];
+  });
+}
 
 /**
  * Entries whose label ends in „…“ (055): „…“ = opens a dialog (also a confirmation such as Delete with the
@@ -127,6 +144,7 @@ export const OPENS_DIALOG: ReadonlySet<ActionId> = new Set<ActionId>([
   'OPEN_DELETE_EMPTY_FOLDERS_DLG',
   'OPEN_FIND_DUPLICATES_DLG',
   'OPEN_URL_DOWNLOAD_DLG',
+  'OPEN_MOLE_CLEAN_DLG',
   'OPEN_SETUP_DLG',
   'OPEN_THEMES_DLG',
   'OPEN_BUTTON_CONFIG_DLG',
