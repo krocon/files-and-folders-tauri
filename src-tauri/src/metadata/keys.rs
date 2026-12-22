@@ -105,9 +105,9 @@ fn value_of(tag: &MetaTag) -> Option<MetaValue> {
     })
 }
 
-/// "3/12" is "03"; anything but digits before the slash is no number.
+/// "3/12" and "3 of 12" (QuickTime) are "03"; anything but digits before that is no number.
 fn track_of(tag: &MetaTag) -> Option<MetaValue> {
-    let number = tag.text.split('/').next()?.trim();
+    let number = tag.text.split('/').next()?.split(" of ").next()?.trim();
     if number.is_empty() || !number.bytes().all(|b| b.is_ascii_digit()) {
         return None;
     }
@@ -302,6 +302,8 @@ mod tests {
         assert_eq!(track("TrackNumber", " 7 ").unwrap(), "07");
         assert_eq!(track("Tracknumber", "11").unwrap(), "11");
         assert_eq!(track("Track", "101").unwrap(), "101");
+        // how ExifTool prints the QuickTime track atom (M4A, AAC)
+        assert_eq!(track("TrackNumber", "3 of 12").unwrap(), "03");
         for text in ["A1", "/12", "", "-3", "3a/12"] {
             assert_eq!(track("Track", text), None, "{text}");
         }
