@@ -135,7 +135,9 @@ export type FormField =
   | 'content'
   | (typeof META_ROWS)[number]['key' | 'value']
   /** The metadata section as a whole. */
-  | 'metadata';
+  | 'metadata'
+  /** No field: what is wrong cannot be told. */
+  | 'form';
 
 export interface FormError {
   readonly field: FormField;
@@ -280,4 +282,43 @@ export function formToCriteria(
 /** Field of a Rust error (an invalid pattern belongs to the name field). */
 export function errorField(e: FsError): FormField | null {
   return e.code === 'invalid_pattern' ? 'name' : null;
+}
+
+/** A glob that Rust may refuse: a class, or (`excluding`) one that matches every name. */
+function riskyGlob(pattern: string, excluding: boolean): boolean {
+  return (
+    pattern.includes('[') ||
+    (excluding && ['*', '*.*', '**'].includes(pattern.replace(/^(\*\*\/)+/, '')))
+  );
+}
+
+/**
+ * The field of a search Rust refused to start. `invalid_pattern` does not say which
+ * pattern it was: with metadata conditions a field is only named if it is the one
+ * possible cause.
+ */
+export function refusedField(e: FsError, c: SearchCriteria): FormField {
+  if (e.code !== 'invalid_pattern' || !c.metadata) {
+    return errorField(e) ?? 'name';
+  }
+  const causes: FormField[] = [];
+  if (c.metadata.some((t) => t.op === 'regex')) {
+    causes.push('metadata');
+  }
+  if (c.nameMode === 'regex' ? c.name !== '' : c.nameMode === 'glob' && riskyGlob(c.name, false)) {
+    causes.push('name');
+  }
+  // the exclusions and a too long text have no field of their own to mark
+  const joined = c.excludes.join(';');
+  if (
+    joined.length > 4000 ||
+    c.excludes.length > 100 ||
+    joined.split(';').some((p) => riskyGlob(p.trim(), true))
+  ) {
+    causes.push('form');
+  }
+  if (c.content && new TextEncoder().encode(c.content.text).length > 1024) {
+    causes.push('content');
+  }
+  return causes.length === 1 ? causes[0] : 'form';
 }

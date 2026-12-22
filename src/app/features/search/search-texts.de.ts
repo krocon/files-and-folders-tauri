@@ -99,6 +99,7 @@ export const SEARCH_DE: Translation<typeof SEARCH_EN> = {
   metaHelp: 'Nur Dateien können passen. Eine Zeile ohne Tag zählt nicht.',
   metaBlocked: 'Diese Bedingungen brauchen ExifTool. Installieren oder Bedingungen entfernen.',
   metaClear: 'Bedingungen entfernen',
+  metaSeeSection: 'Siehe „Metadaten (ExifTool)“ oben.',
   metaProblems: {
     invalidKey: 'Bitte einen Tag wie Artist, EXIF:Model oder @taken eingeben.',
     emptyValue: 'Bitte einen Wert eingeben.',

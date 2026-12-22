@@ -6,12 +6,12 @@ import { WorkspaceStore } from '../workspace/workspace.store';
 import { MetadataStore } from '../metadata/metadata.store';
 import {
   DEFAULT_FORM,
-  errorField,
   FindForm,
   FormError,
   formToCriteria,
   hasMetaRows,
   META_ROWS,
+  refusedField,
 } from './find-form';
 import { SEARCH_TEXTS } from './search-texts';
 import { MAX_TEMPLATES, SearchStore } from './search.store';
@@ -178,12 +178,10 @@ export class FindStore {
       const reuse = this.newTab() ? null : req.reuse;
       const error = await this.search.search(built.criteria, req.side, reuse, this.form());
       if (error) {
-        // without a regular expression for the name, a refused pattern is a condition's
-        const ofMeta =
-          error.code === 'invalid_pattern' &&
-          built.criteria.metadata !== undefined &&
-          built.criteria.nameMode !== 'regex';
-        const field = ofMeta ? 'metadata' : (errorField(error) ?? 'name');
+        const field = refusedField(error, built.criteria);
+        if (field === 'metadata') {
+          this.showMeta();
+        }
         this.error.set({ field, message: errorText(error) });
         return;
       }

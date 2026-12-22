@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { Modal } from '../../shared/dialog/modal';
 import { DialogKey } from '../../shared/dialog/dialog-key';
 import { META_KEYS, META_OPERATORS } from '../../core/metadata/meta-test';
@@ -361,7 +369,7 @@ const META_KEYS_ID = 'fnf-find-meta-keys';
                   data-no-dialog-key
                   type="button"
                   class="btn meta-clear"
-                  (click)="clearMeta()"
+                  (click)="clearMeta($event)"
                 >
                   {{ t.metaClear }}
                 </button>
@@ -522,9 +530,13 @@ export class FindDialog {
     // the block is over once ExifTool is found
     return e.message === this.t.metaBlocked && !this.find.metaOff() ? '' : e.message;
   });
+  /** Always in sight: the reason, or where in the scrolled fields it stands. */
   protected readonly footError = computed(() => {
     const e = this.find.error();
-    return e && e.field !== 'metadata' ? e.message : '';
+    if (e?.field === 'metadata') {
+      return this.sectionError() ? this.t.metaSeeSection : '';
+    }
+    return e?.message ?? '';
   });
 
   protected toggleMeta(evt: Event): void {
@@ -548,12 +560,28 @@ export class FindDialog {
     return op === 'before' || op === 'after';
   }
 
-  /** The button goes away with the conditions: the focus goes to the first tag field. */
-  protected clearMeta(): void {
+  /**
+   * The button goes away with the conditions, and the fields stay off without ExifTool:
+   * the focus goes to the section's title, so the dialog keeps its keys.
+   */
+  protected clearMeta(evt: Event): void {
+    (evt.target as HTMLElement).closest('details')?.querySelector('summary')?.focus();
     this.find.clearMeta();
-    setTimeout(() =>
-      document.querySelector<HTMLInputElement>('app-find-dialog input.meta-key')?.focus(),
-    );
+  }
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  constructor() {
+    // an error of the metadata section may be far down in the scrolled fields
+    afterRenderEffect(() => {
+      const field = this.find.error()?.field;
+      if (field?.startsWith('meta')) {
+        const target = this.host.nativeElement.querySelector(
+          field === 'metadata' ? '.meta-blocked' : 'details.meta [aria-invalid="true"]',
+        );
+        target?.scrollIntoView?.({ block: 'nearest' });
+      }
+    });
   }
 
   protected invalid(field: FormField): 'true' | null {

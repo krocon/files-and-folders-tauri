@@ -103,6 +103,7 @@ export const SEARCH_ES: Translation<typeof SEARCH_EN> = {
   metaHelp: 'Solo pueden coincidir archivos. Una fila sin etiqueta no se usa.',
   metaBlocked: 'Estas condiciones necesitan ExifTool. Instálalo o quítalas.',
   metaClear: 'Quitar condiciones',
+  metaSeeSection: 'Consulta «Metadatos (ExifTool)» arriba.',
   metaProblems: {
     invalidKey: 'Introduce una etiqueta como Artist, EXIF:Model o @taken.',
     emptyValue: 'Introduce un valor.',

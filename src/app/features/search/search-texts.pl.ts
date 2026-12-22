@@ -113,6 +113,7 @@ export const SEARCH_PL: Translation<typeof SEARCH_EN> = {
   metaHelp: 'Pasować mogą tylko pliki. Wiersz bez znacznika nie jest używany.',
   metaBlocked: 'Te warunki wymagają ExifTool. Zainstaluj go lub usuń warunki.',
   metaClear: 'Usuń warunki',
+  metaSeeSection: 'Zobacz „Metadane (ExifTool)” powyżej.',
   metaProblems: {
     invalidKey: 'Wpisz znacznik, np. Artist, EXIF:Model lub @taken.',
     emptyValue: 'Wpisz wartość.',

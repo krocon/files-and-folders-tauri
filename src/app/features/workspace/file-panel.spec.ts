@@ -1335,4 +1335,50 @@ describe('FilePanel', () => {
     expect(head()).toContain(describeFsError({ code: 'metadata_tool_missing' } as FsError));
     expect(head()).not.toContain('raw');
   });
+
+  it('announces the metadata limit with the end of the search', async () => {
+    const jobsApi = TestBed.inject(JobsApi) as FakeJobsApi;
+    await TestBed.inject(JobsStore).init();
+    const { el, settle } = await render();
+    await TestBed.inject(SearchStore).search(
+      {
+        roots: ['/data'],
+        name: '',
+        nameMode: 'glob',
+        caseSensitive: false,
+        wholeName: true,
+        kinds: { files: true, dirs: true, links: true },
+        includeHidden: false,
+        followLinks: false,
+        excludes: [],
+        metadata: [{ key: 'Model', op: 'exists', value: '' }],
+      },
+      'left',
+      null,
+    );
+    const jobId = jobsApi.started.at(-1)!.id;
+    const stats = { ...EMPTY_STATS, metaChecked: 50_000, metaLimitHit: true };
+    jobsApi.emit({ type: 'searchHits', id: jobId, hits: [], stats });
+    jobsApi.emit({
+      type: 'finished',
+      id: jobId,
+      state: 'done',
+      summary: {
+        itemsDone: 0,
+        itemsSkipped: 0,
+        itemsFailed: 0,
+        bytesDone: 0,
+        errors: [],
+        error: null,
+        dirSize: null,
+        search: stats,
+      },
+    });
+    await settle();
+    const status = [...el.querySelectorAll('.sr-only[role="status"]')]
+      .map((e) => e.textContent)
+      .join(' ');
+    expect(status).toContain(SEARCH_TEXTS.finished(0, 0));
+    expect(status).toContain(SEARCH_TEXTS.metaLimit(50_000));
+  });
 });

@@ -279,7 +279,8 @@ export class FilePanel implements OnInit {
     }
     return r.kind === 'duplicates'
       ? this.dupSummary()
-      : SEARCH_TEXTS.finished(r.stats.hits, r.stats.unreadable);
+      : SEARCH_TEXTS.finished(r.stats.hits, r.stats.unreadable) +
+          (r.stats.metaLimitHit ? `. ${SEARCH_TEXTS.metaLimit(MAX_META_CHECKED)}` : '');
   });
 
   protected readonly errorText = computed(() => {

@@ -115,6 +115,7 @@ export const SEARCH_RU: Translation<typeof SEARCH_EN> = {
   metaHelp: 'Совпадать могут только файлы. Строка без тега не используется.',
   metaBlocked: 'Для этих условий нужен ExifTool. Установите его или удалите условия.',
   metaClear: 'Удалить условия',
+  metaSeeSection: 'См. «Метаданные (ExifTool)» выше.',
   metaProblems: {
     invalidKey: 'Введите тег, например Artist, EXIF:Model или @taken.',
     emptyValue: 'Введите значение.',

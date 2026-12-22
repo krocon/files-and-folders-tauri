@@ -106,6 +106,7 @@ export const SEARCH_EN = {
   metaHelp: 'Only files can match. A row without a tag is not used.',
   metaBlocked: 'These conditions need ExifTool. Install it or remove them.',
   metaClear: 'Remove conditions',
+  metaSeeSection: 'See “Metadata (ExifTool)” above.',
   metaProblems: {
     invalidKey: 'Enter a tag such as Artist, EXIF:Model or @taken.',
     emptyValue: 'Enter a value.',

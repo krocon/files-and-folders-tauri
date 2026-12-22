@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { describeFsError } from '../../core/fs/fs-error';
 import { KeymapApi } from '../../core/actions/keymap-api';
 import { FsApi } from '../../core/fs/fs-api';
 import { JobsApi } from '../../core/jobs/jobs-api';
@@ -148,12 +149,15 @@ describe('find dialog – metadata section (design 083)', () => {
   });
 
   it('the disabled conditions can be removed, then the search runs', async () => {
+    document.body.appendChild(el);
     metaApi.statusAnswer = EXIFTOOL_MISSING;
     find.form.set({ ...DEFAULT_FORM, meta1Key: 'Model' });
     await open();
     section().querySelector<HTMLButtonElement>('button.meta-clear')!.click();
     await settle();
     expect(find.form()).toEqual(DEFAULT_FORM);
+    // the button is gone: the focus stays in the dialog (its keys work)
+    expect(document.activeElement).toBe(section().querySelector('summary'));
     await find.run();
     expect(searches()).toHaveLength(1);
   });
@@ -185,5 +189,68 @@ describe('find dialog – metadata section (design 083)', () => {
     expect(section().open).toBe(true);
     expect(inputs()[1].getAttribute('aria-invalid')).toBe('true');
     expect(searches()).toHaveLength(0);
+  });
+
+  const foot = () => el.querySelector('.foot .error')!.textContent!.trim();
+  const refuse = () => {
+    jobsApi.refuse = { code: 'invalid_pattern', message: 'Invalid pattern', path: null };
+  };
+  const scrolled: Element[] = [];
+  const original = HTMLElement.prototype.scrollIntoView;
+
+  beforeEach(() => {
+    scrolled.length = 0;
+    HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
+      scrolled.push(this);
+    };
+  });
+  afterEach(() => {
+    HTMLElement.prototype.scrollIntoView = original;
+  });
+
+  const REGEX_ROW = { meta1Key: 'Model', meta1Op: 'regex', meta1Value: '(' };
+
+  it('a pattern Rust refuses opens the collapsed section, scrolls to it and says so below', async () => {
+    await open();
+    find.update(REGEX_ROW);
+    await toggle();
+    await toggle();
+    expect(section().open).toBe(false);
+    refuse();
+    await find.run();
+    await settle();
+    expect(section().open).toBe(true);
+    const reason = describeFsError({ code: 'invalid_pattern', message: '', path: null });
+    expect(sectionError()).toContain(reason);
+    expect(foot()).toBe(SEARCH_TEXTS.metaSeeSection);
+    expect(scrolled).toContain(section().querySelector('.meta-blocked'));
+    expect(inputs()[0].getAttribute('aria-invalid')).toBeNull();
+  });
+
+  it('the block without ExifTool is also said below and scrolled to', async () => {
+    metaApi.statusAnswer = EXIFTOOL_MISSING;
+    find.form.set({ ...DEFAULT_FORM, meta1Key: 'Model' });
+    await open();
+    await find.run();
+    await settle();
+    expect(foot()).toBe(SEARCH_TEXTS.metaSeeSection);
+    expect(scrolled).toContain(section().querySelector('.meta-blocked'));
+  });
+
+  it.each([
+    ['an exclusion', { excludes: '*' }],
+    ['a glob class in the name', { name: '[z-a]' }],
+    ['a regular expression for the name', { nameMode: 'regex' as const, name: '(' }],
+    ['no expression among the conditions', { meta1Op: 'exists' }],
+  ])('does not guess a field when the refusal may come from %s', async (_, patch) => {
+    await open();
+    find.update({ ...REGEX_ROW, ...patch });
+    refuse();
+    await find.run();
+    await settle();
+    const reason = describeFsError({ code: 'invalid_pattern', message: '', path: null });
+    expect(foot()).toContain(reason);
+    expect(sectionError()).toBe('');
+    expect(el.querySelector('[aria-invalid="true"]')).toBeNull();
   });
 });

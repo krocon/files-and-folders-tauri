@@ -101,6 +101,7 @@ export const SEARCH_FR: Translation<typeof SEARCH_EN> = {
   metaHelp: 'Seuls des fichiers peuvent correspondre. Une ligne sans balise est ignorée.',
   metaBlocked: 'Ces conditions nécessitent ExifTool. Installez-le ou supprimez-les.',
   metaClear: 'Supprimer les conditions',
+  metaSeeSection: 'Voir « Métadonnées (ExifTool) » ci-dessus.',
   metaProblems: {
     invalidKey: 'Saisissez une balise comme Artist, EXIF:Model ou @taken.',
     emptyValue: 'Saisissez une valeur.',
