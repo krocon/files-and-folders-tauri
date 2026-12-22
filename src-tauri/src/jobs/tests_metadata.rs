@@ -134,6 +134,36 @@ fn a_file_that_cannot_be_read_has_a_row_without_values() {
     assert_eq!(rows[1].matches, [false, false]);
 }
 
+/// ExifTool names a file it could not open and says so in a tag of its own.
+#[test]
+fn a_file_exiftool_could_not_open_matches_not_even_missing() {
+    let (h, f) = setup();
+    f.set("mode", "locked");
+    let paths = strings(&[f.file("a.jpg"), f.file("locked.jpg")]);
+    let tests = vec![test("@taken", MetaOp::Missing, "")];
+    let id = h.mgr.start(spec(paths, &["@taken"], tests)).unwrap();
+    let info = h.finish(&id);
+    assert_eq!(info.summary.unwrap().items_skipped, 1);
+    let rows = batches(&h).remove(0).0;
+    assert_eq!(
+        (rows[0].state, &rows[0].matches[..]),
+        (MetaState::Ok, &[true][..])
+    );
+    assert_eq!(rows[1].state, MetaState::Unreadable);
+    assert_eq!(rows[1].matches, [false]);
+
+    let root = f.file("a.jpg").parent().unwrap().to_path_buf();
+    let id = h
+        .mgr
+        .start(search_spec(
+            &root,
+            serde_json::json!({ "metadata": [{ "key": "@taken", "op": "missing" }] }),
+        ))
+        .unwrap();
+    assert_eq!(h.finish(&id).state, JobState::Done);
+    assert_eq!(hit_names(&h), ["a.jpg"]);
+}
+
 /// 40 files that read, then a portion with a file the fake hangs on.
 fn start_stuck(h: &Harness, f: &Fake) -> String {
     f.set("mode", "stuck");

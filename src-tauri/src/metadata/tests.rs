@@ -156,6 +156,7 @@ n=$(($(wc -l < "$last")))
 echo "$n" >> "$L/runs"
 cat "$last" >> "$L/listed"
 mode=$(cat "$L/mode" 2>/dev/null)
+locked=
 hang() { sleep 30 & echo $! > "$L/child"; wait; }
 case "$mode" in
   hang) hang;;
@@ -176,6 +177,8 @@ case "$mode" in
   nothing) exit 1;;
   # hangs only in the portion that lists a file called stuck
   stuck) if grep -q stuck "$last"; then hang; fi;;
+  # cannot open a file called locked, but still names it
+  locked) locked=1;;
   # leaves something behind in its working folder, so that the next start is refused
   dirty) : > ./dirt;;
 esac
@@ -183,6 +186,12 @@ echo '['
 sep=
 while IFS= read -r f; do
   [ -e "$f" ] || continue
+  case "$locked$f" in
+    1*locked*)
+      printf '%s{"SourceFile":"%s","ExifTool:Error":{"desc":"Error","val":"Error opening file"},"File:System:FileName":{"desc":"File Name","val":"x"}}\n' "$sep" "$f"
+      sep=,
+      continue;;
+  esac
   printf '%s{"SourceFile":"%s","File:FileType":{"desc":"File Type","val":"JPEG"}}\n' "$sep" "$f"
   sep=,
 done < "$last"
@@ -784,6 +793,25 @@ exit 0
         assert_eq!(states(&got), [MetaState::Unreadable]);
     }
 
+    /// A `chmod` changes neither size nor time: the answer must not outlive it.
+    #[test]
+    fn an_unreadable_answer_is_not_cached() {
+        let f = Fake::new();
+        let hub = f.hub().0;
+        let files = [f.file("a.jpg"), f.file("locked.jpg")];
+        f.set("mode", "locked");
+        let got = hub.get(&files, &go()).unwrap();
+        assert_eq!(states(&got), [MetaState::Ok, MetaState::Unreadable]);
+        assert!(got[1].tags.is_empty());
+        // readable now, nothing else about it changed
+        f.set("mode", "");
+        let got = hub.get(&files, &go()).unwrap();
+        assert_eq!(states(&got), [MetaState::Ok, MetaState::Ok]);
+        assert_eq!(f.runs(), [2, 1], "only the unreadable one is read again");
+        hub.get(&files, &go()).unwrap();
+        assert_eq!(f.runs().len(), 2);
+    }
+
     /// Review focus 5: another program is checked again before it reads anything.
     #[test]
     fn a_changed_program_is_probed_again_and_empties_the_cache() {
@@ -868,6 +896,30 @@ exit 0
         );
         assert_eq!(fs::read_dir(&env.home).unwrap().count(), 0);
         assert_eq!(fs::read_dir(&env.args_dir).unwrap().count(), 0);
+    }
+
+    #[test]
+    #[ignore = "needs the installed ExifTool"]
+    fn real_exiftool_reports_a_locked_file_as_unreadable() {
+        let dir = tempdir().unwrap();
+        let Some(env) = real_env(dir.path()) else {
+            return;
+        };
+        let files = ["locked.jpg", "open.jpg"].map(|name| {
+            let p = dir.path().join(name);
+            fs::copy(samples().join("photo.jpg"), &p).unwrap();
+            p
+        });
+        let mode = |mode| fs::set_permissions(&files[0], fs::Permissions::from_mode(mode)).unwrap();
+        let hub = real_hub(env);
+        mode(0o000);
+        let locked = hub.get(&files, &go());
+        mode(0o644);
+        let locked = locked.unwrap();
+        assert_eq!(states(&locked), [MetaState::Unreadable, MetaState::Ok]);
+        assert!(locked[0].tags.is_empty());
+        let open = hub.get(&files, &go()).unwrap();
+        assert_eq!(states(&open), [MetaState::Ok, MetaState::Ok]);
     }
 
     /// JSON's own `true` would lose the case, and a number its digits.

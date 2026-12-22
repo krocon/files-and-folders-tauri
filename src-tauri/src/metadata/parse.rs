@@ -117,7 +117,7 @@ impl<'de> Visitor<'de> for Files<'_> {
     fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<(), A::Error> {
         while let Some(element) = seq.next_element::<&RawValue>()? {
             // anything that is not an object fails here and is left out
-            let Ok((Some(source), tags)) =
+            let Ok((Some(source), meta)) =
                 serde_json::Deserializer::from_str(element.get()).deserialize_map(File)
             else {
                 continue;
@@ -129,10 +129,7 @@ impl<'de> Visitor<'de> for Files<'_> {
                 .flatten()
             {
                 // the first object of a path wins
-                self.found[i].get_or_insert_with(|| FileMeta {
-                    state: MetaState::Ok,
-                    tags: tags.clone(),
-                });
+                self.found[i].get_or_insert_with(|| meta.clone());
             }
         }
         Ok(())
@@ -140,10 +137,12 @@ impl<'de> Visitor<'de> for Files<'_> {
 }
 
 /// One object: `SourceFile` and the tags in the order written (a map would sort them).
+/// ExifTool also writes one for a file it could not open or make sense of, with a tag
+/// `Error` of its own: that file is unreadable, it is not a file without values.
 struct File;
 
 impl<'de> Visitor<'de> for File {
-    type Value = (Option<String>, Vec<MetaTag>);
+    type Value = (Option<String>, FileMeta);
 
     fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
         f.write_str("the object of a file")
@@ -152,12 +151,15 @@ impl<'de> Visitor<'de> for File {
     fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
         let mut source = None;
         let mut tags = Vec::new();
+        let mut failed = false;
         while let Some(key) = map.next_key::<String>()? {
             if key == "SourceFile" {
                 source = serde_json::from_str(map.next_value::<&RawValue>()?.get()).ok();
                 continue;
             }
-            match groups_and_name(&key) {
+            let names = groups_and_name(&key);
+            failed |= names.is_some_and(is_error);
+            match names {
                 Some(names) if tags.len() < MAX_TAGS => {
                     tags.extend(tag(names, map.next_value()?));
                 }
@@ -166,7 +168,18 @@ impl<'de> Visitor<'de> for File {
                 }
             }
         }
-        Ok((source, tags))
+        let meta = if failed {
+            FileMeta {
+                state: MetaState::Unreadable,
+                tags: Vec::new(),
+            }
+        } else {
+            FileMeta {
+                state: MetaState::Ok,
+                tags,
+            }
+        };
+        Ok((source, meta))
     }
 }
 
@@ -182,6 +195,14 @@ fn groups_and_name(key: &str) -> Option<[&str; 3]> {
         .iter()
         .all(|n| !n.is_empty() && n.chars().count() <= MAX_NAME_CHARS)
         .then_some(names)
+}
+
+/// ExifTool's own message that it did not read the file (a `Warning` is none).
+fn is_error([group0, group1, name]: [&str; 3]) -> bool {
+    name.eq_ignore_ascii_case("Error")
+        && [group0, group1]
+            .iter()
+            .any(|g| g.eq_ignore_ascii_case("ExifTool"))
 }
 
 #[derive(Deserialize)]
@@ -319,6 +340,39 @@ mod tests {
             // every key but SourceFile is a tag
             let keys = json.matches("\"desc\":").count();
             assert_eq!(meta.tags.len(), keys, "{name}");
+        }
+    }
+
+    /// Recorded from a file without read permission: ExifTool still names it.
+    #[test]
+    fn a_file_exiftool_could_not_open_is_unreadable() {
+        let json = include_str!("testdata/locked.jpg.json");
+        assert!(json.contains("Error opening file"));
+        let got = parse_output(json.as_bytes(), &["/samples/locked.jpg".to_string()]);
+        assert_eq!(got, [unreadable()]);
+    }
+
+    #[test]
+    fn exiftools_own_error_makes_a_file_unreadable_whatever_it_says() {
+        for error in [
+            r#""ExifTool:Error":{"desc":"Error","val":"File is empty"}"#,
+            r#""exiftool:ERROR":{"val":"File format error"}"#,
+            r#""ExifTool:ExifTool:Error":{"val":null}"#,
+            r#""ExifTool:Error":7"#,
+        ] {
+            let body = format!(r#""X:A":{{"val":1}},{error},"X:B":{{"val":2}}"#);
+            assert_eq!(one(&body), unreadable(), "{error}");
+        }
+        // also behind more tags than are kept
+        let mut body: Vec<String> = (0..=MAX_TAGS)
+            .map(|i| format!(r#""X:T{i}":{{"val":{i}}}"#))
+            .collect();
+        body.push(r#""ExifTool:Error":{"val":"File format error"}"#.into());
+        assert_eq!(one(&body.join(",")), unreadable());
+        // a warning is none, nor is a tag of the file with this name
+        for fine in ["ExifTool:Warning", "XMP:XMP-x:Error", "Error:ExifTool"] {
+            let meta = one(&format!(r#""{fine}":{{"val":"x"}}"#));
+            assert_eq!((meta.state, meta.tags.len()), (MetaState::Ok, 1), "{fine}");
         }
     }
 

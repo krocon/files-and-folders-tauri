@@ -1,0 +1,19 @@
+[{
+  "SourceFile": "/samples/locked.jpg",
+  "ExifTool:ExifToolVersion": {
+    "desc": "ExifTool Version Number",
+    "val": "13.68"
+  },
+  "ExifTool:Error": {
+    "desc": "Error",
+    "val": "Error opening file"
+  },
+  "File:System:FileName": {
+    "desc": "File Name",
+    "val": "locked.jpg"
+  },
+  "File:System:Directory": {
+    "desc": "Directory",
+    "val": "/samples"
+  }
+}]
