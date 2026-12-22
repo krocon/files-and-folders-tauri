@@ -35,7 +35,6 @@ import { MetadataApi } from '../../core/metadata/metadata-api';
 import { PreviewGrid } from '../../shared/preview-grid/preview-grid';
 import { FakeMetadataApi } from '../../../testing/fake-metadata-api';
 import { PropertiesDialog } from './properties-dialog';
-import { QUICK_VIEW_META_DEBOUNCE_MS } from './quick-view.store';
 import { ViewerDialog } from './viewer-dialog';
 import { MetadataView } from './views/metadata-view';
 
@@ -534,10 +533,75 @@ describe('viewer, quick view and properties (design 010)', () => {
       el.remove();
     });
 
+    const two = {
+      state: 'ok' as const,
+      tags: ['Model', 'Artist'].map((name) => ({
+        group0: 'EXIF',
+        group1: 'IFD0',
+        name,
+        text: name.toLowerCase(),
+        raw: null,
+        binary: false,
+        truncated: false,
+      })),
+    };
+    const rest = () => new Promise((r) => setTimeout(r, 350));
+
+    it('viewer: the arrows move the row from where the focus is after Alt+F3 and M', async () => {
+      meta.records['/src/a.txt'] = two;
+      left.setCursor('/src/a.txt');
+      const fixture = TestBed.createComponent(ViewerDialog);
+      const el = fixture.nativeElement as HTMLElement;
+      document.body.appendChild(el);
+      await actions.run('OPEN_METADATA_VIEW');
+      await settle(fixture);
+      const content = el.querySelector<HTMLElement>('.content')!;
+      const active = () =>
+        (
+          fixture.debugElement.query((d) => d.componentInstance instanceof StubGrid)
+            .componentInstance as StubGrid
+        ).activeIndex();
+      expect(document.activeElement).toBe(content);
+      key(document.activeElement!, 'ArrowDown');
+      await settle(fixture);
+      expect(active()).toBe(1);
+      key(content, 'Home');
+      await settle(fixture);
+      expect(active()).toBe(0);
+      key(content, 'End');
+      await settle(fixture);
+      expect(active()).toBe(1);
+      key(content, 'ArrowUp');
+      await settle(fixture);
+      expect(active()).toBe(0);
+      key(content, 'm');
+      key(content, 'm');
+      await settle(fixture);
+      expect(document.activeElement).toBe(content);
+      key(content, 'ArrowDown');
+      await settle(fixture);
+      expect(active()).toBe(1);
+      viewer.close();
+      el.remove();
+    });
+
+    it('viewer: stepping through files reads only where it rests', async () => {
+      left.setCursor('/src/a.txt');
+      const fixture = TestBed.createComponent(ViewerDialog);
+      await actions.run('OPEN_METADATA_VIEW');
+      await settle(fixture);
+      viewer.step(1);
+      await settle(fixture);
+      viewer.step(1);
+      await settle(fixture);
+      expect(meta.reads).toEqual(['/src/a.txt']);
+      await rest();
+      await settle(fixture);
+      expect(meta.reads).toEqual(['/src/a.txt', '/src/link']);
+      viewer.close();
+    });
+
     it('quick view reads metadata only on the metadata pane, after the cursor rested', async () => {
-      expect(QUICK_VIEW_META_DEBOUNCE_MS).toBe(300);
-      quick.metaDebounceMs = 5;
-      const rest = () => new Promise((r) => setTimeout(r, 25));
       left.setCursor('/src/a.txt');
       await actions.run('QUICK_VIEW');
       const fixture = TestBed.createComponent(QuickView);
@@ -551,16 +615,17 @@ describe('viewer, quick view and properties (design 010)', () => {
       expect(meta.reads).toEqual(['/src/a.txt']);
 
       left.setCursor('/src/bild.txt');
-      TestBed.tick();
+      await settle(fixture);
       left.setCursor('/src/link');
-      await rest();
+      await settle(fixture);
+      await rest(); // one quiet of 300 ms, not two in a row
       await settle(fixture);
       expect(meta.reads).toEqual(['/src/a.txt', '/src/link']);
 
       left.setCursor('/src/Ordner');
-      await rest();
       await settle(fixture);
       expect(el.textContent).toContain('Metadata is not available here.');
+      await rest();
       expect(meta.reads).toHaveLength(2);
 
       el.querySelector<HTMLButtonElement>('.pane-toggle')!.click();
@@ -569,6 +634,42 @@ describe('viewer, quick view and properties (design 010)', () => {
       await settle(fixture);
       expect(el.querySelector('app-metadata-view')).toBeNull();
       expect(meta.reads).toHaveLength(2);
+    });
+
+    it('quick view: no row of the old file once the cursor moved on', async () => {
+      meta.records['/src/a.txt'] = two;
+      left.setCursor('/src/a.txt');
+      await actions.run('QUICK_VIEW');
+      quick.togglePane();
+      const fixture = TestBed.createComponent(QuickView);
+      const el = fixture.nativeElement as HTMLElement;
+      await settle(fixture);
+      expect(el.querySelector('app-preview-grid')).not.toBeNull();
+      left.setCursor('/src/bild.txt');
+      await settle(fixture);
+      expect(el.querySelector('app-preview-grid')).toBeNull();
+      expect(el.querySelector('.copy-value')!.getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it('quick view: its buttons give the focus back to the list, table and filter keep it', async () => {
+      meta.records['/src/a.txt'] = two;
+      left.setCursor('/src/a.txt');
+      await actions.run('QUICK_VIEW');
+      const fixture = TestBed.createComponent(QuickView);
+      const el = fixture.nativeElement as HTMLElement;
+      await settle(fixture);
+      const asked = () => ws.focusRequest()?.seq ?? 0;
+      const click = async (selector: string) => {
+        const before = asked();
+        el.querySelector<HTMLElement>(selector)!.click();
+        await settle(fixture);
+        return asked() > before ? ws.focusRequest()!.side : null;
+      };
+      expect(await click('.pane-toggle')).toBe('left');
+      expect(await click('input[type="search"]')).toBeNull();
+      expect(await click('app-metadata-view .grid')).toBeNull();
+      expect(await click('button.order')).toBe('left');
+      expect(await click('.close')).toBe('left');
     });
 
     it('properties: two tabs, metadata read when its tab is selected, none for a folder', async () => {
@@ -595,9 +696,15 @@ describe('viewer, quick view and properties (design 010)', () => {
       expect(panel.getAttribute('aria-labelledby')).toBe(tabs()[1].id);
       expect(panel.id).toBe(tabs()[1].getAttribute('aria-controls'));
       expect(meta.reads).toEqual(['/src/a.txt']);
+      const copy = () =>
+        [...el.querySelectorAll<HTMLButtonElement>('.buttons button')].find(
+          (b) => b.textContent!.trim() === 'Copy',
+        )!;
+      expect(copy().disabled).toBe(true); // it would copy the hidden general rows
       key(tabs()[1], 'ArrowRight'); // wraps
       await settle(fixture);
       expect(selected()).toEqual(['true', 'false']);
+      expect(copy().disabled).toBe(false);
       props.close();
 
       left.setCursor('/src/Ordner');

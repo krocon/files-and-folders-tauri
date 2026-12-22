@@ -22,6 +22,8 @@ class StubGrid {
 }
 
 const flush = () => new Promise((r) => setTimeout(r));
+/** Longer than the quiet the view waits after a new path (300 ms). */
+const rest = () => new Promise((r) => setTimeout(r, 350));
 const tag = (name: string, text: string, patch: Partial<MetaTag> = {}): MetaTag => ({
   group0: 'EXIF',
   group1: 'IFD0',
@@ -86,6 +88,14 @@ describe('metadata view (design 083 E-m)', () => {
 
   afterEach(() => el.remove());
 
+  /** A new path, after the quiet the view waits for. */
+  async function change(path: string | null): Promise<void> {
+    fixture.componentRef.setInput('path', path);
+    fixture.detectChanges();
+    await rest();
+    await settle();
+  }
+
   const grid = () => el.querySelector<HTMLElement>('.grid')!;
   const stub = () => fixture.debugElement.query((d) => d.componentInstance instanceof StubGrid);
   const rows = () => (stub().componentInstance as StubGrid).rows();
@@ -124,21 +134,17 @@ describe('metadata view (design 083 E-m)', () => {
     api.records['/none'] = { state: 'ok', tags: [] };
     await show('/none');
     expect(grid().textContent).toContain('This file has no metadata.');
-    fixture.componentRef.setInput('path', '/broken');
-    await settle();
+    await change('/broken');
     expect(grid().textContent).toContain('The metadata of this file could not be read.');
     for (const code of ['metadata_unsupported', 'remote_unsupported']) {
       api.read = () => Promise.reject({ code, message: 'x', path: null });
-      fixture.componentRef.setInput('path', `/${code}`);
-      await settle();
+      await change(`/${code}`);
       expect(grid().textContent).toContain('Metadata is not available here.');
     }
     api.read = () => Promise.reject({ code: 'permission_denied', message: 'x', path: null });
-    fixture.componentRef.setInput('path', '/locked');
-    await settle();
+    await change('/locked');
     expect(grid().textContent).toContain('Access denied');
-    fixture.componentRef.setInput('path', null);
-    await settle();
+    await change(null);
     expect(el.textContent).toContain('Metadata is not available here.');
   });
 
@@ -146,13 +152,50 @@ describe('metadata view (design 083 E-m)', () => {
     const answers = new Map<string, (r: MetaRecord) => void>();
     api.read = (path) => new Promise((resolve) => answers.set(path, resolve));
     await show('/a.jpg');
-    fixture.componentRef.setInput('path', '/b.jpg');
-    await settle();
+    await change('/b.jpg');
     answers.get('/b.jpg')!({ state: 'ok', tags: [tag('Title', 'new')] });
     await settle();
     answers.get('/a.jpg')!(RECORD);
     await settle();
     expect(rows().map((r) => r.value)).toEqual(['new']);
+  });
+
+  it('reads the first path at once, a later one only after 300 ms of quiet', async () => {
+    api.records['/c'] = { state: 'ok', tags: [tag('Title', 'c')] };
+    await show('/a.jpg');
+    expect(api.reads).toEqual(['/a.jpg']);
+    for (const path of ['/b', '/c']) {
+      fixture.componentRef.setInput('path', path);
+      await settle();
+    }
+    expect(api.reads).toEqual(['/a.jpg']);
+    await rest();
+    await settle();
+    expect(api.reads).toEqual(['/a.jpg', '/c']);
+    expect(rows().map((r) => r.value)).toEqual(['c']);
+  });
+
+  it('shows nothing of the old file once the path changed, and copies nothing', async () => {
+    await show('/a.jpg');
+    fixture.componentRef.setInput('path', '/b.jpg');
+    fixture.detectChanges();
+    expect(el.querySelector('app-preview-grid')).toBeNull();
+    expect(grid().textContent).toContain('Loading');
+    for (const cls of ['copy-value', 'copy-placeholder']) {
+      expect(button(cls).getAttribute('aria-disabled')).toBe('true');
+      button(cls).click();
+    }
+    await settle();
+    expect(copied).toEqual([]);
+  });
+
+  it('cancels a waiting read when it goes away', async () => {
+    await show('/a.jpg');
+    fixture.componentRef.setInput('path', '/b.jpg');
+    await settle();
+    fixture.destroy();
+    await rest();
+    expect(api.reads).toEqual(['/a.jpg']);
   });
 
   it('moves the active row with the arrows, Home and End; a click selects', async () => {

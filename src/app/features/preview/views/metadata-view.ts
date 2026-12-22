@@ -22,6 +22,9 @@ import { MetadataStore } from '../../metadata/metadata.store';
 import { filterRows, metaRows, MetaOrder, orderRows } from '../metadata-rows';
 import { PV_TEXTS } from '../preview-texts';
 
+/** Quiet after a new path before it is read – stepping through files reads none in passing. */
+const METADATA_DEBOUNCE_MS = 300;
+
 type State =
   | { readonly kind: 'loading' | 'unreadable' | 'unavailable' }
   | { readonly kind: 'record'; readonly record: MetaRecord }
@@ -127,13 +130,21 @@ export class MetadataView {
   private readonly grid = viewChild<ElementRef<HTMLElement>>('grid');
 
   protected readonly ready = computed(() => this.metadata.tool()?.tool.state === 'ok');
-  protected readonly state = signal<State>({ kind: 'loading' });
+  /** The answer and the path it is about. */
+  private readonly answer = signal<{ path: string; state: State } | null>(null);
+  /** Loading from the moment the path changes: never the rows of another file. */
+  protected readonly state = computed<State>(() => {
+    const a = this.answer();
+    return a && a.path === this.path() ? a.state : { kind: 'loading' };
+  });
   protected readonly query = signal('');
   protected readonly order = signal<MetaOrder>('file');
   /** Position in the record of the chosen tag – it survives sorting and filtering. */
   private readonly chosen = signal(0);
   protected readonly status = signal('');
   private seq = 0;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private lastPath: string | null | undefined;
 
   private readonly all = computed(() => {
     const s = this.state();
@@ -180,19 +191,34 @@ export class MetadataView {
     effect(() => {
       const path = this.path();
       const ready = this.ready();
-      untracked(() => void this.load(ready ? path : null));
+      untracked(() => this.follow(path, ready));
     });
-    inject(DestroyRef).onDestroy(() => this.seq++);
+    inject(DestroyRef).onDestroy(() => {
+      this.seq++;
+      clearTimeout(this.timer);
+    });
   }
 
-  private async load(path: string | null): Promise<void> {
+  /** The first path is read at once, every later one after a quiet. */
+  private follow(path: string | null, ready: boolean): void {
+    const moved = this.lastPath !== undefined && path !== this.lastPath;
+    this.lastPath = path;
+    clearTimeout(this.timer);
     const seq = ++this.seq;
-    this.state.set({ kind: 'loading' });
+    this.answer.set(null);
     this.chosen.set(0);
     this.status.set('');
-    if (path === null) {
+    if (path === null || !ready) {
       return;
     }
+    if (moved) {
+      this.timer = setTimeout(() => void this.load(path, seq), METADATA_DEBOUNCE_MS);
+    } else {
+      void this.load(path, seq);
+    }
+  }
+
+  private async load(path: string, seq: number): Promise<void> {
     let next: State;
     try {
       const record = await this.metadata.readOne(path);
@@ -209,7 +235,7 @@ export class MetadataView {
       }
     }
     if (seq === this.seq) {
-      this.state.set(next);
+      this.answer.set({ path, state: next });
     }
   }
 
@@ -232,9 +258,12 @@ export class MetadataView {
     this.grid()?.nativeElement.focus();
   }
 
-  /** Arrows, Home and End move the active row (a widget of its own, CLAUDE.md §4). */
-  protected onKeydown(evt: KeyboardEvent): void {
-    if (evt.altKey || evt.ctrlKey || evt.metaKey || evt.shiftKey) {
+  /**
+   * Arrows, Home and End move the active row (a widget of its own, CLAUDE.md §4).
+   * Public: the viewer hands on the keys of its content area.
+   */
+  onKeydown(evt: KeyboardEvent): void {
+    if (this.rows().length === 0 || evt.altKey || evt.ctrlKey || evt.metaKey || evt.shiftKey) {
       return;
     }
     const last = this.rows().length - 1;

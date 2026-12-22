@@ -213,6 +213,7 @@ export class ViewerDialog {
   protected readonly encodings: readonly EncodingId[] = ENCODINGS;
   private readonly findInput = viewChild<ElementRef<HTMLInputElement>>('find');
   private readonly content = viewChild<ElementRef<HTMLElement>>('content');
+  private readonly metadataView = viewChild(MetadataView);
 
   /** The content pane shows text or an image – their controls and keys apply. */
   protected readonly isText = computed(
@@ -281,6 +282,13 @@ export class ViewerDialog {
     }
     if (inField) {
       return;
+    }
+    // the focus rests on the content area: its arrows move the row of the metadata table
+    if (target === this.content()?.nativeElement) {
+      this.metadataView()?.onKeydown(evt);
+      if (evt.defaultPrevented) {
+        return;
+      }
     }
     const step = viewerStepFor(key, {
       tagName: target.tagName,

@@ -56,7 +56,7 @@ export const PV_RU: Translation<typeof PV_EN> = {
   metaTable: 'Метаданные',
   metaFilter: 'Фильтр метаданных',
   metaOrderFile: 'Порядок: как в файле',
-  metaOrderName: 'Порядок: тег А–Я',
+  metaOrderName: 'Порядок: тег A–Z',
   metaGroup: 'Группа',
   metaTag: 'Тег',
   metaValue: 'Значение',

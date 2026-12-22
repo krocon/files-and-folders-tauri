@@ -193,7 +193,7 @@ export function propertyRows(p: Properties): PropertyRow[] {
             appDialogKey="secondary:O"
             type="button"
             class="btn"
-            [disabled]="!s.props()"
+            [disabled]="!s.props() || s.tab() !== 'general'"
             (click)="copy()"
           >
             {{ t.copy }}

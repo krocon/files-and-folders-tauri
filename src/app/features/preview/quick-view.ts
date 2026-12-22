@@ -5,6 +5,7 @@ import { PreviewContent } from './preview-content';
 import { previewNotes } from './preview-notes';
 import { PV_TEXTS } from './preview-texts';
 import { QuickViewStore } from './quick-view.store';
+import { WorkspaceStore } from '../workspace/workspace.store';
 import { isViewableFile } from './viewer.store';
 import { MetadataView } from './views/metadata-view';
 
@@ -138,12 +139,27 @@ import { MetadataView } from './views/metadata-view';
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { role: 'region', '[attr.aria-label]': 't.quickViewLabel' },
+  host: {
+    role: 'region',
+    '[attr.aria-label]': 't.quickViewLabel',
+    '(click)': 'returnFocus($event)',
+  },
 })
 export class QuickView {
   protected readonly q = inject(QuickViewStore);
+  private readonly ws = inject(WorkspaceStore);
   protected readonly t = PV_TEXTS;
   protected readonly describe = describeFsError;
+  /**
+   * A button here takes the focus from the file list (or destroys itself): the arrows
+   * would stop moving the cursor. Table and filter keep it – the user works there.
+   */
+  protected returnFocus(evt: Event): void {
+    if ((evt.target as Element).closest('button')) {
+      this.ws.requestFocus(this.ws.activeSide());
+    }
+  }
+
   /** Only files have metadata here; a folder shows "not available". */
   protected readonly metaPath = computed(() => {
     const e = this.q.metaEntry();
