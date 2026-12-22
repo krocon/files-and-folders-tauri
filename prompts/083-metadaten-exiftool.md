@@ -102,7 +102,7 @@ Eigenschaften / F3 · Ansicht „Metadaten“                       Filter: [dat
   über Homebrew installieren – den Brew-Teil von 082 (`jobs/mole.rs`, `mole::locate::find_brew`, „nie zwei
   zugleich“) dafür wiederverwenden statt kopieren; nichts mitliefern, nichts aktualisieren. Suche: Einstellung `metadata.exiftoolPath` (leer = Login-`PATH`
   + bekannte Orte, in `settings::LOCAL_ONLY_KEYS`), `-ver` mit Zeitlimit, **Mindestversion** festlegen (nicht
-  unter 12.24). Die Suche aus `url_download/tools.rs` (`find_in`, `path_dirs`, `run_version`) wiederverwenden –
+  unter 12.38 – s. Design E-a). Die Suche aus `url_download/tools.rs` (`find_in`, `path_dirs`, `run_version`) wiederverwenden –
   prüfen, ob sie dafür in ein gemeinsames Modul wandert. Unter Windows nie `exiftool(-k).exe` starten.
 - **E-b Schreibweise der Platzhalter.** Vorschlag `[=Tag]` und `[=Gruppe:Tag]` (Groß-/Kleinschreibung egal wie
   bei ExifTool). Zu klären: Ausschnitt wie bei `[N2-5]`; **Datumsformat** (Default wie `[D]`/`[T]`, eigenes Format
