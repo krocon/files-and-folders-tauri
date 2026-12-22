@@ -188,6 +188,13 @@ impl JobTap {
                 "This kind of job cannot be started over MCP",
             ));
         }
+        // design 083 E-n: the tool's schema knows no `metadata`; this is the second line
+        if matches!(&spec, JobSpec::Search { criteria } if !criteria.metadata.is_empty()) {
+            return Err(McpError::new(
+                "not_available",
+                "Metadata cannot be searched over MCP",
+            ));
+        }
         let connection = collector.connection;
         let me = std::thread::current().id();
         let _one = self.starting.lock().unwrap_or_else(|e| e.into_inner());
@@ -334,6 +341,22 @@ mod tests {
             "criteria": { "roots": [root.to_string_lossy()], "name": "*.txt" }
         }))
         .unwrap()
+    }
+
+    #[test]
+    fn a_search_with_metadata_conditions_does_not_start() {
+        let tap = Arc::new(JobTap::default());
+        let m = manager_with(&tap);
+        let tmp = tempfile::tempdir().unwrap();
+        let spec = serde_json::from_value(serde_json::json!({
+            "kind": "search",
+            "criteria": { "roots": [tmp.path().to_string_lossy()],
+                "metadata": [{ "key": "Model", "op": "exists" }] }
+        }))
+        .unwrap();
+        let refused = tap.start(&m, spec, collector(10), 4).unwrap_err();
+        assert_eq!(refused.code, "not_available");
+        assert!(m.list().is_empty());
     }
 
     #[test]

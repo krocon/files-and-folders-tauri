@@ -7,11 +7,16 @@
 //!   and entered at most once – no endless walk on link cycles.
 //! - Unreadable folders are collected, never fatal.
 //! - File contents are read in blocks, only up to a size limit, and never logged.
+//! - Conditions on metadata (design 083 E-n) are only compiled here; which files pass
+//!   them is answered by the caller ([`MetaCheck`]), portion by portion, after every
+//!   other filter.
 //!
 //! Keep in sync with `src/app/core/search/search.models.ts`.
 
 use crate::error::{FsError, FsErrorCode};
 use crate::listing::{entry_from_metadata, is_hidden};
+use crate::metadata::matcher::{self, CompiledTest, MetaTest};
+use crate::metadata::run::PORTION;
 use crate::model::DirEntryDto;
 use crate::paths::{parent_names, validate_input_path};
 use regex::bytes::{Regex as BytesRegex, RegexBuilder as BytesRegexBuilder};
@@ -34,6 +39,10 @@ pub const DEFAULT_MAX_FILE_SIZE: u64 = 10 * 1024 * 1024;
 pub const MAX_FILE_SIZE: u64 = 1024 * 1024 * 1024;
 /// Unreadable folders reported by name (the count is complete).
 pub const MAX_REPORTED_UNREADABLE: usize = 1000;
+/// Metadata conditions of one search.
+pub const MAX_META_TESTS: usize = 3;
+/// Files whose metadata one search reads at most.
+pub const MAX_META_CHECKED: u32 = 50_000;
 const MAX_ROOTS: usize = 100;
 const MAX_PATTERN_LEN: usize = 4096;
 const MAX_EXCLUDES: usize = 100;
@@ -133,6 +142,9 @@ pub struct SearchCriteria {
     /// them is still searched). Default on (review 009 #6).
     #[serde(default = "yes")]
     pub skip_virtual_fs: bool,
+    /// All must hold (at most [`MAX_META_TESTS`]); with one, only regular files are hits.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub metadata: Vec<MetaTest>,
 }
 
 /// One hit: an entry as in a listing, plus its folder (shown in the result tab).
@@ -194,6 +206,15 @@ pub struct SearchStats {
     pub images_done: u64,
     /// Images in a format we cannot read (HEIC, AVIF) – counted, skipped.
     pub skipped_unsupported: u64,
+    /// Metadata conditions: files checked, and stopped at [`MAX_META_CHECKED`].
+    #[serde(skip_serializing_if = "is_zero")]
+    pub meta_checked: u32,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub meta_limit_hit: bool,
+}
+
+fn is_zero(n: &u32) -> bool {
+    *n == 0
 }
 
 struct ContentMatcher {
@@ -220,6 +241,7 @@ pub struct Compiled {
     content: Option<ContentMatcher>,
     max_hits: u64,
     skip_virtual_fs: bool,
+    metadata: Vec<CompiledTest>,
 }
 
 impl Compiled {
@@ -227,6 +249,11 @@ impl Compiled {
     pub(crate) fn with_max_hits(mut self, max_hits: u64) -> Self {
         self.max_hits = max_hits;
         self
+    }
+
+    /// The metadata conditions, for the [`MetaCheck`] of the caller.
+    pub fn metadata(&self) -> &[CompiledTest] {
+        &self.metadata
     }
 }
 
@@ -342,6 +369,21 @@ pub fn compile(c: &SearchCriteria) -> Result<Compiled, FsError> {
             None,
         ));
     }
+    if c.metadata.len() > MAX_META_TESTS {
+        return Err(invalid(format!(
+            "Too many metadata conditions (max. {MAX_META_TESTS})"
+        )));
+    }
+    if !c.metadata.is_empty()
+        && let Some(root) = c.roots.iter().find(|r| crate::remote::is_remote(r))
+    {
+        return Err(FsError::at(
+            FsErrorCode::RemoteUnsupported,
+            "Metadata cannot be read on a server",
+            root,
+        ));
+    }
+    let metadata = matcher::compile(&c.metadata)?;
     let mut roots: Vec<PathBuf> = Vec::new();
     for r in &c.roots {
         let p = validate_input_path(r)?;
@@ -419,6 +461,7 @@ pub fn compile(c: &SearchCriteria) -> Result<Compiled, FsError> {
         content,
         max_hits: u64::from(c.max_hits.unwrap_or(DEFAULT_MAX_HITS).clamp(1, MAX_HITS)),
         skip_virtual_fs: c.skip_virtual_fs,
+        metadata,
     })
 }
 
@@ -517,7 +560,8 @@ fn content_matches(path: &Path, m: &ContentMatcher, cancel: &AtomicBool) -> bool
     }
 }
 
-/// What the walk reports. `None` = a folder was finished (statistics only).
+/// What the walk reports. `None` = a folder or a metadata portion was finished
+/// (statistics only).
 pub type Sink<'a> = dyn FnMut(Option<SearchHit>, &SearchStats) + 'a;
 
 /// Result of a walk: statistics and the unreadable folders (first
@@ -525,10 +569,90 @@ pub type Sink<'a> = dyn FnMut(Option<SearchHit>, &SearchStats) + 'a;
 pub struct WalkResult {
     pub stats: SearchStats,
     pub unreadable: Vec<FsError>,
+    /// The [`MetaCheck`] failed: the walk stopped there.
+    pub error: Option<FsError>,
 }
 
-/// Depth-first walk over the roots (the roots themselves are never hits).
+/// Which of these files pass all metadata conditions: one answer per file, in order.
+pub type MetaCheck<'a> = dyn Fn(&[PathBuf], &AtomicBool) -> Result<Vec<bool>, FsError> + 'a;
+
+/// Files that passed every other filter and wait for the [`MetaCheck`].
+#[derive(Default)]
+struct Candidates {
+    paths: Vec<PathBuf>,
+    hits: Vec<SearchHit>,
+}
+
+/// Hands on one hit; `false` = it is one more than allowed and the walk ends.
+fn emit(
+    c: &Compiled,
+    hit: SearchHit,
+    stats: &mut SearchStats,
+    start: Instant,
+    sink: &mut Sink<'_>,
+) -> bool {
+    // one hit more than allowed: only now is the result incomplete (review 009 #12)
+    if stats.hits >= c.max_hits {
+        stats.truncated = true;
+        return false;
+    }
+    stats.hits += 1;
+    stats.elapsed_ms = start.elapsed().as_millis() as u64;
+    sink(Some(hit), stats);
+    true
+}
+
+/// Checks the waiting files and hands on those that pass; `false` = the walk ends.
+#[allow(clippy::too_many_arguments)]
+fn check_candidates(
+    c: &Compiled,
+    cancel: &AtomicBool,
+    check: &MetaCheck<'_>,
+    waiting: &mut Candidates,
+    stats: &mut SearchStats,
+    error: &mut Option<FsError>,
+    start: Instant,
+    sink: &mut Sink<'_>,
+) -> bool {
+    let Candidates { paths, hits } = std::mem::take(waiting);
+    let passed = match check(&paths, cancel) {
+        Ok(passed) => passed,
+        Err(e) => {
+            *error = Some(e);
+            return false;
+        }
+    };
+    // what a cancel left unread says nothing
+    if cancel.load(Ordering::Relaxed) {
+        return false;
+    }
+    stats.meta_checked += paths.len() as u32;
+    for (hit, passed) in hits.into_iter().zip(passed) {
+        if passed && !emit(c, hit, stats, start, sink) {
+            return false;
+        }
+    }
+    stats.elapsed_ms = start.elapsed().as_millis() as u64;
+    sink(None, stats);
+    true
+}
+
+/// Depth-first walk over the roots (the roots themselves are never hits). Criteria with
+/// metadata conditions need [`walk_checked`]: here they find nothing.
 pub fn walk(c: &Compiled, cancel: &AtomicBool, sink: &mut Sink<'_>) -> WalkResult {
+    let none = |files: &[PathBuf], _: &AtomicBool| Ok(vec![false; files.len()]);
+    walk_checked(c, cancel, &none, MAX_META_CHECKED, sink)
+}
+
+/// [`walk`] with the answer to the metadata conditions, asked for at most `limit` files
+/// (production: [`MAX_META_CHECKED`]). Without conditions neither is used.
+pub fn walk_checked(
+    c: &Compiled,
+    cancel: &AtomicBool,
+    check: &MetaCheck<'_>,
+    limit: u32,
+    sink: &mut Sink<'_>,
+) -> WalkResult {
     let start = Instant::now();
     let mut stats = SearchStats::default();
     let mut unreadable: Vec<FsError> = Vec::new();
@@ -565,6 +689,8 @@ pub fn walk(c: &Compiled, cancel: &AtomicBool, sink: &mut Sink<'_>) -> WalkResul
     // the folder finder only wants folders: other entries need no `lstat` (review 009 #8)
     let only_dirs = !c.kinds.files && !c.kinds.links && !c.follow_links;
     let skip_dir = |path: &Path| c.skip_virtual_fs && is_virtual_fs(path);
+    let mut waiting = Candidates::default();
+    let mut error: Option<FsError> = None;
     // the first root is searched first
     stack.reverse();
     'walk: while let Some((dir, depth, ri)) = stack.pop() {
@@ -677,10 +803,15 @@ pub fn walk(c: &Compiled, cancel: &AtomicBool, sink: &mut Sink<'_>) -> WalkResul
             {
                 continue;
             }
-            // one hit more than allowed: only now is the result incomplete (review 009 #12)
-            if stats.hits >= c.max_hits {
-                stats.truncated = true;
-                break 'walk;
+            let checked_later = !c.metadata.is_empty();
+            if checked_later {
+                if !ft.is_file() {
+                    continue;
+                }
+                if stats.meta_checked as usize + waiting.paths.len() >= limit as usize {
+                    stats.meta_limit_hit = true;
+                    break 'walk;
+                }
             }
             let hit = SearchHit {
                 entry: entry_from_metadata(name, &path, &meta, lossy),
@@ -696,9 +827,28 @@ pub fn walk(c: &Compiled, cancel: &AtomicBool, sink: &mut Sink<'_>) -> WalkResul
                 pages: None,
                 distance: None,
             };
-            stats.hits += 1;
-            stats.elapsed_ms = start.elapsed().as_millis() as u64;
-            sink(Some(hit), &stats);
+            if !checked_later {
+                if !emit(c, hit, &mut stats, start, sink) {
+                    break 'walk;
+                }
+                continue;
+            }
+            waiting.paths.push(path);
+            waiting.hits.push(hit);
+            if waiting.paths.len() == PORTION
+                && !check_candidates(
+                    c,
+                    cancel,
+                    check,
+                    &mut waiting,
+                    &mut stats,
+                    &mut error,
+                    start,
+                    sink,
+                )
+            {
+                break 'walk;
+            }
         }
         // pop in name order (deterministic, like the listing)
         children.sort_by(|a, b| b.cmp(a));
@@ -706,13 +856,31 @@ pub fn walk(c: &Compiled, cancel: &AtomicBool, sink: &mut Sink<'_>) -> WalkResul
         stats.elapsed_ms = start.elapsed().as_millis() as u64;
         sink(None, &stats);
     }
+    // the rest, at the end of the walk or at the limit
+    if !waiting.paths.is_empty() && !cancel.load(Ordering::Relaxed) {
+        check_candidates(
+            c,
+            cancel,
+            check,
+            &mut waiting,
+            &mut stats,
+            &mut error,
+            start,
+            sink,
+        );
+    }
     stats.elapsed_ms = start.elapsed().as_millis() as u64;
-    WalkResult { stats, unreadable }
+    WalkResult {
+        stats,
+        unreadable,
+        error,
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::metadata::matcher::MetaOp;
     use std::fs;
     use std::time::Duration;
     use tempfile::TempDir;
@@ -736,6 +904,7 @@ mod tests {
             content: None,
             max_hits: None,
             skip_virtual_fs: true,
+            metadata: Vec::new(),
         }
     }
 
@@ -1356,5 +1525,226 @@ mod tests {
         let reaction = cancelled_at.unwrap().elapsed();
         println!("cancel reaction {reaction:?} after {:?}", start.elapsed());
         assert!(reaction < Duration::from_millis(200));
+    }
+
+    // ---- metadata conditions (design 083 E-n) ----
+
+    fn meta_test(key: &str, value: &str) -> MetaTest {
+        MetaTest {
+            key: key.into(),
+            op: MetaOp::Equals,
+            value: value.into(),
+        }
+    }
+
+    fn meta_crit(root: &Path) -> SearchCriteria {
+        SearchCriteria {
+            metadata: vec![meta_test("Title", "x")],
+            ..crit(root)
+        }
+    }
+
+    /// `0000`… in the root and in `sub`, in walk order.
+    fn numbered(n: usize) -> (TempDir, Vec<String>) {
+        let d = tempfile::tempdir().unwrap();
+        fs::create_dir(d.path().join("sub")).unwrap();
+        let mut names = Vec::new();
+        for i in 0..n {
+            let name = format!("{i:04}");
+            fs::write(d.path().join(&name), "").unwrap();
+            names.push(name);
+        }
+        for i in 0..n {
+            let name = format!("s{i:04}");
+            fs::write(d.path().join("sub").join(&name), "").unwrap();
+            names.push(name);
+        }
+        (d, names)
+    }
+
+    struct Checked {
+        hits: Vec<String>,
+        portions: Vec<usize>,
+        given: Vec<String>,
+        result: WalkResult,
+    }
+
+    fn name_of(p: &Path) -> String {
+        p.file_name().unwrap().to_string_lossy().into_owned()
+    }
+
+    /// Walks with a check that passes the files `pass` says yes to.
+    fn checked(c: &SearchCriteria, limit: u32, pass: impl Fn(&str) -> bool) -> Checked {
+        let compiled = compile(c).unwrap();
+        let calls = std::cell::RefCell::new((Vec::new(), Vec::new()));
+        let check = |files: &[PathBuf], _: &AtomicBool| {
+            let mut calls = calls.borrow_mut();
+            calls.0.push(files.len());
+            calls.1.extend(files.iter().map(|p| name_of(p)));
+            Ok(files.iter().map(|p| pass(&name_of(p))).collect())
+        };
+        let mut hits = Vec::new();
+        let result = walk_checked(
+            &compiled,
+            &AtomicBool::new(false),
+            &check,
+            limit,
+            &mut |h, _| hits.extend(h.map(|h| h.entry.name)),
+        );
+        let (portions, given) = calls.into_inner();
+        Checked {
+            hits,
+            portions,
+            given,
+            result,
+        }
+    }
+
+    #[test]
+    fn metadata_candidates_go_in_portions_and_hits_keep_the_walk_order() {
+        let (d, names) = numbered(50);
+        let r = checked(&meta_crit(d.path()), MAX_META_CHECKED, |_| true);
+        assert_eq!(r.portions, [40, 40, 20]);
+        assert_eq!(r.given, names);
+        // `sub` is a folder: never a hit
+        assert_eq!(r.hits, names);
+        assert_eq!(r.result.stats.hits, 100);
+        assert_eq!(r.result.stats.meta_checked, 100);
+        assert!(!r.result.stats.meta_limit_hit);
+        assert!(!r.result.stats.truncated);
+    }
+
+    #[test]
+    fn metadata_max_hits_applies_after_the_check() {
+        let (d, names) = numbered(50);
+        let even: Vec<String> = names
+            .iter()
+            .filter(|n| n.ends_with(['0', '2', '4', '6', '8']))
+            .cloned()
+            .collect();
+        let mut c = meta_crit(d.path());
+        c.max_hits = Some(25);
+        let r = checked(&c, MAX_META_CHECKED, |n| even.iter().any(|e| e == n));
+        assert_eq!(r.hits, even[..25]);
+        assert!(r.result.stats.truncated);
+        // the walk stopped: the 26th hit was in the second portion
+        assert_eq!(r.portions, [40, 40]);
+        // exactly as many as allowed: nothing is missing
+        c.max_hits = Some(even.len() as u32);
+        let r = checked(&c, MAX_META_CHECKED, |n| even.iter().any(|e| e == n));
+        assert_eq!(r.hits, even);
+        assert!(!r.result.stats.truncated);
+    }
+
+    #[test]
+    fn metadata_limit_stops_the_walk_and_is_reported() {
+        let (d, names) = numbered(50);
+        for (limit, portions) in [(40, vec![40]), (57, vec![40, 17]), (99, vec![40, 40, 19])] {
+            let r = checked(&meta_crit(d.path()), limit, |_| true);
+            assert_eq!(r.portions, portions, "{limit}");
+            assert_eq!(r.hits, names[..limit as usize], "{limit}");
+            assert_eq!(r.result.stats.meta_checked, limit);
+            assert!(r.result.stats.meta_limit_hit, "{limit}");
+        }
+        // as many files as the limit: nothing was left out
+        let r = checked(&meta_crit(d.path()), 100, |_| true);
+        assert_eq!(r.result.stats.meta_checked, 100);
+        assert!(!r.result.stats.meta_limit_hit);
+        assert_eq!(MAX_META_CHECKED, 50_000);
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn only_regular_files_that_pass_the_other_filters_are_checked() {
+        let d = tempfile::tempdir().unwrap();
+        fs::create_dir(d.path().join("dir.jpg")).unwrap();
+        fs::write(d.path().join("big.jpg"), "xxxx").unwrap();
+        fs::write(d.path().join("small.jpg"), "").unwrap();
+        fs::write(d.path().join("other.txt"), "xxxx").unwrap();
+        fs::write(d.path().join(".hidden.jpg"), "xxxx").unwrap();
+        std::os::unix::fs::symlink(d.path().join("big.jpg"), d.path().join("link.jpg")).unwrap();
+        std::os::unix::fs::symlink(d.path().join("dir.jpg"), d.path().join("dirlink.jpg")).unwrap();
+        let mut c = meta_crit(d.path());
+        c.name = "*.jpg".into();
+        c.min_size = Some(1);
+        let r = checked(&c, MAX_META_CHECKED, |_| true);
+        assert_eq!(r.given, ["big.jpg"]);
+        assert_eq!(r.hits, ["big.jpg"]);
+    }
+
+    #[test]
+    fn metadata_error_keeps_the_hits_sent_and_a_cancel_drops_the_portion() {
+        let (d, _) = numbered(50);
+        let compiled = compile(&meta_crit(d.path())).unwrap();
+        for cancelled in [false, true] {
+            let cancel = AtomicBool::new(false);
+            let calls = std::cell::Cell::new(0);
+            let check = |files: &[PathBuf], cancel: &AtomicBool| {
+                calls.set(calls.get() + 1);
+                if calls.get() == 2 {
+                    if !cancelled {
+                        return Err(FsError::new(FsErrorCode::MetadataFailed, "gone", None));
+                    }
+                    cancel.store(true, Ordering::SeqCst);
+                }
+                Ok(vec![true; files.len()])
+            };
+            let mut hits = 0;
+            let result = walk_checked(&compiled, &cancel, &check, MAX_META_CHECKED, &mut |h, _| {
+                hits += usize::from(h.is_some());
+            });
+            assert_eq!((hits, calls.get()), (40, 2));
+            assert_eq!(result.stats.meta_checked, 40);
+            assert_eq!(
+                result.error.map(|e| e.code),
+                (!cancelled).then_some(FsErrorCode::MetadataFailed)
+            );
+        }
+    }
+
+    #[test]
+    fn metadata_conditions_are_compiled_with_the_criteria() {
+        let d = tree();
+        let mut c = meta_crit(d.path());
+        c.metadata = vec![meta_test("Title", "x"); 3];
+        assert_eq!(compile(&c).unwrap().metadata().len(), 3);
+        c.metadata.push(meta_test("Title", "x"));
+        assert_eq!(compile(&c).err().unwrap().code, FsErrorCode::InvalidPattern);
+        c.metadata = vec![meta_test("bad key", "x")];
+        assert_eq!(compile(&c).err().unwrap().code, FsErrorCode::InvalidPattern);
+        c.metadata = vec![meta_test("Title", "x")];
+        c.roots = vec!["remote://p1/a".into()];
+        assert_eq!(
+            compile(&c).err().unwrap().code,
+            FsErrorCode::RemoteUnsupported
+        );
+    }
+
+    /// Without the check of the job nothing is known about a file: no hit (fail closed).
+    #[test]
+    fn a_plain_walk_finds_nothing_for_metadata_conditions() {
+        let d = tree();
+        assert!(run(&meta_crit(d.path()), d.path()).0.is_empty());
+    }
+
+    #[test]
+    fn without_metadata_conditions_nothing_new_is_on_the_wire() {
+        let d = tree();
+        let c = crit(d.path());
+        assert!(!serde_json::to_string(&c).unwrap().contains("metadata"));
+        let (_, result) = run(&c, d.path());
+        assert!(
+            !serde_json::to_string(&result.stats)
+                .unwrap()
+                .contains("meta")
+        );
+        let stats = SearchStats {
+            meta_checked: 2,
+            meta_limit_hit: true,
+            ..SearchStats::default()
+        };
+        let wire = serde_json::to_value(stats).unwrap();
+        assert_eq!(wire["metaChecked"], 2);
+        assert_eq!(wire["metaLimitHit"], true);
     }
 }

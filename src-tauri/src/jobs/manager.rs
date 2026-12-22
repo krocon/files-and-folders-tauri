@@ -478,7 +478,14 @@ impl JobManager {
                             &emit,
                         )
                     }
-                    JobSpec::Search { criteria } => search::run(id, criteria, &control, &emit),
+                    JobSpec::Search { criteria } => {
+                        let hub = self
+                            .metadata
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner())
+                            .clone();
+                        search::run(id, criteria, hub.as_deref(), &control, &emit)
+                    }
                     JobSpec::Compare {
                         left,
                         right,

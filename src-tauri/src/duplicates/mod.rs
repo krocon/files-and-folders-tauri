@@ -156,6 +156,7 @@ impl DuplicateCriteria {
             content: None,
             max_hits: None,
             skip_virtual_fs: self.skip_virtual_fs,
+            metadata: Vec::new(),
         }
     }
 

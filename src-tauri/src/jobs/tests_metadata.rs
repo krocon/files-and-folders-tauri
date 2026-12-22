@@ -291,3 +291,200 @@ fn what_is_refused_before_the_job_starts() {
         .unwrap();
     assert_eq!(h.finish(&id).state, JobState::Done);
 }
+
+// ---- search with metadata conditions (design 083 E-n) ----
+
+fn search_spec(root: &std::path::Path, extra: serde_json::Value) -> JobSpec {
+    let mut criteria = serde_json::json!({
+        "roots": [root.to_string_lossy()],
+        "metadata": [{ "key": "FileType", "op": "equals", "value": "jpeg" }],
+    });
+    for (k, v) in extra.as_object().unwrap() {
+        criteria[k] = v.clone();
+    }
+    JobSpec::Search {
+        criteria: serde_json::from_value(criteria).unwrap(),
+    }
+}
+
+/// The names of all hits sent, in order.
+fn hit_names(h: &Harness) -> Vec<String> {
+    h.events
+        .lock()
+        .unwrap()
+        .iter()
+        .filter_map(|e| match e {
+            JobEvent::SearchHits { hits, .. } => Some(hits.clone()),
+            _ => None,
+        })
+        .flatten()
+        .map(|hit| hit.entry.name)
+        .collect()
+}
+
+/// `n` files `a000.jpg`…; the folder they are in.
+fn numbered(f: &Fake, n: usize) -> (PathBuf, Vec<String>) {
+    let names: Vec<String> = (0..n).map(|i| format!("a{i:03}.jpg")).collect();
+    let root = f.file(&names[0]).parent().unwrap().to_path_buf();
+    for name in &names {
+        f.file(name);
+    }
+    (root, names)
+}
+
+#[test]
+fn search_finds_by_metadata_in_walk_order() {
+    let (h, f) = setup();
+    let (root, names) = numbered(&f, 90);
+    std::fs::create_dir(root.join("folder.jpg")).unwrap();
+    let id = h
+        .mgr
+        .start(search_spec(&root, serde_json::json!({})))
+        .unwrap();
+    let info = h.finish(&id);
+    assert_eq!(info.state, JobState::Done);
+    assert_eq!(hit_names(&h), names);
+    assert_eq!(f.runs(), [40, 40, 10]);
+    let stats = info.summary.unwrap().search.unwrap();
+    assert_eq!((stats.hits, stats.meta_checked), (90, 90));
+    assert!(!stats.meta_limit_hit);
+}
+
+#[test]
+fn search_gives_exiftool_only_what_passed_the_cheap_filters() {
+    let (h, f) = setup();
+    let root = f.file("keep.jpg").parent().unwrap().to_path_buf();
+    f.file("secretname.txt");
+    std::fs::create_dir(root.join("folder.jpg")).unwrap();
+    let id = h
+        .mgr
+        .start(search_spec(&root, serde_json::json!({ "name": "*.jpg" })))
+        .unwrap();
+    assert_eq!(h.finish(&id).state, JobState::Done);
+    assert_eq!(hit_names(&h), ["keep.jpg"]);
+    let listed = f.log("listed");
+    assert!(listed.contains("keep.jpg"));
+    assert!(
+        !listed.contains("secretname") && !listed.contains("folder.jpg"),
+        "{listed}"
+    );
+}
+
+#[test]
+fn search_takes_no_unread_file_not_even_for_missing() {
+    let (h, f) = setup();
+    f.set("mode", "crash");
+    let root = f.file("a.jpg").parent().unwrap().to_path_buf();
+    f.file("crash.jpg");
+    for op in ["missing", "exists"] {
+        let key = if op == "missing" { "Title" } else { "FileType" };
+        h.events.lock().unwrap().clear();
+        let id = h
+            .mgr
+            .start(search_spec(
+                &root,
+                serde_json::json!({ "metadata": [{ "key": key, "op": op }] }),
+            ))
+            .unwrap();
+        assert_eq!(h.finish(&id).state, JobState::Done);
+        assert_eq!(hit_names(&h), ["a.jpg"], "{op}");
+    }
+}
+
+#[test]
+fn search_needs_every_condition() {
+    let (h, f) = setup();
+    let root = f.file("a.jpg").parent().unwrap().to_path_buf();
+    let id = h
+        .mgr
+        .start(search_spec(
+            &root,
+            serde_json::json!({ "metadata": [
+                { "key": "FileType", "op": "exists" },
+                { "key": "Title", "op": "exists" },
+            ] }),
+        ))
+        .unwrap();
+    assert_eq!(h.finish(&id).state, JobState::Done);
+    assert!(hit_names(&h).is_empty());
+}
+
+#[test]
+fn search_fails_before_walking_when_exiftool_cannot_be_used() {
+    let (h, f) = setup();
+    let root = f.file("a.jpg").parent().unwrap().to_path_buf();
+    let fails = |h: &Harness, code: FsErrorCode| {
+        h.events.lock().unwrap().clear();
+        let id = h
+            .mgr
+            .start(search_spec(&root, serde_json::json!({})))
+            .unwrap();
+        let info = h.finish(&id);
+        assert_eq!(info.state, JobState::Failed);
+        assert_eq!(error_of(&info), Some(code));
+        assert!(info.summary.unwrap().search.is_none());
+        assert!(
+            !h.events
+                .lock()
+                .unwrap()
+                .iter()
+                .any(|e| matches!(e, JobEvent::SearchHits { .. }))
+        );
+    };
+    f.set("version", "12.00");
+    fails(&h, FsErrorCode::MetadataToolTooOld);
+    let (hub, env) = f.hub();
+    env.lock().unwrap().path_dirs = Vec::new();
+    h.mgr.set_metadata_hub(Arc::new(hub));
+    fails(&h, FsErrorCode::MetadataToolMissing);
+    fails(&Harness::new(), FsErrorCode::MetadataToolMissing);
+}
+
+#[test]
+fn search_keeps_the_hits_when_exiftool_fails_later() {
+    let (h, f) = setup();
+    f.set("mode", "dirty");
+    let (root, names) = numbered(&f, 41);
+    let id = h
+        .mgr
+        .start(search_spec(&root, serde_json::json!({})))
+        .unwrap();
+    let info = h.finish(&id);
+    assert_eq!(info.state, JobState::Failed);
+    assert_eq!(error_of(&info), Some(FsErrorCode::MetadataFailed));
+    assert_eq!(hit_names(&h), names[..40]);
+    assert_eq!(info.summary.unwrap().search.unwrap().meta_checked, 40);
+}
+
+#[test]
+fn search_cancel_ends_exiftool_in_the_middle_of_a_portion() {
+    let (h, f) = setup();
+    f.set("mode", "stuck");
+    let (root, names) = numbered(&f, 40);
+    f.file("stuck.jpg");
+    let id = h
+        .mgr
+        .start(search_spec(&root, serde_json::json!({})))
+        .unwrap();
+    let child = f.child_pid();
+    let start = Instant::now();
+    h.mgr.cancel(&id);
+    let info = h.mgr.wait_finished(&id, WAIT).unwrap();
+    assert!(start.elapsed() < Duration::from_secs(5));
+    assert_eq!(info.state, JobState::Cancelled);
+    assert_gone(child);
+    assert_eq!(hit_names(&h), names);
+}
+
+#[test]
+fn search_with_conditions_on_a_server_is_refused() {
+    let (h, _f) = setup();
+    let error = h
+        .mgr
+        .start(search_spec(
+            std::path::Path::new("remote://p1/a"),
+            serde_json::json!({}),
+        ))
+        .unwrap_err();
+    assert_eq!(error.code, FsErrorCode::RemoteUnsupported);
+}
