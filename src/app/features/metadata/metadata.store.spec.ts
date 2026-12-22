@@ -183,6 +183,127 @@ describe('MetadataStore', () => {
   });
 });
 
+describe('MetadataStore: installation through Homebrew', () => {
+  let api: FakeMetadataApi;
+  let jobs: FakeJobsApi;
+  let store: MetadataStore;
+
+  const offer: MetaTool = { ...EXIFTOOL_MISSING, canInstall: true };
+  const output = (id: string, ...lines: string[]) =>
+    jobs.emit({ type: 'metadataInstallOutput', id, lines });
+  const finish = (id: string, state: JobState = 'done', patch: Partial<Summary> = {}) =>
+    jobs.emit({ type: 'finished', id, state, summary: summary(patch) });
+  const failure = {
+    code: 'brew_failed' as const,
+    message: 'Homebrew reported an error',
+    path: null,
+  };
+
+  beforeEach(async () => {
+    api = new FakeMetadataApi();
+    jobs = new FakeJobsApi();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: MetadataApi, useValue: api },
+        { provide: JobsApi, useValue: jobs },
+      ],
+    });
+    await TestBed.inject(JobsStore).init();
+    store = TestBed.inject(MetadataStore);
+    api.statusAnswer = offer;
+    await store.rescan();
+  });
+
+  it('can install only when Rust says so', async () => {
+    expect(store.canInstall()).toBe(true);
+    api.statusAnswer = EXIFTOOL_MISSING;
+    await store.rescan();
+    expect(store.canInstall()).toBe(false);
+  });
+
+  it('starts the job without parameters, keeps the last 20 lines and searches again', async () => {
+    const done = store.install();
+    expect(store.installing()).toBe(true);
+    void store.install(); // a second click while it runs starts nothing
+    await flush();
+    expect(jobs.started.map((j) => j.spec)).toEqual([{ kind: 'metadataInstall' }]);
+    const { id } = jobs.started[0];
+    output(id, ...Array.from({ length: 19 }, (_, i) => `line ${i}`));
+    output(id, 'line 19', '<b>line 20</b>');
+    output('j99', 'foreign');
+    expect(store.installLines()).toHaveLength(20);
+    expect(store.installLines()[0]).toBe('line 1');
+    expect(store.installLines().at(-1)).toBe('<b>line 20</b>');
+    expect(api.statusCalls).toBe(1);
+    api.statusAnswer = metaTool();
+    finish(id);
+    await done;
+    expect(api.statusCalls).toBe(2);
+    expect(store.tool()?.tool.state).toBe('ok');
+    expect(store.installing()).toBe(false);
+    expect(store.installError()).toBeNull();
+  });
+
+  it('takes lines that overtake the job id', async () => {
+    jobs.beforeResolve = (id) => {
+      output(id, 'early');
+      output('j99', 'foreign');
+    };
+    const done = store.install();
+    await flush();
+    expect(store.installLines()).toEqual(['early']);
+    finish(jobs.started[0].id);
+    await done;
+  });
+
+  it('keeps the error and the lines of a failed installation, and searches again', async () => {
+    const done = store.install();
+    await flush();
+    const { id } = jobs.started[0];
+    output(id, 'Error: no bottle');
+    finish(id, 'failed', { error: failure });
+    await done;
+    expect(api.statusCalls).toBe(2);
+    expect(store.installing()).toBe(false);
+    expect(store.installError()).toEqual(failure);
+    expect(store.installLines()).toEqual(['Error: no bottle']);
+    // the next try starts clean
+    const again = store.install();
+    expect(store.installError()).toBeNull();
+    expect(store.installLines()).toEqual([]);
+    await flush();
+    finish(jobs.started[1].id, 'cancelled');
+    await again;
+    expect(store.installError()).toBeNull();
+  });
+
+  it('forgets an old error once ExifTool is there', async () => {
+    const done = store.install();
+    await flush();
+    finish(jobs.started[0].id, 'failed', { error: failure });
+    await done;
+    api.statusAnswer = metaTool();
+    await store.rescan();
+    expect(store.installError()).toBeNull();
+  });
+
+  it('shows why Rust refused to start', async () => {
+    const busy = { code: 'brew_busy' as const, message: 'x', path: null };
+    jobs.refuse = busy;
+    await store.install();
+    expect(store.installError()).toEqual(busy);
+    expect(store.installing()).toBe(false);
+  });
+
+  it('opens the project page without an address of its own', async () => {
+    await store.openHomepage();
+    expect(api.homepageCalls).toBe(1);
+    api.homepageError = { code: 'program_not_found', message: 'No browser', path: null };
+    await store.openHomepage();
+    expect(store.installError()?.code).toBe('program_not_found');
+  });
+});
+
 describe('app-metadata-missing', () => {
   afterEach(() => setLanguage('en'));
 
@@ -219,10 +340,16 @@ describe('app-metadata-missing', () => {
     expect(codes()).toEqual(['brew install exiftool']);
     expect(el.querySelector('a')).toBeNull();
     let rescans = 0;
+    let pages = 0;
     fixture.componentInstance.rescan.subscribe(() => rescans++);
-    expect(buttons().map((b) => b.textContent?.trim())).toEqual(['Search again']);
+    fixture.componentInstance.homepage.subscribe(() => pages++);
+    expect(buttons().map((b) => b.textContent?.trim())).toEqual([
+      'Search again',
+      'Open project page',
+    ]);
     buttons()[0].click();
-    expect(rescans).toBe(1);
+    buttons()[1].click();
+    expect([rescans, pages]).toEqual([1, 1]);
   });
 
   it('gives only the Windows help, with the rename note', () => {
@@ -247,10 +374,81 @@ describe('app-metadata-missing', () => {
     fixture.componentInstance.install.subscribe(() => installs++);
     expect(buttons().map((b) => b.textContent?.trim())).toEqual([
       'Search again',
+      'Open project page',
       'Install with Homebrew',
     ]);
-    buttons()[1].click();
+    buttons()[2].click();
     expect(installs).toBe(1);
+  });
+
+  it('says what the installation does, instead of the command to type', () => {
+    const { el, codes, buttons } = render(EXIFTOOL_MISSING, 'macos', true);
+    expect(el.textContent).toContain(
+      'ExifTool is installed through Homebrew from homebrew-core. Files and Folders neither ships nor updates it.',
+    );
+    expect(codes()).toEqual([]);
+    expect(buttons().every((b) => b.hasAttribute('data-no-dialog-key'))).toBe(true);
+  });
+
+  it('shows the lines of a running installation as text and takes no click', async () => {
+    const { fixture, el, buttons } = render(EXIFTOOL_MISSING, 'macos', true);
+    const status = el.querySelector('[role="status"]');
+    let outputs = 0;
+    const c = fixture.componentInstance;
+    for (const o of [c.rescan, c.install, c.homepage]) {
+      o.subscribe(() => outputs++);
+    }
+    fixture.componentRef.setInput('installing', true);
+    fixture.componentRef.setInput('installLines', ['==> Fetching', '<b>bold</b>']);
+    await fixture.whenStable();
+    expect(el.querySelector('[role="status"]')).toBe(status);
+    expect(status?.textContent).toContain('Installing ExifTool…');
+    expect(el.querySelector('pre')?.textContent).toBe('==> Fetching\n<b>bold</b>');
+    expect(el.querySelector('b')).toBeNull();
+    for (const button of buttons()) {
+      expect(button.getAttribute('aria-disabled')).toBe('true');
+      expect(button.disabled).toBe(false);
+      button.click();
+    }
+    expect(buttons()).toHaveLength(3);
+    expect(outputs).toBe(0);
+  });
+
+  it('keeps error and lines of a failed installation, with working buttons', async () => {
+    const { fixture, el, buttons } = render(EXIFTOOL_MISSING, 'macos', true);
+    fixture.componentRef.setInput('installLines', ['Error: no bottle']);
+    fixture.componentRef.setInput('installError', {
+      code: 'brew_failed',
+      message: 'exit 1',
+      path: null,
+    });
+    await fixture.whenStable();
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain(
+      'Homebrew reported an error. (exit 1)',
+    );
+    expect(el.querySelector('pre')?.textContent).toBe('Error: no bottle');
+    expect(buttons().some((b) => b.hasAttribute('aria-disabled'))).toBe(false);
+  });
+
+  it('keeps the focus inside when the installation brings ExifTool', async () => {
+    const { fixture, el, buttons } = render(EXIFTOOL_MISSING, 'macos', true);
+    document.body.appendChild(el);
+    const status = el.querySelector<HTMLElement>('[role="status"]');
+    buttons()[2].focus();
+    buttons()[2].click();
+    fixture.componentRef.setInput('installing', true);
+    await fixture.whenStable();
+    fixture.componentRef.setInput('searching', true);
+    await fixture.whenStable();
+    fixture.componentRef.setInput('tool', metaTool());
+    fixture.componentRef.setInput('searching', false);
+    await fixture.whenStable();
+    fixture.componentRef.setInput('installing', false);
+    await fixture.whenStable();
+    expect(buttons()).toEqual([]);
+    expect(status?.textContent).toContain('ExifTool found.');
+    expect(document.activeElement).toBe(status);
+    el.remove();
   });
 
   it('names the found and the needed version when it is too old', () => {

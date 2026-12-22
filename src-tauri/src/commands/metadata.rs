@@ -5,16 +5,24 @@
 use crate::commands::shell::tool_env;
 use crate::commands::{MAIN_WINDOW, blocking, config_dir, resolve_input};
 use crate::error::{FsError, FsErrorCode};
+use crate::jobs::brew::BrewEnv;
+use crate::jobs::metadata::InstallSetup;
 use crate::metadata::{MetaRecord, MetaTool, MetadataHub, ToolEnv};
+use crate::mole::locate::{find_brew, known_dirs};
 use crate::settings;
 use crate::url_download::tools::path_dirs;
 use serde_json::{Map, Value};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
+use std::time::Duration;
 use tauri::{AppHandle, Manager, Runtime, WebviewWindow};
 
 const PROGRAM_SETTING: &str = "metadata.exiftoolPath";
+/// The project page – fixed, nothing from the frontend.
+pub const HOMEPAGE: &str = "https://exiftool.org/";
+/// An installation that prints nothing for this long is ended.
+const SILENCE_LIMIT: Duration = Duration::from_secs(600);
 
 /// The environment of a run from the settings, the tool environment and the app's cache
 /// folder.
@@ -44,11 +52,32 @@ pub fn metadata_env(config: &Path, cache: &Path) -> ToolEnv {
     env_from(&stored, &tool_env(config), cache)
 }
 
+/// Homebrew as the installation gets it: only from `brew_dirs`, never from the `PATH`.
+fn brew_env_from(env: Vec<(String, String)>, brew_dirs: &[PathBuf]) -> BrewEnv {
+    BrewEnv {
+        brew: find_brew(brew_dirs),
+        env,
+        silence_limit: SILENCE_LIMIT,
+    }
+}
+
+/// Resolved when the installation runs. Blocks for the first read of the login shell.
+fn brew_env(config: &Path) -> BrewEnv {
+    brew_env_from(tool_env(config), &known_dirs())
+}
+
 /// The one hub of the app, shared with the job manager. Called once at the start.
 pub fn init<R: Runtime>(app: &AppHandle<R>) {
     let (Ok(config), Ok(cache)) = (config_dir(app), app.path().app_cache_dir()) else {
         return;
     };
+    let installer_config = config.clone();
+    app.state::<crate::commands::JobsState>()
+        .manager
+        .set_metadata_install(InstallSetup {
+            os: std::env::consts::OS,
+            env: Arc::new(move || brew_env(&installer_config)),
+        });
     let hub = Arc::new(MetadataHub::new(Arc::new(move || {
         metadata_env(&config, &cache)
     })));
@@ -135,6 +164,22 @@ pub async fn metadata_status<R: Runtime>(
     blocking("Looking for ExifTool", move || Ok(hub.status())).await
 }
 
+/// Opens ExifTool's project page in the default browser.
+#[tauri::command]
+pub async fn metadata_open_homepage<R: Runtime>(window: WebviewWindow<R>) -> Result<(), FsError> {
+    main_only(&window)?;
+    blocking("Opening the project page", || {
+        open::that_detached(HOMEPAGE).map_err(|e| {
+            FsError::new(
+                FsErrorCode::ProgramNotFound,
+                format!("No browser: {e}"),
+                None,
+            )
+        })
+    })
+    .await
+}
+
 /// The metadata of one file.
 #[tauri::command]
 pub async fn read_metadata<R: Runtime>(
@@ -210,6 +255,28 @@ mod tests {
             assert_eq!(error.code, FsErrorCode::MetadataUnsupported, "{path:?}");
         }
         assert!(f.runs().is_empty());
+    }
+
+    #[test]
+    fn brew_comes_from_the_known_places_never_from_the_path() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let (known, other) = (dir.path().join("known"), dir.path().join("other"));
+        for place in [&known, &other] {
+            std::fs::create_dir(place).unwrap();
+        }
+        let program = |place: &Path| {
+            let p = place.join("brew");
+            std::fs::write(&p, "#!/bin/sh\n").unwrap();
+            std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+            p
+        };
+        program(&other);
+        let path = vec![("PATH".to_string(), other.to_string_lossy().into_owned())];
+        let dirs = [known.clone()];
+        assert_eq!(brew_env_from(path.clone(), &dirs).brew, None);
+        let brew = program(&known);
+        assert_eq!(brew_env_from(path, &dirs).brew, Some(brew));
     }
 
     #[test]

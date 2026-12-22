@@ -150,5 +150,6 @@ export const JOB_DE: Translation<typeof JOB_EN> = {
     molePreview: 'Mole: Vorschau',
     moleClean: 'Mole: Aufräumen',
     moleInstall: 'Mole installieren (Homebrew)',
+    metadataInstall: 'ExifTool installieren (Homebrew)',
   },
 };

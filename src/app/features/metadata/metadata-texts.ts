@@ -19,6 +19,10 @@ export const METADATA_EN = {
     'Installed somewhere else? Set the full path under Settings → Tools → “ExifTool program”.',
   rescan: 'Search again',
   install: 'Install with Homebrew',
+  installing: 'Installing ExifTool…',
+  installInfo:
+    'ExifTool is installed through Homebrew from homebrew-core. Files and Folders neither ships nor updates it.',
+  homepage: 'Open project page',
 };
 
 export const METADATA_TEXTS = translatable('metadata', METADATA_EN, {

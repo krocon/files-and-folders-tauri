@@ -14,6 +14,8 @@ export abstract class MetadataApi {
   abstract status(): Promise<MetaTool>;
   /** All tags of one file. */
   abstract read(path: string): Promise<MetaRecord>;
+  /** ExifTool's project page in the browser; the address is Rust's. */
+  abstract openHomepage(): Promise<void>;
 }
 
 @Injectable()
@@ -35,5 +37,9 @@ export class TauriMetadataApi extends MetadataApi {
 
   read(path: string): Promise<MetaRecord> {
     return this.call('read_metadata', { path });
+  }
+
+  openHomepage(): Promise<void> {
+    return this.call('metadata_open_homepage');
   }
 }

@@ -51,7 +51,13 @@ function columns(): readonly GridColumn[] {
     <app-metadata-missing
       [tool]="metadata.tool()"
       [searching]="metadata.searching()"
+      [canInstall]="metadata.canInstall()"
+      [installing]="metadata.installing()"
+      [installLines]="metadata.installLines()"
+      [installError]="metadata.installError()"
       (rescan)="metadata.rescan()"
+      (install)="metadata.install()"
+      (homepage)="metadata.openHomepage()"
     />
     @if (path() === null) {
       <p class="note">{{ t.metaUnavailable }}</p>

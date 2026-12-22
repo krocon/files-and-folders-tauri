@@ -161,5 +161,6 @@ export const JOB_PL: Translation<typeof JOB_EN> = {
     molePreview: 'Mole: podgląd',
     moleClean: 'Mole: czyszczenie',
     moleInstall: 'Zainstaluj Mole (Homebrew)',
+    metadataInstall: 'Zainstaluj ExifTool (Homebrew)',
   },
 };

@@ -92,6 +92,7 @@ const KNOWN_CODES: ReadonlySet<string> = new Set<FsErrorCode>([
   'mole_unsupported',
   'brew_missing',
   'brew_failed',
+  'brew_busy',
   'io',
   'no_backend',
   'unknown',

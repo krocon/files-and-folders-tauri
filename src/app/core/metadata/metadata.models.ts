@@ -65,4 +65,6 @@ export interface MetaTool {
   readonly tool: ToolStatus;
   /** Older than the last version with a security fix. */
   readonly securityHint: boolean;
+  /** Missing, and the app can install it through Homebrew (`metadataInstall`). */
+  readonly canInstall: boolean;
 }

@@ -202,7 +202,13 @@
             <app-metadata-missing
               [tool]="metadata.tool()"
               [searching]="metadata.searching()"
+              [canInstall]="metadata.canInstall()"
+              [installing]="metadata.installing()"
+              [installLines]="metadata.installLines()"
+              [installError]="metadata.installError()"
               (rescan)="mr.rescanTool()"
+              (install)="metadata.install()"
+              (homepage)="metadata.openHomepage()"
             />
           </div>
         }

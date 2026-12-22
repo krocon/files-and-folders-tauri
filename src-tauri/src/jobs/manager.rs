@@ -94,6 +94,11 @@ pub struct JobManager {
     mole: Mutex<Option<Arc<crate::mole::MoleHub>>>,
     /// ExifTool (design 083) – set by the app; without it the program counts as missing.
     metadata: Mutex<Option<Arc<crate::metadata::MetadataHub>>>,
+    /// The installation of ExifTool (design 083 E-a) – set by the app; without it
+    /// nothing is installed.
+    metadata_install: Mutex<Option<super::metadata::InstallSetup>>,
+    /// One Homebrew run at a time, for Mole and ExifTool alike.
+    brew: super::brew::BrewLock,
     fs_guard: Mutex<Option<FsGuard>>,
     /// Marks the folders a job writes into (the watcher holds their reloads; design 029 E8).
     target_guard: Mutex<Option<FsGuard>>,
@@ -117,6 +122,8 @@ impl JobManager {
             download_env: Mutex::new(None),
             mole: Mutex::new(None),
             metadata: Mutex::new(None),
+            metadata_install: Mutex::new(None),
+            brew: Default::default(),
             fs_guard: Mutex::new(None),
             target_guard: Mutex::new(None),
             disk_usage: Arc::default(),
@@ -141,6 +148,22 @@ impl JobManager {
     /// The hub of the metadata jobs (design 083).
     pub fn set_metadata_hub(&self, hub: Arc<crate::metadata::MetadataHub>) {
         *self.metadata.lock().unwrap_or_else(|e| e.into_inner()) = Some(hub);
+    }
+
+    /// What `metadataInstall` needs (design 083).
+    pub fn set_metadata_install(&self, setup: super::metadata::InstallSetup) {
+        *self
+            .metadata_install
+            .lock()
+            .unwrap_or_else(|e| e.into_inner()) = Some(setup);
+    }
+
+    fn metadata_install(&self) -> Result<super::metadata::InstallSetup, FsError> {
+        self.metadata_install
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
+            .ok_or_else(super::metadata::unsupported)
     }
 
     /// The hub of the Mole jobs (design 082).
@@ -193,6 +216,12 @@ impl JobManager {
         // the job itself decides again when it runs (design 082 E9/E11)
         if let Some(op) = spec.mole_op() {
             self.mole_hub()?.check(op)?;
+        }
+        if matches!(spec, JobSpec::MetadataInstall {}) {
+            super::metadata::installable(self.metadata_install()?.os)?;
+        }
+        if matches!(spec, JobSpec::MoleInstall {} | JobSpec::MetadataInstall {}) {
+            self.brew.check()?;
         }
         normalize(&mut spec)?;
         validate(&spec, home.as_deref())?;
@@ -659,7 +688,9 @@ impl JobManager {
                     }
                     JobSpec::MolePreview {} | JobSpec::MoleClean {} | JobSpec::MoleInstall {} => {
                         match (spec.mole_op(), self.mole_hub()) {
-                            (Some(op), Ok(hub)) => super::mole::run(id, op, &hub, &control, &emit),
+                            (Some(op), Ok(hub)) => {
+                                super::mole::run(id, op, &hub, &self.brew, &control, &emit)
+                            }
                             (_, Err(e)) => (
                                 JobState::Failed,
                                 Summary {
@@ -670,6 +701,32 @@ impl JobManager {
                             (None, _) => unreachable!("a Mole spec has an op"),
                         }
                     }
+                    JobSpec::MetadataInstall {} => match self.metadata_install() {
+                        Ok(setup) => {
+                            let hub = self
+                                .metadata
+                                .lock()
+                                .unwrap_or_else(|e| e.into_inner())
+                                .clone();
+                            // blocks for the first read of the login shell (design 061)
+                            let env = (setup.env)();
+                            super::metadata::install(
+                                id,
+                                &env,
+                                &self.brew,
+                                hub.as_deref(),
+                                &control,
+                                &emit,
+                            )
+                        }
+                        Err(e) => (
+                            JobState::Failed,
+                            Summary {
+                                error: Some(e),
+                                ..Summary::default()
+                            },
+                        ),
+                    },
                     JobSpec::Rename { .. } => unreachable!("handled above"),
                 };
                 (state, summary)
@@ -1226,10 +1283,11 @@ impl JobManager {
             }
             // a paused download keeps its connections open until the server drops them
             // (design 078 E-e): no pause for this kind – none for Mole (design 082 E9) and
-            // none for reading metadata (design 083)
+            // none for reading metadata or installing ExifTool (design 083): a stopped brew
+            // would keep its own locks
             if matches!(
                 e.info.spec,
-                JobSpec::Download { .. } | JobSpec::Metadata { .. }
+                JobSpec::Download { .. } | JobSpec::Metadata { .. } | JobSpec::MetadataInstall {}
             ) || e.info.spec.mole_op().is_some()
             {
                 return;
@@ -1563,6 +1621,7 @@ fn normalize(spec: &mut JobSpec) -> Result<(), FsError> {
         | JobSpec::MolePreview {}
         | JobSpec::MoleClean {}
         | JobSpec::MoleInstall {}
+        | JobSpec::MetadataInstall {}
         | JobSpec::Simulate { .. } => Ok(()),
     }
 }
@@ -2023,7 +2082,10 @@ fn validate(spec: &JobSpec, home: Option<&Path>) -> Result<(), FsError> {
             crate::shell::validate_command(command)?;
         }
         // nothing to check: these specs carry nothing (design 082 E3)
-        JobSpec::MolePreview {} | JobSpec::MoleClean {} | JobSpec::MoleInstall {} => {}
+        JobSpec::MolePreview {}
+        | JobSpec::MoleClean {}
+        | JobSpec::MoleInstall {}
+        | JobSpec::MetadataInstall {} => {}
         JobSpec::Simulate { .. } => {
             if !cfg!(debug_assertions) {
                 return Err(FsError::new(

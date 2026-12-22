@@ -172,6 +172,7 @@ export const JOB_EN = {
     molePreview: 'Mole: preview',
     moleClean: 'Mole: clean up',
     moleInstall: 'Install Mole (Homebrew)',
+    metadataInstall: 'Install ExifTool (Homebrew)',
   },
 } as const;
 
@@ -297,6 +298,8 @@ export function jobTitle(job: JobInfo): string {
       return t.moleClean;
     case 'moleInstall':
       return t.moleInstall;
+    case 'metadataInstall':
+      return t.metadataInstall;
   }
 }
 

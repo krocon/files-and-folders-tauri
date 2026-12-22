@@ -15,4 +15,8 @@ export const METADATA_RU: Translation<typeof METADATA_EN> = {
     'Установлено в другом месте? Укажите полный путь в Настройки → Инструменты → «Программа ExifTool».',
   rescan: 'Искать снова',
   install: 'Установить через Homebrew',
+  installing: 'Установка ExifTool…',
+  installInfo:
+    'ExifTool устанавливается через Homebrew из homebrew-core. Files and Folders не поставляет и не обновляет его.',
+  homepage: 'Открыть страницу проекта',
 };

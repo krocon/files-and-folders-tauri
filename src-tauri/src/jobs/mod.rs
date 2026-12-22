@@ -6,6 +6,7 @@
 pub mod archive_write;
 pub mod ask;
 pub mod attributes;
+pub mod brew;
 pub mod checksum;
 pub mod clean;
 pub mod compare;
@@ -54,6 +55,8 @@ mod tests_link;
 #[cfg(all(test, unix))]
 mod tests_metadata;
 #[cfg(all(test, unix))]
+mod tests_metadata_install;
+#[cfg(all(test, unix))]
 mod tests_mole;
 #[cfg(test)]
 mod tests_ops;
@@ -68,6 +71,7 @@ mod tests_sync;
 #[cfg(test)]
 mod tests_tools;
 pub mod transfer;
+pub mod watched;
 
 use crate::archive::ArchiveFormat;
 use crate::attributes::{ApplyTo, AttrChange};
@@ -336,6 +340,9 @@ pub enum JobSpec {
     MoleClean {},
     /// Mole: `brew install mole`, only from Homebrew's known places (design 082 E2).
     MoleInstall {},
+    /// `brew install exiftool` (design 083 E-a), macOS only. No parameters – program,
+    /// arguments and environment are Rust's (`jobs/brew.rs`).
+    MetadataInstall {},
     /// A command of the shell bar (design 021 E1/E3). Built only by the command
     /// `run_shell` – `start_job` cannot create it (no deserialising).
     #[serde(skip_deserializing)]
@@ -397,6 +404,8 @@ impl JobSpec {
             | JobSpec::MolePreview {}
             | JobSpec::MoleClean {}
             | JobSpec::MoleInstall {}
+            // shows in its own hint, like the installation of Mole
+            | JobSpec::MetadataInstall {}
             | JobSpec::Simulate { .. } => true,
         }
     }
@@ -616,6 +625,7 @@ impl JobSpec {
             | JobSpec::MolePreview {}
             | JobSpec::MoleClean {}
             | JobSpec::MoleInstall {}
+            | JobSpec::MetadataInstall {}
             | JobSpec::Simulate { .. } => {}
         }
         out
@@ -653,6 +663,7 @@ impl JobSpec {
             JobSpec::MolePreview {} => "molePreview",
             JobSpec::MoleClean {} => "moleClean",
             JobSpec::MoleInstall {} => "moleInstall",
+            JobSpec::MetadataInstall {} => "metadataInstall",
             JobSpec::Attributes { .. } => "attributes",
         }
     }
@@ -969,6 +980,11 @@ pub enum JobEvent {
         rows: Vec<crate::metadata::MetaRow>,
         done: u32,
         total: u32,
+    },
+    /// Lines of the running `brew install exiftool` (design 083 E-a), text only.
+    MetadataInstallOutput {
+        id: String,
+        lines: Vec<String>,
     },
     /// Output of a shell command (design 021 E3): cleaned text per stream;
     /// `dropped` = bytes left out by the flood protection since the last event.

@@ -134,6 +134,7 @@ export type FsErrorCode =
   | 'mole_unsupported'
   | 'brew_missing'
   | 'brew_failed'
+  | 'brew_busy'
   /** An external program (tool, terminal, file manager) is not installed. */
   | 'program_not_found'
   /** The tool id is not in the configuration (anymore). */

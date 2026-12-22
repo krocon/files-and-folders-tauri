@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   input,
@@ -11,6 +12,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { ActionService } from '../../core/actions/action.service';
+import { errorText } from '../../core/fs/fs-error';
+import { FsError } from '../../core/fs/fs.models';
 import { MetaTool } from '../../core/metadata/metadata.models';
 import { METADATA_TEXTS } from './metadata-texts';
 
@@ -26,7 +29,8 @@ const HELP = {
 
 /**
  * The hint where metadata is wanted but ExifTool cannot be used (design 083 E-a). Shows
- * nothing when it can. `canInstall`/`install`: installing over Homebrew, the host's job.
+ * nothing when it can. `canInstall`/`install`: installing over Homebrew, the host's job;
+ * `installing`, `installLines` (text only) and `installError` show how it goes.
  * The buttons have no dialog key – the component sits in several dialogs. The host keeps
  * it in the dialog also when `tool` is `ok`, so the focus stays inside after a search.
  */
@@ -49,7 +53,10 @@ const HELP = {
             <code>{{ help.brewUpgrade }}</code>
           </p>
         } @else {
-          @switch (platform()) {
+          @switch (canInstall() ? 'homebrew' : platform()) {
+            @case ('homebrew') {
+              <p>{{ t.installInfo }}</p>
+            }
             @case ('macos') {
               <p>
                 <code>{{ help.brewInstall }}</code>
@@ -75,22 +82,44 @@ const HELP = {
           }
         }
         <p class="help">{{ t.setting }}</p>
+        @if ((installing() || installError()) && installLines().length) {
+          <pre #log class="log" tabindex="0">{{
+            installLines().join(
+              '
+'
+            )
+          }}</pre>
+        }
+        @if (installError(); as error) {
+          <p class="error" role="alert">{{ errorText(error) }}</p>
+        }
         <div class="buttons">
           <button
             data-no-dialog-key
             type="button"
             class="btn rescan"
-            [attr.aria-disabled]="searching() ? 'true' : null"
+            [attr.aria-disabled]="busy() ? 'true' : null"
             (click)="searchAgain()"
           >
             {{ t.rescan }}
           </button>
+          @if (found.tool.state === 'missing') {
+            <button
+              data-no-dialog-key
+              type="button"
+              class="btn homepage"
+              [attr.aria-disabled]="busy() ? 'true' : null"
+              (click)="openHomepage()"
+            >
+              {{ t.homepage }}
+            </button>
+          }
           @if (canInstall() && found.tool.state === 'missing') {
             <button
               data-no-dialog-key
               type="button"
               class="btn install"
-              [attr.aria-disabled]="searching() ? 'true' : null"
+              [attr.aria-disabled]="busy() ? 'true' : null"
               (click)="startInstall()"
             >
               {{ t.install }}
@@ -127,8 +156,22 @@ const HELP = {
       color: var(--color-muted);
     }
 
+    .log {
+      max-height: 8rem;
+      overflow: auto;
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      user-select: text;
+    }
+
+    .error {
+      color: var(--color-dialog-danger-text);
+    }
+
     .buttons {
       display: flex;
+      flex-wrap: wrap;
       justify-content: flex-end;
       gap: var(--spacing-2);
     }
@@ -140,16 +183,27 @@ export class MetadataMissing {
   readonly canInstall = input(false);
   /** A search is on its way; `tool` still holds the last answer. */
   readonly searching = input(false);
+  readonly installing = input(false);
+  readonly installLines = input<readonly string[]>([]);
+  readonly installError = input<FsError | null>(null);
   readonly rescan = output<void>();
   readonly install = output<void>();
+  readonly homepage = output<void>();
 
   protected readonly t = METADATA_TEXTS;
   protected readonly help = HELP;
+  protected readonly errorText = errorText;
+  /** The buttons stay where they are and take no click. */
+  protected readonly busy = computed(() => this.searching() || this.installing());
   protected readonly platform = inject(ActionService).platform;
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly statusLine = viewChild.required<ElementRef<HTMLElement>>('statusLine');
-  /** "Search again" was pressed here: a success is then said, not just shown as nothing. */
+  private readonly log = viewChild<ElementRef<HTMLElement>>('log');
+  /**
+   * "Search again" or "Install" was pressed here (or an installation runs): a success is
+   * then said, not just shown as nothing.
+   */
   private readonly asked = signal(false);
 
   protected readonly title = computed(() => {
@@ -173,6 +227,9 @@ export class MetadataMissing {
     if (ok && !this.asked()) {
       return '';
     }
+    if (!ok && this.installing()) {
+      return this.t.installing;
+    }
     if (this.searching()) {
       return this.t.searching;
     }
@@ -180,6 +237,20 @@ export class MetadataMissing {
   });
 
   constructor() {
+    // an installation that was started elsewhere ends here like one started here
+    effect(() => {
+      if (this.installing()) {
+        this.asked.set(true);
+      }
+    });
+    // the newest line stays in sight
+    afterRenderEffect(() => {
+      this.installLines();
+      const log = this.log()?.nativeElement;
+      if (log) {
+        log.scrollTop = log.scrollHeight;
+      }
+    });
     // The answer can take away the button that has the focus (found: the whole hint).
     // On <body> the dialog around would hear no keys any more.
     afterRenderEffect(() => {
@@ -195,15 +266,22 @@ export class MetadataMissing {
   }
 
   protected searchAgain(): void {
-    if (!this.searching()) {
+    if (!this.busy()) {
       this.asked.set(true);
       this.rescan.emit();
     }
   }
 
   protected startInstall(): void {
-    if (!this.searching()) {
+    if (!this.busy()) {
+      this.asked.set(true);
       this.install.emit();
+    }
+  }
+
+  protected openHomepage(): void {
+    if (!this.busy()) {
+      this.homepage.emit();
     }
   }
 }

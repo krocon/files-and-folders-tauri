@@ -104,6 +104,7 @@ export const FS_ERROR_ES: Translation<typeof FS_ERROR_EN> = {
   mole_unsupported: 'Mole solo está disponible en macOS.',
   brew_missing: 'No se encontró Homebrew.',
   brew_failed: 'Homebrew informó de un error.',
+  brew_busy: 'Homebrew ya está instalando algo.',
   metadata_tool_missing: 'No se encontró ExifTool.',
   metadata_tool_too_old:
     'Esta versión de ExifTool es demasiado antigua (se necesita 12.38 o posterior).',

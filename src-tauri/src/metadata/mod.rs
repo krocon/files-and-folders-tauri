@@ -19,6 +19,7 @@ pub use parse::{FileMeta, MetaState, MetaTag};
 pub use run::ToolEnv;
 
 use crate::error::{FsError, FsErrorCode};
+use crate::mole::locate::known_dirs;
 use crate::url_download::tools::{Found, ToolState};
 use cache::{Cache, Stamp};
 use keys::{MetaKey, MetaValue};
@@ -135,7 +136,9 @@ impl MetadataHub {
     pub fn status(&self) -> MetaTool {
         let env = (self.provider)();
         let (found, key) = find(&env);
-        let tool = locate::probe(&found, &env, &AtomicBool::new(false), &self.running);
+        let mut tool = locate::probe(&found, &env, &AtomicBool::new(false), &self.running);
+        tool.can_install =
+            locate::can_install(tool.tool.state, std::env::consts::OS, &known_dirs());
         self.state()
             .set_checked(key.filter(|_| tool.tool.state == ToolState::Ok));
         tool

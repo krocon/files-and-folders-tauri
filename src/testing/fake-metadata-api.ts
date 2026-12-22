@@ -12,6 +12,7 @@ export function metaTool(over: Partial<MetaTool['tool']> = {}, securityHint = fa
       ...over,
     },
     securityHint,
+    canInstall: false,
   };
 }
 
@@ -33,6 +34,14 @@ export class FakeMetadataApi extends MetadataApi {
   gate: Promise<void> | null = null;
   records: Record<string, MetaRecord> = {};
   readonly reads: string[] = [];
+  homepageCalls = 0;
+  /** When set, `openHomepage` rejects with it. */
+  homepageError: unknown = null;
+
+  openHomepage(): Promise<void> {
+    this.homepageCalls++;
+    return this.homepageError ? Promise.reject(this.homepageError) : Promise.resolve();
+  }
 
   async status(): Promise<MetaTool> {
     this.statusCalls++;

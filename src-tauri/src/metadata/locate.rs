@@ -4,6 +4,7 @@
 
 use super::args;
 use super::run::{self, Outcome, Running, ToolEnv};
+use crate::mole::locate::find_brew;
 use crate::url_download::tools::{
     Found, ToolState, ToolStatus, at_least, configured, parse_version, search,
 };
@@ -25,6 +26,16 @@ const MAX_VERSION_OUTPUT: usize = 4096;
 pub struct MetaTool {
     pub tool: ToolStatus,
     pub security_hint: bool,
+    /// ExifTool is missing and the app can install it (`metadataInstall`).
+    pub can_install: bool,
+}
+
+/// Missing, on macOS, and Homebrew is at one of `brew_dirs` (its known places – never
+/// the `PATH`).
+pub fn can_install(state: ToolState, os: &str, brew_dirs: &[PathBuf]) -> bool {
+    state == ToolState::Missing
+        && crate::jobs::metadata::installable(os).is_ok()
+        && find_brew(brew_dirs).is_some()
 }
 
 /// `setting` empty = search `dirs`; a setting that names no program is not replaced by a
@@ -43,6 +54,7 @@ pub fn probe(found: &Found, env: &ToolEnv, cancel: &AtomicBool, running: &Runnin
         return MetaTool {
             tool,
             security_hint: false,
+            can_install: false,
         };
     };
     tool.path = Some(program.to_string_lossy().into_owned());
@@ -88,5 +100,6 @@ pub fn probe(found: &Found, env: &ToolEnv, cancel: &AtomicBool, running: &Runnin
     MetaTool {
         tool,
         security_hint,
+        can_install: false,
     }
 }

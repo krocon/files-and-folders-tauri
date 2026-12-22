@@ -176,8 +176,10 @@ pub enum FsErrorCode {
     MoleUnsupported,
     /// Homebrew was not found at its known places.
     BrewMissing,
-    /// `brew install mole` ended with an error.
+    /// `brew install …` ended with an error.
     BrewFailed,
+    /// Homebrew installs something already – never two runs at once.
+    BrewBusy,
     /// Metadata (design 083): ExifTool was not found.
     MetadataToolMissing,
     /// The installed ExifTool is older than the app needs.

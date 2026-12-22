@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { toFsError } from '../../core/fs/fs-error';
 import { FsError } from '../../core/fs/fs.models';
 import { isFinished } from '../../core/jobs/jobs.models';
@@ -17,11 +17,16 @@ export interface MetaLoad {
 const UNAVAILABLE: MetaTool = {
   tool: { state: 'failed', version: null, path: null, name: null, configured: false },
   securityHint: false,
+  canInstall: false,
 };
 
+/** What the hint shows of Homebrew's output. */
+const INSTALL_LINES = 20;
+
 /**
- * Reading metadata (design 083): the state of ExifTool and the job `metadata`. The
- * store sends paths, keys and tests – never a program or an argument.
+ * Reading metadata (design 083): the state of ExifTool, the job `metadata` and the
+ * installation through Homebrew. The store sends paths, keys and tests – never a program,
+ * an argument or an address.
  */
 @Injectable({ providedIn: 'root' })
 export class MetadataStore {
@@ -33,6 +38,26 @@ export class MetadataStore {
   readonly tool = signal<MetaTool | null>(null);
   /** A `rescan` is on its way. */
   readonly searching = signal(false);
+  readonly canInstall = computed(() => this.tool()?.canInstall ?? false);
+
+  /** `metadataInstall` runs; it goes on when the dialog with the hint closes. */
+  readonly installing = signal(false);
+  /** The last lines of Homebrew: text only. */
+  readonly installLines = signal<readonly string[]>([]);
+  readonly installError = signal<FsError | null>(null);
+  private installId: string | null = null;
+  /** Lines that came before the job id was known. */
+  private early: { id: string; lines: readonly string[] }[] = [];
+
+  constructor() {
+    this.jobs.onMetadataInstallOutput((id, lines) => {
+      if (id === this.installId) {
+        this.addLines(lines);
+      } else if (this.installing() && this.installId === null) {
+        this.early.push({ id, lines });
+      }
+    });
+  }
 
   async rescan(): Promise<void> {
     const seq = ++this.toolSeq;
@@ -46,7 +71,51 @@ export class MetadataStore {
     if (seq === this.toolSeq) {
       this.tool.set(tool);
       this.searching.set(false);
+      if (tool.tool.state === 'ok') {
+        this.installError.set(null);
+      }
     }
+  }
+
+  /** `brew install exiftool`, only after a click; then ExifTool is looked for again. */
+  async install(): Promise<void> {
+    if (this.installing()) {
+      return;
+    }
+    this.installing.set(true);
+    this.installLines.set([]);
+    this.installError.set(null);
+    try {
+      const id = await this.jobs.start({ kind: 'metadataInstall' });
+      this.installId = id;
+      this.early.filter((e) => e.id === id).forEach((e) => this.addLines(e.lines));
+      this.early = [];
+      const job = await this.jobs.whenFinished(id);
+      if (job.state === 'failed') {
+        this.installError.set(
+          job.summary?.error ?? { code: 'brew_failed', message: '', path: null },
+        );
+      }
+      await this.rescan();
+    } catch (err) {
+      this.installError.set(toFsError(err));
+    } finally {
+      this.installId = null;
+      this.early = [];
+      this.installing.set(false);
+    }
+  }
+
+  async openHomepage(): Promise<void> {
+    try {
+      await this.api.openHomepage();
+    } catch (err) {
+      this.installError.set(toFsError(err));
+    }
+  }
+
+  private addLines(lines: readonly string[]): void {
+    this.installLines.update((old) => [...old, ...lines].slice(-INSTALL_LINES));
   }
 
   load(

@@ -219,7 +219,8 @@ pub fn build(
     }
     // a cleanup deletes for good: a second run needs a new preview and a new
     // confirmation, never a click on "retry" (design 082 E9)
-    if matches!(spec, JobSpec::MoleClean {}) {
+    // nor does anything install a program without the click in its dialog (design 083)
+    if matches!(spec, JobSpec::MoleClean {} | JobSpec::MetadataInstall {}) {
         return None;
     }
     match state {
@@ -578,6 +579,7 @@ fn partial(spec: &JobSpec, summary: &Summary, noted: Noted) -> Option<RetryPlan>
         | JobSpec::MolePreview {}
         | JobSpec::MoleClean {}
         | JobSpec::MoleInstall {}
+        | JobSpec::MetadataInstall {}
         | JobSpec::Shell { .. } => None,
     }
 }

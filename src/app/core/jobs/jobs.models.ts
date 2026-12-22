@@ -258,6 +258,8 @@ export type JobSpec =
   | { readonly kind: 'molePreview' }
   | { readonly kind: 'moleClean' }
   | { readonly kind: 'moleInstall' }
+  /** `brew install exiftool` (design 083 E-a), macOS only. No parameters. */
+  | { readonly kind: 'metadataInstall' }
   /** Shell bar (design 021): only Rust creates it (`run_shell`), never `start`. */
   | { readonly kind: 'shell'; readonly cwd: string; readonly command: string };
 
@@ -442,6 +444,12 @@ export type JobEvent =
       readonly rows: readonly MetaRow[];
       readonly done: number;
       readonly total: number;
+    }
+  | {
+      /** Lines of a running `metadataInstall` (design 083 E-a), foreign text. */
+      readonly type: 'metadataInstallOutput';
+      readonly id: string;
+      readonly lines: readonly string[];
     }
   | {
       readonly type: 'shellOutput';

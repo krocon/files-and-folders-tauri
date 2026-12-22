@@ -314,6 +314,7 @@ pub fn run() {
             commands::mole::mole_open_homepage,
             commands::metadata::metadata_status,
             commands::metadata::read_metadata,
+            commands::metadata::metadata_open_homepage,
             commands::disk_access::disk_access_status,
             commands::disk_access::open_disk_access_settings,
             commands::load_session,

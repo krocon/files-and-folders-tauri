@@ -96,6 +96,7 @@ export class JobsStore {
   private readonly shellListeners = new Set<
     (id: string, chunks: readonly ShellChunk[], dropped: number) => void
   >();
+  private readonly installListeners = new Set<(id: string, lines: readonly string[]) => void>();
   /** Receivers of Mole reports (design 082) – the Mole dialog's store. */
   private readonly moleListeners = new Set<(event: MoleReportEvent) => void>();
   /** Events received while the snapshot is on its way – replayed after it. */
@@ -264,6 +265,15 @@ export class JobsStore {
   ): () => void {
     this.shellListeners.add(listener);
     return () => this.shellListeners.delete(listener);
+  }
+
+  /**
+   * Receives the lines of a running installation of ExifTool (design 083 E-a). They can
+   * overtake the job id, like shell output. Returns the unsubscribe function.
+   */
+  onMetadataInstallOutput(listener: (id: string, lines: readonly string[]) => void): () => void {
+    this.installListeners.add(listener);
+    return () => this.installListeners.delete(listener);
   }
 
   /**
@@ -562,6 +572,9 @@ export class JobsStore {
         break;
       case 'shellOutput':
         this.shellListeners.forEach((l) => l(event.id, event.chunks, event.dropped));
+        break;
+      case 'metadataInstallOutput':
+        this.installListeners.forEach((l) => l(event.id, event.lines));
         break;
       case 'moleReport':
         this.moleListeners.forEach((l) => l(event));

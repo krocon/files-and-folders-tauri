@@ -864,3 +864,29 @@ exit 0
         }
     }
 }
+
+/// The button "Install with Homebrew" (design 083 E-a).
+#[cfg(unix)]
+#[test]
+fn installing_is_offered_on_macos_with_homebrew_when_the_tool_is_missing() {
+    use super::locate::can_install;
+    use crate::url_download::tools::ToolState;
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempfile::tempdir().unwrap();
+    let dirs = [dir.path().to_path_buf()];
+    assert!(
+        !can_install(ToolState::Missing, "macos", &dirs),
+        "no Homebrew"
+    );
+    let brew = dir.path().join("brew");
+    std::fs::write(&brew, "#!/bin/sh\n").unwrap();
+    std::fs::set_permissions(&brew, std::fs::Permissions::from_mode(0o755)).unwrap();
+    assert!(can_install(ToolState::Missing, "macos", &dirs));
+    assert!(!can_install(ToolState::Missing, "linux", &dirs));
+    assert!(!can_install(ToolState::Missing, "windows", &dirs));
+    for state in [ToolState::Ok, ToolState::TooOld, ToolState::Failed] {
+        assert!(!can_install(state, "macos", &dirs), "{state:?}");
+    }
+    let wire = serde_json::to_value(super::MetaTool::default()).unwrap();
+    assert_eq!(wire["canInstall"], false);
+}
