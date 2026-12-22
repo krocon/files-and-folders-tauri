@@ -1,3 +1,5 @@
+import { metaKey, MetaToken, parseMetaToken, resolveMeta } from '../../core/metadata/meta-tokens';
+import { MetaValue } from '../../core/metadata/metadata.models';
 import { MR_TEXTS } from './multirename-texts';
 /**
  * Multi-rename rule engine (design 007 E1–E4, E8): pure functions, no Angular.
@@ -19,6 +21,11 @@ export interface Replacement {
   readonly condition: string;
 }
 
+/** What happens to a file without a value for a `[=…]` placeholder (design 083 E-g). */
+export type MissingMode = 'skip' | 'fileDate' | 'text';
+/** The order `[C]` counts in (design 083 E-h). */
+export type CounterBy = 'list' | 'taken';
+
 export interface RenameRules {
   readonly pattern: string;
   readonly counter: { readonly start: number; readonly step: number; readonly digits: number };
@@ -33,6 +40,10 @@ export interface RenameRules {
   readonly removeParent: boolean;
   readonly replaceEnabled: boolean;
   readonly replacements: readonly Replacement[];
+  readonly missing: MissingMode;
+  /** Inserted for a missing value when `missing` is `'text'`. */
+  readonly missingText: string;
+  readonly counterBy: CounterBy;
 }
 
 export const REPLACEMENT_ROWS = 4;
@@ -58,7 +69,18 @@ export const DEFAULT_RULES: RenameRules = {
   removeParent: false,
   replaceEnabled: false,
   replacements: Array.from({ length: REPLACEMENT_ROWS }, () => EMPTY_REPLACEMENT),
+  missing: 'skip',
+  missingText: '',
+  counterBy: 'list',
 };
+
+/** Built-in patterns with metadata (offered in the dialog's "Metadata" menu). */
+export const PATTERN_PRESETS = [
+  { id: 'photos', pattern: '[=@taken]_[C].[E]', counterBy: 'taken' },
+  { id: 'artistTitle', pattern: '[=Artist] - [=Title].[E]', counterBy: 'list' },
+  { id: 'trackTitle', pattern: '[=@track] - [=Title].[E]', counterBy: 'list' },
+  { id: 'pdfTitle', pattern: '[=Title].[E]', counterBy: 'list' },
+] as const;
 
 /** One entry to rename. `parents` = names of parent, grandparent, great-grandparent ('' above the root). */
 export interface RenameSource {
@@ -66,6 +88,8 @@ export interface RenameSource {
   readonly isDir: boolean;
   readonly modifiedMs: number | null;
   readonly parents: readonly [string, string, string];
+  /** By `metaKey`; `undefined`: the metadata is not loaded yet. */
+  readonly meta?: ReadonlyMap<string, MetaValue | null>;
 }
 
 /** Where a rule problem is shown. */
@@ -87,7 +111,9 @@ type Token =
     }
   | { readonly t: 'counter' }
   | { readonly t: 'date' }
-  | { readonly t: 'time' };
+  | { readonly t: 'time' }
+  /** `written`: the placeholder as the user wrote it. */
+  | { readonly t: 'meta'; readonly token: MetaToken; readonly written: string };
 
 interface CompiledReplacement {
   readonly apply: (s: string) => string;
@@ -100,6 +126,8 @@ export interface CompiledRules {
   readonly replacements: readonly CompiledReplacement[];
   /** Tokens the pattern does not know (`[X]`) – kept as text, shown as a hint. */
   readonly unknown: readonly string[];
+  /** The distinct metadata keys of the pattern, in order of first appearance. */
+  readonly metaKeys: readonly string[];
 }
 
 export function isRuleErrors(c: CompiledRules | readonly RuleError[]): c is readonly RuleError[] {
@@ -146,7 +174,10 @@ export function parsePattern(pattern: string): { tokens: Token[]; unknown: strin
     const body = pattern.slice(i + 1, end);
     const m = FIELD.exec(body);
     let token: Token | null = null;
-    if (m) {
+    if (body.startsWith('=')) {
+      const meta = parseMetaToken(body);
+      token = meta && { t: 'meta', token: meta, written: `[${body}]` };
+    } else if (m) {
       const letter = m[1] as Letter;
       if (m[2] === undefined) {
         token = { t: 'field', letter, from: 0, to: null };
@@ -179,6 +210,16 @@ export function parsePattern(pattern: string): { tokens: Token[]; unknown: strin
   }
   flush();
   return { tokens, unknown };
+}
+
+function metaKeysOf(tokens: readonly Token[]): string[] {
+  return [...new Set(tokens.flatMap((t) => (t.t === 'meta' ? [metaKey(t.token)] : [])))];
+}
+
+/** The metadata a pattern needs – also while a replacement rule is broken. */
+export function patternMetaKeys(pattern: string): readonly string[] {
+  const parsed = parsePattern(pattern.normalize('NFC'));
+  return 'field' in parsed ? [] : metaKeysOf(parsed.tokens);
 }
 
 // ---- name and extension (design 007 E2) ----
@@ -439,7 +480,13 @@ export function compileRules(rules: RenameRules): CompiledRules | readonly RuleE
   if (errors.length > 0 || 'field' in parsed) {
     return errors;
   }
-  return { rules, tokens: parsed.tokens, unknown: parsed.unknown, replacements };
+  return {
+    rules,
+    tokens: parsed.tokens,
+    unknown: parsed.unknown,
+    metaKeys: metaKeysOf(parsed.tokens),
+    replacements,
+  };
 }
 
 // ---- one name ----
@@ -478,11 +525,49 @@ export function counterValue(c: RenameRules['counter'], index: number): string {
   return String(n).padStart(Math.max(1, c.digits), '0');
 }
 
-/**
- * The new name of `source` (NFC). `index` = position in the display order
- * (counter). Returns the old name unchanged if only its normalisation differs.
- */
+/** The file date written like the placeholder writes a date with time; `null`: not possible. */
+function fileDateValue(token: MetaToken, ms: number | null): string | null {
+  if (ms === null || (token.key !== '@taken' && token.part === null)) {
+    return null;
+  }
+  const d = new Date(ms);
+  const date = {
+    y: d.getFullYear(),
+    mo: d.getMonth() + 1,
+    d: d.getDate(),
+    h: d.getHours(),
+    mi: d.getMinutes(),
+    s: d.getSeconds(),
+    hasTime: true,
+  };
+  return resolveMeta(token, { text: '', safe: '', raw: null, date });
+}
+
+export interface NameResult {
+  readonly name: string;
+  /** Placeholders without a value: the file is left out and keeps its name. */
+  readonly missing: readonly string[];
+  /** The metadata is not there yet; `name` is the old name. */
+  readonly pending: boolean;
+  /** The file date stands in for a value. */
+  readonly fileDate: boolean;
+}
+
+/** The new name of `source`; see {@link nameResult}. */
 export function newName(c: CompiledRules, source: RenameSource, index: number): string {
+  return nameResult(c, source, index).name;
+}
+
+/**
+ * The new name of `source` (NFC). `index` = position in the counter order.
+ * The name is the old one unchanged if only its normalisation differs.
+ */
+export function nameResult(c: CompiledRules, source: RenameSource, index: number): NameResult {
+  if (c.metaKeys.length > 0 && !source.meta) {
+    return { name: source.name, missing: [], pending: true, fileDate: false };
+  }
+  const missing: string[] = [];
+  let fileDate = false;
   const r = c.rules;
   const original = source.name.normalize('NFC');
   const parent = source.parents[0].normalize('NFC');
@@ -512,6 +597,22 @@ export function newName(c: CompiledRules, source: RenameSource, index: number): 
       case 'time':
         out += formatTime(source.modifiedMs);
         break;
+      case 'meta': {
+        let value = resolveMeta(tok.token, source.meta?.get(metaKey(tok.token)) ?? null);
+        if (value === null && r.missing === 'fileDate') {
+          value = fileDateValue(tok.token, source.modifiedMs);
+          fileDate ||= value !== null;
+        }
+        if (value === null && r.missing === 'text') {
+          value = r.missingText;
+        }
+        if (value === null) {
+          missing.push(tok.written);
+        } else {
+          out += value;
+        }
+        break;
+      }
       case 'field': {
         const value =
           tok.letter === 'N'
@@ -537,8 +638,11 @@ export function newName(c: CompiledRules, source: RenameSource, index: number): 
       out = replaceAll(c.replacements, out);
     }
   }
+  if (missing.length > 0) {
+    return { name: source.name, missing, pending: false, fileDate: false };
+  }
   out = out.normalize('NFC');
-  return out === original ? source.name : out;
+  return { name: out === original ? source.name : out, missing, pending: false, fileDate };
 }
 
 function replaceAll(reps: readonly CompiledReplacement[], s: string): string {
@@ -682,5 +786,8 @@ export function sanitizeRules(value: unknown): RenameRules {
         condition: str(r['condition'], ''),
       };
     }),
+    missing: v['missing'] === 'fileDate' || v['missing'] === 'text' ? v['missing'] : d.missing,
+    missingText: str(v['missingText'], d.missingText),
+    counterBy: v['counterBy'] === 'taken' ? 'taken' : d.counterBy,
   };
 }

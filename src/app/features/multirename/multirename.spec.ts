@@ -19,13 +19,29 @@ import { FileListController } from '../browser/file-list/file-list-controller';
 import { WorkspaceStore } from '../workspace/workspace.store';
 import { registerMultiRenameActions } from './multirename-actions';
 import {
+  counterOrder,
   insertAt,
+  loadKeys,
   matchesFilter,
+  metaFor,
   parentNames,
   previewRows,
   selectionInDisplayOrder,
 } from './multirename-logic';
-import { ENGINE_DEBOUNCE_MS, MultiRenameStore } from './multirename.store';
+import {
+  ENGINE_DEBOUNCE_MS,
+  META_DEBOUNCE_MS,
+  MultiRenameStore,
+  PLAN_DEBOUNCE_MS,
+} from './multirename.store';
+import { MetadataApi } from '../../core/metadata/metadata-api';
+import { MetaDate, MetaRow, MetaValue } from '../../core/metadata/metadata.models';
+import {
+  EXIFTOOL_MISSING,
+  FakeMetadataApi,
+  metaRow,
+  metaTool,
+} from '../../../testing/fake-metadata-api';
 import { DEFAULT_RULES } from './rename-engine';
 
 const SUMMARY: Summary = {
@@ -83,6 +99,24 @@ describe('multi-rename logic', () => {
     });
   });
 
+  it('metadata helpers: keys to load, meta per source, counter order', () => {
+    expect(loadKeys([], 'taken')).toEqual([]);
+    expect(loadKeys(['Model'], 'list')).toEqual(['Model']);
+    expect(loadKeys(['Model'], 'taken')).toEqual(['Model', '@taken']);
+    expect(loadKeys(['@taken'], 'taken')).toEqual(['@taken']);
+    const file = { path: '/d/a', isDir: false };
+    expect(metaFor(file, ['A'], new Map())).toBeUndefined();
+    expect(metaFor({ ...file, isDir: true }, ['A'], new Map())?.size).toBe(0);
+    const rows = new Map([
+      ['/d/a', { path: '/d/a', state: 'ok' as const, values: [], matches: [] }],
+    ]);
+    expect(metaFor(file, ['A'], rows)).toEqual(new Map([['A', null]]));
+    const day = (d: number, h = 0) => ({ y: 2026, mo: 1, d, h, mi: 0, s: 0, hasTime: h > 0 });
+    expect(counterOrder([null, day(2), day(1, 5), null, day(1), day(2)])).toEqual([
+      4, 2, 1, 5, 0, 3,
+    ]);
+  });
+
   it('filters and token insertion', () => {
     const row = { nr: 1, path: '', oldName: '', newName: '', info: '' };
     expect(matchesFilter({ ...row, status: 'unchanged' }, 'changed')).toBe(false);
@@ -97,6 +131,7 @@ describe('multi-rename store (design 007)', () => {
   let fsApi: FakeFsApi;
   let jobsApi: FakeJobsApi;
   let renameApi: FakeRenameApi;
+  let metaApi: FakeMetadataApi;
   let actions: ActionService;
   let mr: MultiRenameStore;
   let dialogs: DialogService;
@@ -130,11 +165,13 @@ describe('multi-rename store (design 007)', () => {
       });
     jobsApi = new FakeJobsApi();
     renameApi = new FakeRenameApi();
+    metaApi = new FakeMetadataApi();
     TestBed.configureTestingModule({
       providers: [
         { provide: FsApi, useValue: fsApi },
         { provide: JobsApi, useValue: jobsApi },
         { provide: RenameApi, useValue: renameApi },
+        { provide: MetadataApi, useValue: metaApi },
         { provide: SessionApi, useValue: new FakeSessionApi() },
         { provide: KeymapApi, useValue: new FakeKeymapApi() },
       ],
@@ -395,5 +432,218 @@ describe('multi-rename store (design 007)', () => {
     // engine + rows for 10 000 entries (the table is measured in the window)
     console.debug('[fnf:perf] store 10 000 names + rows', Math.round(ms), 'ms');
     expect(ms).toBeLessThan(1000);
+  });
+
+  describe('metadata placeholders (design 083)', () => {
+    const value = (safe: string, date: MetaDate | null = null): MetaValue => ({
+      text: safe,
+      safe,
+      raw: null,
+      date,
+    });
+    const taken = (d: number): MetaValue =>
+      value('x', { y: 2026, mo: 8, d, h: 10, mi: 0, s: 0, hasTime: true });
+    const row = (name: string, ...values: (MetaValue | null)[]): MetaRow =>
+      metaRow(`/src/${name}`, { values });
+    const metaJobs = () => jobsApi.started.filter((j) => j.spec.kind === 'metadata');
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+    /** Lets the effects run and the quiet time pass. */
+    async function quiet(): Promise<void> {
+      await sleep(0);
+      TestBed.tick();
+      await sleep(META_DEBOUNCE_MS + 30);
+      TestBed.tick();
+    }
+
+    function emit(index: number, rows: MetaRow[], done: number, total: number): void {
+      jobsApi.emit({ type: 'metadataRows', id: metaJobs()[index].id, rows, done, total });
+      TestBed.tick();
+    }
+
+    async function openMeta(rules: object, paths = ['/src/a.txt', '/src/b.txt']): Promise<void> {
+      left.setMarked(paths, true);
+      await mr.open();
+      mr.update(rules);
+      await quiet();
+    }
+
+    it('a pattern without [=…] never looks for ExifTool and loads nothing', async () => {
+      await openMeta({ pattern: '[N]-x.[E]', counterBy: 'taken' });
+      expect(metaApi.statusCalls).toBe(0);
+      expect(metaJobs()).toHaveLength(0);
+      expect(mr.metaKeys()).toEqual([]);
+      await mr.checkNow();
+      expect(mr.rows().map((r) => r.newName)).toEqual(['a-x.txt', 'b-x.txt']);
+      expect(mr.canRun()).toBe(true);
+    });
+
+    it('loads after 250 ms of quiet, for the files only, and blocks until all rows arrived', async () => {
+      await openMeta({ pattern: '[=Artist].[E]' }, ['/src/a.txt', '/src/b.txt', '/src/Ordner']);
+      expect(metaApi.statusCalls).toBe(1);
+      expect(metaJobs()).toHaveLength(1);
+      expect(metaJobs()[0].spec).toEqual({
+        kind: 'metadata',
+        paths: ['/src/a.txt', '/src/b.txt'],
+        keys: ['Artist'],
+        tests: [],
+      });
+      expect(mr.metaProgress()).toEqual({ done: 0, total: 2 });
+      await mr.checkNow();
+      expect(mr.summary().pending).toBeGreaterThan(0);
+      expect(mr.canRun()).toBe(false);
+
+      const plans = renameApi.plans.length;
+      emit(0, [row('a.txt', value('Nina'))], 1, 2);
+      expect(mr.metaProgress()).toEqual({ done: 1, total: 2 });
+      await mr.checkNow();
+      expect(renameApi.plans.length).toBe(plans); // nothing checked while a row is pending
+      expect(mr.rows().find((r) => r.path === '/src/a.txt')).toMatchObject({
+        newName: 'Nina.txt',
+        status: 'pending',
+      });
+      expect(mr.canRun()).toBe(false);
+      await mr.run();
+      expect(jobsApi.started.every((j) => j.spec.kind === 'metadata')).toBe(true);
+
+      emit(0, [row('b.txt', null)], 2, 2);
+      finish(0);
+      await mr.checkNow();
+      expect(mr.metaProgress()).toBeNull();
+      // the file without a value and the folder stay, with the reason, and are not checked
+      expect(renameApi.plans.at(-1)).toEqual([{ path: '/src/a.txt', newName: 'Nina.txt' }]);
+      expect(mr.rows().map((r) => [r.newName, r.status, r.info])).toEqual([
+        ['Nina.txt', 'ok', 'OK'],
+        ['b.txt', 'unchanged', 'no value: [=Artist]'],
+        ['Ordner', 'unchanged', 'no value: [=Artist]'],
+      ]);
+      expect(mr.canRun()).toBe(true);
+      await mr.run();
+      expect(jobsApi.started.at(-1)!.spec).toEqual({
+        kind: 'rename',
+        items: [{ path: '/src/a.txt', newName: 'Nina.txt' }],
+      });
+    });
+
+    it('checks the names by itself once everything arrived', async () => {
+      await openMeta({ pattern: '[=Artist].[E]' }, ['/src/a.txt']);
+      emit(0, [row('a.txt', value('Nina'))], 1, 1);
+      await sleep(PLAN_DEBOUNCE_MS + 30);
+      expect(mr.canRun()).toBe(true);
+    });
+
+    it('a stale load never writes into the preview', async () => {
+      await openMeta({ pattern: '[=Artist].[E]' });
+      mr.update({ pattern: '[=Title].[E]' });
+      TestBed.tick();
+      await sleep(0);
+      // the old job still answers
+      emit(0, [row('a.txt', value('Nina')), row('b.txt', value('Bo'))], 2, 2);
+      expect(jobsApi.cancelled).toContain(metaJobs()[0].id);
+      expect(mr.rows().map((r) => r.newName)).toEqual(['a.txt', 'b.txt']);
+      expect(mr.rows().every((r) => r.status === 'pending')).toBe(true);
+      await quiet();
+      expect(metaJobs()).toHaveLength(2);
+      emit(0, [row('a.txt', value('Nina'))], 1, 2);
+      expect(mr.rows()[0].newName).toBe('a.txt');
+      emit(1, [row('a.txt', value('T1')), row('b.txt', value('T2'))], 2, 2);
+      expect(mr.rows().map((r) => r.newName)).toEqual(['T1.txt', 'T2.txt']);
+    });
+
+    it('typing outside the placeholders does not load again', async () => {
+      await openMeta({ pattern: '[=Artist].[E]' });
+      emit(0, [row('a.txt', value('Nina')), row('b.txt', value('Bo'))], 2, 2);
+      mr.update({ pattern: '[=Artist;0-1].[E]' });
+      await quiet();
+      expect(metaJobs()).toHaveLength(1);
+      expect(mr.rows().map((r) => r.newName)).toEqual(['N.txt', 'B.txt']);
+    });
+
+    it('closing cancels the load', async () => {
+      await openMeta({ pattern: '[=Artist].[E]' });
+      const id = metaJobs()[0].id;
+      mr.close();
+      expect(jobsApi.cancelled).toContain(id);
+      expect(mr.metaProgress()).toBeNull();
+    });
+
+    it('closing before the quiet time is over starts no job', async () => {
+      left.setMarked(['/src/a.txt'], true);
+      await mr.open();
+      mr.update({ pattern: '[=Artist].[E]' });
+      TestBed.tick();
+      await sleep(0);
+      mr.close();
+      await quiet();
+      expect(metaJobs()).toHaveLength(0);
+    });
+
+    it('without ExifTool only patterns with [=…] are blocked', async () => {
+      metaApi.statusAnswer = EXIFTOOL_MISSING;
+      await openMeta({ pattern: '[=Artist].[E]' });
+      await mr.checkNow();
+      expect(metaJobs()).toHaveLength(0);
+      expect(mr.metaUnavailable()).toBe(true);
+      expect(mr.rows().map((r) => r.info)).toEqual(['needs ExifTool', 'needs ExifTool']);
+      expect(mr.canRun()).toBe(false);
+
+      mr.update({ pattern: '[N]-x.[E]' });
+      TestBed.tick();
+      await mr.checkNow();
+      expect(mr.metaUnavailable()).toBe(false);
+      expect(mr.canRun()).toBe(true);
+
+      // installed meanwhile: "Search again" starts the load
+      mr.update({ pattern: '[=Artist].[E]' });
+      metaApi.statusAnswer = metaTool();
+      await mr.rescanTool();
+      await quiet();
+      expect(metaJobs()).toHaveLength(1);
+    });
+
+    it('a failed job shows its error and keeps Rename blocked', async () => {
+      await openMeta({ pattern: '[=Artist].[E]' });
+      finish(0, 'failed', {
+        error: { code: 'too_many', message: 'Too many files', path: null },
+      });
+      await sleep(0);
+      expect(mr.metaError()?.code).toBe('too_many');
+      expect(mr.metaProgress()).toBeNull();
+      expect(mr.canRun()).toBe(false);
+    });
+
+    it('"file date used" is shown on the row', async () => {
+      await openMeta({ pattern: '[=@taken;Y]-[N].[E]', missing: 'fileDate' }, ['/src/a.txt']);
+      emit(0, [row('a.txt', null)], 1, 1);
+      await mr.checkNow();
+      const modified = mr.request()!.sources[0].modifiedMs;
+      if (modified !== null) {
+        expect(mr.rows()[0].info).toBe('file date used');
+      }
+    });
+
+    it('counter by capture date: rows in counter order, ties and undated in list order', async () => {
+      names = ['a.txt', 'b.txt', 'c.txt', 'd.txt'];
+      await left.load('/src');
+      await openMeta(
+        { pattern: '[=Model]_[C].[E]', counterBy: 'taken', missing: 'text', missingText: 'x' },
+        names.map((n) => `/src/${n}`),
+      );
+      expect(metaJobs()[0].spec).toMatchObject({ keys: ['Model', '@taken'] });
+      const m = value('M');
+      emit(0, [row('a.txt', m, null), row('b.txt', m, taken(9)), row('c.txt', m, taken(2))], 3, 4);
+      expect(mr.rows().map((r) => r.oldName)).toEqual(['a.txt', 'b.txt', 'c.txt', 'd.txt']);
+      emit(0, [row('d.txt', m, taken(9))], 4, 4);
+      expect(mr.rows().map((r) => [r.nr, r.oldName, r.newName])).toEqual([
+        [1, 'c.txt', 'M_0001.txt'],
+        [2, 'b.txt', 'M_0002.txt'],
+        [3, 'd.txt', 'M_0003.txt'],
+        [4, 'a.txt', 'M_0004.txt'],
+      ]);
+      mr.update({ counterBy: 'list' });
+      await quiet();
+      emit(1, [row('a.txt', m), row('b.txt', m), row('c.txt', m), row('d.txt', m)], 4, 4);
+      expect(mr.rows().map((r) => r.oldName)).toEqual(['a.txt', 'b.txt', 'c.txt', 'd.txt']);
+    });
   });
 });

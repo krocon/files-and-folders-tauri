@@ -1,4 +1,5 @@
 import { DirEntry, isParentRow, PathSegment } from '../../core/fs/fs.models';
+import { MetaDate, MetaRow, MetaValue } from '../../core/metadata/metadata.models';
 import { RenameItem, RenamePlan } from '../../core/rename/rename.models';
 import { describeFsError } from '../../core/fs/fs-error';
 import { MR_TEXTS } from './multirename-texts';
@@ -42,6 +43,57 @@ export function parentNames(segments: readonly PathSegment[]): [string, string, 
   return [at(0), at(1), at(2)];
 }
 
+// ---- metadata (design 083) ----
+
+const NO_META: ReadonlyMap<string, MetaValue | null> = new Map();
+
+/** What to ask for: the pattern's keys, plus the capture date for the counter. */
+export function loadKeys(
+  metaKeys: readonly string[],
+  counterBy: 'list' | 'taken',
+): readonly string[] {
+  return metaKeys.length > 0 && counterBy === 'taken' && !metaKeys.includes('@taken')
+    ? [...metaKeys, '@taken']
+    : metaKeys;
+}
+
+/**
+ * The metadata of one entry; `undefined`: its row has not arrived. A folder has none.
+ * `rows` holds the answers for exactly `keys`.
+ */
+export function metaFor(
+  source: { readonly path: string; readonly isDir: boolean },
+  keys: readonly string[],
+  rows: ReadonlyMap<string, MetaRow>,
+): ReadonlyMap<string, MetaValue | null> | undefined {
+  if (source.isDir) {
+    return NO_META;
+  }
+  const row = rows.get(source.path);
+  return row && new Map(keys.map((key, i) => [key, row.values[i] ?? null]));
+}
+
+/**
+ * Indices in the order of the capture dates: earliest first, ties in list order,
+ * entries without a date last, in list order.
+ */
+export function counterOrder(dates: readonly (MetaDate | null)[]): number[] {
+  const stamp = (d: MetaDate) =>
+    ((((d.y * 13 + d.mo) * 32 + d.d) * 24 + d.h) * 60 + d.mi) * 60 + d.s;
+  const keys = dates.map((d) => (d ? stamp(d) : Number.MAX_SAFE_INTEGER));
+  return keys.map((_, i) => i).sort((a, b) => keys[a] - keys[b] || a - b);
+}
+
+/** What the preview knows about an entry beyond its new name. */
+export interface RowNote {
+  /** Left out: not checked, not renamed; the reason. */
+  readonly skipped?: string;
+  /** Instead of "OK" / "unchanged". */
+  readonly info?: string;
+  /** The name cannot be computed yet; why. */
+  readonly pending?: string;
+}
+
 export type RowStatus = 'ok' | 'unchanged' | 'error' | 'pending';
 
 export interface PreviewRow {
@@ -69,24 +121,33 @@ export function matchesFilter(row: PreviewRow, filter: PreviewFilter): boolean {
 
 /**
  * Preview rows: the new names at once; the Rust check when it belongs to
- * these names (`plan.items === items`), otherwise "checking…".
+ * these names (`plan.items === items`), otherwise "checking…". `items` holds one
+ * pair for every source that is not skipped (`notes`), in the same order.
  */
 export function previewRows(
   sources: readonly { readonly path: string; readonly name: string }[],
   items: readonly RenameItem[] | null,
   ruleError: string | null,
   planned: { readonly items: readonly RenameItem[]; readonly plan: RenamePlan } | null,
+  notes: readonly (RowNote | undefined)[] = [],
 ): PreviewRow[] {
   const plan = planned && items && planned.items === items ? planned.plan : null;
+  let next = 0;
   return sources.map((s, i) => {
-    const newName = items?.[i]?.newName ?? s.name;
+    const note = notes[i];
+    if (note?.skipped !== undefined && ruleError === null) {
+      const row = { nr: i + 1, path: s.path, oldName: s.name, newName: s.name };
+      return { ...row, status: 'unchanged' as const, info: note.skipped };
+    }
+    const k = next++;
+    const newName = items?.[k]?.newName ?? s.name;
     let status: RowStatus;
     let info: string;
     if (ruleError !== null || items === null) {
       status = 'error';
       info = ruleError ?? MR_TEXTS.ruleError;
     } else if (plan) {
-      const row = plan.rows[i];
+      const row = plan.rows[k];
       status = row?.status ?? 'pending';
       info =
         status === 'ok'
@@ -98,7 +159,10 @@ export function previewRows(
               : MR_TEXTS.statusPending;
     } else {
       status = 'pending';
-      info = MR_TEXTS.statusPending;
+      info = note?.pending ?? MR_TEXTS.statusPending;
+    }
+    if (note?.info !== undefined && (status === 'ok' || status === 'unchanged')) {
+      info = note.info;
     }
     return { nr: i + 1, path: s.path, oldName: s.name, newName, status, info };
   });

@@ -92,6 +92,46 @@
                 {{ tok }}
               </button>
             }
+            <select
+              class="meta-menu"
+              data-testid="mr-meta"
+              [attr.aria-label]="t.metaMenuLabel"
+              (focus)="mr.loadFileTags()"
+              (change)="chooseMeta($event)"
+            >
+              <option value="">{{ t.metaMenu }}</option>
+              <optgroup [label]="t.metaPhoto">
+                @for (tok of photoTags; track tok) {
+                  <option [value]="tok">
+                    {{ tok }}{{ tok === '[=@taken]' ? ' – ' + t.metaTaken : '' }}
+                  </option>
+                }
+              </optgroup>
+              <optgroup [label]="t.metaMusic">
+                @for (tok of musicTags; track tok) {
+                  <option [value]="tok">
+                    {{ tok }}{{ tok === '[=@track]' ? ' – ' + t.metaTrack : '' }}
+                  </option>
+                }
+              </optgroup>
+              <optgroup [label]="t.metaDocument">
+                @for (tok of documentTags; track tok) {
+                  <option [value]="tok">{{ tok }}</option>
+                }
+              </optgroup>
+              @if (fileTagOptions().length) {
+                <optgroup [label]="t.metaFromFile" data-testid="mr-meta-file">
+                  @for (o of fileTagOptions(); track $index) {
+                    <option [value]="o.value">{{ o.label }}</option>
+                  }
+                </optgroup>
+              }
+              <optgroup [label]="t.metaTemplates">
+                @for (p of templates; track p.id) {
+                  <option [value]="'preset:' + p.id">{{ t.templates[p.id] }}</option>
+                }
+              </optgroup>
+            </select>
           </div>
         </div>
         <p id="fnf-mr-pattern-help" class="help">{{ t.patternHelp }}</p>
@@ -102,6 +142,63 @@
             <span class="hint">{{ t.unknownTokens(mr.unknownTokens().join(' ')) }}</span>
           }
         </p>
+
+        @if (mr.metaKeys().length) {
+          <!-- only for patterns with [=…]; block layout: the empty hint takes no room -->
+          <div class="meta">
+            <div class="row">
+              <fieldset class="missing-value">
+                <legend>{{ t.missingLegend }}</legend>
+                @for (mode of missingModes; track mode) {
+                  <label class="check">
+                    <input
+                      type="radio"
+                      name="fnf-mr-missing"
+                      [checked]="r().missing === mode"
+                      (change)="set('missing', mode)"
+                    />
+                    {{ missingLabel(mode) }}
+                  </label>
+                }
+                <input
+                  type="text"
+                  class="missing-text"
+                  spellcheck="false"
+                  [attr.aria-label]="t.missingTextLabel"
+                  [value]="r().missingText"
+                  [disabled]="r().missing !== 'text'"
+                  (input)="set('missingText', text($event))"
+                />
+              </fieldset>
+              <label class="inline">
+                <span>{{ t.counterBy }}</span>
+                <select data-testid="mr-counter-by" (change)="set('counterBy', $any(text($event)))">
+                  <option value="list" [selected]="r().counterBy === 'list'">
+                    {{ t.counterByList }}
+                  </option>
+                  <option value="taken" [selected]="r().counterBy === 'taken'">
+                    {{ t.counterByTaken }}
+                  </option>
+                </select>
+              </label>
+            </div>
+            <p class="help" aria-live="polite">
+              @if (mr.metaProgress(); as p) {
+                {{ t.metaProgress(p.done, p.total) }}
+              }
+            </p>
+            <p class="error meta-error" role="alert">
+              @if (mr.metaError(); as e) {
+                {{ fsError(e) }}
+              }
+            </p>
+            <app-metadata-missing
+              [tool]="metadata.tool()"
+              [searching]="metadata.searching()"
+              (rescan)="mr.rescanTool()"
+            />
+          </div>
+        }
 
         <!-- case and counter -->
         <div class="row">

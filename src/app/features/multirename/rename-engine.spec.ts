@@ -10,7 +10,10 @@ import {
   isRuleErrors,
   MACROS,
   macroReplacement,
+  nameResult,
   newName,
+  PATTERN_PRESETS,
+  patternMetaKeys,
   RenameRules,
   RenameSource,
   Replacement,
@@ -18,6 +21,7 @@ import {
   sanitizeRules,
   splitName,
 } from './rename-engine';
+import { MetaValue } from '../../core/metadata/metadata.models';
 
 interface CaseRules extends Partial<Omit<RenameRules, 'replacements'>> {
   replacements?: Partial<Replacement>[];
@@ -67,11 +71,20 @@ describe('rename engine – catalog (rename-engine.cases.json)', () => {
     macros?: number[];
     source: { name: string; isDir?: boolean; parents?: string[] };
     index?: number;
+    meta?: Record<string, MetaValue | null>;
+    missing?: string[];
+    pending?: boolean;
     expected: string;
   }[]) {
     it(c.title, () => {
-      const result = newName(compiled(rulesOf(c.rules, c.macros)), source(c.source), c.index ?? 0);
-      expect(result).toBe(c.expected);
+      const rules = compiled(rulesOf(c.rules, c.macros));
+      const src = c.meta
+        ? { ...source(c.source), meta: new Map(Object.entries(c.meta)) }
+        : source(c.source);
+      expect(newName(rules, src, c.index ?? 0)).toBe(c.expected);
+      const result = nameResult(rules, src, c.index ?? 0);
+      expect(result.missing).toEqual(c.missing ?? []);
+      expect(result.pending).toBe(c.pending ?? false);
     });
   }
 
@@ -155,5 +168,66 @@ describe('rename engine – details', () => {
     const ms = performance.now() - start;
     expect(out[42]).toBe('The Ueber File <42> of Many <0043>.txt');
     expect(ms).toBeLessThan(1500); // generous for CI; measured ~30–60 ms
+  });
+});
+
+describe('rename engine – metadata placeholders (design 083)', () => {
+  const ms = new Date(2026, 7, 14, 17, 3, 22).getTime();
+  const empty = (key: string) => new Map<string, MetaValue | null>([[key, null]]);
+
+  it('collects the distinct keys in order of first appearance', () => {
+    const c = compiled(rulesOf({ pattern: '[=Title;0-2] [=@taken;D] [=Title] [=EXIF:Model]' }));
+    expect(c.metaKeys).toEqual(['Title', '@taken', 'EXIF:Model']);
+    expect(c.unknown).toEqual([]);
+    expect(patternMetaKeys('[N].[E]')).toEqual([]);
+    expect(patternMetaKeys('[N5-2][=Artist]')).toEqual([]);
+    expect(compiled(rulesOf({ pattern: '[=a b]' })).unknown).toEqual(['[=a b]']);
+  });
+
+  it('file date for date placeholders, formatted like the placeholder', () => {
+    const cases: [string, string][] = [
+      ['[=@taken]', '2026-08-14_17-03-22'],
+      ['[=@taken;D]', '2026-08-14'],
+      ['[=@taken;T]', '17-03-22'],
+      ['[=CreateDate;Y]', '2026'],
+      ['[=CreateDate;YM]', '2026-08'],
+      ['[=@taken;compact]', '20260814_170322'],
+      ['[=@taken;0-4]', '2026'],
+    ];
+    for (const [pattern, expected] of cases) {
+      const c = compiled(rulesOf({ pattern, missing: 'fileDate' }));
+      const src = { ...source({ name: 'a', modifiedMs: ms }), meta: empty(c.metaKeys[0]) };
+      expect(nameResult(c, src, 0)).toEqual({
+        name: expected,
+        missing: [],
+        pending: false,
+        fileDate: true,
+      });
+    }
+  });
+
+  it('old stored rules load unchanged; wrong types fall back', () => {
+    const old = { pattern: '[N].[E]', counter: { start: 2, step: 2, digits: 2 } };
+    expect(sanitizeRules(old)).toEqual({ ...DEFAULT_RULES, ...old });
+    expect(DEFAULT_RULES).toMatchObject({ missing: 'skip', missingText: '', counterBy: 'list' });
+    const stored = { missing: 'fileDate', missingText: 'x', counterBy: 'taken' };
+    expect(sanitizeRules(stored)).toMatchObject(stored);
+    expect(sanitizeRules({ missing: 'no', missingText: 7, counterBy: true })).toMatchObject({
+      missing: 'skip',
+      missingText: '',
+      counterBy: 'list',
+    });
+  });
+
+  it('pattern presets are valid; only the photo preset counts by capture date', () => {
+    expect(PATTERN_PRESETS.map((p) => [p.pattern, p.counterBy])).toEqual([
+      ['[=@taken]_[C].[E]', 'taken'],
+      ['[=Artist] - [=Title].[E]', 'list'],
+      ['[=@track] - [=Title].[E]', 'list'],
+      ['[=Title].[E]', 'list'],
+    ]);
+    for (const p of PATTERN_PRESETS) {
+      expect(compiled(rulesOf({ pattern: p.pattern })).unknown).toEqual([]);
+    }
   });
 });

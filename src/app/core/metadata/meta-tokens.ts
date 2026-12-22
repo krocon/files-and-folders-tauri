@@ -2,7 +2,7 @@
  * The placeholder `[=Tag]` (design 083 E-b), pure:
  * `=` + (`Group:`)`Name` | `@taken` | `@track`, then `;from-to` and/or `;D|T|Y|YM|compact`.
  */
-import { MetaDate, MetaValue } from './metadata.models';
+import { MetaDate, MetaTag, MetaValue } from './metadata.models';
 
 export type MetaDatePart = 'D' | 'T' | 'Y' | 'YM' | 'compact';
 
@@ -94,4 +94,25 @@ export function resolveMeta(t: MetaToken, value: MetaValue | null): string | nul
       .join('');
   }
   return text || null;
+}
+
+// = Rust `BARRED_GROUPS`
+const BARRED: ReadonlySet<string> = new Set(['system', 'exiftool']);
+
+const barred = (t: MetaTag) =>
+  BARRED.has(t.group0.toLowerCase()) || BARRED.has(t.group1.toLowerCase());
+
+/**
+ * The placeholder that addresses `tags[index]`: `[=Name]` if it is the first tag of
+ * that name, else `[=Group:Name]`; `null`: no placeholder can stand for it.
+ */
+export function placeholderFor(tags: readonly MetaTag[], index: number): string | null {
+  const tag = tags[index];
+  if (!tag || tag.binary || barred(tag)) {
+    return null;
+  }
+  const name = tag.name.toLowerCase();
+  const first = tags.findIndex((t) => !barred(t) && t.name.toLowerCase() === name);
+  const body = first === index ? `=${tag.name}` : `=${tag.group1 || tag.group0}:${tag.name}`;
+  return parseMetaToken(body) ? `[${body}]` : null;
 }

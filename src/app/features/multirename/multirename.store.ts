@@ -1,8 +1,9 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { errorText, toFsError } from '../../core/fs/fs-error';
 import { FsError, isNavigableDir } from '../../core/fs/fs.models';
 import { JobInfo } from '../../core/jobs/jobs.models';
 import { JobsStore } from '../../core/jobs/jobs.store';
+import { MetaRow, MetaTag } from '../../core/metadata/metadata.models';
 import { RenameApi } from '../../core/rename/rename-api';
 import {
   EMPTY_PRESETS,
@@ -14,12 +15,17 @@ import { Side } from '../../core/session/session.models';
 import { DialogService } from '../../shared/dialog/dialog.service';
 import { recordPerf, since } from '../../shared/perf';
 import { SearchHit } from '../../core/search/search.models';
+import { MetaLoad, MetadataStore } from '../metadata/metadata.store';
 import { SearchStore } from '../search/search.store';
 import { WorkspaceStore } from '../workspace/workspace.store';
 import {
+  counterOrder,
+  loadKeys,
+  metaFor,
   parentNames,
   PreviewFilter,
   previewRows,
+  RowNote,
   selectionInDisplayOrder,
   summarize,
 } from './multirename-logic';
@@ -29,7 +35,8 @@ import {
   compileRules,
   DEFAULT_RULES,
   isRuleErrors,
-  newName,
+  nameResult,
+  patternMetaKeys,
   RenameRules,
   RenameSource,
   RuleError,
@@ -42,6 +49,8 @@ export const MAX_PRESETS = 100;
 /** From this many entries the names are computed 80 ms after the last change (design 007 E10). */
 export const LARGE_SELECTION = 1000;
 export const ENGINE_DEBOUNCE_MS = 80;
+/** Metadata is read this long after the last change of the placeholders (design 083). */
+export const META_DEBOUNCE_MS = 250;
 
 export interface MrSource extends RenameSource {
   readonly path: string;
@@ -68,6 +77,17 @@ export interface FixedRename {
   readonly newName: string;
 }
 
+/** The rows of one load: for exactly this request and these keys (`id`). */
+interface MetaData {
+  readonly req: MrRequest;
+  readonly id: string;
+  readonly byPath: ReadonlyMap<string, MetaRow>;
+}
+
+function sameList(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((v, i) => v === b[i]);
+}
+
 function err(message: string): FsError {
   return { code: 'unknown', message, path: null };
 }
@@ -85,6 +105,7 @@ export class MultiRenameStore {
   private readonly dialogs = inject(DialogService);
   private readonly search = inject(SearchStore);
   private readonly proposals = inject(ProposalService);
+  private readonly metadata = inject(MetadataStore);
 
   readonly request = signal<MrRequest | null>(null);
   /** What the form shows (changes at once). */
@@ -120,23 +141,110 @@ export class MultiRenameStore {
     return isRuleErrors(c) ? [] : c.unknown;
   });
 
-  /** The pairs for Rust – `null` while a rule is broken. A new array per change. */
+  // ---- metadata (design 083) ----
+
+  /** The metadata placeholders of the pattern; empty: nothing below does anything. */
+  readonly metaKeys = computed<readonly string[]>(
+    () => (this.request()?.fixed ? [] : patternMetaKeys(this.applied().pattern)),
+    { equal: sameList },
+  );
+  private readonly toolOk = computed(() => this.metadata.tool()?.tool.state === 'ok');
+  /** The pattern needs metadata, but ExifTool cannot be used. */
+  readonly metaUnavailable = computed(
+    () => this.metaKeys().length > 0 && this.metadata.tool() !== null && !this.toolOk(),
+  );
+  private readonly wantedKeys = computed(
+    () => loadKeys(this.metaKeys(), this.applied().counterBy),
+    { equal: sameList },
+  );
+  private readonly metaData = signal<MetaData | null>(null);
+  /** Set while files are being read. */
+  readonly metaProgress = signal<{ readonly done: number; readonly total: number } | null>(null);
+  readonly metaError = signal<FsError | null>(null);
+  /** Tags of the first file of the selection (the "Metadata" menu). */
+  readonly fileTags = signal<{
+    readonly req: MrRequest;
+    readonly tags: readonly MetaTag[];
+  } | null>(null);
+  private tagsAsked: MrRequest | null = null;
+  private metaTimer: ReturnType<typeof setTimeout> | null = null;
+  private metaLoad: MetaLoad | null = null;
+  private metaSeq = 0;
+
+  /** The sources as the engine sees them, in counter order. */
+  private readonly ordered = computed<readonly MrSource[]>(() => {
+    const req = this.request();
+    if (!req) {
+      return [];
+    }
+    const keys = this.wantedKeys();
+    if (keys.length === 0) {
+      return req.sources;
+    }
+    const data = this.metaData();
+    const rows =
+      data && data.req === req && data.id === keys.join('\n')
+        ? data.byPath
+        : new Map<string, MetaRow>();
+    const ok = this.toolOk();
+    const sources = req.sources.map((s) => ({
+      ...s,
+      meta: ok ? metaFor(s, keys, rows) : undefined,
+    }));
+    // the order is only known when every date is: until then the rows do not jump
+    if (this.applied().counterBy !== 'taken' || sources.some((s) => !s.meta)) {
+      return sources;
+    }
+    return counterOrder(sources.map((s) => s.meta?.get('@taken')?.date ?? null)).map(
+      (i) => sources[i],
+    );
+  });
+
+  /** The engine's answer per ordered source – `null` in mode "list" or for a broken rule. */
+  private readonly results = computed(() => {
+    const c = this.compiled();
+    const req = this.request();
+    if (!req || req.fixed || isRuleErrors(c)) {
+      return null;
+    }
+    const start = performance.now();
+    const results = this.ordered().map((s, i) => nameResult(c, s, i));
+    if (results.length >= 1000) {
+      recordPerf('multi-rename names', since(start), `${results.length} entries`);
+    }
+    return results;
+  });
+
+  private readonly anyPending = computed(() => this.results()?.some((r) => r.pending) ?? false);
+
+  private readonly notes = computed<readonly (RowNote | undefined)[]>(() => {
+    const unavailable = this.metaUnavailable();
+    return (this.results() ?? []).map((r) => {
+      if (r.pending) {
+        return unavailable ? { pending: MR_TEXTS.metaNeedsTool } : undefined;
+      }
+      if (r.missing.length > 0) {
+        return { skipped: MR_TEXTS.noValue(r.missing.join(' ')) };
+      }
+      return r.fileDate ? { info: MR_TEXTS.fileDateUsed } : undefined;
+    });
+  });
+
+  /** The pairs for Rust (skipped files left out) – `null` while a rule is broken. */
   readonly items = computed<readonly RenameItem[] | null>(() => {
     const req = this.request();
     if (req?.fixed) {
       const fixed = req.fixed;
       return req.sources.map((s, i) => ({ path: s.path, newName: fixed[i] ?? s.name }));
     }
-    const c = this.compiled();
-    if (!req || isRuleErrors(c)) {
+    const results = this.results();
+    if (!results) {
       return null;
     }
-    const start = performance.now();
-    const items = req.sources.map((s, i) => ({ path: s.path, newName: newName(c, s, i) }));
-    if (items.length >= 1000) {
-      recordPerf('multi-rename names', since(start), `${items.length} entries`);
-    }
-    return items;
+    const sources = this.ordered();
+    return results.flatMap((r, i) =>
+      r.missing.length > 0 ? [] : [{ path: sources[i].path, newName: r.name }],
+    );
   });
 
   readonly rows = computed(() => {
@@ -146,10 +254,11 @@ export class MultiRenameStore {
     }
     const errors = this.ruleErrors();
     return previewRows(
-      req.sources,
+      this.ordered(),
       this.items(),
       errors.length > 0 ? errors.map((e) => e.message).join(' · ') : null,
       this.planned(),
+      this.notes(),
     );
   });
   readonly summary = computed(() => summarize(this.rows()));
@@ -168,6 +277,127 @@ export class MultiRenameStore {
       s.ok > 0
     );
   });
+
+  constructor() {
+    // load what the pattern needs, whenever the entries, the keys or ExifTool change
+    effect(() => {
+      const req = this.request();
+      const keys = this.wantedKeys();
+      const ok = this.toolOk();
+      untracked(() => this.syncMetadata(req, keys, ok));
+    });
+    // names that arrive with the metadata are checked like typed ones
+    effect(() => {
+      if (this.metaKeys().length > 0 && this.items() !== null && !this.anyPending()) {
+        untracked(() => this.schedulePlan());
+      }
+    });
+  }
+
+  private stopMetadata(): void {
+    if (this.metaTimer !== null) {
+      clearTimeout(this.metaTimer);
+      this.metaTimer = null;
+    }
+    this.metaSeq++; // rows still on their way are stale now
+    this.metaLoad?.cancel();
+    this.metaLoad = null;
+    this.metaProgress.set(null);
+  }
+
+  private syncMetadata(req: MrRequest | null, keys: readonly string[], ok: boolean): void {
+    this.stopMetadata();
+    this.metaError.set(null);
+    if (!req || keys.length === 0) {
+      return;
+    }
+    if (this.metadata.tool() === null && !this.metadata.searching()) {
+      void this.metadata.rescan();
+    }
+    if (!ok) {
+      this.metaData.set(null); // another program may answer differently
+      return;
+    }
+    const id = keys.join('\n');
+    const paths = req.sources.filter((s) => !s.isDir).map((s) => s.path);
+    const data = this.metaData();
+    const complete = data?.req === req && data.id === id && paths.every((p) => data.byPath.has(p));
+    if (paths.length === 0 || complete) {
+      return;
+    }
+    this.metaTimer = setTimeout(() => {
+      this.metaTimer = null;
+      this.readMetadata(req, id, paths, keys);
+    }, META_DEBOUNCE_MS);
+  }
+
+  private readMetadata(
+    req: MrRequest,
+    id: string,
+    paths: readonly string[],
+    keys: readonly string[],
+  ): void {
+    const seq = ++this.metaSeq;
+    const byPath = new Map<string, MetaRow>();
+    this.metaData.set({ req, id, byPath });
+    this.metaProgress.set({ done: 0, total: paths.length });
+    const load = this.metadata.load(paths, keys, [], (rows, done, total) => {
+      if (seq !== this.metaSeq) {
+        return;
+      }
+      for (const row of rows) {
+        byPath.set(row.path, row);
+      }
+      this.metaData.set({ req, id, byPath }); // a new object: the preview follows
+      this.metaProgress.set(done < total ? { done, total } : null);
+    });
+    this.metaLoad = load;
+    load.done.then(
+      () => {
+        if (seq === this.metaSeq) {
+          this.metaProgress.set(null);
+        }
+      },
+      (e: unknown) => {
+        if (seq === this.metaSeq) {
+          this.metaError.set(toFsError(e));
+          this.metaProgress.set(null);
+        }
+      },
+    );
+  }
+
+  /** "Search again" of the missing-tool hint. */
+  rescanTool(): Promise<void> {
+    return this.metadata.rescan();
+  }
+
+  /** Reads the tags of the first file of the selection, once per dialog. */
+  async loadFileTags(): Promise<void> {
+    const req = this.request();
+    const first = req?.sources.find((s) => !s.isDir);
+    if (!req || !first || req.fixed || this.tagsAsked === req) {
+      return;
+    }
+    this.tagsAsked = req;
+    if (this.metadata.tool() === null) {
+      await this.metadata.rescan();
+    }
+    if (this.toolOk()) {
+      try {
+        const record = await this.metadata.readOne(first.path);
+        if (this.request() === req) {
+          this.fileTags.set({ req, tags: record.tags });
+        }
+        return;
+      } catch {
+        // not readable now
+      }
+    }
+    if (this.tagsAsked === req) {
+      this.tagsAsked = null; // ask again on the next focus
+    }
+  }
 
   /** Enabled rule of the action: a folder (or a result tab) and at least one entry. */
   hasSelection(): boolean {
@@ -260,6 +490,10 @@ export class MultiRenameStore {
       this.applyTimer = null;
     }
     this.seq++; // answers still on their way are stale now
+    this.stopMetadata();
+    this.metaData.set(null);
+    this.fileTags.set(null);
+    this.tagsAsked = null;
     this.request.set(null);
     this.planned.set(null);
     this.dialogs.close();
@@ -312,10 +546,17 @@ export class MultiRenameStore {
   /** Asks Rust about the current names; an older answer never replaces a newer one. */
   async checkNow(): Promise<void> {
     const items = this.items();
-    if (items === null || this.request() === null) {
+    // a partial list would report names that are only taken until their file moves
+    if (items === null || this.request() === null || this.anyPending()) {
       return;
     }
     const seq = ++this.seq;
+    if (items.length === 0) {
+      // every file is left out: nothing to ask Rust
+      this.planError.set(null);
+      this.planned.set({ items, plan: { rows: [], ok: 0, unchanged: 0, errors: 0 } });
+      return;
+    }
     const start = performance.now();
     try {
       const plan = await this.api.plan(items);

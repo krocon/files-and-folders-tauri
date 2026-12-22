@@ -18,10 +18,15 @@ import { PREVIEW_LABEL_ID, PreviewTable } from './preview-table';
 import { ProposalService } from '../../core/mcp/proposal.service';
 import { ProposalNote } from '../mcp/proposal-note';
 import { MCP_TEXTS } from '../mcp/mcp-texts';
+import { placeholderFor } from '../../core/metadata/meta-tokens';
+import { MetadataMissing } from '../metadata/metadata-missing';
+import { MetadataStore } from '../metadata/metadata.store';
 import {
   CapitalizeMode,
   MACROS,
   macroReplacement,
+  MissingMode,
+  PATTERN_PRESETS,
   RenameRules,
   Replacement,
   RuleField,
@@ -41,6 +46,12 @@ const MODES: readonly CapitalizeMode[] = [
   'chicago',
 ];
 const CATEGORIES = [...new Set(MACROS.map((m) => m.category))];
+const PHOTO_TAGS = ['[=@taken]', '[=Model]', '[=LensModel]'] as const;
+const MUSIC_TAGS = ['[=Artist]', '[=Title]', '[=Album]', '[=@track]', '[=Year]'] as const;
+const DOCUMENT_TAGS = ['[=Title]', '[=Author]'] as const;
+const MISSING: readonly MissingMode[] = ['skip', 'fileDate', 'text'];
+const FILE_TAGS_SHOWN = 60;
+const FILE_VALUE_CHARS = 30;
 
 /**
  * Multi-rename (OPEN_MULTIRENAME_DLG, design 007 §4): pattern with token bar,
@@ -49,7 +60,7 @@ const CATEGORIES = [...new Set(MACROS.map((m) => m.category))];
  */
 @Component({
   selector: 'app-multi-rename-dialog',
-  imports: [Modal, DialogKey, PreviewTable, ProposalNote],
+  imports: [Modal, DialogKey, PreviewTable, ProposalNote, MetadataMissing],
   templateUrl: './multirename-dialog.html',
   styleUrl: './multirename-dialog.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -71,6 +82,34 @@ export class MultiRenameDialog {
   protected readonly modes = MODES;
   protected readonly categories = CATEGORIES;
   protected readonly macros = MACROS;
+  protected readonly photoTags = PHOTO_TAGS;
+  protected readonly musicTags = MUSIC_TAGS;
+  protected readonly documentTags = DOCUMENT_TAGS;
+  protected readonly templates = PATTERN_PRESETS;
+  protected readonly missingModes = MISSING;
+  protected readonly metadata = inject(MetadataStore);
+  /** The first file's tags that a placeholder can stand for. */
+  protected readonly fileTagOptions = computed(() => {
+    const file = this.mr.fileTags();
+    if (!file || file.req !== this.mr.request()) {
+      return [];
+    }
+    const { tags } = file;
+    return tags
+      .flatMap((tag, i) => {
+        const value = placeholderFor(tags, i);
+        if (value === null) {
+          return [];
+        }
+        const chars = Array.from(tag.text);
+        const text =
+          chars.length > FILE_VALUE_CHARS
+            ? `${chars.slice(0, FILE_VALUE_CHARS - 1).join('')}…`
+            : tag.text;
+        return [{ value, label: `${tag.group1 || tag.group0}:${tag.name} — ${text}` }];
+      })
+      .slice(0, FILE_TAGS_SHOWN);
+  });
   protected readonly previewLabelId = PREVIEW_LABEL_ID;
   protected readonly rows = this.mr.rows;
   protected readonly r = this.mr.rules;
@@ -82,7 +121,7 @@ export class MultiRenameDialog {
   protected readonly summaryText = computed(() => {
     const s = this.mr.summary();
     const text = this.t.summary(s.ok, s.unchanged, s.errors);
-    return s.pending > 0 ? `${text} · ${this.t.checking}` : text;
+    return s.pending > 0 && !this.mr.metaUnavailable() ? `${text} · ${this.t.checking}` : text;
   });
 
   protected digitLabel(d: number): string {
@@ -157,6 +196,27 @@ export class MultiRenameDialog {
       el.focus();
       el.setSelectionRange(next.caret, next.caret);
     }
+  }
+
+  /** The "Metadata" menu: a placeholder is inserted, a template replaces the pattern. */
+  protected chooseMeta(evt: Event): void {
+    const select = evt.target as HTMLSelectElement;
+    const value = select.value;
+    select.value = '';
+    const template = PATTERN_PRESETS.find((p) => `preset:${p.id}` === value);
+    if (template) {
+      this.mr.update({ pattern: template.pattern, counterBy: template.counterBy });
+    } else if (value !== '') {
+      this.insertToken(value);
+    }
+  }
+
+  protected missingLabel(mode: MissingMode): string {
+    return mode === 'skip'
+      ? this.t.missingSkip
+      : mode === 'fileDate'
+        ? this.t.missingFileDate
+        : this.t.missingUseText;
   }
 
   protected setFilter(f: PreviewFilter): void {

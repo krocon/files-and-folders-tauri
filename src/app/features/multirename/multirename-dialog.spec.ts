@@ -16,6 +16,9 @@ import { MultiRenameDialog } from './multirename-dialog';
 import { MultiRenameStore } from './multirename.store';
 import { PreviewRow } from './multirename-logic';
 import { PreviewTable } from './preview-table';
+import { MetadataApi } from '../../core/metadata/metadata-api';
+import { MetaTag } from '../../core/metadata/metadata.models';
+import { EXIFTOOL_MISSING, FakeMetadataApi, metaTool } from '../../../testing/fake-metadata-api';
 
 /** The GuiExpert Table needs a layout (ResizeObserver) – jsdom has none. */
 @Component({ selector: 'app-mr-preview-table', template: '{{ rows().length }} rows' })
@@ -29,14 +32,17 @@ const flush = () => new Promise((r) => setTimeout(r));
 describe('multi-rename dialog', () => {
   let jobsApi: FakeJobsApi;
   let mr: MultiRenameStore;
+  let metaApi: FakeMetadataApi;
 
   beforeEach(async () => {
     jobsApi = new FakeJobsApi();
+    metaApi = new FakeMetadataApi();
     TestBed.configureTestingModule({
       providers: [
         { provide: FsApi, useValue: new FakeFsApi() },
         { provide: JobsApi, useValue: jobsApi },
         { provide: RenameApi, useValue: new FakeRenameApi() },
+        { provide: MetadataApi, useValue: metaApi },
         { provide: SessionApi, useValue: new FakeSessionApi() },
         { provide: KeymapApi, useValue: new FakeKeymapApi() },
       ],
@@ -158,6 +164,127 @@ describe('multi-rename dialog', () => {
         { path: '/src/a.txt', newName: 'a-x.txt' },
         { path: '/src/c.txt', newName: 'c-x.txt' },
       ],
+    });
+  });
+
+  describe('metadata (design 083)', () => {
+    const tag = (group1: string, name: string, text: string, binary = false): MetaTag => ({
+      group0: group1,
+      group1,
+      name,
+      text,
+      raw: null,
+      binary,
+      truncated: false,
+    });
+
+    async function settle(fixture: { detectChanges(): void; whenStable(): Promise<unknown> }) {
+      await flush();
+      fixture.detectChanges();
+      await fixture.whenStable();
+    }
+
+    const metaSelect = (el: HTMLElement) =>
+      el.querySelector<HTMLSelectElement>('select[data-testid="mr-meta"]')!;
+
+    function choose(select: HTMLSelectElement, value: string) {
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+    }
+
+    it('shows the rows for missing values and the counter only with a placeholder', async () => {
+      const { fixture, el } = await render();
+      expect(el.querySelector('.meta')).toBeNull();
+      expect(metaApi.statusCalls).toBe(0);
+
+      choose(metaSelect(el), '[=Artist]');
+      await settle(fixture);
+      expect(mr.rules().pattern).toContain('[=Artist]');
+      expect(metaSelect(el).value).toBe('');
+      expect(el.querySelectorAll('.meta input[type="radio"]')).toHaveLength(3);
+      expect(el.querySelector('.meta select[data-testid="mr-counter-by"]')).not.toBeNull();
+      expect(el.querySelector('app-metadata-missing')).not.toBeNull();
+      expect(el.querySelector('.meta [aria-live="polite"]')).not.toBeNull();
+
+      const text = el.querySelector<HTMLInputElement>('.meta input[type="text"]')!;
+      expect(text.disabled).toBe(true);
+      el.querySelectorAll<HTMLInputElement>('.meta input[type="radio"]')[2].click();
+      await settle(fixture);
+      expect(mr.rules().missing).toBe('text');
+      expect(text.disabled).toBe(false);
+      type(text, 'unknown');
+      expect(mr.rules().missingText).toBe('unknown');
+      choose(el.querySelector<HTMLSelectElement>('[data-testid="mr-counter-by"]')!, 'taken');
+      expect(mr.rules().counterBy).toBe('taken');
+    });
+
+    it('keeps the hint in the dialog when ExifTool is there', async () => {
+      metaApi.statusAnswer = EXIFTOOL_MISSING;
+      mr.update({ pattern: '[=Artist].[E]' });
+      const { fixture, el } = await render();
+      await settle(fixture);
+      expect(el.querySelector('app-metadata-missing .missing')).not.toBeNull();
+      expect(el.querySelector('.install')).toBeNull();
+      metaApi.statusAnswer = metaTool();
+      el.querySelector<HTMLButtonElement>('app-metadata-missing .rescan')!.click();
+      await settle(fixture);
+      expect(el.querySelector('app-metadata-missing')).not.toBeNull();
+      expect(el.querySelector('app-metadata-missing .missing')).toBeNull();
+    });
+
+    it('a template sets the pattern and the counter order', async () => {
+      const { fixture, el } = await render();
+      choose(metaSelect(el), 'preset:photos');
+      await settle(fixture);
+      expect(mr.rules()).toMatchObject({ pattern: '[=@taken]_[C].[E]', counterBy: 'taken' });
+      choose(metaSelect(el), 'preset:trackTitle');
+      expect(mr.rules()).toMatchObject({ pattern: '[=@track] - [=Title].[E]', counterBy: 'list' });
+    });
+
+    it('offers the tags of the first file, read on the first focus of the menu', async () => {
+      metaApi.records = {
+        '/src/Sebastian Fitzek - Das Joshua-Profil.epub': {
+          state: 'ok',
+          tags: [
+            tag('System', 'FileName', 'x'),
+            tag('PDF', 'Title', 'A very long title that goes on and on and on'),
+            tag('XMP-dc', 'Title', 'Other'),
+            tag('PDF', 'Thumb', '', true),
+          ],
+        },
+      };
+      const { fixture, el } = await render();
+      expect(metaApi.reads).toHaveLength(0);
+      metaSelect(el).dispatchEvent(new Event('focus'));
+      await settle(fixture);
+      metaSelect(el).dispatchEvent(new Event('focus'));
+      await settle(fixture);
+      expect(metaApi.reads).toHaveLength(1);
+      const group = el.querySelector('optgroup[data-testid="mr-meta-file"]')!;
+      expect(
+        [...group.querySelectorAll('option')].map((o) => [o.value, o.textContent?.trim()]),
+      ).toEqual([
+        ['[=Title]', 'PDF:Title — A very long title that goes o…'],
+        ['[=XMP-dc:Title]', 'XMP-dc:Title — Other'],
+      ]);
+    });
+
+    it('reads no file when ExifTool is missing', async () => {
+      metaApi.statusAnswer = EXIFTOOL_MISSING;
+      const { fixture, el } = await render();
+      metaSelect(el).dispatchEvent(new Event('focus'));
+      await settle(fixture);
+      expect(metaApi.reads).toHaveLength(0);
+    });
+
+    it('shows the progress', async () => {
+      mr.update({ pattern: '[=Artist].[E]' });
+      const { fixture, el } = await render();
+      await new Promise((r) => setTimeout(r, 300));
+      await settle(fixture);
+      expect(el.querySelector('.meta [aria-live="polite"]')?.textContent).toContain(
+        'Metadata: 0 of 2 read',
+      );
     });
   });
 });

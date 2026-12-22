@@ -4,6 +4,7 @@
   gap: var(--spacing-1);
   flex: 1;
   min-height: 0;
+  overflow-y: auto;
   font-size: var(--font-size-sm);
 }
 
@@ -47,6 +48,35 @@
   min-width: 0;
   padding: 0 6px;
   font-family: var(--font-mono);
+}
+
+.meta-menu {
+  max-width: 12rem;
+}
+
+/* no flex gap here: an empty line or hint takes no room */
+.meta-error {
+  min-height: 0;
+}
+
+.missing-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-inline-size: 0;
+
+  legend {
+    float: left;
+    padding: 0;
+  }
+}
+
+.missing-text {
+  width: 10rem;
 }
 
 .check {
@@ -133,11 +163,16 @@
 }
 
 .preview {
-  flex: 1;
+  flex: 1 0 8rem;
   min-height: 8rem;
 }
 
 .foot {
+  /* stays in reach when the rows above do not fit (metadata rows, the missing-tool hint) */
+  position: sticky;
+  bottom: 0;
+  background: var(--color-dialog-bg);
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: var(--spacing-2);
