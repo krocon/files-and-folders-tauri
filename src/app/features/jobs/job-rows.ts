@@ -40,7 +40,7 @@ export interface JobRow {
   readonly amount: string;
   /** Column 2, second line: "48 MB/s · 0:00 left". */
   readonly speed: string;
-  /** 0–100, null = unknown (indeterminate bar). */
+  /** 0–100, null = unknown (idle icon when waiting/paused, indeterminate bar while active). */
   readonly percent: number | null;
   /** Column 4: "Move /home/marc/Downloads/setup.exe → /home/marc/Documents". */
   readonly action: string;

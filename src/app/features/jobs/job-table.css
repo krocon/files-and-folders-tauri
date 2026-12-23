@@ -76,6 +76,18 @@ app-job-table {
     overflow: hidden;
     background: color-mix(in srgb, currentColor 14%, transparent);
     border-radius: var(--radius-sm);
+
+    &.fnf-job-idle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  .fnf-job-idle-icon {
+    font-size: var(--font-size-xs);
+    line-height: 1;
+    opacity: 0.8;
   }
 
   .fnf-job-fill {

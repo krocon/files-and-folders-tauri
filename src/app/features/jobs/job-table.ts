@@ -122,8 +122,8 @@ class TwoLineRenderer implements CellRendererIf {
   }
 }
 
-/** Column 3: a progress bar as high as the row, the percentage inside. */
-class BarRenderer implements CellRendererIf {
+/** Column 3: a progress bar as high as the row, the percentage inside (or an idle icon). */
+export class BarRenderer implements CellRendererIf {
   render(
     cellDiv: HTMLDivElement,
     rowIndex: number,
@@ -140,6 +140,21 @@ class BarRenderer implements CellRendererIf {
     }
     const track = dom.createElement<HTMLDivElement>('div');
     dom.addClass(track, 'fnf-job-track');
+    // queued or paused before any progress: empty track with a calm icon (no misleading fill)
+    if (row.percent === null && (row.state === 'queued' || row.state === 'paused')) {
+      dom.addClass(track, 'fnf-job-idle');
+      dom.setAttribute(track, 'role', 'img');
+      dom.setAttribute(track, 'aria-label', row.status);
+      dom.setAttribute(track, TIP_ATTR, row.status);
+      const icon = dom.createElement<HTMLElement>('i');
+      dom.addClass(icon, 'fa');
+      dom.addClass(icon, row.state === 'queued' ? 'fa-hourglass-o' : 'fa-pause');
+      dom.addClass(icon, 'fnf-job-idle-icon');
+      dom.setAttribute(icon, 'aria-hidden', 'true');
+      dom.appendChild(track, icon);
+      dom.appendChild(cellDiv, track);
+      return undefined;
+    }
     dom.setAttribute(track, 'role', 'progressbar');
     dom.setAttribute(track, 'aria-label', row.action);
     dom.setAttribute(track, 'aria-valuemin', '0');
