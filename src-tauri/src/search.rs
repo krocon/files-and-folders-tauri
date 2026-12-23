@@ -717,6 +717,9 @@ pub fn walk_checked(
         // in name order: hits and the folder finder come in a stable, readable order
         let mut entries: Vec<fs::DirEntry> = Vec::new();
         for e in rd {
+            if cancel.load(Ordering::Relaxed) {
+                break 'walk;
+            }
             match e {
                 Ok(e) => entries.push(e),
                 Err(e) => {
