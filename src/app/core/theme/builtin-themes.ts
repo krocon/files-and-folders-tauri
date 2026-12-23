@@ -9,6 +9,7 @@ import paperJson from './legacy/paper.json';
 import { ContrastAdjustment } from './contrast-fix';
 import { convertLegacy } from './legacy-theme';
 import crimsonJson from './themes/crimson.json';
+import combat2Json from './themes/combat-2.json';
 import darkJson from './themes/dark.json';
 import lightJson from './themes/light.json';
 import oneDarkJson from './themes/one-dark.json';
@@ -44,6 +45,7 @@ export const CRIMSON: Theme = { ...crimsonJson, builtIn: true };
  * `docs/themes.md`.
  */
 export const EXTRA_THEMES: readonly Theme[] = [
+  combat2Json,
   oneDarkJson,
   oneDarkVividJson,
   trueDarkJson,

@@ -16,6 +16,7 @@ wersji (`legacy/`, projekt 019), aplikacja zawiera schematy wzorowane na popular
 
 | Id | Nazwa | Oryginał | Licencja oryginału | Prompt |
 |---|---|---|---|---|
+| `combat-2` | Combat 2 | własny schemat, monochromatyczna czerwień na wzór klasycznego „combat” | – | – |
 | `one-dark` | One Dark | Wtyczka JetBrains „One Dark theme” autorstwa Marka Skeltona (na podstawie Atom One Dark) | MIT | 062 |
 | `one-dark-vivid` | One Dark Vivid | ta sama, wariant „Vivid” | MIT | 062 |
 | `true-dark` | True Dark | Motyw JetBrains „True Dark” autorstwa Ahmeda Elshaera (`ahmed3elshaer/IntelliJ-True-Black-Theme`) | MIT (README repozytorium) | 063 |
@@ -32,6 +33,22 @@ wersji (`legacy/`, projekt 019), aplikacja zawiera schematy wzorowane na popular
 | `rainglow-piggy` | Piggy (Rainglow) | Rainglow „piggy” autorstwa Dayle’a Reesa | MIT | 068 |
 
 ## Odstępstwa od oryginałów (kontrast)
+
+**Combat 2**
+
+- Jedna oś czerwieni (odcień OKLCH ≈ 25°) dla wszystkich czerwieni, stopniowana wyłącznie jasnością i nasyceniem
+  (karmin `#860815` dla kursora, zaznaczenia, głównego przycisku i licznika z `#eca098` / `#e8d8cc`).
+- Czerń, powierzchnie (`#0a0607`, `#140e0f`, `#1b1314`) i obramowania (`#32201e`, `#462826`, `#66322f`) mają lekki
+  odcień czerwieni, nigdy niebieskiego.
+- Wyróżnienia (zaznaczone wpisy, gwiazdka ulubionych, klawisze skrótów, zaznaczone wartości paska stanu) używają
+  ciepłej bieli `#e8d8cc` (pod kursorem `#f2e6dc`), a nie papierowej bieli.
+- Bursztyn (`#e8a64c`, panel błędów `#2b1a04` z `#ebc082`) to jedyny drugi kolor i służy wyłącznie ostrzeżeniom, błędom
+  i działaniom niebezpiecznym.
+- Aktywny panel jest najciemniejszym polem (`#0a0607`) z najjaśniejszym tekstem (`#d85757`); panel nieaktywny jest o
+  stopień jaśniejszy w tle (`#140e0f`) i o stopień ciemniejszy w tekście (`#c65c5d`), z ciemnoczerwonym nieaktywnym
+  kursorem (`#220b0b`).
+- Oprawa (nagłówki kolumn, niewybrane karty, pasek stanu, wyciszony/ukryty tekst) jest wyciszona (`#a96b69`), aby
+  prowadziła lista; wszystkie pary zaliczają WCAG AA bez automatycznej korekty.
 
 **One Dark / One Dark Vivid (062)**
 

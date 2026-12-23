@@ -16,6 +16,7 @@ Version (`legacy/`, Design 019) liefert die App Schemata aus, die an bekannte Ed
 
 | Id | Name | Original | Lizenz des Originals | Prompt |
 |---|---|---|---|---|
+| `combat-2` | Combat 2 | eigenes Schema, rot-monochrom nach dem klassischen „combat“ | – | – |
 | `one-dark` | One Dark | JetBrains-Plugin „One Dark theme“ von Mark Skelton (nach Atom One Dark) | MIT | 062 |
 | `one-dark-vivid` | One Dark Vivid | dasselbe, Variante „Vivid“ | MIT | 062 |
 | `true-dark` | True Dark | JetBrains-Theme „True Dark“ von Ahmed Elshaer (`ahmed3elshaer/IntelliJ-True-Black-Theme`) | MIT (README des Repos) | 063 |
@@ -32,6 +33,22 @@ Version (`legacy/`, Design 019) liefert die App Schemata aus, die an bekannte Ed
 | `rainglow-piggy` | Piggy (Rainglow) | Rainglow „piggy“ von Dayle Rees | MIT | 068 |
 
 ## Abweichungen von den Originalen (Kontrast)
+
+**Combat 2**
+
+- Eine Rotachse (OKLCH-Farbton ≈ 25°) für alle Rottöne, abgestuft nur über Helligkeit und Sättigung (Karmin
+  `#860815` für Cursor, Auswahl, primären Button und Zähler mit `#eca098` / `#e8d8cc`).
+- Schwarz, Flächen (`#0a0607`, `#140e0f`, `#1b1314`) und Rahmen (`#32201e`, `#462826`, `#66322f`) sind leicht rot
+  getönt, nie blau.
+- Hervorgehobenes (markierte Einträge, Favoritenstern, Shortcut-Tasten, markierte Zahlen der Statuszeile) nutzt
+  Warmweiß `#e8d8cc` (unter dem Cursor `#f2e6dc`), kein Papierweiß.
+- Amber (`#e8a64c`, Fehlerfläche `#2b1a04` mit `#ebc082`) ist die einzige zweite Farbe und steht nur für Warnung,
+  Fehler und Gefahr.
+- Das aktive Panel ist das dunkelste Feld (`#0a0607`) mit der hellsten Schrift (`#d85757`); das ruhende Panel ist
+  eine Stufe heller im Grund (`#140e0f`) und eine Stufe dunkler in der Schrift (`#c65c5d`), mit dunkelrotem inaktivem
+  Cursor (`#220b0b`).
+- Rahmenwerk (Spaltenköpfe, nicht gewählte Tabs, Statuszeile, gedämpfter/versteckter Text) ist gedämpft (`#a96b69`),
+  damit die Liste führt; alle Paare bestehen WCAG AA ohne automatische Korrektur.
 
 **One Dark / One Dark Vivid (062)**
 

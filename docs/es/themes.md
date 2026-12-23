@@ -16,6 +16,7 @@ anterior (`legacy/`, diseño 019), la aplicación incluye esquemas inspirados en
 
 | Id | Nombre | Original | Licencia del original | Prompt |
 |---|---|---|---|---|
+| `combat-2` | Combat 2 | esquema propio, monocromo rojo basado en el «combat» clásico | – | – |
 | `one-dark` | One Dark | Plugin de JetBrains «One Dark theme» de Mark Skelton (basado en Atom One Dark) | MIT | 062 |
 | `one-dark-vivid` | One Dark Vivid | el mismo, variante «Vivid» | MIT | 062 |
 | `true-dark` | True Dark | Tema de JetBrains «True Dark» de Ahmed Elshaer (`ahmed3elshaer/IntelliJ-True-Black-Theme`) | MIT (README del repo) | 063 |
@@ -32,6 +33,22 @@ anterior (`legacy/`, diseño 019), la aplicación incluye esquemas inspirados en
 | `rainglow-piggy` | Piggy (Rainglow) | Rainglow «piggy» de Dayle Rees | MIT | 068 |
 
 ## Desviaciones respecto a los originales (contraste)
+
+**Combat 2**
+
+- Un único eje de rojo (tono OKLCH ≈ 25°) para todos los rojos, graduado solo por luminosidad y saturación (carmesí
+  `#860815` para cursor, selección, botón principal e insignia con `#eca098` / `#e8d8cc`).
+- El negro, las superficies (`#0a0607`, `#140e0f`, `#1b1314`) y los bordes (`#32201e`, `#462826`, `#66322f`) llevan un
+  ligero tinte rojo, nunca azul.
+- Lo destacado (entradas marcadas, estrella de favoritos, teclas de atajo, valores marcados de la línea de estado) usa
+  blanco cálido `#e8d8cc` (bajo el cursor `#f2e6dc`), no blanco papel.
+- El ámbar (`#e8a64c`, panel de error `#2b1a04` con `#ebc082`) es el único segundo color y se reserva para avisos,
+  errores y peligro.
+- El panel activo es el fondo más oscuro (`#0a0607`) con el texto más claro (`#d85757`); el panel inactivo es un paso
+  más claro en el fondo (`#140e0f`) y un paso más oscuro en el texto (`#c65c5d`), con cursor inactivo rojo oscuro
+  (`#220b0b`).
+- El marco (cabeceras de columna, pestañas no seleccionadas, línea de estado, texto atenuado/oculto) se mantiene
+  atenuado (`#a96b69`) para que mande la lista; todos los pares pasan WCAG AA sin corrección automática.
 
 **One Dark / One Dark Vivid (062)**
 

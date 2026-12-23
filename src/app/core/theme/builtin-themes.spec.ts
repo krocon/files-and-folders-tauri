@@ -42,6 +42,7 @@ describe('built-in themes', () => {
       'light',
       'dark',
       'crimson',
+      'combat-2',
       'one-dark',
       'one-dark-vivid',
       'true-dark',

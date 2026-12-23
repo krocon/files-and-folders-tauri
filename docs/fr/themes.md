@@ -16,6 +16,7 @@ version (`legacy/`, design 019), l'application inclut des thèmes inspirés de t
 
 | Id | Nom | Original | Licence de l'original | Prompt |
 |---|---|---|---|---|
+| `combat-2` | Combat 2 | thème maison, monochrome rouge d'après le « combat » classique | – | – |
 | `one-dark` | One Dark | Plugin JetBrains « One Dark theme » par Mark Skelton (d'après Atom One Dark) | MIT | 062 |
 | `one-dark-vivid` | One Dark Vivid | idem, variante « Vivid » | MIT | 062 |
 | `true-dark` | True Dark | Thème JetBrains « True Dark » par Ahmed Elshaer (`ahmed3elshaer/IntelliJ-True-Black-Theme`) | MIT (README du dépôt) | 063 |
@@ -32,6 +33,22 @@ version (`legacy/`, design 019), l'application inclut des thèmes inspirés de t
 | `rainglow-piggy` | Piggy (Rainglow) | Rainglow « piggy » par Dayle Rees | MIT | 068 |
 
 ## Écarts par rapport aux originaux (contraste)
+
+**Combat 2**
+
+- Un seul axe de rouge (teinte OKLCH ≈ 25°) pour tous les rouges, nuancé uniquement par la luminosité et la saturation
+  (carmin `#860815` pour le curseur, la sélection, le bouton principal et le badge avec `#eca098` / `#e8d8cc`).
+- Le noir, les surfaces (`#0a0607`, `#140e0f`, `#1b1314`) et les bordures (`#32201e`, `#462826`, `#66322f`) sont
+  légèrement teintés de rouge, jamais de bleu.
+- Les éléments mis en valeur (entrées marquées, étoile des favoris, touches de raccourci, compteurs de la ligne
+  d'état) utilisent un blanc chaud `#e8d8cc` (sous le curseur `#f2e6dc`), pas un blanc papier.
+- L'ambre (`#e8a64c`, panneau d'erreur `#2b1a04` avec `#ebc082`) est l'unique seconde couleur et sert uniquement aux
+  avertissements, erreurs et dangers.
+- Le panneau actif est le champ le plus sombre (`#0a0607`) avec le texte le plus clair (`#d85757`) ; le panneau
+  inactif est un cran plus clair en fond (`#140e0f`) et un cran plus foncé en texte (`#c65c5d`), avec un curseur
+  inactif rouge foncé (`#220b0b`).
+- L'encadrement (en-têtes de colonnes, onglets non sélectionnés, ligne d'état, texte atténué/caché) est atténué
+  (`#a96b69`) pour que la liste domine ; toutes les paires passent WCAG AA sans correction automatique.
 
 **One Dark / One Dark Vivid (062)**
 

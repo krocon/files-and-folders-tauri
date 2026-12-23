@@ -16,6 +16,7 @@ version (`legacy/`, design 019), the app ships schemes modelled on popular edito
 
 | Id | Name | Original | Licence of the original | Prompt |
 |---|---|---|---|---|
+| `combat-2` | Combat 2 | own scheme, red monochrome after the classic “combat” | – | – |
 | `one-dark` | One Dark | JetBrains plugin “One Dark theme” by Mark Skelton (after Atom One Dark) | MIT | 062 |
 | `one-dark-vivid` | One Dark Vivid | same, “Vivid” variant | MIT | 062 |
 | `true-dark` | True Dark | JetBrains theme “True Dark” by Ahmed Elshaer (`ahmed3elshaer/IntelliJ-True-Black-Theme`) | MIT (README of the repo) | 063 |
@@ -32,6 +33,22 @@ version (`legacy/`, design 019), the app ships schemes modelled on popular edito
 | `rainglow-piggy` | Piggy (Rainglow) | Rainglow “piggy” by Dayle Rees | MIT | 068 |
 
 ## Deviations from the originals (contrast)
+
+**Combat 2**
+
+- Single red hue axis (OKLCH hue ≈ 25°) for all reds, stepped only by lightness and saturation (crimson cursor,
+  selection, primary button and badge `#860815` with `#eca098` / `#e8d8cc`).
+- Black, surfaces (`#0a0607`, `#140e0f`, `#1b1314`) and borders (`#32201e`, `#462826`, `#66322f`) are subtly
+  red-tinted, never blue.
+- Highlighted elements (marked entries, favourite star, shortcut keys, marked status-line values) use warm white
+  `#e8d8cc` (under the cursor `#f2e6dc`), not paper white.
+- Amber (`#e8a64c`, error panel `#2b1a04` with `#ebc082`) is the only second colour and stands solely for warnings,
+  errors and danger.
+- The active panel is the darkest field (`#0a0607`) with the brightest text (`#d85757`); the inactive panel is one
+  step lighter in background (`#140e0f`) and one step darker in text (`#c65c5d`), with a dark-red inactive cursor
+  (`#220b0b`).
+- Chrome (column headers, unselected tabs, status line, muted/hidden text) is muted (`#a96b69`) so the list leads;
+  all pairs pass WCAG AA without automatic correction.
 
 **One Dark / One Dark Vivid (062)**
 
