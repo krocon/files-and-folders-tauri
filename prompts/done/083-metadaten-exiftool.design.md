@@ -461,7 +461,7 @@ In der Reihenfolge, in der sie fielen; „sonst“ = was es kostet, wenn die Ent
 
 Kleine Punkte aus den Reviews, noch offen (Stand vor der letzten Korrekturrunde):
 
-- Namensteile: 120 Codepoints können bei Emoji/CJK 255 Byte überschreiten – prüfen, dass `plan_rename` es meldet.
+- Namensteile über 255 Byte: geprüft – `plan_rename` meldet die Zeile als `invalid_name`, nichts wird umbenannt (Test in `jobs/rename.rs`).
 - `parse.rs`: nacktes Array als `val`/`num` und eine leere Liste ergeben Zeilen statt wegzufallen.
 - Argumentdateien können nach Absturz liegen bleiben (`args_dir` beim Start leeren).
 - Ein kaputter Ordner im `PATH` leert den ganzen `PATH`; eine `.DS_Store` im Home-Ordner schaltet die Funktion ohne sichtbaren Grund ab.
@@ -477,7 +477,13 @@ Kleine Punkte aus den Reviews, noch offen (Stand vor der letzten Korrekturrunde)
 - Gruppieren: `R.E.M.` wird eine Fehlerzeile (Punkt am Ende); Windows-Gerätenamen erst in Rust abgelehnt; Namen nur in Groß-/Kleinschreibung verschieden sind zwei Gruppen.
 - „Select if…“: Hinweis zu nicht lesbaren Dateien sagt nicht, dass sie nicht passen, und zählt auch gefilterte; gelesen wird jede Datei, egal was der Zielfilter sagt; fehlende Tests.
 - `multirename-logic.ts` re-exportiert aus dem Loader (zieht Angular in eine reine Datei).
+- Ein Schlüssel ohne Gruppe, den es nur in gesperrten Gruppen gibt (`FileName`, `Directory`), trifft mit „fehlt“ weiter jede lesbare Datei – nur per Hand eingebbar, die Vorschau zeigt es.
+- Leere Dateien und unbekannte Dateitypen gelten seit der Schlussrunde als „nicht lesbar“ (ExifTool meldet `Error`); „Erneut versuchen“ wird dafür angeboten, obwohl es nicht hilft, und sie werden nie zwischengespeichert. Bewusst nicht enger gefasst: sonst gälte „fehlt“ wieder für beschädigte Fotos.
+- Schon vor 083 da: `multirename-dialog.html` zeigt Rusts Rohmeldung über `planFailed(e.message)`; `groupfiles.store.ts` schreibt `summary.error.message` in den Job-Bericht.
+- CI: `palette::tests::a_new_query_cancels_the_old_one` ist unter Windows bei Last wackelig (0 statt 2 Treffer, im zweiten Lauf grün); der macOS-Runner wird von GitHub zeitweise nicht zugeteilt („job was not acquired“) – neu starten genügt.
 
-Ungeprüft: Windows (`SourceFile` mit `/`, `-charset filename=utf8` könnte auch für den Namen der Argumentdatei
+**Stand 23.12.2026:** über PR #40 in `main`, Release-Entwurf `v1.16.0` mit allen Paketen gebaut (nicht veröffentlicht).
+
+Ungeprüft: das echte Fenster (keiner der neuen Dialoge wurde darin gesehen), Windows (`SourceFile` mit `/`, `-charset filename=utf8` könnte auch für den Namen der Argumentdatei
 gelten – nicht-ASCII-Pfad zum App-Cache), ExifTool 12.38–12.87 (`StructFormat=JSONQ` wirkt laut Änderungsprotokoll
 erst ab 12.88 auf alle Werte), keine RAW- und MP4/MOV-Aufzeichnungen.
