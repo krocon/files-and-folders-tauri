@@ -86,6 +86,21 @@
   line-height: var(--fnf-header-height, 2.5);
 }
 
+/* Optional horizontal row dividers in the file list (transparent in most schemes; e.g. G-Man) */
+app-file-list .ge-table .ge-table-col-div[data-area='header'],
+app-file-list .ge-table .ge-table-col-div[data-area='body'] {
+  box-shadow: inset 0 -1px 0 var(--color-list-row-border);
+}
+
+.fnf-active-panel app-file-list .ge-table .ge-table-col-div[data-area='header'],
+.fnf-active-panel app-file-list .ge-table .ge-table-col-div[data-area='body'] {
+  box-shadow: inset 0 -1px 0 var(--color-active-list-row-border);
+}
+
+.fnf-active-panel app-file-list .ge-table .ge-table-col-div[data-area='body'].fnf-cursor {
+  box-shadow: none;
+}
+
 /* Cells with the table's default renderer: one line, cut with "…" – the core sets text-overflow
    without nowrap, so long names (group files preview: comic archives) wrapped into a hidden 2nd line.
    TODO(guiexpert): white-space: nowrap on .ge-table-label-div in packages/table/css/main.css */
@@ -116,16 +131,21 @@
  * A background image – the row states (cursor, marked, hover) set only the colour below it.
  */
 .ge-table .fnf-size-bar {
-  --fnf-size-bar-color: color-mix(in srgb, var(--color-usage-bar) 28%, transparent);
+  --fnf-size-bar-color: color-mix(in srgb, currentColor 22%, transparent);
   background-image: linear-gradient(var(--fnf-size-bar-color), var(--fnf-size-bar-color));
   background-repeat: no-repeat;
   background-position: right center;
   background-size: var(--fnf-size-share, 0%) calc(100% - 8px);
 }
 
+/* colour only in the active panel – the other one stays calm (like the file icons) */
+.fnf-active-panel .ge-table .fnf-size-bar {
+  --fnf-size-bar-color: color-mix(in srgb, var(--color-usage-bar) 28%, transparent);
+}
+
 /* on the cursor and on marked rows the scheme's bar colour may vanish or clash: the row's text colour */
-.ge-table .fnf-size-bar.fnf-cursor,
-.ge-table .fnf-size-bar.fnf-marked {
+.fnf-active-panel .ge-table .fnf-size-bar.fnf-cursor,
+.fnf-active-panel .ge-table .fnf-size-bar.fnf-marked {
   --fnf-size-bar-color: color-mix(in srgb, currentColor 22%, transparent);
 }
 
@@ -166,6 +186,10 @@
 
 .fnf-active-panel .ge-table .fnf-icon-executable {
   color: var(--color-icon-executable);
+}
+
+.fnf-active-panel .ge-table .fnf-marked .fnf-icon {
+  color: var(--color-active-marked-icon);
 }
 
 .fnf-active-panel .ge-table .fnf-cursor .fnf-icon {

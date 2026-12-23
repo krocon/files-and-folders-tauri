@@ -81,5 +81,5 @@
 
 .fnf-active-panel .ge-table .fg-check {
   background: var(--color-active-marked-bg);
-  color: var(--color-active-marked);
+  color: var(--color-active-marked-icon);
 }

@@ -17,6 +17,7 @@ version (`legacy/`, design 019), the app ships schemes modelled on popular edito
 | Id | Name | Original | Licence of the original | Prompt |
 |---|---|---|---|---|
 | `combat-2` | Combat 2 | own scheme, red monochrome after the classic “combat” | – | – |
+| `g-man` | G-Man | own light scheme modelled on Cypress and a Gmail screenshot (colours measured from the image) | – | – |
 | `one-dark` | One Dark | JetBrains plugin “One Dark theme” by Mark Skelton (after Atom One Dark) | MIT | 062 |
 | `one-dark-vivid` | One Dark Vivid | same, “Vivid” variant | MIT | 062 |
 | `true-dark` | True Dark | JetBrains theme “True Dark” by Ahmed Elshaer (`ahmed3elshaer/IntelliJ-True-Black-Theme`) | MIT (README of the repo) | 063 |
@@ -49,6 +50,20 @@ version (`legacy/`, design 019), the app ships schemes modelled on popular edito
   (`#220b0b`).
 - Chrome (column headers, unselected tabs, status line, muted/hidden text) is muted (`#a96b69`) so the list leads;
   all pairs pass WCAG AA without automatic correction.
+
+**G-Man**
+
+- Light scheme following Cypress’s panel structure with Gmail Material 3 colours measured from a screenshot: ice-white
+  chrome (`#f8fafd`) for header and status line, search-bar blue-grey (`#e9eef6`) for inputs and hover.
+- The active panel is crisp white (`#ffffff`, `#1f1f1f` ink) like unread rows, while the inactive panel recedes to
+  the read-row tint (`#f2f5fc`, `#3c4043` ink) without a cursor bar (`transparent`).
+- Marked entries in the active panel carry the checked-row highlight (`#c3dbff` with `#000000` text and `#cc0100`
+  checkmarks), echoing Cypress’s tinted active-marked band while keeping inactive marked rows transparent (`#0842a0`).
+- Active cursor and primary buttons use Google blue (`#0b57d0` with white; marked under the cursor warm yellow
+  `#ffe066`); shortcut badges pick up the Compose button’s sky-cyan (`#c2e7ff` with `#001d35`); the favourite star
+  is golden amber (`#d47b00`, darkened from `#ffae45` to pass 3:1 on `#f8fafd`).
+- Danger/error accents use Gmail red (`#c5221f`, badge `#d93025`, error panel `#fce8e6` with `#a50e0e`); all pairs
+  pass WCAG AA without automatic correction.
 
 **One Dark / One Dark Vivid (062)**
 

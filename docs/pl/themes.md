@@ -17,6 +17,7 @@ wersji (`legacy/`, projekt 019), aplikacja zawiera schematy wzorowane na popular
 | Id | Nazwa | Oryginał | Licencja oryginału | Prompt |
 |---|---|---|---|---|
 | `combat-2` | Combat 2 | własny schemat, monochromatyczna czerwień na wzór klasycznego „combat” | – | – |
+| `g-man` | G-Man | własny jasny schemat oparty na „cypress” i zrzucie ekranu Gmaila (kolory zmierzone z obrazu) | – | – |
 | `one-dark` | One Dark | Wtyczka JetBrains „One Dark theme” autorstwa Marka Skeltona (na podstawie Atom One Dark) | MIT | 062 |
 | `one-dark-vivid` | One Dark Vivid | ta sama, wariant „Vivid” | MIT | 062 |
 | `true-dark` | True Dark | Motyw JetBrains „True Dark” autorstwa Ahmeda Elshaera (`ahmed3elshaer/IntelliJ-True-Black-Theme`) | MIT (README repozytorium) | 063 |
@@ -49,6 +50,20 @@ wersji (`legacy/`, projekt 019), aplikacja zawiera schematy wzorowane na popular
   kursorem (`#220b0b`).
 - Oprawa (nagłówki kolumn, niewybrane karty, pasek stanu, wyciszony/ukryty tekst) jest wyciszona (`#a96b69`), aby
   prowadziła lista; wszystkie pary zaliczają WCAG AA bez automatycznej korekty.
+
+**G-Man**
+
+- Jasny schemat zachowujący strukturę paneli z Cypress i kolory Gmail Material 3 zmierzone ze zrzutu: lodowobiała
+  oprawa (`#f8fafd`) dla nagłówka i paska stanu, chłodnoszary błękit paska wyszukiwania (`#e9eef6`) dla pól i hover.
+- Aktywny panel jest czysto biały (`#ffffff`, tekst `#1f1f1f`) jak nieprzeczytane wiersze, podczas gdy nieaktywny
+  cofa się do odcienia przeczytanych wierszy (`#f2f5fc`, tekst `#3c4043`) bez paska kursora (`transparent`).
+- Zaznaczone wpisy w aktywnym panelu mają podświetlenie zaznaczonych wierszy (`#c3dbff` z tekstem `#000000` i czerwonym
+  znacznikiem `#cc0100`) – tak jak barwiony pas z Cypress – a w nieaktywnym panelu pozostają przezroczyste (`#0842a0`).
+- Aktywny kursor i główne przyciski używają błękitu Google (`#0b57d0` z bielą; zaznaczone pod kursorem w ciepłym
+  żółtym `#ffe066`); klawisze skrótów przejmują jasny błękit przycisku „Utwórz” (`#c2e7ff` z `#001d35`); gwiazdka
+  ulubionych to złoty bursztyn (`#d47b00`, przyciemniony z `#ffae45` do 3:1 na `#f8fafd`).
+- Błędy i ostrzeżenia wykorzystują czerwień Gmaila (`#c5221f`, licznik `#d93025`, panel błędów `#fce8e6` z `#a50e0e`);
+  wszystkie pary zaliczają WCAG AA bez automatycznej korekty.
 
 **One Dark / One Dark Vivid (062)**
 

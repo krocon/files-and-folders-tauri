@@ -45,6 +45,7 @@ export const ADJUST_FOREGROUND: ReadonlySet<string> = new Set([
   '--color-dialog-focus',
   '--color-dialog-danger-text',
   '--color-active-panel-accent',
+  '--color-active-marked-icon',
   '--color-status-marked',
 ]);
 

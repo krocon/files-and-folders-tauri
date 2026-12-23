@@ -509,6 +509,13 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   p('--color-symlink-text', '--color-active-list-bg', 'Symbolic links, active panel'),
   p('--color-error-text', '--color-active-list-bg', 'Unreadable entries, active panel'),
   p('--color-active-marked', '--color-active-marked-bg', 'Marked, active panel', TEXT, ACTIVE_LIST),
+  p(
+    '--color-active-marked-icon',
+    '--color-active-marked-bg',
+    'Marked icon, active panel',
+    UI,
+    ACTIVE_LIST,
+  ),
   p('--color-active-panel-tab-text', '--color-active-panel-tab-bg', 'Selected tab, active panel'),
   p('--color-active-panel-accent', '--color-active-list-bg', 'Active panel line', UI),
 

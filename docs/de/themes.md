@@ -17,6 +17,7 @@ Version (`legacy/`, Design 019) liefert die App Schemata aus, die an bekannte Ed
 | Id | Name | Original | Lizenz des Originals | Prompt |
 |---|---|---|---|---|
 | `combat-2` | Combat 2 | eigenes Schema, rot-monochrom nach dem klassischen „combat“ | – | – |
+| `g-man` | G-Man | eigenes helles Schema nach der Struktur von „cypress“ und einem Gmail-Screenshot (Farben aus dem Bild gemessen) | – | – |
 | `one-dark` | One Dark | JetBrains-Plugin „One Dark theme“ von Mark Skelton (nach Atom One Dark) | MIT | 062 |
 | `one-dark-vivid` | One Dark Vivid | dasselbe, Variante „Vivid“ | MIT | 062 |
 | `true-dark` | True Dark | JetBrains-Theme „True Dark“ von Ahmed Elshaer (`ahmed3elshaer/IntelliJ-True-Black-Theme`) | MIT (README des Repos) | 063 |
@@ -49,6 +50,21 @@ Version (`legacy/`, Design 019) liefert die App Schemata aus, die an bekannte Ed
   Cursor (`#220b0b`).
 - Rahmenwerk (Spaltenköpfe, nicht gewählte Tabs, Statuszeile, gedämpfter/versteckter Text) ist gedämpft (`#a96b69`),
   damit die Liste führt; alle Paare bestehen WCAG AA ohne automatische Korrektur.
+
+**G-Man**
+
+- Helles Schema in der Panel-Struktur von Cypress mit den Gmail-Material-3-Farben aus dem Screenshot: eisweißes
+  Rahmenwerk (`#f8fafd`) für Kopf- und Statuszeile, kühles Suchleisten-Blaugrau (`#e9eef6`) für Eingaben und Hover.
+- Das aktive Panel ist reines Weiß (`#ffffff`, Schrift `#1f1f1f`) wie ungelesene Zeilen, während das ruhende Panel
+  im Ton gelesener Zeilen zurücktritt (`#f2f5fc`, Schrift `#3c4043`) und keinen Cursor-Balken zeigt (`transparent`).
+- Markierte Einträge im aktiven Panel tragen das Hellblau ausgewählter Zeilen (`#c3dbff` mit `#000000`-Text und
+  rotem Haken `#cc0100`) – analog zum getönten Markierungsband von Cypress –, während sie im inaktiven Panel
+  transparent bleiben (`#0842a0`).
+- Aktiver Cursor und primäre Schaltflächen nutzen Google-Blau (`#0b57d0` mit Weiß; markiert unter dem Cursor warmes
+  Gelb `#ffe066`); Shortcut-Badges übernehmen das Himmelblau des „Schreiben“-Buttons (`#c2e7ff` mit `#001d35`); der
+  Favoriten-Stern leuchtet gold-orange (`#d47b00`, von `#ffae45` auf 3:1 gegen `#f8fafd` abgedunkelt).
+- Fehler- und Gefahrakzente nutzen Gmail-Rot (`#c5221f`, Zähler `#d93025`, Fehlerfläche `#fce8e6` mit `#a50e0e`); alle
+  Paare bestehen WCAG AA ohne automatische Korrektur.
 
 **One Dark / One Dark Vivid (062)**
 

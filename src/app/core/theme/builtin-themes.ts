@@ -10,6 +10,7 @@ import { ContrastAdjustment } from './contrast-fix';
 import { convertLegacy } from './legacy-theme';
 import crimsonJson from './themes/crimson.json';
 import combat2Json from './themes/combat-2.json';
+import gManJson from './themes/g-man.json';
 import darkJson from './themes/dark.json';
 import lightJson from './themes/light.json';
 import oneDarkJson from './themes/one-dark.json';
@@ -46,6 +47,7 @@ export const CRIMSON: Theme = { ...crimsonJson, builtIn: true };
  */
 export const EXTRA_THEMES: readonly Theme[] = [
   combat2Json,
+  gManJson,
   oneDarkJson,
   oneDarkVividJson,
   trueDarkJson,

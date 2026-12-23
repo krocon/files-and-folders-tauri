@@ -8,7 +8,7 @@
 
 ## light (hell)
 
-11 von 78 Paaren unter AA im Original, 10 Farben angepasst.
+11 von 79 Paaren unter AA im Original, 10 Farben angepasst.
 
 | Paar | Original | App |
 |---|---:|---:|
@@ -43,7 +43,7 @@
 
 ## paper (hell)
 
-45 von 78 Paaren unter AA im Original, 35 Farben angepasst.
+46 von 79 Paaren unter AA im Original, 36 Farben angepasst.
 
 | Paar | Original | App |
 |---|---:|---:|
@@ -83,6 +83,7 @@
 | `--color-cursor-marked-text` | `#ee6d67` | `#f9cfcd` | Marked under the cursor |
 | `--color-cursor-inactive-bg` | `#c2c0bc` | `#eeeeec` | Cursor, inactive panel |
 | `--color-active-marked` | `#ff0000` | `#b20000` | Marked, active panel |
+| `--color-active-marked-icon` | `#ff0000` | `#e40000` | Marked icon, active panel |
 | `--color-active-panel-accent` | `#e7e5df` | `#83827f` | Active panel line |
 | `--color-shell-text` | `#6c6b6b` | `#666666` | Shell output |
 | `--color-shell-prompt` | `#0098db` | `#006c9c` | Shell prompt |
@@ -103,7 +104,7 @@
 
 ## bitbucket (hell)
 
-30 von 78 Paaren unter AA im Original, 23 Farben angepasst.
+30 von 79 Paaren unter AA im Original, 23 Farben angepasst.
 
 | Paar | Original | App |
 |---|---:|---:|
@@ -151,7 +152,7 @@
 
 ## cypress (dunkel)
 
-36 von 78 Paaren unter AA im Original, 27 Farben angepasst.
+36 von 79 Paaren unter AA im Original, 27 Farben angepasst.
 
 | Paar | Original | App |
 |---|---:|---:|
@@ -203,7 +204,7 @@
 
 ## blackboard (dunkel)
 
-16 von 78 Paaren unter AA im Original, 12 Farben angepasst.
+16 von 79 Paaren unter AA im Original, 12 Farben angepasst.
 
 | Paar | Original | App |
 |---|---:|---:|
@@ -240,7 +241,7 @@
 
 ## coffee (dunkel)
 
-8 von 78 Paaren unter AA im Original, 7 Farben angepasst, aus Fallbacks: `--fnf-tooltip-bg-color`, `--fnf-tooltip-color`, `--fnf-tooltip-background-input-color`, `--fnf-tooltip-input-color`.
+8 von 79 Paaren unter AA im Original, 7 Farben angepasst, aus Fallbacks: `--fnf-tooltip-bg-color`, `--fnf-tooltip-color`, `--fnf-tooltip-background-input-color`, `--fnf-tooltip-input-color`.
 
 | Paar | Original | App |
 |---|---:|---:|
@@ -272,7 +273,7 @@
 
 ## combat (dunkel)
 
-10 von 78 Paaren unter AA im Original, 9 Farben angepasst.
+10 von 79 Paaren unter AA im Original, 9 Farben angepasst.
 
 | Paar | Original | App |
 |---|---:|---:|
@@ -306,7 +307,7 @@
 
 ## norton (dunkel)
 
-17 von 78 Paaren unter AA im Original, 15 Farben angepasst, aus Fallbacks: `--fnf-tooltip-bg-color`, `--fnf-tooltip-color`, `--fnf-tooltip-background-input-color`, `--fnf-tooltip-input-color`.
+17 von 79 Paaren unter AA im Original, 15 Farben angepasst, aus Fallbacks: `--fnf-tooltip-bg-color`, `--fnf-tooltip-color`, `--fnf-tooltip-background-input-color`, `--fnf-tooltip-input-color`.
 
 | Paar | Original | App |
 |---|---:|---:|

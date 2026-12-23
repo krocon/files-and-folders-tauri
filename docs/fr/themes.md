@@ -17,6 +17,7 @@ version (`legacy/`, design 019), l'application inclut des thèmes inspirés de t
 | Id | Nom | Original | Licence de l'original | Prompt |
 |---|---|---|---|---|
 | `combat-2` | Combat 2 | thème maison, monochrome rouge d'après le « combat » classique | – | – |
+| `g-man` | G-Man | thème clair maison inspiré de « cypress » et d'une capture Gmail (couleurs mesurées sur l'image) | – | – |
 | `one-dark` | One Dark | Plugin JetBrains « One Dark theme » par Mark Skelton (d'après Atom One Dark) | MIT | 062 |
 | `one-dark-vivid` | One Dark Vivid | idem, variante « Vivid » | MIT | 062 |
 | `true-dark` | True Dark | Thème JetBrains « True Dark » par Ahmed Elshaer (`ahmed3elshaer/IntelliJ-True-Black-Theme`) | MIT (README du dépôt) | 063 |
@@ -49,6 +50,22 @@ version (`legacy/`, design 019), l'application inclut des thèmes inspirés de t
   inactif rouge foncé (`#220b0b`).
 - L'encadrement (en-têtes de colonnes, onglets non sélectionnés, ligne d'état, texte atténué/caché) est atténué
   (`#a96b69`) pour que la liste domine ; toutes les paires passent WCAG AA sans correction automatique.
+
+**G-Man**
+
+- Thème clair reprenant la structure des panneaux de Cypress avec les couleurs Material 3 de Gmail mesurées sur la
+  capture : cadre blanc glacé (`#f8fafd`) pour l'en-tête et la ligne d'état, bleu-gris de barre de recherche (`#e9eef6`)
+  pour les champs et le survol.
+- Le panneau actif est blanc pur (`#ffffff`, texte `#1f1f1f`) comme les lignes non lues, tandis que le panneau inactif
+  recule vers le ton des lignes lues (`#f2f5fc`, texte `#3c4043`) sans barre de curseur (`transparent`).
+- Les entrées marquées du panneau actif portent le bleu des lignes cochées (`#c3dbff` avec texte `#000000` et coche
+  rouge `#cc0100`), à l'image de la bande teintée de Cypress, tout en restant transparentes sur le panneau inactif
+  (`#0842a0`).
+- Le curseur actif et les boutons principaux utilisent le bleu Google (`#0b57d0` sur blanc ; marqué sous le curseur en
+  jaune chaud `#ffe066`) ; les badges de raccourci reprennent le bleu ciel du bouton « Nouveau message » (`#c2e7ff`
+  avec `#001d35`) ; l'étoile des favoris est ambre doré (`#d47b00`, assombri depuis `#ffae45` pour 3:1 sur `#f8fafd`).
+- Les accents d'erreur et de danger utilisent le rouge Gmail (`#c5221f`, badge `#d93025`, panneau d'erreur `#fce8e6`
+  avec `#a50e0e`) ; toutes les paires passent WCAG AA sans correction automatique.
 
 **One Dark / One Dark Vivid (062)**
 

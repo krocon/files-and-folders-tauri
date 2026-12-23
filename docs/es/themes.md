@@ -17,6 +17,7 @@ anterior (`legacy/`, diseño 019), la aplicación incluye esquemas inspirados en
 | Id | Nombre | Original | Licencia del original | Prompt |
 |---|---|---|---|---|
 | `combat-2` | Combat 2 | esquema propio, monocromo rojo basado en el «combat» clásico | – | – |
+| `g-man` | G-Man | esquema claro propio basado en «cypress» y una captura de Gmail (colores medidos de la imagen) | – | – |
 | `one-dark` | One Dark | Plugin de JetBrains «One Dark theme» de Mark Skelton (basado en Atom One Dark) | MIT | 062 |
 | `one-dark-vivid` | One Dark Vivid | el mismo, variante «Vivid» | MIT | 062 |
 | `true-dark` | True Dark | Tema de JetBrains «True Dark» de Ahmed Elshaer (`ahmed3elshaer/IntelliJ-True-Black-Theme`) | MIT (README del repo) | 063 |
@@ -49,6 +50,22 @@ anterior (`legacy/`, diseño 019), la aplicación incluye esquemas inspirados en
   (`#220b0b`).
 - El marco (cabeceras de columna, pestañas no seleccionadas, línea de estado, texto atenuado/oculto) se mantiene
   atenuado (`#a96b69`) para que mande la lista; todos los pares pasan WCAG AA sin corrección automática.
+
+**G-Man**
+
+- Esquema claro que sigue la estructura de paneles de Cypress con los colores Material 3 de Gmail medidos de la
+  captura: marco blanco hielo (`#f8fafd`) para cabecera y barra de estado, gris azulado de barra de búsqueda
+  (`#e9eef6`) para entradas y hover.
+- El panel activo es blanco puro (`#ffffff`, texto `#1f1f1f`) como los mensajes no leídos, mientras que el inactivo
+  retrocede al tono de los leídos (`#f2f5fc`, texto `#3c4043`) sin barra de cursor (`transparent`).
+- Las entradas marcadas en el panel activo llevan el resalte de filas seleccionadas (`#c3dbff` con texto `#000000` e
+  icono de marca rojo `#cc0100`), como la banda tintada de Cypress, y permanecen transparentes en el panel inactivo
+  (`#0842a0`).
+- El cursor activo y los botones principales usan azul Google (`#0b57d0` con blanco; marcado bajo el cursor en
+  amarillo cálido `#ffe066`); las teclas de atajo toman el celeste del botón «Redactar» (`#c2e7ff` con `#001d35`); la
+  estrella de favoritos es ámbar dorado (`#d47b00`, oscurecido desde `#ffae45` hasta 3:1 sobre `#f8fafd`).
+- Los avisos y errores usan rojo Gmail (`#c5221f`, insignia `#d93025`, panel de error `#fce8e6` con `#a50e0e`); todos
+  los pares pasan WCAG AA sin corrección automática.
 
 **One Dark / One Dark Vivid (062)**
 
