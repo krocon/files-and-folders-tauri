@@ -762,7 +762,7 @@ unabhängig vom Entwurf, wie E8). Texte im Kärtchen nur über `textContent`.
 ## Fortschritt
 
 - [x] 084 Fenster, Relay, Sitzung
-- [ ] 085 Zeiger
+- [x] 085 Zeiger
 - [ ] 086 Farbeditor
 - [ ] 087 Pipette, Feinschliff, Doku, Abschluss
 
@@ -779,3 +779,13 @@ unabhängig vom Entwurf, wie E8). Texte im Kärtchen nur über `textContent`.
 - **Review 084 (frischer Agent):** 14 Befunde, alle behoben (u. a. `⌘Q`, Einstellungen umgingen das Veto,
   hängendes Speichern, Nachfrage überlebte ihren Anlass, verschluckter Fehler beim Speichern einer unveränderten
   Kopie, getippter Wert ohne Enter ging beim Speichern verloren).
+- **Sonde ohne Übergänge (E9):** `transition: none` gilt, solange der Zeiger an ist, nicht nur je Abfrage – sonst
+  startet jede Abfrage an Knöpfen und Feldern eine Animation von der Markerfarbe zurück (E2E und Review 085).
+  Animationen bleiben an; sie begännen sonst nach jeder Abfrage von vorn.
+- **Fenstergröße (E1):** 380 × 760 statt 680: darunter begann die Farbliste erst außerhalb des Fensters.
+- **„Zeiger in 3 s“ (E10)** ist ein eigener Knopf statt eines Menüs am Zeiger-Knopf (ein Klick weniger).
+- **Zeilen im Kärtchen und „An dieser Stelle“** sind zweizeilig: „Hintergrund“ gibt es in elf Gruppen, erst mit der
+  Gruppe ist der Name eindeutig.
+- **Native Menüleiste (E21)** ist auch bei aktivem Zeiger gesperrt (`StudioFocus.pointing`).
+- **Review 085 (frischer Agent):** 12 Befunde, alle behoben (u. a. Übergänge, falsche Farbe im Speicher-Diagramm,
+  Meldungen vom Hinweis verdeckt, gehaltenes Kürzel, Farben aus `box-shadow`/Verläufen, Ziehen über den Start hinweg).

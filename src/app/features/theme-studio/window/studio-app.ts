@@ -70,9 +70,10 @@ export class StudioApp {
     });
     // the pointer works in the main window: it follows the mouse there only with the focus
     // (macOS), so it gets it as soon as the mouse is on its way
-    const leave = () => {
+    const leave = (e: MouseEvent) => {
       const { mode, countdownMs } = this.store.pick();
-      if (mode !== 'off' && countdownMs === 0) {
+      const typing = doc.activeElement?.matches('input:not([type=checkbox])') === true;
+      if (mode !== 'off' && countdownMs === 0 && !typing && e.buttons === 0) {
         this.store.focusMain();
       }
     };

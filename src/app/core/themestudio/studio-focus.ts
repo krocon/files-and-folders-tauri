@@ -8,4 +8,6 @@ import { Injectable, signal } from '@angular/core';
 @Injectable({ providedIn: 'root' })
 export class StudioFocus {
   readonly focused = signal(false);
+  /** The colour pointer is on: the app gets neither clicks nor keys, so no menu item either. */
+  readonly pointing = signal(false);
 }

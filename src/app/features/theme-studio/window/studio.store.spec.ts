@@ -303,6 +303,22 @@ describe('StudioStore', () => {
       expect(sent()).toEqual([{ type: 'pick', mode: 'off', delayMs: 0 }]);
     });
 
+    it('is off after the main window started anew', () => {
+      init(NORTON);
+      relay.toStudio({ type: 'pickState', mode: 'token', countdownMs: 0 });
+      init(NORTON);
+      expect(store.pick().mode).toBe('off');
+    });
+
+    it('a held shortcut switches once', () => {
+      init(NORTON);
+      sent();
+      const e = { key: 'E', code: 'KeyE', metaKey: true, shiftKey: true };
+      expect(store.handleKey(new KeyboardEvent('keydown', e))).toBe(true);
+      expect(store.handleKey(new KeyboardEvent('keydown', { ...e, repeat: true }))).toBe(true);
+      expect(sent().length).toBe(1);
+    });
+
     it('lists the spot and opens the chosen colour', () => {
       init(NORTON);
       relay.toStudio({ type: 'picked', purpose: 'token', items, selected: 1 });

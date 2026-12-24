@@ -117,6 +117,11 @@ export function readColour(css: string): Rgba | null {
   return Object.values(c).some(Number.isNaN) ? null : c;
 }
 
+/** The colours in a value like `box-shadow` or a gradient, in their order. */
+export function coloursIn(css: string): readonly string[] {
+  return css.match(/rgba?\([^)]*\)|color\([^)]*\)/g) ?? [];
+}
+
 // ---- probe ----
 
 interface Read {
@@ -124,6 +129,8 @@ interface Read {
   readonly el: Element;
   readonly prop: string;
   readonly pseudo?: string;
+  /** One of several colours in the value (shadow, gradient); offered only if it is a token. */
+  readonly nth?: number;
 }
 
 const SIDES = ['top', 'right', 'bottom', 'left'] as const;
@@ -198,20 +205,39 @@ export function probeAt(
       : [];
 
   // an icon element is hit anywhere; a keycap or arrow next to a text is not
+  // lines and bars painted with shadows and gradients, the colour of a check mark
+  const painted = (prop: string, role: PickRole): Read[] =>
+    layers.flatMap((el) =>
+      coloursIn(dom.style(el, prop)).map((_, nth): Read => ({ role, el, prop, nth })),
+    );
+  const accent = coloursIn(dom.style(target, 'accent-color')).map((_, nth): Read => ({
+    role: 'fill',
+    el: target,
+    prop: 'accent-color',
+    nth,
+  }));
+
   const hit =
     dom.hasTextAt(target, x, y) || (!dom.hasText(target) && front.some((r) => r.role === 'icon'));
   const reads = [
     ...onEdge,
     ...shapes,
     ...(hit ? [...front, ...backgrounds] : [...backgrounds, ...front]),
+    ...accent,
+    ...painted('background-image', 'background'),
     ...near,
+    ...painted('box-shadow', 'border'),
     ...outline,
   ];
 
-  const value = (r: Read) => dom.style(r.el, r.prop, r.pseudo);
+  const value = (r: Read) => {
+    const css = dom.style(r.el, r.prop, r.pseudo);
+    return r.nth === undefined ? css : (coloursIn(css)[r.nth] ?? '');
+  };
+  const keyOf = (r: Read) => `${r.prop}${r.pseudo ?? ''}${r.nth ?? ''}`;
   const before = reads.map(value);
   const known = reads.map((r, i) => {
-    const entry = cache.get(r.el)?.get(`${r.prop}${r.pseudo ?? ''}`);
+    const entry = cache.get(r.el)?.get(keyOf(r));
     return entry && entry.before === before[i] && entry.sig === dom.signature(r.el)
       ? entry.found
       : null;
@@ -220,14 +246,15 @@ export function probeAt(
   let items = reads.flatMap((r, i) => {
     const found = known[i] ?? find(dom, r, before[i], after[i], tokens, value);
     const entries = cache.get(r.el) ?? new Map();
-    entries.set(`${r.prop}${r.pseudo ?? ''}`, {
+    entries.set(keyOf(r), {
       sig: dom.signature(r.el),
       before: before[i],
       found,
     });
     cache.set(r.el, entries);
     const c = readColour(before[i]);
-    return c ? found.map((f) => ({ role: r.role, value: pickedColor(toHex(c), c), ...f })) : [];
+    const shown = r.nth === undefined ? found : found.filter((f) => f.token !== null);
+    return c ? shown.map((f) => ({ role: r.role, value: pickedColor(toHex(c), c), ...f })) : [];
   });
 
   let owner: Element | null = target;
@@ -236,10 +263,9 @@ export function probeAt(
   }
   if (owner) {
     // what a script painted there is no colour "outside of the scheme"
-    items = [
-      ...items.filter((i) => i.token !== null),
-      ...declared(dom, owner, dom.attr(owner, DECLARED_ATTR)!.split(/\s+/), tokens),
-    ];
+    const own = items.filter((i) => i.token !== null);
+    const named = declared(dom, owner, dom.attr(owner, DECLARED_ATTR)!.split(/\s+/), tokens);
+    items = owner === target ? [...named, ...own] : [...own, ...named];
   }
   return result(target, items);
 }

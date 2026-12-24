@@ -64,6 +64,10 @@ export function placeCallout(
   };
 }
 
+function sameColours(a: readonly PickItem[], b: readonly PickItem[]): boolean {
+  return a.length === b.length && a.every((x, i) => x.token === b[i].token && x.role === b[i].role);
+}
+
 /** Mouse events the app must not see while the pointer is on. */
 const BLOCKED = [
   'pointerdown',
@@ -174,6 +178,8 @@ export class PickOverlay {
   private readonly chosen = signal(0);
   private framePending = false;
   private onCallout = false;
+  /** A button went down while the pointer was on. */
+  private pressed = false;
   private slowLooks = 0;
   private rest: ReturnType<typeof setTimeout> | undefined;
   private destroyed = false;
@@ -313,8 +319,13 @@ export class PickOverlay {
       const held = this.held();
       if (held) {
         const again = this.probe(held.x, held.y);
-        // the area is still there: only its values may be new
-        if (again && again.result.target === held.result.target) {
+        // the area is still there, or the list drew it anew: only its values may be new
+        const old = held.result;
+        if (
+          again &&
+          (again.result.target === old.target ||
+            (!old.target.isConnected && sameColours(again.result.items, old.items)))
+        ) {
           this.held.set(again);
         }
       }
@@ -327,9 +338,10 @@ export class PickOverlay {
     const result = probeAt(this.dom, x, y, this.tokens, (el) => own.contains(el), this.cache);
     const took = performance.now() - start;
     own.dataset['probeMs'] = took.toFixed(2);
-    if (took > SLOW_MS) {
-      this.slowLooks++;
-    }
+    this.slowLooks = Math.max(
+      0,
+      Math.min(2 * SLOW_LOOKS, this.slowLooks + (took > SLOW_MS ? 1 : -1)),
+    );
     return result && { result, x, y };
   }
 
@@ -337,11 +349,17 @@ export class PickOverlay {
     if (this.seconds() > 0) {
       return;
     }
+    if (e.type === 'pointerdown') {
+      this.pressed = true;
+    } else if (!this.pressed && (e.type === 'pointerup' || e.type === 'mouseup')) {
+      return; // the end of a drag that began before the pointer was on
+    }
     e.preventDefault();
     e.stopImmediatePropagation();
     if (e.type !== 'click') {
       return;
     }
+    this.pressed = false;
     const row = (e.target as Element).closest?.('[data-index]');
     const held = this.held();
     if (held && row && this.host.nativeElement.contains(row)) {
@@ -377,7 +395,11 @@ export class PickOverlay {
     const stroke = strokeFromEvent(e, this.platform());
     if (e.key === 'Alt') {
       this.altHeld.set(true);
-    } else if (stroke && ['Escape', this.shortcut()].includes(strokeToString(stroke))) {
+    } else if (
+      stroke &&
+      !e.repeat &&
+      ['Escape', this.shortcut()].includes(strokeToString(stroke))
+    ) {
       this.stopped.emit();
     }
   }

@@ -140,6 +140,7 @@ export class ThemeStudioHost {
     if (!this.active()) {
       this.pickWhenReady = true;
       await this.open();
+      this.pickWhenReady &&= this.active();
     } else {
       this.setPick(this.pick().mode === 'off' ? 'token' : 'off', 0);
     }
@@ -287,10 +288,12 @@ export class ThemeStudioHost {
     this.overlay?.destroy();
     this.overlay = null;
     this.pick.set(PICK_OFF);
+    this.focus.pointing.set(false);
   }
 
   private tellPick(mode: PickMode, countdownMs: number): void {
     this.pick.set({ mode, countdownMs });
+    this.focus.pointing.set(mode !== 'off' && countdownMs === 0);
     this.post({ type: 'pickState', mode, countdownMs });
   }
 
@@ -392,6 +395,11 @@ export class ThemeStudioHost {
       platform: this.actions.platform(),
       pickShortcut: this.pickShortcut(),
     });
+    // a studio that was reloaded does not know that the pointer is on
+    const { mode, countdownMs } = this.pick();
+    if (mode !== 'off') {
+      this.post({ type: 'pickState', mode, countdownMs });
+    }
   }
 
   private post(msg: HostMsg): void {

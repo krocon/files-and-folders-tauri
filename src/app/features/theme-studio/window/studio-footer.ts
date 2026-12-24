@@ -135,6 +135,10 @@ export class StudioFooter {
 
   protected readonly builtIn = computed(() => this.store.base()?.builtIn === true);
   protected readonly status = computed(() => {
+    const message = this.store.message();
+    if (message) {
+      return message.text;
+    }
     const { mode, countdownMs } = this.store.pick();
     if (mode !== 'off' && !this.store.confirming()) {
       return countdownMs > 0
@@ -142,10 +146,6 @@ export class StudioFooter {
         : mode === 'color'
           ? this.t.eyedropperActive
           : this.t.pointerActive;
-    }
-    const message = this.store.message();
-    if (message) {
-      return message.text;
     }
     if (this.store.confirming()) {
       return this.t.unsaved;

@@ -211,6 +211,7 @@ export class StudioStore {
   }
 
   startPick(mode: 'token' | 'color', delayMs = 0): void {
+    this.message.set(null);
     void this.post({ type: 'pick', mode, delayMs });
     this.focusMain();
   }
@@ -320,7 +321,9 @@ export class StudioStore {
     }
     const key = strokeToString(stroke);
     if (key === this.pickShortcut()) {
-      this.togglePick();
+      if (!e.repeat) {
+        this.togglePick();
+      }
       return true;
     }
     switch (key) {
@@ -404,7 +407,9 @@ export class StudioStore {
   /** The same scheme again (a window was reloaded, or it was just saved) keeps the changes. */
   private onInit(msg: Extract<HostMsg, { type: 'init' }>): void {
     this.speak(msg.language);
-    // a save the main window has not answered is lost with its old page
+    // what the old page of the main window did is over: the pointer (it says so if not) and
+    // a save without an answer
+    this.pick.set({ mode: 'off', countdownMs: 0 });
     this.request.set(null);
     this.closeAfterSave = false;
     this.platform.set(msg.platform as Platform);

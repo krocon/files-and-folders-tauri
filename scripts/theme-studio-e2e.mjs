@@ -365,6 +365,27 @@ await scenario('pointer: every area names its colours (Norton)', async () => {
   await main.keyboard.press('Escape');
   await main.waitForSelector('[role=menu]', { state: 'detached' });
 
+  await act('OPEN_DISK_USAGE');
+  await main.waitForSelector('app-disk-usage-chart path[data-theme-tokens]', { timeout: 6000 });
+  await pointer();
+  const segment = await main.evaluate(() => {
+    const p = document.querySelector('app-disk-usage-chart path[data-theme-tokens]');
+    const at = p.getPointAtLength(p.getTotalLength() * 0.2);
+    const m = p.getScreenCTM();
+    // from the edge a little towards the middle of the shape
+    const r = p.getBoundingClientRect();
+    const [x, y] = [at.x * m.a + m.e, at.y * m.d + m.f];
+    for (let k = 0; k < 1; k += 0.05) {
+      const q = { x: x + (r.left + r.width / 2 - x) * k, y: y + (r.top + r.height / 2 - y) * k };
+      if (k > 0.05 && document.elementsFromPoint(q.x, q.y).includes(p)) return { ...q, token: p.dataset.themeTokens };
+    }
+    return null;
+  });
+  await expectAt(main, 'usage chart', segment, [segment?.token ?? '?']);
+  await main.keyboard.press('Escape');
+  await main.waitForTimeout(80);
+  await act('CLOSE_TAB');
+
   await act('TOGGLE_TERMINAL');
   await main.waitForSelector('[data-terminal-screen] .xterm-screen', { timeout: 6000 }).catch(async (e) => {
     await shot(main, 'failed-terminal');
@@ -408,7 +429,7 @@ await scenario('editor: drag, keys, links, wrong values', async () => {
   const field = studio.locator('app-color-editor input.hex');
   await field.fill('nonsense');
   await field.press('Enter');
-  check((await studio.locator('#studio-invalid').count()) === 1, 'a wrong value is named');
+  check(await until(async () => (await studio.locator('#studio-invalid').count()) === 1), 'a wrong value is named');
   check((await accent()) === start, 'and changes nothing');
 
   await studio.locator('app-token-list input').fill('selected tab background');

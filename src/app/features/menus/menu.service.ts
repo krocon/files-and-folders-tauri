@@ -174,9 +174,9 @@ export class MenuService {
     );
   }
 
-  /** A dialog is open, or the live colour editor's window has the focus (design 084 E21). */
+  /** A dialog is open, or the live colour editor has the focus or its pointer is on (084 E21). */
   private blocked(): boolean {
-    return this.dialogs.open() !== null || this.studio.focused();
+    return this.dialogs.open() !== null || this.studio.focused() || this.studio.pointing();
   }
 
   /** A native menu item was chosen. */

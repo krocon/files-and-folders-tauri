@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  coloursIn,
   markerCss,
   markerOf,
   ProbeDom,
@@ -312,6 +313,50 @@ describe('probeAt', () => {
     expect(rows()).toEqual([
       ['declared', '--color-list-text'],
       ['declared', '--color-list-bg'],
+    ]);
+  });
+
+  it('what the element itself declares comes first (a shape of the usage chart)', () => {
+    const shape: Node = {
+      name: 'arc',
+      svg: true,
+      attr: '--color-usage-1',
+      css: { fill: 'rgb(9, 9, 9)', stroke: '--color-list-bg' },
+    };
+    expect(
+      fakeDom([shape, { name: 'w', css: { 'background-color': '--color-bg' } }]).rows(),
+    ).toEqual([
+      ['declared', '--color-usage-1'],
+      ['stroke', '--color-list-bg'],
+      ['background', '--color-bg'],
+    ]);
+  });
+
+  it('finds colours in shadows, gradients and check marks – only those of the scheme', () => {
+    const row: Node = {
+      name: 'row',
+      css: {
+        'box-shadow': '--color-border',
+        'background-image': '--color-usage-1',
+        'background-color': '--color-list-bg',
+      },
+    };
+    expect(fakeDom([row]).rows()).toEqual([
+      ['background', '--color-list-bg'],
+      ['background', '--color-usage-1'],
+      ['border', '--color-border'],
+    ]);
+    const plain: Node = {
+      name: 'popup',
+      css: {
+        'box-shadow': 'rgba(0, 0, 0, 0.2) 0px 4px 16px 0px',
+        'background-color': '--color-bg',
+      },
+    };
+    expect(fakeDom([plain]).rows()).toEqual([['background', '--color-bg']]);
+    expect(coloursIn('rgb(1, 2, 3) 0px 1px, color(srgb 0 0 1 / 0.5) 0px, none')).toEqual([
+      'rgb(1, 2, 3)',
+      'color(srgb 0 0 1 / 0.5)',
     ]);
   });
 

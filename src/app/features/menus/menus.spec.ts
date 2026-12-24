@@ -153,6 +153,10 @@ describe('menus', () => {
     api.emit('RELOAD_DIR');
     expect(ran).toEqual([]);
     focus.focused.set(false);
+    focus.pointing.set(true); // the colour pointer takes every key and click (085)
+    api.emit('RELOAD_DIR');
+    expect(ran).toEqual([]);
+    focus.pointing.set(false);
     TestBed.tick();
     await new Promise((r) => setTimeout(r, NATIVE_DEBOUNCE_MS + 20));
     expect(api.enabledCalls.at(-1)).toEqual(

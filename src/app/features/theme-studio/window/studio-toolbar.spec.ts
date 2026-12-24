@@ -74,6 +74,30 @@ describe('pointer in the studio', () => {
     expect(relay.focusMainCalls).toBe(1);
   });
 
+  it('leaves the focus with a field that is typed in, and with a drag', () => {
+    const leave = (buttons = 0) =>
+      document.documentElement.dispatchEvent(new MouseEvent('mouseleave', { buttons }));
+    state('token');
+    leave(1);
+    el.querySelector<HTMLInputElement>('app-studio-header input')!.focus();
+    leave();
+    expect(relay.focusMainCalls).toBe(0);
+    (document.activeElement as HTMLElement).blur();
+    leave();
+    expect(relay.focusMainCalls).toBe(1);
+  });
+
+  it('says what became of a save also while the pointer is on', () => {
+    state('token');
+    store.save(false);
+    relay.toStudio({ type: 'saveFailed', requestId: 1, message: 'full' });
+    render();
+    expect(status()).toBe('Not saved: full');
+    store.startPick('token');
+    render();
+    expect(status()).toContain('Esc stops');
+  });
+
   it('shows the colours of the spot; their values follow the draft', () => {
     expect(el.querySelector('app-picked-list')).toBeNull();
     relay.toStudio({

@@ -5,6 +5,7 @@ import { FakeKeymapApi } from '../../../../../testing/fake-keymap-api';
 import { FakeThemeApi } from '../../../../../testing/fake-theme-api';
 import { KeymapApi } from '../../../../core/actions/keymap-api';
 import { ThemeApi } from '../../../../core/theme/theme-api';
+import { ThemeService } from '../../../../core/theme/theme.service';
 import { PickItem } from '../../../../core/themestudio/theme-studio.models';
 import { STUDIO_FRAME } from '../studio-frame';
 import { PICK_DOM, PickOverlay, placeCallout } from './pick-overlay';
@@ -26,6 +27,7 @@ describe('PickOverlay', () => {
   let picked: { items: readonly PickItem[]; selected: number }[];
   let stopped: number;
   let probes: number;
+  let white: string;
 
   beforeEach(() => {
     document.body.innerHTML = '<div id="a">docs</div><div id="b">src</div>';
@@ -35,6 +37,7 @@ describe('PickOverlay', () => {
     picked = [];
     stopped = 0;
     probes = 0;
+    white = 'rgb(255, 255, 255)';
     let marked = false;
     // both areas: list text on list background
     const dom: ProbeDom = {
@@ -45,7 +48,7 @@ describe('PickOverlay', () => {
         if (i < 0) {
           return prop === 'content' ? 'none' : '';
         }
-        return marked ? MARKERS[i] : ['rgb(255, 255, 255)', 'rgb(0, 0, 170)'][i];
+        return marked ? MARKERS[i] : [white, 'rgb(0, 0, 170)'][i];
       },
       rect: () => ({ left: 10, top: 20, right: 110, bottom: 40 }),
       hasTextAt: () => true,
@@ -272,6 +275,39 @@ describe('PickOverlay', () => {
     frame();
     // the pointer is where it was: the open menu under it is shown at once
     expect(rows().length).toBe(2);
+  });
+
+  it('holding the shortcut does not switch it off again', () => {
+    ref.setInput('shortcut', 'Mod+Shift+E');
+    ref.setInput('platform', 'macos');
+    const e = { code: 'KeyE', metaKey: true, shiftKey: true };
+    expect(key('E', { ...e, repeat: true }).defaultPrevented).toBe(true);
+    expect(stopped).toBe(0);
+  });
+
+  it('a drag that began before ends in the app', () => {
+    const got: string[] = [];
+    const listen = (e: Event) => got.push(e.type);
+    ['pointerup', 'mouseup', 'click'].forEach((t) => document.addEventListener(t, listen));
+    fire('pointerup');
+    fire('mouseup');
+    expect(got).toEqual(['pointerup', 'mouseup']);
+    click();
+    expect(got.length).toBe(2);
+    ['pointerup', 'mouseup', 'click'].forEach((t) => document.removeEventListener(t, listen));
+  });
+
+  it('the kept spot follows the draft also when the list drew its cells anew', () => {
+    move();
+    click();
+    app.remove();
+    hovered = document.createElement('div');
+    const theme = TestBed.inject(ThemeService);
+    white = 'rgb(1, 2, 3)';
+    theme.preview.set({ name: 'x', dark: false, tokens: {} });
+    TestBed.tick();
+    frame();
+    expect(rows()[0].textContent).toContain('#010203');
   });
 
   it('a spot without a colour of the scheme can be looked at, not chosen', () => {

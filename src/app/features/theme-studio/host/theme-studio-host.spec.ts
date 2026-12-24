@@ -378,6 +378,33 @@ describe('ThemeStudioHost', () => {
       expect(overlay()).not.toBeNull();
     });
 
+    it('blocks the menu bar while the pointer is on, not during the countdown', async () => {
+      const pointing = TestBed.inject(StudioFocus).pointing;
+      await start();
+      await pick('token', 1000);
+      expect(pointing()).toBe(false);
+      vi.advanceTimersByTime(1000);
+      expect(pointing()).toBe(true);
+      await pick('off');
+      expect(pointing()).toBe(false);
+    });
+
+    it('tells a studio that comes back that the pointer is on', async () => {
+      await start();
+      await pick('token');
+      relay.sent.toStudio.length = 0;
+      await relay.studio.subscribe(() => undefined);
+      expect(relay.sent.toStudio.map((m) => m.type)).toEqual(['init', 'pickState']);
+    });
+
+    it('does not start the pointer later when the studio could not open now', async () => {
+      theme.preview.set({ name: 'x', dark: false, tokens: {} });
+      await host.togglePick();
+      theme.preview.set(null);
+      await start();
+      expect(overlay()).toBeNull();
+    });
+
     it('sends the shortcut of the keymap, also a changed one', async () => {
       await start();
       expect(last('init')?.pickShortcut).toBe('Mod+Shift+E');

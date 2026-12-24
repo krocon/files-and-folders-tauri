@@ -570,12 +570,12 @@ export function editorColor(c: Rgba, previous?: EditorColor): EditorColor;   // 
 export function sameColor(a: Rgba, b: Rgba): boolean;
 ```
 
-- [ ] Katalog und Spec zuerst: hin und zurück für 20 Farben (± 1 je Kanal); Grau `#808080` nach Blau behält `h = 240`;
+- [x] Katalog und Spec zuerst: hin und zurück für 20 Farben (± 1 je Kanal); Grau `#808080` nach Blau behält `h = 240`;
   Schwarz behält `h` und `s`; `formatColor`: `{0,0,170,1}` → `#0000aa`, `{0,0,170,0.5}` → `rgb(0 0 170 / 0.5)`,
   `a = 0.3333` → `0.333`; `parseUserColor`: `fff`, `#1d2027`, `1D2027`, `rgb(0 0 170 / 50%)`, `rgba(0,0,170,.5)`,
   `hsl(240 100% 33%)`, `red`; abgelehnt: leer, `#12`, `rgb(1,2)`, `url(x)`, `12abc`, `var(--color-bg)`; jede Ausgabe
   von `formatColor` besteht `tokenValueOk('--color-bg', …)`.
-- [ ] Implementieren, grün, Commit `feat(theme-studio): colour maths – HSV, HSL, formats`.
+- [x] Implementieren, grün, Commit `feat(theme-studio): colour maths – HSV, HSL, formats`.
 
 ### Task 18: Fläche, Regler, Felder
 
@@ -586,13 +586,13 @@ export function sameColor(a: Rgba, b: Rgba): boolean;
 `app-strip-slider` (Eingaben `value` 0–1, `label`, `valueText`, `track` als sicherer Verlauf; Ausgaben `changing`,
 `changed`), `app-color-fields` (Modus `'hex' | 'rgb' | 'hsl'`, im Store gemerkt), `app-old-new`.
 
-- [ ] Specs zuerst: Ziehen (Zeiger-Ereignisse, `getBoundingClientRect` ersetzt) sendet `changing` je Bewegung und
+- [x] Specs zuerst: Ziehen (Zeiger-Ereignisse, `getBoundingClientRect` ersetzt) sendet `changing` je Bewegung und
   **ein** `changed` beim Loslassen → im Store viele `patch`, ein Schritt (Review Focus 5); Tastatur: Pfeile ± 1,
   Shift ± 10, Pos1/Ende, auf der Fläche links/rechts = Sättigung, hoch/runter = Helligkeit, `aria-valuetext`
   gesetzt; Felder: gültige Eingabe bei Enter/Verlassen, ungültige → `aria-invalid` + Meldung, Entwurf unverändert;
   RGB- und HSL-Modus zeigen je drei Regler mit Zahlenfeld; „alt“ stellt den Wert vom Sitzungsbeginn wieder her;
   transparenter Wert → Deckkraft-Regler steht richtig, Farbton bleibt.
-- [ ] Implementieren, das Übergangs-`<input type="color">` aus 084 entfernen. Checks grün; Commit
+- [x] Implementieren, das Übergangs-`<input type="color">` aus 084 entfernen. Checks grün; Commit
   `feat(theme-studio): colour editor – area, sliders, HEX/RGB/HSL`.
 
 ### Task 19: Benutzte Farben, Verknüpfungen, Zurücksetzen
@@ -600,22 +600,22 @@ export function sameColor(a: Rgba, b: Rgba): boolean;
 **Files:** Create `window/color-editor/{used-colours.ts, link-row.ts}` + Specs · Modify `color-editor.ts`,
 `studio.store.ts` (+ Spec), `token-list.ts`
 
-- [ ] Specs zuerst: Palette zeigt `usedColours` (häufigste zuerst, Tooltip über `data-tip` mit bis zu drei Namen und
+- [x] Specs zuerst: Palette zeigt `usedColours` (häufigste zuerst, Tooltip über `data-tip` mit bis zu drei Namen und
   „+ n“), Klick setzt den Wert als einen Schritt; Wert `var(--color-list-bg)` → „Folgt: Background“, „Quelle
   bearbeiten“ wählt die Quelle, „Lösen“ setzt die aufgelöste Farbe; Regler auf einer verknüpften Farbe löst mit
   Hinweis, Rückgängig stellt `var(…)` wieder her (Review Focus 3); „n Farben folgen dieser“; „Zurücksetzen“ einer
   Farbe und „Alles zurücksetzen“ (ein Schritt); Filter „Geändert (n)“.
-- [ ] Implementieren, Checks grün; Commit `feat(theme-studio): used colours, links, reset`.
+- [x] Implementieren, Checks grün; Commit `feat(theme-studio): used colours, links, reset`.
 
 ### Task 20: Kontrast
 
 **Files:** Create `window/color-editor/contrast-rows.ts` (+ Spec) · Modify `studio-toolbar.ts`, `token-list.ts`,
 `studio.store.ts`
 
-- [ ] Specs zuerst: für `--color-list-text` erscheint das Paar gegen `--color-list-bg` mit Verhältnis (abgerundet,
+- [x] Specs zuerst: für `--color-list-text` erscheint das Paar gegen `--color-list-bg` mit Verhältnis (abgerundet,
   wie 013: 4,48 → „4.4“), Mindestwert und ✓/✗ als Text; Summe in der Werkzeugzeile („2 contrast problems“), Klick
   setzt den Filter `contrast`; ⚠ an betroffenen Zeilen; keine Probleme → kein Hinweis; Speichern bleibt möglich.
-- [ ] Implementieren, Checks grün; Commit `feat(theme-studio): contrast next to the colour`.
+- [x] Implementieren, Checks grün; Commit `feat(theme-studio): contrast next to the colour`.
 
 ### Task 21: Feinschliff der Oberfläche, E2E, Review 086
 
@@ -721,3 +721,4 @@ aktuell, Prompts in `done/` · Branch gepusht, Draft-PR grün oder Ursache benan
 | 24.12.2026 | 5,6,7,8,9,10 | Frontend, E2E | Studio-Fenster, Host, geprüftes Speichern, Menüsperre, Zwei-Seiten-E2E. Hauptbündel 4,23 MB initial (Schwelle 4,5), Studio 53 kB als eigener Chunk. E2E fand: `inject(Injector)` außerhalb des Kontexts in `workspace.ts` – behoben |
 | 24.12.2026 | 11 | App-Check, Review | `theme-studio-app-check.mjs` grün im echten Debug-Build (2 Fenster, Schranke, Relay, Datei). Review: 14 Befunde behoben. Volle Prüfung parallel in 67 s |
 | 24.12.2026 | 12,13,14,15,16 | Zeiger | E2E: 14 Flächen inkl. Dialog, Menü, Terminal treffen. Ein Blick: Chrome 0,3 ms Median / 2,7 ms p95; WKWebView (Debug-Build, Bildschirm gesperrt) 1 / 15 ms → ab drei langsamen Blicken wartet der Zeiger 40 ms Ruhe ab |
+| 24.12.2026 | 17,18,19,20 | Farbeditor | Specs 2359 grün, E2E 4 Szenarien grün; zwei Bildrunden (100 % brach um, Werkzeugzeile lief bei 340 px über, Liste lag zu tief). `color-math`: Spec und Code in einem Zug geschrieben, Rot nicht gesehen |
