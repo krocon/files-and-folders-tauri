@@ -47,7 +47,7 @@ import { Swatch } from './swatch';
         }
       </div>
     </div>
-    <div class="rows" (keydown)="move($event)">
+    <div class="rows">
       @for (g of groups(); track g.group) {
         <button
           type="button"
@@ -94,7 +94,7 @@ import { Swatch } from './swatch';
     </div>
   `,
   styleUrl: './token-list.css',
-  host: { role: 'region', '[attr.aria-label]': 't.allColours' },
+  host: { role: 'region', '[attr.aria-label]': 't.allColours', '(keydown)': 'move($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TokenList {
@@ -175,6 +175,9 @@ export class TokenList {
   }
 
   protected move(e: KeyboardEvent): void {
+    if (!(e.target as Element).closest('.rows')) {
+      return; // Home/End belong to the text of the search field
+    }
     const keys = this.keys();
     const i = keys.indexOf(this.focused());
     const to = {

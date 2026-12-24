@@ -81,6 +81,7 @@
 | Werbeseite | `pnpm site` → `site/dist/` (Seite + `img/` + Favicon) zum Hochladen nach krocon.de/products/fnf (`site/README.md`) |
 | Mole prüfen | `cargo test --lib mole:: jobs::tests_mole` (Fake-`mo`/-`brew`), `cargo test real_mole_preview -- --ignored --nocapture` (Vorschau mit dem installierten Mole – löscht nichts; Mole schreibt dabei seine Liste neu) |
 | ExifTool prüfen | `cargo test --lib metadata:: jobs::tests_metadata` (Fake-`exiftool`/-`brew`, Unix), `cargo test --lib metadata:: -- --ignored` gegen das installierte ExifTool (liest nur, eigene Testdateien) |
+| Live-Farbeditor prüfen | `pnpm studio:e2e --chrome` (zwei Browser-Seiten mit Mock-Relay, Bilder in `screenshots/theme-studio/`), `node scripts/theme-studio-app-check.mjs` (echter Debug-Build in eigenem HOME, zwei Fenster für einige Sekunden) |
 | MCP prüfen | `cargo test --lib mcp::` (E2E im Prozess), `node scripts/mcp-bridge-check.mjs` (Brücke der Debug-Binary ohne App), `node scripts/mcp-e2e.mjs` (startet die Debug-App in einem eigenen HOME, Fenster für einige Sekunden) |
 | Lizenzen | `pnpm notices` schreibt `THIRD-PARTY-NOTICES.txt` (nach jeder Abhängigkeitsänderung; `pnpm check` prüft per `notices:check`), `pnpm licenses:report` = Übersicht `docs/licenses.md` |
 | Version | `pnpm version:check`, `pnpm version:set X.Y.Z` (Quelle `package.json`), `pnpm release:notes` |
@@ -215,6 +216,14 @@ src/                         Angular 22 (zoneless, Signals, OnPush, Standalone)
   app/core/update/, features/update/  Nach Updates suchen (075): UpdateApi (`check_for_update`, `load_update_state`,
                              `skip_update_version`, `open_release_page`), UpdateStore (Root: Dialog-Zustand, Hinweis,
                              tägliche Prüfung nur mit `general.checkForUpdates`), Dialog, Aktion CHECK_FOR_UPDATES
+  app/core/themestudio/, core/window/  Live-Farbeditor (084): ThemeStudioApi (`theme_studio_*`) + Nachrichten-DTOs (= Rust
+                             `messages.rs`, gemeinsame Beispiele `testdata/messages.json`), Outbox (eine Nachricht nach der
+                             anderen, Wartendes zusammengelegt), StudioFocus (Fokus im Zweitfenster = Menü gesperrt),
+                             `windowKind()` (Weiche in `main.ts`)
+  app/features/theme-studio/ Live-Farbeditor (084): shared/ (studio-logic.ts rein: Entwurf, Verlauf, Suche, Palette,
+                             Verknüpfungen; Texte), host/ (ThemeStudioHost im Hauptfenster: Vorschau je Bild, Speichern,
+                             Sperren), window/ (Zweitfenster: StudioStore hält den Entwurf, Kopf, Farbliste, Fußzeile,
+                             color-editor/) – beide Seiten Lazy-Chunks, Aktion OPEN_THEME_STUDIO
   app/core/diskaccess/, features/diskaccess/  Festplattenvollzugriff unter macOS: DiskAccessApi (`disk_access_status`,
                              `open_disk_access_settings`), DiskAccessStore (Root: Zustand, Hinweis nur bei `denied` und
                              `general.diskAccessHint`), Dialog, Aktion OPEN_DISK_ACCESS_DLG (macOS-App-Menü, Palette)
@@ -396,6 +405,10 @@ src-tauri/                   Rust (Tauri 2)
   src/jobs/watched.rs        Kindprozess mit Zeilen überwachen (Stille, Abbruch), genutzt von Mole und Homebrew
   src/commands/metadata.rs   `metadata_status`, `read_metadata(path, slot)`, `metadata_open_homepage`
   src/rename_presets.rs      Multi-Rename-Vorlagen (`rename-presets.json`, nur Form/Größe geprüft)
+  src/theme_studio/          Live-Farbeditor (084, rein): messages.rs (typisiert, begrenzt), hub.rs (Relay, ungespeichert?,
+                             Nachfrage, Fokus); Commands `commands/theme_studio.rs` (Fensterbau)
+  src/window_gate.rs         Welches Fenster darf welchen Command (084) – die eine Stelle vor `generate_handler!`
+  src/debug_driver.rs        nur Debug-Build: Skripte in den echten Fenstern (`FNF_DEBUG_DRIVE_*`, App-Check 084)
   src/themes.rs              Farbschemata (`themes.json`, harmlose CSS-Werte), Import/Export von `.theme.json`
   src/tools.rs               externe Tools: `tools.json` (Defaults je OS, mr-Import), Platzhalter je Argument, Start ohne Shell
   src/file_actions.rs        Doppelklick-Aktionen (072): `file-actions.json`, Kommandozeile → `Tool`; Commands
@@ -539,6 +552,12 @@ prompts/                     Feature-Prompts (s. o.)
   (`settings::LOCAL_ONLY_KEYS`). Installiert wird nur unter macOS, nur nach einem Klick im Hinweis, nur
   `brew install exiftool` über `jobs/brew.rs`; nichts aktualisiert oder entfernt ExifTool. Beim App-Ende bleibt kein
   Leseprozess übrig (`MetadataHub::shutdown`).
+- **Zweitfenster `theme-studio`** (084): darf nur die Commands aus `window_gate::STUDIO_COMMANDS` (geprüft an einer
+  Stelle vor allen Commands), hat kein Capability und stellt nur `ThemeStudioApi` bereit. Ein weiteres Fenster darf ohne
+  Eintrag dort nichts. Nachrichten zwischen den Fenstern sind typisiert und begrenzt (`theme_studio::messages`, beide
+  Seiten + `testdata/messages.json` ändern), nie geloggt, ohne Pfade oder Texte aus dem DOM. Farben erreichen das DOM nur
+  über `ThemeService.apply`; geschrieben wird nur im Hauptfenster über `saveThemeChecked`. Hat das Studio den Fokus,
+  wirkt kein Menüeintrag und kein Kürzel im Hauptfenster (Rust verwirft sie in `forward_menu_event`). Nicht über MCP.
 - **Ein Pfad öffnet nur nach Enter im Pfadfeld** (079): `EntryActivator.activate` hat genau einen Rufer
   (`FilePanel.submitPath`, Spec prüft das am Quelltext). Navigieren – Verlauf, Favoriten, Restore, `GOTO_FILE`,
   Palette, Drag & Drop, MCP `navigate` – öffnet nie eine Datei; es gibt keinen Command „Pfad öffnen“, `opener.rs`
