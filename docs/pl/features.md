@@ -262,7 +262,7 @@ backend w **Ruście**.
   kopię aktywnego schematu, a aplikacja obok od razu pokazuje każdą zmianę. **Wskaźnik kolorów** (`Ctrl+Shift+E` / `⌘⇧E`
   albo za 3 sekundy – czas na otwarcie menu): kliknięcie obszaru pokazuje kartę z jego kolorami (tekst, warstwy tła, linia)
   jako klikalnymi wierszami; `Alt`/`⌥` zachowuje stan pod myszą. Edytor z polem nasycenia/jasności, odcieniem i kryciem,
-  HEX/RGB/HSL, przed/teraz, użytymi kolorami, powiązaniami kolorów i kontrastem (WCAG). **Pipeta** z głównego okna, a w
+  HEX/RGB/HSL, przed/teraz, użytymi kolorami, powiązaniami kolorów i kontrastem (WCAG). **Pipeta** z głównego okna (kółko lub `↑` `↓` wybierają warstwę), a w
   macOS i Windows także z całego ekranu. Wszystkie 136 kolorów z wyszukiwaniem i filtrami, cofanie całych przeciągnięć,
   _Zapisz jako kopię_ – wbudowane schematy nigdy się nie zmieniają; zamknięcie z niezapisanymi zmianami wymaga decyzji.
 - **Ustawienia** (`Ctrl+,` / `⌘,`, Prompt 015): okno dialogowe z wyszukiwaniem po wszystkich sekcjach; każda zmiana działa natychmiast

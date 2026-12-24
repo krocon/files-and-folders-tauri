@@ -263,7 +263,7 @@ backend **Rust**.
   changement. **Pointeur de couleurs** (`Ctrl+Maj+E` / `⌘⇧E`, ou dans 3 secondes, le temps d’ouvrir un menu) : un clic sur
   une zone, et une fiche nomme ses couleurs (texte, couches d’arrière-plan, ligne) en lignes cliquables ; `Alt`/`⌥`
   conserve l’état sous la souris. Éditeur avec zone saturation/luminosité, teinte et opacité, HEX/RGB/HSL, avant/après,
-  couleurs utilisées, liens entre couleurs et contraste (WCAG). **Pipette** depuis la fenêtre principale et, sous macOS et
+  couleurs utilisées, liens entre couleurs et contraste (WCAG). **Pipette** depuis la fenêtre principale (molette ou `↑` `↓` pour choisir la couche) et, sous macOS et
   Windows, depuis tout l’écran. Les 136 couleurs avec recherche et filtres, annulation par glissement, _Enregistrer une
   copie_ : les thèmes intégrés ne changent jamais ; fermer ou quitter avec des modifications non enregistrées demande
   confirmation.
