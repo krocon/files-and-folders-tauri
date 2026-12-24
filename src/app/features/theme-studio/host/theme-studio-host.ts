@@ -1,6 +1,7 @@
 import { effect, inject, Injectable, InjectionToken, signal, untracked } from '@angular/core';
 import { ActionService } from '../../../core/actions/action.service';
 import { errorText, toFsError } from '../../../core/fs/fs-error';
+import { FsError } from '../../../core/fs/fs.models';
 import { language } from '../../../core/i18n/i18n';
 import { DARK, LIGHT } from '../../../core/theme/builtin-themes';
 import { completeTokens } from '../../../core/theme/theme-logic';
@@ -44,7 +45,10 @@ export class ThemeStudioHost {
 
   /** The scheme the studio works on, `null` until it was sent. */
   private readonly base = signal<Theme | null>(null);
+  private readonly saving = signal(false);
   private draft: ThemeDraft | null = null;
+  /** Counts the sessions: what comes back from a save of an older one is ignored. */
+  private session = 0;
   private subscribed = false;
   private framePending = false;
   private toldLanguage = '';
@@ -55,7 +59,7 @@ export class ThemeStudioHost {
     effect(() => {
       const active = this.theme.active();
       const base = this.base();
-      if (base && !this.dirty() && active.id !== base.id) {
+      if (base && !this.dirty() && !this.saving() && active !== base) {
         untracked(() => this.sendInit());
       }
     });
@@ -98,6 +102,7 @@ export class ThemeStudioHost {
   }
 
   private begin(): void {
+    this.session++;
     this.active.set(true);
     this.unblock = this.actions.setVeto((id) =>
       id === 'OPEN_THEMES_DLG' || id === 'OPEN_THEME_PICKER' ? STUDIO_TEXTS.closeStudioFirst : null,
@@ -105,6 +110,7 @@ export class ThemeStudioHost {
   }
 
   private end(): void {
+    this.session++;
     this.active.set(false);
     this.dirty.set(false);
     this.base.set(null);
@@ -131,7 +137,7 @@ export class ThemeStudioHost {
         this.focus.focused.set(event.focused);
         break;
       case 'studio':
-        if (this.base()) {
+        if (this.active()) {
           this.onMessage(event.msg);
         }
         break;
@@ -179,34 +185,45 @@ export class ThemeStudioHost {
   private async save(requestId: number, name: string, asCopy: boolean): Promise<void> {
     const base = this.base();
     const draft = this.draft;
+    const session = this.session;
     if (!base || !draft) {
+      this.saveFailed(requestId, toFsError(null));
       return;
     }
+    this.saving.set(true);
     // what the scheme has besides the catalog (old variables) is kept; last, because the
     // limit of tokens cuts the end
     const tokens: Tokens = { ...draft.tokens, ...without(base.tokens) };
     const replace = !base.builtIn && !asCopy ? base.id : undefined;
     try {
       const id = await this.theme.saveThemeChecked({ ...draft, name, tokens }, replace, true);
-      const saved = this.theme.find(id);
-      if (!saved) {
+      if (session !== this.session) {
         return;
       }
+      // the active scheme is the saved one – or what the user took instead right away
+      const saved = this.theme.find(id) ?? this.theme.active();
       this.base.set(saved);
       this.dirty.set(false);
       this.show();
       this.post({ type: 'saved', requestId, id, name: saved.name });
       this.sendInit();
     } catch (err) {
-      const e = toFsError(err);
-      const message =
-        e.code === 'too_many' ? STUDIO_TEXTS.tooManySchemes(MAX_USER_THEMES) : errorText(e);
-      this.post({
-        type: 'saveFailed',
-        requestId,
-        message: [...message].slice(0, MAX_SAVE_MESSAGE).join(''),
-      });
+      if (session === this.session) {
+        this.saveFailed(requestId, toFsError(err));
+      }
+    } finally {
+      this.saving.set(false);
     }
+  }
+
+  private saveFailed(requestId: number, e: FsError): void {
+    const message =
+      e.code === 'too_many' ? STUDIO_TEXTS.tooManySchemes(MAX_USER_THEMES) : errorText(e);
+    this.post({
+      type: 'saveFailed',
+      requestId,
+      message: [...message].slice(0, MAX_SAVE_MESSAGE).join(''),
+    });
   }
 
   private sendInit(): void {

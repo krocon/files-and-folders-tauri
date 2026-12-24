@@ -761,11 +761,21 @@ unabhängig vom Entwurf, wie E8). Texte im Kärtchen nur über `textContent`.
 
 ## Fortschritt
 
-- [ ] 084 Fenster, Relay, Sitzung
+- [x] 084 Fenster, Relay, Sitzung
 - [ ] 085 Zeiger
 - [ ] 086 Farbeditor
 - [ ] 087 Pipette, Feinschliff, Doku, Abschluss
 
 ## Entscheidungen bei der Umsetzung
 
-(beim Umsetzen ergänzen: jede Abweichung von diesem Dokument mit Grund)
+- **Beenden mit `⌘Q` (E7):** Der Beenden-Eintrag des Systems schickt `terminate:`, und tao kennt kein
+  `applicationShouldTerminate` – die App endete ohne `CloseRequested`/`ExitRequested`, also ohne jede Nachfrage (auch
+  die nach laufenden Jobs kam so nie). „Beenden“ ist jetzt ein eigener Eintrag (`app_menu::QUIT_ID`, `⌘Q`), der das
+  Hauptfenster schließt. Offen: „Beenden“ im Dock-Menü geht weiter ohne Nachfrage.
+- **Reihenfolge der Nachrichten (E3):** Commands laufen auf mehreren Threads und können sich überholen. Die Fassade
+  schickt deshalb eine nach der anderen (`core/themestudio/outbox.ts`) und legt Wartendes zusammen.
+- **Marker der Sonde (E9):** mit nichtlinearer Prüfziffer im Blauanteil statt festem `254` – sonst sieht die Mischung
+  zweier Marker wie ein dritter aus (vom Test gefunden).
+- **Review 084 (frischer Agent):** 14 Befunde, alle behoben (u. a. `⌘Q`, Einstellungen umgingen das Veto,
+  hängendes Speichern, Nachfrage überlebte ihren Anlass, verschluckter Fehler beim Speichern einer unveränderten
+  Kopie, getippter Wert ohne Enter ging beim Speichern verloren).

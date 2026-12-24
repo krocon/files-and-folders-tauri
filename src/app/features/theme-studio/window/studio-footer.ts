@@ -26,7 +26,13 @@ import { StudioStore } from './studio.store';
     </div>
     <div class="buttons">
       @if (store.confirming()) {
-        <button type="button" class="btn" data-id="discard" (click)="store.discard()">
+        <button
+          type="button"
+          class="btn"
+          data-id="discard"
+          [disabled]="store.saving()"
+          (click)="store.discard()"
+        >
           {{ t.discard }}
         </button>
         <button type="button" class="btn" data-id="keep" (click)="store.keepEditing()">
@@ -58,6 +64,7 @@ import { StudioStore } from './studio.store';
           </button>
         }
         <button
+          #main
           type="button"
           class="btn primary"
           data-id="save"
@@ -123,6 +130,7 @@ import { StudioStore } from './studio.store';
 export class StudioFooter {
   protected readonly store = inject(StudioStore);
   protected readonly t = STUDIO_TEXTS;
+  private readonly main = viewChild<ElementRef<HTMLButtonElement>>('main');
   private readonly confirm = viewChild<ElementRef<HTMLButtonElement>>('confirm');
 
   protected readonly builtIn = computed(() => this.store.base()?.builtIn === true);
@@ -138,7 +146,18 @@ export class StudioFooter {
   });
 
   constructor() {
-    // the question preselects saving
-    afterRenderEffect(() => this.confirm()?.nativeElement.focus());
+    // the question preselects saving; afterwards the focus is not lost with its buttons
+    let asked = false;
+    afterRenderEffect(() => {
+      const confirm = this.confirm();
+      const main = this.main();
+      if (confirm) {
+        asked = true;
+        confirm.nativeElement.focus();
+      } else if (asked) {
+        asked = false;
+        main?.nativeElement.focus();
+      }
+    });
   }
 }

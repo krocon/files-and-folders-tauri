@@ -353,8 +353,22 @@ fn build_node<R: Runtime>(app: &AppHandle<R>, node: &MenuNode) -> tauri::Result<
             MenuItemKind::Submenu(build_submenu(app, label, items)?)
         }
         MenuNode::Separator => MenuItemKind::Predefined(PredefinedMenuItem::separator(app)?),
+        MenuNode::Predefined { name } if name == "quit" => MenuItemKind::MenuItem(quit(app)?),
         MenuNode::Predefined { name } => MenuItemKind::Predefined(predefined(app, name)?),
     })
+}
+
+/// Id of the Quit item; no action of the frontend has it.
+pub const QUIT_ID: &str = "native:quit";
+
+/// Quit is an item of ours: the system's one ends the app at once – no `CloseRequested`,
+/// no `ExitRequested` – so running jobs or unsaved colours could not be asked about. This
+/// one closes the main window (`commands::forward_menu_event`), always, also while a
+/// dialog or the live colour editor blocks the other items.
+fn quit<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<tauri::menu::MenuItem<R>> {
+    MenuItemBuilder::with_id(QUIT_ID, format!("Quit {}", app.package_info().name))
+        .accelerator("CmdOrCtrl+Q")
+        .build(app)
 }
 
 fn predefined<R: Runtime>(app: &AppHandle<R>, name: &str) -> tauri::Result<PredefinedMenuItem<R>> {
@@ -374,7 +388,6 @@ fn predefined<R: Runtime>(app: &AppHandle<R>, name: &str) -> tauri::Result<Prede
         "hide" => PredefinedMenuItem::hide(app, Some(&format!("Hide {}", app.package_info().name))),
         "hideOthers" => PredefinedMenuItem::hide_others(app, None),
         "showAll" => PredefinedMenuItem::show_all(app, None),
-        "quit" => PredefinedMenuItem::quit(app, Some(&format!("Quit {}", app.package_info().name))),
         "undo" => PredefinedMenuItem::undo(app, None),
         "redo" => PredefinedMenuItem::redo(app, None),
         "cut" => PredefinedMenuItem::cut(app, None),
@@ -414,6 +427,14 @@ pub fn native_menu_wanted() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The system's Quit item ends the app without `CloseRequested`/`ExitRequested` (tao has
+    /// no `applicationShouldTerminate`): nobody could be asked about jobs or unsaved colours.
+    #[test]
+    fn quit_is_an_item_of_ours() {
+        let src = include_str!("app_menu.rs");
+        assert!(!src.contains(concat!("PredefinedMenuItem::", "quit(")));
+    }
 
     fn item(id: &str) -> MenuNode {
         MenuNode::Item {

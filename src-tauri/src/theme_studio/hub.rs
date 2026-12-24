@@ -82,7 +82,13 @@ impl Hub {
             match &msg {
                 StudioMsg::Draft { dirty, .. } | StudioMsg::Patch { dirty, .. } => {
                     s.dirty = *dirty;
+                    if !dirty {
+                        // undone or saved: an open question is settled
+                        s.asking = false;
+                        s.quit = false;
+                    }
                 }
+                // the studio closes now; a quit that waits goes on after that
                 StudioMsg::End {} => s.dirty = false,
                 StudioMsg::KeepOpen {} => {
                     s.asking = false;
@@ -133,16 +139,23 @@ impl Hub {
 
     /// Asks the studio; `false` = it cannot be asked, do not hold anything back.
     pub fn request_close(&self, quit: bool) -> bool {
-        let Some(studio) = self.lock().studio.clone() else {
-            return false;
+        let studio = {
+            let mut s = self.lock();
+            let Some(studio) = s.studio.clone() else {
+                return false;
+            };
+            // before sending: the answer may come at once
+            s.asking = true;
+            s.quit = quit;
+            studio
         };
-        if !studio.send(&RelayEvent::CloseRequested { quit }) {
-            return false;
+        if studio.send(&RelayEvent::CloseRequested { quit }) {
+            return true;
         }
         let mut s = self.lock();
-        s.asking = true;
-        s.quit = quit;
-        true
+        s.asking = false;
+        s.quit = false;
+        false
     }
 
     /// Was a quit held back by the question? (Once.)
@@ -326,6 +339,22 @@ mod tests {
         assert!(main.take().is_empty(), "for the hub only");
         assert!(hub.must_ask());
         assert!(!hub.take_quit(), "the quit is off");
+    }
+
+    #[test]
+    fn a_draft_without_changes_ends_the_question() {
+        // undone or saved while the question was open: it is settled, for the quit, too
+        let (hub, ..) = connected();
+        hub.from_studio(patch(true)).unwrap();
+        assert!(hub.request_close(true));
+        hub.from_studio(patch(false)).unwrap();
+        hub.from_studio(patch(true)).unwrap();
+        assert!(hub.must_ask(), "the next edits are asked about again");
+        assert!(!hub.take_quit());
+        // … but "end" (discard, or saved and closing) goes on with the quit
+        assert!(hub.request_close(true));
+        hub.from_studio(StudioMsg::End {}).unwrap();
+        assert!(hub.take_quit());
     }
 
     #[test]

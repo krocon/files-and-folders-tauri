@@ -27,6 +27,7 @@ import { StudioStore } from '../studio.store';
           [value]="value()"
           [attr.aria-label]="t.valueOf(d.label)"
           [attr.aria-invalid]="invalid() ? 'true' : null"
+          (input)="typing($any($event.target))"
           (change)="type($any($event.target).value)"
         />
       </div>
@@ -90,7 +91,13 @@ export class ColorEditor {
     this.store.setColor(this.def()!.name, pickedColor(hex, this.color()), step);
   }
 
+  /** Saving or closing takes a value that is not entered yet. */
+  protected typing(field: HTMLInputElement): void {
+    this.store.pending = () => this.type(field.value);
+  }
+
   protected type(value: string): void {
+    this.store.pending = null;
     this.invalid.set(!this.store.setColor(this.def()!.name, value.trim(), 'commit'));
   }
 }

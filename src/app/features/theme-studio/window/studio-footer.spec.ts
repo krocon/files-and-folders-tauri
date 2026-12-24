@@ -86,10 +86,21 @@ describe('StudioFooter', () => {
     expect(document.activeElement).toBe(buttons().at(-1));
     click('Keep editing');
     expect(labels()).toEqual(['Cancel', 'Save as copy']);
+    await settle();
+    expect(document.activeElement).toBe(buttons().at(-1));
     click('Cancel');
     click('Discard');
     await settle();
     expect(relay.studioOpen).toBe(false);
+  });
+
+  it('"Discard" waits for a save that is on its way', () => {
+    init(true);
+    store.setColor('--color-bg', '#123456', 'commit');
+    store.requestClose();
+    store.saveAndClose();
+    render();
+    expect(buttons().map((b) => b.disabled)).toEqual([true, false, true]);
   });
 
   it('shows why it was not saved', () => {

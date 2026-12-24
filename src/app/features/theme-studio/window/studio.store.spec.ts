@@ -279,6 +279,93 @@ describe('StudioStore', () => {
     });
   });
 
+  describe('review of 084', () => {
+    const save = () =>
+      relay.sent.toMain.filter((m): m is Extract<StudioMsg, { type: 'save' }> => m.type === 'save');
+    const saved = (name = 'Norton (2)') =>
+      relay.toStudio({ type: 'saved', requestId: save().at(-1)!.requestId, id: 'user-x', name });
+
+    it('a save that could not even be sent does not block the next one', async () => {
+      init(NORTON);
+      const send = relay.studio.send;
+      relay.studio.send = (m) =>
+        m.type === 'save'
+          ? Promise.reject({ message: 'Out of bounds' })
+          : send.call(relay.studio, m);
+      store.save(false);
+      await settle();
+      expect(store.saving()).toBe(false);
+      expect(store.message()).toMatchObject({ kind: 'error' });
+      relay.studio.send = send;
+      store.save(false);
+      expect(save().length).toBe(1);
+    });
+
+    it('nor does a main window that was reloaded meanwhile', () => {
+      init(NORTON);
+      store.setColor(BG, '#000001', 'commit');
+      store.save(false);
+      init(NORTON);
+      expect(store.saving()).toBe(false);
+      expect(store.dirty()).toBe(true);
+    });
+
+    it('a name takes no control characters (pasted from a table)', () => {
+      init(NORTON);
+      store.setName('My\tscheme\n');
+      expect(store.draft().name).toBe('Myscheme');
+    });
+
+    it('the question goes away when nothing is unsaved any more', () => {
+      init(OWN);
+      store.setColor(BG, '#000001', 'commit');
+      relay.askClose(true);
+      store.undo();
+      expect(store.confirming()).toBe(false);
+      expect(sent().map((m) => m.type)).toContain('keepOpen');
+      store.redo();
+      relay.askClose(true);
+      store.save(false); // ⌘S while the question is open
+      saved('Own');
+      expect(store.confirming()).toBe(false);
+      expect(relay.studioOpen).toBe(true);
+    });
+
+    it('what is changed while "save and close" runs is not thrown away', async () => {
+      init(NORTON);
+      store.setColor(BG, '#000001', 'commit');
+      relay.askClose(false);
+      store.saveAndClose();
+      store.setColor(TAB, '#000002', 'commit');
+      saved();
+      await settle();
+      expect(relay.studioOpen).toBe(true);
+      expect(store.confirming()).toBe(true);
+      expect(store.changed()).toEqual([TAB]);
+    });
+
+    it('renaming clears the message about the last save', () => {
+      init(NORTON);
+      store.save(false);
+      saved();
+      expect(store.message()?.kind).toBe('ok');
+      store.setName('Other');
+      expect(store.message()).toBeNull();
+    });
+
+    it('a value still in the field is taken before saving and before the question', () => {
+      init(NORTON);
+      store.pending = () => void store.setColor(BG, '#000009', 'commit');
+      store.save(false);
+      expect(sent().at(-2)).toMatchObject({ type: 'patch', tokens: { [BG]: '#000009' } });
+      expect(store.pending).toBeNull();
+      relay.toStudio({ type: 'saved', requestId: 1, id: 'user-x', name: 'Norton (2)' });
+      store.pending = () => void store.setColor(BG, '#00000a', 'commit');
+      relay.askClose(false);
+      expect(store.confirming()).toBe(true);
+    });
+  });
+
   it('follows the language of the main window', () => {
     init(NORTON, { language: 'de' });
     expect(language()).toBe('de');

@@ -210,6 +210,43 @@ describe('ThemeStudioHost', () => {
     expect(theme.lock()).not.toBeNull();
   });
 
+  it('says so when a plain copy could not be written, and starts nothing anew', async () => {
+    await start();
+    api.saveError = { code: 'disk_full', message: '', path: null };
+    await save();
+    expect(relay.sent.toStudio.at(-1)?.type).toBe('saveFailed');
+    expect(inits()).toBe(1);
+    expect(theme.active().id).toBe('classic-norton');
+  });
+
+  it('answers a save for which there is nothing to save', async () => {
+    await host.open();
+    await relay.studio.subscribe(() => undefined);
+    await say({ type: 'save', requestId: 3, name: 'x', asCopy: false });
+    expect(last('saveFailed')?.requestId).toBe(3);
+  });
+
+  it('a session that ended during a save stays ended', async () => {
+    await start();
+    await draft({ '--color-list-bg': '#ff0000' });
+    const saving = say({ type: 'save', requestId: 7, name: 'n', asCopy: false });
+    relay.destroyStudio();
+    await saving;
+    await settle();
+    TestBed.tick();
+    expect(host.active()).toBe(false);
+    expect(theme.preview()).toBeNull();
+    expect(last('saved')).toBeUndefined();
+  });
+
+  it('sends a scheme again that an import replaced under the same id', async () => {
+    await theme.select('user-old');
+    await start();
+    await theme.init();
+    TestBed.tick();
+    expect(inits()).toBe(2);
+  });
+
   it('saves a scheme whose base is gone as a new one', async () => {
     await theme.select('user-old');
     await start();

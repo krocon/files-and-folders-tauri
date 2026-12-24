@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { detectPlatform, Platform } from '../../../core/actions/platform';
 import { strokeFromEvent, strokeToString } from '../../../core/actions/shortcut';
+import { errorText, toFsError } from '../../../core/fs/fs-error';
 import { Language, LANGUAGES, setLanguage } from '../../../core/i18n/i18n';
 import { tokenValueOk } from '../../../core/theme/theme-logic';
 import { ThemeStudioApi } from '../../../core/themestudio/theme-studio-api';
@@ -92,6 +93,8 @@ export class StudioStore {
   private requests = 0;
   private closeAfterSave = false;
   private closed = false;
+  /** Takes over a value that is typed but not entered yet (set by the text field). */
+  pending: (() => void) | null = null;
   private takenNames: readonly string[] = [];
 
   async connect(): Promise<void> {
@@ -114,7 +117,8 @@ export class StudioStore {
       this.finishDrag();
     }
     this.message.set(null);
-    this.post({ type: 'patch', tokens: { [token]: value }, dirty: this.dirty() });
+    void this.post({ type: 'patch', tokens: { [token]: value }, dirty: this.dirty() });
+    this.settle();
     return true;
   }
 
@@ -140,7 +144,9 @@ export class StudioStore {
   }
 
   setName(name: string): void {
-    this.draft.update((d) => ({ ...d, name }));
+    const plain = name.replace(/\p{Cc}/gu, ''); // a tab from a table is no part of a name
+    this.draft.update((d) => ({ ...d, name: plain }));
+    this.message.set(null);
     this.sendDraft();
   }
 
@@ -192,16 +198,16 @@ export class StudioStore {
   edit(token: string | null): void {
     this.finishDrag();
     this.editing.set(token);
-    this.post({ type: 'editing', token });
+    void this.post({ type: 'editing', token });
   }
 
   startPick(mode: 'token' | 'color', delayMs = 0): void {
-    this.post({ type: 'pick', mode, delayMs });
+    void this.post({ type: 'pick', mode, delayMs });
     this.focusMain();
   }
 
   stopPick(): void {
-    this.post({ type: 'pick', mode: 'off', delayMs: 0 });
+    void this.post({ type: 'pick', mode: 'off', delayMs: 0 });
   }
 
   togglePick(): void {
@@ -218,7 +224,15 @@ export class StudioStore {
 
   // ---- saving and closing ----
 
+  /** The value in a text field counts, also when it was not entered yet. */
+  private takePending(): void {
+    const take = this.pending;
+    this.pending = null;
+    take?.();
+  }
+
   save(asCopy: boolean): void {
+    this.takePending();
     if (asCopy ? !this.canCopy() : !this.canSave()) {
       return;
     }
@@ -226,10 +240,20 @@ export class StudioStore {
     const id = ++this.requests;
     const draft = this.draft();
     this.request.set({ id, draft });
-    this.post({ type: 'save', requestId: id, name: draft.name.trim(), asCopy });
+    void this.post({ type: 'save', requestId: id, name: draft.name.trim(), asCopy }).then((ok) => {
+      if (!ok && this.request()?.id === id) {
+        this.request.set(null);
+        this.closeAfterSave = false;
+      }
+    });
   }
 
   saveAndClose(): void {
+    this.takePending();
+    if (!this.dirty()) {
+      this.finish();
+      return;
+    }
     this.closeAfterSave = true;
     this.save(false);
     if (!this.saving()) {
@@ -239,6 +263,7 @@ export class StudioStore {
   }
 
   requestClose(): void {
+    this.takePending();
     if (this.dirty()) {
       this.confirming.set(true);
     } else {
@@ -246,9 +271,16 @@ export class StudioStore {
     }
   }
 
+  /** Undone or saved while the question is open: there is nothing left to ask. */
+  private settle(): void {
+    if (this.confirming() && !this.dirty()) {
+      this.keepEditing();
+    }
+  }
+
   keepEditing(): void {
     this.confirming.set(false);
-    this.post({ type: 'keepOpen' });
+    void this.post({ type: 'keepOpen' });
   }
 
   discard(): void {
@@ -349,6 +381,9 @@ export class StudioStore {
   /** The same scheme again (a window was reloaded, or it was just saved) keeps the changes. */
   private onInit(msg: Extract<HostMsg, { type: 'init' }>): void {
     this.speak(msg.language);
+    // a save the main window has not answered is lost with its old page
+    this.request.set(null);
+    this.closeAfterSave = false;
     this.platform.set(msg.platform as Platform);
     this.pickShortcut.set(msg.pickShortcut);
     this.takenNames = msg.takenNames;
@@ -386,9 +421,16 @@ export class StudioStore {
       this.draft.update((d) => ({ ...d, name }));
     }
     this.message.set({ kind: 'ok', text: STUDIO_TEXTS.saved(name) });
-    if (this.closeAfterSave) {
+    if (this.closeAfterSave && !this.dirty()) {
       this.finish();
+      return;
     }
+    if (this.closeAfterSave) {
+      // something was changed while it was written: the question stays
+      this.closeAfterSave = false;
+      this.message.set(null);
+    }
+    this.settle();
   }
 
   private speak(lang: string): void {
@@ -399,13 +441,19 @@ export class StudioStore {
 
   private sendDraft(): void {
     const { name, dark, tokens } = this.draft();
-    this.post({ type: 'draft', name, dark, tokens, dirty: this.dirty() });
+    void this.post({ type: 'draft', name, dark, tokens, dirty: this.dirty() });
+    this.settle();
   }
 
-  private post(msg: StudioMsg): void {
-    this.api.send(msg).catch((err: { message?: string }) => {
-      this.message.set({ kind: 'error', text: err.message ?? String(err) });
-    });
+  /** `false`: it did not get through (and the message says why). */
+  private post(msg: StudioMsg): Promise<boolean> {
+    return this.api.send(msg).then(
+      () => true,
+      (err) => {
+        this.message.set({ kind: 'error', text: errorText(toFsError(err)) });
+        return false;
+      },
+    );
   }
 }
 

@@ -1542,6 +1542,10 @@ pub fn clear_finished_jobs<R: Runtime>(app: AppHandle<R>) {
 /// their temporary files (max. 5 s), save the session and exit.
 #[tauri::command]
 pub async fn cancel_all_and_quit<R: Runtime>(app: AppHandle<R>) {
+    // unsaved colours first (design 084 E7): no job is cancelled for a quit that is called off
+    if theme_studio::hold_back_quit(&app) {
+        return;
+    }
     let manager = {
         let state = app.state::<JobsState>();
         state.quitting.store(true, Ordering::SeqCst);
@@ -1772,6 +1776,12 @@ pub fn subscribe_menu<R: Runtime>(
 
 /// Called by Tauri for every chosen menu item: forwards ids of our spec only.
 pub fn forward_menu_event<R: Runtime>(app: &AppHandle<R>, id: &str) {
+    if id == crate::app_menu::QUIT_ID {
+        if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
+            let _ = window.close();
+        }
+        return;
+    }
     let studio = app.state::<theme_studio::ThemeStudioState>();
     if !theme_studio::menu_event_passes(studio.hub.studio_focused()) {
         return;

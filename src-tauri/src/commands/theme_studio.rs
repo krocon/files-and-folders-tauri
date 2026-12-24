@@ -292,5 +292,7 @@ mod tests {
         let body = &src[src.find("pub fn forward_menu_event").unwrap()..];
         let ask = body.find("menu_event_passes(").expect("asked");
         assert!(ask < body.find("channel.send(").unwrap());
+        // quitting stays possible, and goes the way that asks
+        assert!(body.find("QUIT_ID").expect("quit") < ask);
     }
 }

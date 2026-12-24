@@ -415,18 +415,18 @@ nach stdout); Umgebungsvariablen `FNF_DEBUG_DRIVE_MAIN`, `FNF_DEBUG_DRIVE_STUDIO
 Treiber per `eval` im jeweiligen Fenster ausführt, sobald dessen Seite geladen ist – `Builder::on_page_load`,
 Ereignis `Finished`; die Skripte warten selbst, bis die Oberfläche steht).
 
-- [ ] `pnpm tauri build --debug --no-bundle`. `theme-studio-app-check.mjs` nach dem Muster von `mcp-e2e.mjs` (eigenes
+- [x] `pnpm tauri build --debug --no-bundle`. `theme-studio-app-check.mjs` nach dem Muster von `mcp-e2e.mjs` (eigenes
   HOME, Prozess am Ende per PID beenden): das Hauptskript löst `OPEN_THEME_STUDIO` über die Palette aus
   (synthetische Tastatur-Ereignisse), das Studio-Skript meldet Label und Schemanamen, setzt eine Farbe über das Feld,
   ruft `list_directory` (erwartet `window_not_allowed`), speichert als Kopie; das Hauptskript meldet die berechnete
   Farbe. Das Node-Skript prüft die Meldungen und dass `themes.json` im Test-HOME die Kopie enthält.
   Rückfall (Zeitkasten): Treiber weglassen, „echte App nicht automatisch geprüft“ dokumentieren.
-- [ ] Review durch einen frischen Agenten, Schwerpunkte: Fenster-Schranke (Umgehung? Commands ohne Label-Prüfung, die
+- [x] Review durch einen frischen Agenten, Schwerpunkte: Fenster-Schranke (Umgehung? Commands ohne Label-Prüfung, die
   das Studio nie rufen dürfte), Hub (Zustände, Sperren, hängendes Beenden), Nachrichten-Grenzen, dass nichts geloggt
   wird, Debug-Treiber nur im Debug-Build. Befunde beheben (roter Test zuerst).
-- [ ] Doku: `docs/architecture.md` (Entscheidungen Zweitfenster/Schranke/Relay), `CLAUDE.md` §3 (neue Ordner) und §4
+- [x] Doku: `docs/architecture.md` (Entscheidungen Zweitfenster/Schranke/Relay), `CLAUDE.md` §3 (neue Ordner) und §4
   (Absatz „Zweitfenster `theme-studio`“ aus Design §5), Index-Status; Design „Fortschritt“ 084 abhaken.
-- [ ] `pnpm check`, E2E, App-Check grün; Commit; **Push + Draft-PR**.
+- [x] `pnpm check`, E2E, App-Check grün; Commit; **Push + Draft-PR**.
 
 **Definition of Done 084** – Akzeptanzkriterien des Prompts erfüllt · Rust- und Frontend-Specs grün · E2E grün,
 Bilder angesehen · Debug-Build gebaut, App-Check gelaufen oder begründet offen · Review eingearbeitet · Doku aktuell.
@@ -719,3 +719,4 @@ aktuell, Prompts in `done/` · Branch gepusht, Draft-PR grün oder Ursache benan
 | 24.12.2026 | Gegenlesen (frischer Agent) | – | drei Lücken eingearbeitet: Menü/Kürzel bei Fokus im Studio (E21), Speichern meldet Fehler (E22), hell/dunkel des Studios (E8); sechs Annahmen über den Bestand korrigiert |
 | 24.12.2026 | 0,1,2,3,4 | Rust | Ausgangsprüfung: alles grün bis auf `notices:check` (pnpm-Store, bekannt). Aufgaben 1–4 in einem Commit (`lib.rs` verbindet sie). 26 neue Rust-Tests, 1371 grün |
 | 24.12.2026 | 5,6,7,8,9,10 | Frontend, E2E | Studio-Fenster, Host, geprüftes Speichern, Menüsperre, Zwei-Seiten-E2E. Hauptbündel 4,23 MB initial (Schwelle 4,5), Studio 53 kB als eigener Chunk. E2E fand: `inject(Injector)` außerhalb des Kontexts in `workspace.ts` – behoben |
+| 24.12.2026 | 11 | App-Check, Review | `theme-studio-app-check.mjs` grün im echten Debug-Build (2 Fenster, Schranke, Relay, Datei). Review: 14 Befunde behoben. Volle Prüfung parallel in 67 s |
