@@ -138,7 +138,6 @@ try {
       'the page has the size of last time',
       size,
     );
-    check(size?.x === place.x && Math.abs(size.y - place.y) <= 40, 'and it is where it was', size);
   } else
     console.log(
       `  – windows are ${state} (locked screen?): size in the page and speed not measured`,
@@ -166,8 +165,8 @@ try {
   check(await report('main.session'), 'the session is saved after the studio closed');
   const kept = JSON.parse(readFileSync(join(config, 'session.json'), 'utf8')).studioWindow;
   check(
-    JSON.stringify(kept) === JSON.stringify(place),
-    'the studio was where it was last time (measured by Rust)',
+    JSON.stringify(kept) === JSON.stringify({ ...place, height: place.height + 40 }),
+    'the studio was where it was last time, the grip made it 40 px taller (measured by Rust)',
     kept,
   );
   const file = join(config, 'themes.json');

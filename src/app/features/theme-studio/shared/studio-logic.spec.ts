@@ -15,6 +15,8 @@ import {
   linkOf,
   pairsOf,
   problemTokens,
+  follows,
+  sameColour,
   pushStep,
   stepBetween,
   StudioDraft,
@@ -181,6 +183,35 @@ describe('links', () => {
 
   it('survives a cycle', () => {
     expect(followers('--color-bg', tokens)).toEqual(['--color-text']);
+  });
+});
+
+describe('same colour', () => {
+  const tokens = {
+    '--color-surface': '#FFF',
+    '--color-list-bg': 'var(--color-surface)',
+    '--color-tab-selected-bg': 'var(--color-list-bg)',
+    '--color-bg': 'rgb(255 255 255)',
+    '--color-text': '#000',
+    '--color-splitter': 'rgb(255 255 255 / 50%)',
+    '--font-size-list': '14px',
+  };
+
+  it('finds what looks the same, in any notation and through links; not another opacity', () => {
+    expect([...sameColour('--color-surface', tokens)].sort()).toEqual([
+      '--color-bg',
+      '--color-list-bg',
+      '--color-tab-selected-bg',
+    ]);
+    expect(sameColour('--color-text', tokens)).toEqual([]);
+    expect(sameColour('--color-icon', tokens)).toEqual([]);
+  });
+
+  it('knows who changes along by a link, also through others', () => {
+    const list = new Set(['--color-surface']);
+    expect(follows('--color-tab-selected-bg', list, tokens)).toBe(true);
+    expect(follows('--color-surface', list, tokens)).toBe(false);
+    expect(follows('--color-bg', list, tokens)).toBe(false);
   });
 });
 

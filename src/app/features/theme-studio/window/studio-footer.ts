@@ -79,7 +79,7 @@ import { StudioStore } from './studio.store';
   styles: `
     :host {
       display: block;
-      padding: 8px 12px 12px;
+      padding: 8px 12px 0;
       border-top: 1px solid var(--color-border);
     }
     .state {

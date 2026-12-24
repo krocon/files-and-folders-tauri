@@ -26,6 +26,8 @@
     }
   </header>
 
+  <app-same-colour [token]="token" />
+
   <div class="top">
     <app-sv-area
       [hue]="color().hsv.h"
@@ -40,7 +42,7 @@
         [disabled]="isBefore()"
         [title]="t.restoreOld"
         [attr.aria-label]="t.restoreOld"
-        (click)="restore()"
+        (click)="store.restoreStart(token)"
       >
         <app-swatch [color]="before()" />
       </button>
@@ -113,7 +115,7 @@
     <button
       type="button"
       class="btn"
-      [disabled]="!changed()"
+      [disabled]="!canReset()"
       [title]="t.resetTip"
       (click)="store.resetToken(token)"
     >

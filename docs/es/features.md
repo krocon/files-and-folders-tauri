@@ -263,7 +263,7 @@ backend en **Rust**.
   colores** (`Ctrl+Mayús+E` / `⌘⇧E`, o dentro de 3 segundos, para abrir antes un menú): al hacer clic en una zona, una
   tarjeta nombra sus colores (texto, capas de fondo, línea) en filas seleccionables; `Alt`/`⌥` conserva el estado bajo el
   ratón. Editor con área de saturación/brillo, tono y opacidad, HEX/RGB/HSL, antes/ahora, colores usados, vínculos entre
-  colores y contraste (WCAG). **Cuentagotas** desde la ventana principal (rueda o `↑` `↓` para elegir la capa) y, en macOS y Windows, desde toda la pantalla. Los
+  colores y contraste (WCAG). **Buscar otros elementos con este color** muestra todo lo que se ve igual; lo marcado cambia junto en un solo paso, los vínculos se mantienen. **Cuentagotas** desde la ventana principal (rueda o `↑` `↓` para elegir la capa) y, en macOS y Windows, desde toda la pantalla. Los
   136 colores con búsqueda y filtros, deshacer por arrastre, _Guardar como copia_: los esquemas integrados no cambian nunca;
   al cerrar o salir con cambios sin guardar se pregunta.
 - **Ajustes** (`Ctrl+,` / `⌘,`, Prompt 015): diálogo con búsqueda en todas las secciones; cada cambio surte efecto de inmediato

@@ -18,6 +18,7 @@ import { ColorEditor } from './color-editor/color-editor';
 import { PickedList } from './picked-list';
 import { applyChrome } from './studio-chrome';
 import { StudioFooter } from './studio-footer';
+import { StudioGrip } from './studio-grip';
 import { StudioHeader } from './studio-header';
 import { StudioToolbar } from './studio-toolbar';
 import { StudioStore } from './studio.store';
@@ -26,7 +27,15 @@ import { TokenList } from './token-list';
 /** Root of the live colour editor's window (design 084 §4). */
 @Component({
   selector: 'app-root',
-  imports: [StudioHeader, StudioToolbar, PickedList, ColorEditor, TokenList, StudioFooter],
+  imports: [
+    StudioHeader,
+    StudioToolbar,
+    PickedList,
+    ColorEditor,
+    TokenList,
+    StudioFooter,
+    StudioGrip,
+  ],
   template: `
     @if (store.base()) {
       <app-studio-header />
@@ -39,6 +48,7 @@ import { TokenList } from './token-list';
         <app-token-list />
       </main>
       <app-studio-footer />
+      <app-studio-grip />
     } @else {
       <p class="wait" role="status">{{ error() ?? t.connecting }}</p>
     }

@@ -168,7 +168,7 @@ export function usedColours(tokens: Tokens): readonly UsedColour[] {
     if (!c || c.a === 0) {
       continue;
     }
-    const key = `${toHex(c)}/${c.a.toFixed(3)}`;
+    const key = lookOf(c)!;
     const entry = found.get(key) ?? { c, tokens: [] };
     entry.tokens.push(name);
     found.set(key, entry);
@@ -190,21 +190,39 @@ export function linkOf(token: string, tokens: Tokens): string | null {
   return LINK.exec((tokens[token] ?? '').trim())?.[1] ?? null;
 }
 
+/** What a colour follows, the next one first; ends at an own value or in a cycle. */
+function sourcesOf(token: string, tokens: Tokens): readonly string[] {
+  const chain: string[] = [];
+  for (let n = linkOf(token, tokens); n && !chain.includes(n); n = linkOf(n, tokens)) {
+    chain.push(n);
+  }
+  return chain;
+}
+
 /** All colours that follow this one, also through others. */
 export function followers(token: string, tokens: Tokens): readonly string[] {
-  return COLOURS.map((d) => d.name).filter((name) => {
-    if (name === token) {
-      return false;
-    }
-    const seen = new Set([name]);
-    for (let n = linkOf(name, tokens); n && !seen.has(n); n = linkOf(n, tokens)) {
-      if (n === token) {
-        return true;
-      }
-      seen.add(n);
-    }
-    return false;
-  });
+  return COLOURS.map((d) => d.name).filter(
+    (name) => name !== token && sourcesOf(name, tokens).includes(token),
+  );
+}
+
+/** All colours that look the same now – an own value, another notation or a link. */
+export function sameColour(token: string, tokens: Tokens): readonly string[] {
+  const wanted = lookOf(resolveColor(token, tokens));
+  return wanted === null
+    ? []
+    : COLOURS.map((d) => d.name).filter(
+        (name) => name !== token && lookOf(resolveColor(name, tokens)) === wanted,
+      );
+}
+
+function lookOf(c: Rgba | null): string | null {
+  return c && `${toHex(c)}/${c.a.toFixed(3)}`;
+}
+
+/** Changes along with one of the group, because it follows it (also through others). */
+export function follows(token: string, group: ReadonlySet<string>, tokens: Tokens): boolean {
+  return sourcesOf(token, tokens).some((n) => n !== token && group.has(n));
 }
 
 // ---- contrast ----

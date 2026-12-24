@@ -17,6 +17,7 @@ import { Swatch } from '../../shared/swatch';
 import { StudioStore } from '../studio.store';
 import { ColorFields } from './color-fields';
 import { ContrastRows } from './contrast-rows';
+import { SameColour } from './same-colour';
 import { Move } from './slider';
 import { StripSlider } from './strip-slider';
 import { Sv, SvArea } from './sv-area';
@@ -33,7 +34,7 @@ const HUES = `linear-gradient(to right, ${[0, 60, 120, 180, 240, 300, 360]
  */
 @Component({
   selector: 'app-color-editor',
-  imports: [SvArea, StripSlider, ColorFields, UsedColours, ContrastRows, Swatch],
+  imports: [SameColour, SvArea, StripSlider, ColorFields, UsedColours, ContrastRows, Swatch],
   templateUrl: './color-editor.html',
   styleUrl: './color-editor.css',
   host: { role: 'region', '[attr.aria-label]': 't.editor' },
@@ -69,13 +70,14 @@ export class ColorEditor {
     const c = resolveColor(this.token() ?? '', this.store.start()?.tokens ?? {});
     return c && formatColor(c);
   });
-  private readonly beforeValue = computed(
-    () => this.store.start()?.tokens[this.token() ?? ''] ?? null,
-  );
-  protected readonly isBefore = computed(
-    () => this.beforeValue() === this.tokens()[this.token() ?? ''],
+  private readonly members = computed(() => this.store.members(this.token() ?? ''));
+  protected readonly isBefore = computed(() =>
+    this.members().every((n) => this.store.start()?.tokens[n] === this.tokens()[n]),
   );
   protected readonly changed = computed(() => this.store.changed().includes(this.token() ?? ''));
+  protected readonly canReset = computed(() =>
+    this.members().some((n) => this.store.changed().includes(n)),
+  );
 
   /**
    * What it follows, or followed at the start: the row must not go away with the link –
@@ -137,17 +139,10 @@ export class ColorEditor {
   }
 
   protected switchLink(linked: boolean): void {
-    if (linked) {
-      this.use(this.now());
-    } else {
-      this.restore();
-    }
-  }
-
-  protected restore(): void {
-    const value = this.beforeValue();
-    if (value !== null) {
-      this.use(value);
+    const token = this.token()!;
+    const value = linked ? this.now() : this.store.start()?.tokens[token];
+    if (value !== undefined) {
+      this.store.setColor(token, value, 'commit', true);
     }
   }
 }

@@ -20,6 +20,8 @@ export abstract class ThemeStudioApi {
   abstract send(msg: StudioMsg): Promise<void>;
   /** Gives the main window the keyboard focus (the pointer works there). */
   abstract focusMain(): Promise<void>;
+  /** Studio: height of its page in CSS pixels; Rust keeps the window on the screen. */
+  abstract setHeight(height: number): Promise<void>;
   /** Studio, macOS: the system's eyedropper for the whole screen; `null` = cancelled. */
   abstract pickScreenColor(): Promise<string | null>;
   /** Studio: closes its window without a question. */
@@ -54,6 +56,10 @@ export class TauriThemeStudioApi extends ThemeStudioApi {
 
   focusMain(): Promise<void> {
     return call('theme_studio_focus_main', {});
+  }
+
+  setHeight(height: number): Promise<void> {
+    return call('theme_studio_set_height', { height: Math.max(0, Math.round(height)) });
   }
 
   pickScreenColor(): Promise<string | null> {

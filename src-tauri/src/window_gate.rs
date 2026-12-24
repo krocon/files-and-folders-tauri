@@ -13,6 +13,7 @@ pub const STUDIO_COMMANDS: &[&str] = &[
     "theme_studio_send",
     "theme_studio_close",
     "theme_studio_focus_main",
+    "theme_studio_set_height",
     "theme_studio_pick_screen_color",
 ];
 

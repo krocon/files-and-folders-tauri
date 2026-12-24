@@ -107,6 +107,102 @@ describe('StudioStore', () => {
     expect(lastDraft()?.dirty).toBe(false);
   });
 
+  describe('several colours at once', () => {
+    const SURFACE = '--color-surface';
+    const LIST = '--color-list-bg'; // follows the surface
+    const DIALOG = '--color-dialog-bg';
+    const HEAD = '--color-header-bg';
+    const SAME: Scheme = {
+      ...NORTON,
+      tokens: {
+        ...LIGHT.tokens,
+        [BG]: '#162332',
+        [SURFACE]: '#162332',
+        [LIST]: `var(${SURFACE})`,
+        [DIALOG]: 'rgb(22 35 50)',
+      },
+    };
+    const patches = () =>
+      sent().filter((m): m is Extract<StudioMsg, { type: 'patch' }> => m.type === 'patch');
+    beforeEach(() => init(SAME));
+
+    it('finds the others and chooses all of them; a drag is one step for all', () => {
+      store.edit(BG);
+      store.findSame();
+      expect(store.together()?.list).toEqual(expect.arrayContaining([SURFACE, LIST, DIALOG]));
+      expect(store.together()?.list).not.toContain(BG);
+      sent();
+      store.setColor(BG, '#111111', 'live');
+      store.setColor(BG, '#222222', 'commit');
+      expect([BG, SURFACE, DIALOG].map(colour)).toEqual(['#222222', '#222222', '#222222']);
+      expect(colour(LIST)).toBe(`var(${SURFACE})`); // changes along, the link stays
+      const last = patches().at(-1)!;
+      expect(last.tokens).toMatchObject({ [BG]: '#222222', [SURFACE]: '#222222' });
+      expect(last.tokens[LIST]).toBeUndefined();
+      store.undo();
+      expect([BG, SURFACE, DIALOG].map(colour)).toEqual(['#162332', '#162332', 'rgb(22 35 50)']);
+      expect(store.canUndo()).toBe(false);
+    });
+
+    it('leaves out what is not chosen; the list stays although the colours differ now', () => {
+      store.edit(BG);
+      store.findSame();
+      const list = store.together()!.list;
+      store.choose(DIALOG, false);
+      store.setColor(BG, '#222222', 'commit');
+      expect(colour(DIALOG)).toBe('rgb(22 35 50)');
+      expect(store.together()!.list).toEqual(list);
+      store.chooseAll(false);
+      store.setColor(BG, '#333333', 'commit');
+      expect(colour(SURFACE)).toBe('#222222');
+      store.chooseAll(true);
+      store.setColor(BG, '#444444', 'commit');
+      expect(colour(DIALOG)).toBe('#444444');
+    });
+
+    it('a colour that follows a chosen one keeps its link', () => {
+      store.edit(LIST);
+      store.findSame();
+      store.setColor(LIST, '#222222', 'commit');
+      expect(colour(LIST)).toBe(`var(${SURFACE})`);
+      expect(colour(SURFACE)).toBe('#222222');
+      expect(store.message()).toBeNull();
+    });
+
+    it('ends with another colour, not with the same one again', () => {
+      store.edit(BG);
+      store.findSame();
+      store.edit(BG);
+      expect(store.together()).not.toBeNull();
+      store.edit(HEAD);
+      expect(store.together()).toBeNull();
+      store.edit(BG);
+      store.findSame();
+      store.endTogether();
+      store.setColor(BG, '#222222', 'commit');
+      expect(colour(SURFACE)).toBe('#162332');
+    });
+
+    it('takes them back together: before, reset', () => {
+      store.edit(BG);
+      store.findSame();
+      store.setColor(BG, '#222222', 'commit');
+      store.restoreStart(BG);
+      expect([BG, DIALOG].map(colour)).toEqual(['#162332', 'rgb(22 35 50)']);
+      store.setColor(BG, '#333333', 'commit');
+      store.resetToken(BG);
+      expect(store.dirty()).toBe(false);
+    });
+
+    it('unlinking concerns the one colour only', () => {
+      store.edit(LIST);
+      store.findSame();
+      store.setColor(LIST, '#162332', 'commit', true);
+      expect(colour(LIST)).toBe('#162332');
+      expect(store.changed()).toEqual([LIST]);
+    });
+  });
+
   it('sends every move of a slider but makes one step of it', () => {
     init(NORTON);
     sent();

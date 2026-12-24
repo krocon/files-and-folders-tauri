@@ -62,6 +62,16 @@ async function until(probe, ms = 3000) {
 const token = (page, name) =>
   page.evaluate((n) => document.documentElement.style.getPropertyValue(n).trim(), name);
 
+/** What a colour of the scheme looks like, links resolved. */
+const colourOf = (page, name) =>
+  page.evaluate((n) => {
+    const probe = document.body.appendChild(document.createElement('i'));
+    probe.style.color = `var(${n})`;
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  }, name);
+
 /** The main window with a scheme, and a way to open the studio like a user does. */
 async function session({ theme, language = 'en', studioSize = { width: 380, height: 760 } }) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 760 } });
@@ -81,6 +91,13 @@ async function session({ theme, language = 'en', studioSize = { width: 380, heig
     watch(studio, 'studio');
     await studio.setViewportSize(studioSize);
     await studio.exposeFunction('__fnfCloseStudio', () => void studio.close().catch(() => {}));
+    // the grip; Rust would keep it on the screen (here: 1000 px high)
+    await studio.exposeFunction('__fnfSetHeight', (height) =>
+      studio.setViewportSize({
+        width: studioSize.width,
+        height: Math.max(520, Math.min(1000, height)),
+      }),
+    );
     await studio.exposeFunction('__fnfFocusMain', () => void main.bringToFront());
     await harness.prepare(
       studio,
@@ -640,6 +657,65 @@ await scenario('editor: drag, keys, links, wrong values', async () => {
       async () => (await token(s.main, '--color-tab-selected-bg')) === 'var(--color-list-bg)',
     ),
     'undo links it again',
+  );
+  check(s.errors.length === 0, 'no errors in the console', s.errors.join(' | '));
+  await s.context.close();
+});
+
+await scenario('together: other items with this colour, and a taller window', async () => {
+  const s = await session({ theme: 'classic-norton' });
+  const studio = await s.open();
+  const values = (names) => Promise.all(names.map((n) => colourOf(s.main, n)));
+  await studio.click('[data-key="--color-list-bg"]');
+  const grip = await studio.locator('app-studio-grip').boundingBox();
+  await studio.mouse.move(grip.x + grip.width / 2, grip.y + 6);
+  await studio.mouse.down();
+  await studio.mouse.move(grip.x + grip.width / 2, grip.y + 106, { steps: 5 });
+  await studio.mouse.up();
+  const height = () => studio.evaluate(() => innerHeight);
+  check(
+    await until(async () => (await height()) === 860),
+    'the grip makes it taller',
+    await height(),
+  );
+  await studio.locator('app-studio-grip').dblclick();
+  check(await until(async () => (await height()) === 1000), 'a double click: all there is');
+  const before = (await values(['--color-list-bg']))[0];
+  await studio.click('app-same-colour .find');
+  await studio.waitForSelector('app-same-colour li');
+  const names = await studio
+    .locator('app-same-colour li')
+    .evaluateAll((all) => all.map((l) => l.innerText.replace(/\s+/g, ' ').trim()));
+  check(names.length > 1, `found ${names.length} others`, names.join(' | '));
+  await shot(studio, 'together');
+  const same = await s.main.evaluate(
+    ([wanted, own]) => {
+      const probe = document.body.appendChild(document.createElement('i'));
+      const names = [...document.documentElement.style].filter((n) => {
+        probe.style.color = '';
+        probe.style.color = `var(${n})`;
+        return n.startsWith('--color-') && n !== own && getComputedStyle(probe).color === wanted;
+      });
+      probe.remove();
+      return names;
+    },
+    [before, '--color-list-bg'],
+  );
+  check(same.length === names.length, 'as many as the main window has', same.join(', '));
+  const field = studio.locator('app-color-editor input.hex');
+  await field.fill('#402010');
+  await field.press('Enter');
+  const all = ['--color-list-bg', ...same];
+  check(
+    await until(async () => (await values(all)).every((v) => v === 'rgb(64, 32, 16)')),
+    'one value changes all of them in the main window',
+    (await values(all)).join(' | '),
+  );
+  await shot(s.main, 'together-main');
+  await studio.click('[data-id=undo]');
+  check(
+    await until(async () => (await values(all)).every((v) => v === before)),
+    'one undo takes all of them back',
   );
   check(s.errors.length === 0, 'no errors in the console', s.errors.join(' | '));
   await s.context.close();

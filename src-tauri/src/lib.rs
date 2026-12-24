@@ -142,6 +142,7 @@ pub fn run() {
         commands::theme_studio::theme_studio_send,
         commands::theme_studio::theme_studio_host_send,
         commands::theme_studio::theme_studio_focus_main,
+        commands::theme_studio::theme_studio_set_height,
         commands::theme_studio::theme_studio_pick_screen_color,
         commands::theme_studio::theme_studio_close,
         commands::terminal::terminal_profiles,

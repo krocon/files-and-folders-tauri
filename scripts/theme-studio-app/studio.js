@@ -23,7 +23,10 @@ drive(async () => {
   const status = () => document.querySelector('app-studio-footer [role=status]').textContent;
   await until(() => status().startsWith('Saved') || status().startsWith('Not'), 'saving');
   await report('saved', status());
-  await report('size', { width: innerWidth, height: innerHeight, x: screenX, y: screenY });
+  await report('size', { width: innerWidth, height: innerHeight });
+  // the grip at the lower edge: 40 px taller, the upper edge stays
+  press(document.querySelector('app-studio-grip'), 'ArrowDown');
+  await pause(300);
   const pointer = document.querySelector('[data-id=pointer]');
   pointer.click();
   await until(() => pointer.getAttribute('aria-pressed') === 'true', 'the pointer');

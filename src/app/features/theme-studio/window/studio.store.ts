@@ -20,11 +20,13 @@ import {
   changedTokens,
   draftOf,
   EMPTY_HISTORY,
+  follows,
   History,
   isDirty,
   linkOf,
   ListFilter,
   pushStep,
+  sameColour,
   stepBetween,
   StudioDraft,
 } from '../shared/studio-logic';
@@ -53,6 +55,11 @@ export class StudioStore {
   private readonly history = signal<History>(EMPTY_HISTORY);
   /** The colour in the editor. */
   readonly editing = signal<string | null>(null);
+  /** Colours that change with it: found (the list stays as it was found) and chosen. */
+  readonly together = signal<{
+    readonly list: readonly string[];
+    readonly chosen: readonly string[];
+  } | null>(null);
   /** What the list shows (the contrast count in the tools sets it, too). */
   readonly filter = signal<ListFilter>('all');
   readonly picked = signal<readonly PickItem[]>([]);
@@ -115,18 +122,26 @@ export class StudioStore {
 
   // ---- editing ----
 
-  /** `live` while a slider moves, `commit` for the end of it. `false`: not a colour. */
-  setColor(token: string, value: string, step: 'live' | 'commit'): boolean {
-    if (!tokenValueOk(token, value)) {
+  /**
+   * `live` while a slider moves, `commit` for the end of it. `false`: not a colour. The
+   * colours chosen in `together` change along, `alone` leaves them out.
+   */
+  setColor(token: string, value: string, step: 'live' | 'commit', alone = false): boolean {
+    const tokens = Object.fromEntries(
+      (alone ? [token] : this.written(token)).map((name) => [name, value]),
+    );
+    if (!Object.keys(tokens).every((name) => tokenValueOk(name, value))) {
       return false;
     }
     if (this.dragged && this.dragged.token !== token) {
       this.finishDrag();
     }
-    const unlinks = linkOf(token, this.draft().tokens) !== null && !value.startsWith('var(');
+    const unlinks =
+      !value.startsWith('var(') &&
+      Object.keys(tokens).some((name) => linkOf(name, this.draft().tokens) !== null);
     const sameDrag = this.dragged !== null;
     this.dragged ??= { token, before: this.draft() };
-    this.draft.update((d) => ({ ...d, tokens: { ...d.tokens, [token]: value } }));
+    this.draft.update((d) => ({ ...d, tokens: { ...d.tokens, ...tokens } }));
     if (step === 'commit') {
       this.finishDrag();
     }
@@ -135,7 +150,7 @@ export class StudioStore {
     } else if (!sameDrag) {
       this.message.set(null); // a hint stays until the drag is over
     }
-    void this.post({ type: 'patch', tokens: { [token]: value }, dirty: this.dirty() });
+    void this.post({ type: 'patch', tokens, dirty: this.dirty() });
     this.settle();
     return true;
   }
@@ -173,10 +188,59 @@ export class StudioStore {
   }
 
   resetToken(token: string): void {
-    const value = this.base()?.tokens[token];
-    if (value !== undefined) {
-      this.change({ ...this.draft(), tokens: { ...this.draft().tokens, [token]: value } });
+    this.takeBack(token, this.base());
+  }
+
+  /** The colour from the start of the session, with its link if it had one. */
+  restoreStart(token: string): void {
+    this.takeBack(token, this.start());
+  }
+
+  private takeBack(token: string, scheme: Scheme | null): void {
+    const tokens = { ...this.draft().tokens };
+    for (const name of this.members(token)) {
+      const value = scheme?.tokens[name];
+      if (value !== undefined) {
+        tokens[name] = value;
+      }
     }
+    this.change({ ...this.draft(), tokens });
+  }
+
+  // ---- several colours at once ----
+
+  /** All that looked like the colour in the editor; the chosen ones change with it. */
+  findSame(): void {
+    const token = this.editing();
+    const list = token === null ? [] : sameColour(token, this.draft().tokens);
+    this.together.set(list.length > 0 ? { list, chosen: list } : null);
+  }
+
+  endTogether(): void {
+    this.together.set(null);
+  }
+
+  choose(token: string, on: boolean): void {
+    this.together.update(
+      (t) => t && { ...t, chosen: t.list.filter((n) => (n === token ? on : t.chosen.includes(n))) },
+    );
+  }
+
+  chooseAll(on: boolean): void {
+    this.together.update((t) => t && { ...t, chosen: on ? t.list : [] });
+  }
+
+  /** The colour and what is chosen to change with it. */
+  members(token: string): readonly string[] {
+    return token === this.editing() ? [token, ...(this.together()?.chosen ?? [])] : [token];
+  }
+
+  /** Those that get the value: who follows another one of them has it by its link. */
+  private written(token: string): readonly string[] {
+    const members = this.members(token);
+    const group = new Set(members);
+    const own = members.filter((name) => !follows(name, group, this.draft().tokens));
+    return own.length > 0 ? own : [token];
   }
 
   resetAll(): void {
@@ -216,6 +280,9 @@ export class StudioStore {
   edit(token: string | null): void {
     this.takePending(); // it belongs to the colour before
     this.finishDrag();
+    if (token !== this.editing()) {
+      this.together.set(null);
+    }
     this.editing.set(token);
     void this.post({ type: 'editing', token });
   }
@@ -498,6 +565,7 @@ export class StudioStore {
       this.start.set(msg.scheme);
       this.history.set(EMPTY_HISTORY);
       this.dragged = null;
+      this.together.set(null);
       this.picked.set([]);
       this.message.set(null);
     }

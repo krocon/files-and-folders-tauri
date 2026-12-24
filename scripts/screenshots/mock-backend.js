@@ -2039,6 +2039,7 @@
     },
     theme_studio_host_send: (a) => say({ type: 'host', msg: a.msg }),
     theme_studio_focus_main: () => window.__fnfFocusMain?.(),
+    theme_studio_set_height: (a) => window.__fnfSetHeight?.(a.height),
     theme_studio_pick_screen_color: () => window.__fnfScreenColor ?? null,
     theme_studio_close: () => {
       say({ type: 'peerClosed' });

@@ -540,6 +540,7 @@ der nächste Schließversuch geht durch.
 | `theme_studio_subscribe(on_event: Channel<RelayEvent>) -> { peerPresent }` | beide | Kanal unter dem eigenen Label; fremdes Label → Fehler |
 | `theme_studio_host_send(msg: HostMsg)` | Haupt | an das Studio |
 | `theme_studio_send(msg: StudioMsg)` | Studio | an das Hauptfenster |
+| `theme_studio_set_height(height)` | Studio | Griff unten: Innenhöhe, nie unter die Mindesthöhe, nie unter den Bildschirmrand; Oberkante bleibt |
 | `theme_studio_focus_main()` | beide | `main.set_focus()` |
 | `theme_studio_close()` | Studio | Studio-Fenster zerstören; angehaltenes Beenden fortsetzen (`main.close()`) |
 | `theme_studio_pick_screen_color() -> Option<String>` (087) | Studio | macOS: Lupe des Systems, `#rrggbb` oder `None` bei Abbruch; andere Systeme: immer `None` (das Studio bietet die Quelle dort nicht an) |
@@ -812,3 +813,17 @@ unabhängig vom Entwurf, wie E8). Texte im Kärtchen nur über `textContent`.
 - **Schluss-Review (frischer Agent):** nichts Kritisches, 3 wichtige Befunde und 4 kleine behoben, je Befund erst rot.
   Offen: Nach einem Absturz der Hauptseite verbindet sich das Studio erst über seine Aktion neu; mögliches Aufblitzen
   an der ersten Stelle vor der gemerkten (nicht gesehen, nur vermutet).
+
+## Nach der ersten Abnahme (2026-12-24, Wünsche von Marc)
+
+- **Andere mit dieser Farbe finden:** Verglichen wird das Aussehen (aufgelöste Farbe mit Deckkraft), nicht die
+  Schreibweise. Ein Klick wählt alle, einzelne lassen sich abwählen. Die Liste bleibt, wie sie gefunden wurde, auch wenn
+  die Farben danach auseinandergehen. Alles, was den Wert setzt (Regler, Felder, benutzte Farben, Pipetten, „vorher“,
+  Zurücksetzen), gilt für alle gewählten und ist ein Schritt im Verlauf. Wer einer gewählten Farbe folgt, ändert sich über
+  seine Verknüpfung mit und wird nicht überschrieben; „Lösen“ gilt nur für die eine Farbe. Endet mit einer anderen Farbe.
+  Der Knopf bleibt auch bei null Treffern stehen – beim Ziehen darf nichts verrutschen.
+- **Fenster nach unten vergrößern:** Griff am unteren Rand (ziehen, `↑` `↓`, `Ende`, Doppelklick = bis zum
+  Bildschirmrand). Erste Höhe 960 statt 760, höchstens so hoch wie der Bildschirm.
+- **Behobener Fehler:** Ohne `title_bar_style` legt Tauri unter macOS die Seite unter die Titelleiste; „Innenhöhe“ war
+  dann die Außenhöhe, der Seite fehlten 32 px. Der App-Check misst die Höhe der Seite, sobald der Bildschirm nicht
+  gesperrt ist – vorher war er immer gesperrt.

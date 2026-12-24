@@ -221,9 +221,9 @@ src/                         Angular 22 (zoneless, Signals, OnPush, Standalone)
                              anderen, Wartendes zusammengelegt), StudioFocus (Fokus im Zweitfenster = Menü gesperrt),
                              `windowKind()` (Weiche in `main.ts`)
   app/features/theme-studio/ Live-Farbeditor (084): shared/ (studio-logic.ts rein: Entwurf, Verlauf, Suche, Palette,
-                             Verknüpfungen; Texte), host/ (ThemeStudioHost im Hauptfenster: Vorschau je Bild, Speichern,
+                             Verknüpfungen, gleiche Farben; Texte), host/ (ThemeStudioHost im Hauptfenster: Vorschau je Bild, Speichern,
                              Sperren), pick/ (085: Sonde, Trefferliste, Kärtchen – Farben einer Fläche über Markerfarben),
-                             window/ (Zweitfenster: StudioStore hält den Entwurf, Kopf, Farbliste, Fußzeile,
+                             window/ (Zweitfenster: StudioStore hält den Entwurf, Kopf, Farbliste, Fußzeile, Griff für die Höhe,
                              color-editor/ mit `EditorColor {hsv,hsl,a}` aus shared/color-math.ts) – beide Seiten Lazy-Chunks, Aktion OPEN_THEME_STUDIO
   app/core/diskaccess/, features/diskaccess/  Festplattenvollzugriff unter macOS: DiskAccessApi (`disk_access_status`,
                              `open_disk_access_settings`), DiskAccessStore (Root: Zustand, Hinweis nur bei `denied` und

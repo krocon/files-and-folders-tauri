@@ -10,10 +10,13 @@ use crate::window_gate::STUDIO_WINDOW;
 use serde::Serialize;
 use std::sync::Arc;
 use tauri::ipc::Channel;
-use tauri::{AppHandle, Manager, Runtime, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::{
+    AppHandle, LogicalSize, Manager, Runtime, State, WebviewUrl, WebviewWindow,
+    WebviewWindowBuilder,
+};
 
 /// Size of the window in logical pixels.
-const SIZE: (f64, f64) = (380.0, 760.0);
+const SIZE: (f64, f64) = (380.0, 960.0);
 const MIN_SIZE: (f64, f64) = (340.0, 520.0);
 const MAX_TITLE_LEN: usize = 80;
 
@@ -70,6 +73,23 @@ pub fn menu_event_passes(studio_focused: bool) -> bool {
     !studio_focused
 }
 
+/// Height of a title bar with some air, for a window that does not exist yet.
+const TITLE_BAR: f64 = 40.0;
+
+/// As tall as the whole editor needs, or as the screen allows.
+fn first_size(screen: Rect) -> (f64, f64) {
+    let room = screen.bottom - screen.top - TITLE_BAR;
+    (SIZE.0, SIZE.1.min(room).max(MIN_SIZE.1))
+}
+
+/// Inner height for a window whose upper edge stays at `top`: not below the edge of the
+/// screen, not under the smallest size. `frame` = title bar and borders.
+fn allowed_height(wanted: u32, top: f64, frame: f64, screen: Rect) -> f64 {
+    let room = screen.bottom - top - frame;
+    f64::from(wanted).min(room).max(MIN_SIZE.1)
+}
+
+/// Outer edges of a window and what its screen offers, in logical pixels.
 fn rects<R: Runtime>(main: &WebviewWindow<R>) -> Option<(Rect, Rect)> {
     let scale = main.scale_factor().ok()?;
     let (pos, size) = (main.outer_position().ok()?, main.outer_size().ok()?);
@@ -122,9 +142,16 @@ pub async fn theme_studio_open<R: Runtime>(
             .minimizable(false)
             .skip_taskbar(true)
             .accept_first_mouse(true);
+    // Tauri's default puts the page under the title bar: every "inner" height would be that
+    // much too large and the lower edge of the page missing
+    #[cfg(target_os = "macos")]
+    {
+        builder = builder.title_bar_style(tauri::TitleBarStyle::Transparent);
+    }
     if let Some((window, screen)) = rects(&main) {
-        let (x, y) = initial_position(window, screen, SIZE);
-        builder = builder.position(x, y);
+        let (width, height) = first_size(screen);
+        let (x, y) = initial_position(window, screen, (width, height + TITLE_BAR));
+        builder = builder.inner_size(width, height).position(x, y);
     }
     let last = super::last_studio_window(&app);
     if last.is_some() {
@@ -197,6 +224,31 @@ pub fn theme_studio_focus_main<R: Runtime>(app: AppHandle<R>) -> Result<(), FsEr
     }
 }
 
+/// The grip at the lower edge of the studio: makes the calling window taller or lower.
+#[tauri::command(async)]
+pub fn theme_studio_set_height<R: Runtime>(
+    window: WebviewWindow<R>,
+    height: u32,
+) -> Result<(), FsError> {
+    if window.label() != STUDIO_WINDOW {
+        return Err(FsError::new(
+            FsErrorCode::WindowNotAllowed,
+            "Only the colour editor changes its height",
+            None,
+        ));
+    }
+    let Some((place, screen)) = rects(&window) else {
+        return Ok(()); // on no screen (it sleeps): nothing to see, nothing to change
+    };
+    let scale = window.scale_factor().map_err(io)?;
+    let inner = window.inner_size().map_err(io)?.to_logical::<f64>(scale);
+    let frame = place.bottom - place.top - inner.height;
+    let height = allowed_height(height, place.top, frame, screen);
+    window
+        .set_size(LogicalSize::new(inner.width, height))
+        .map_err(io)
+}
+
 /// The system's eyedropper for the whole screen (macOS; `None` = cancelled or not there).
 /// Runs after a click in the studio and gives back a colour, nothing else.
 #[tauri::command]
@@ -253,6 +305,7 @@ pub fn hold_back_quit<R: Runtime>(app: &AppHandle<R>) -> bool {
 mod tests {
     use super::*;
 
+    const STUDIO: (f64, f64) = (380.0, 760.0);
     const SCREEN: Rect = Rect {
         left: 0.0,
         top: 25.0,
@@ -281,12 +334,12 @@ mod tests {
     #[test]
     fn opens_beside_the_main_window_if_there_is_room() {
         assert_eq!(
-            initial_position(main_at(100.0, 80.0), SCREEN, SIZE),
+            initial_position(main_at(100.0, 80.0), SCREEN, STUDIO),
             (1212.0, 80.0)
         );
         // low main window: moved up so that the whole studio is on the screen
         assert_eq!(
-            initial_position(main_at(100.0, 600.0), SCREEN, SIZE),
+            initial_position(main_at(100.0, 600.0), SCREEN, STUDIO),
             (1212.0, 320.0)
         );
     }
@@ -294,11 +347,11 @@ mod tests {
     #[test]
     fn opens_inside_at_the_right_edge_without_room() {
         assert_eq!(
-            initial_position(main_at(700.0, 80.0), SCREEN, SIZE),
+            initial_position(main_at(700.0, 80.0), SCREEN, STUDIO),
             (1800.0 - 380.0 - 24.0, 144.0)
         );
         // main window sticks out of the screen: the studio stays on it
-        let (x, y) = initial_position(main_at(1500.0, 900.0), SCREEN, SIZE);
+        let (x, y) = initial_position(main_at(1500.0, 900.0), SCREEN, STUDIO);
         assert_eq!((x, y), (1920.0 - 380.0, 320.0));
         // screen smaller than the studio: its top left corner is reachable
         let tiny = Rect {
@@ -307,7 +360,35 @@ mod tests {
             right: 300.0,
             bottom: 300.0,
         };
-        assert_eq!(initial_position(main_at(0.0, 0.0), tiny, SIZE), (0.0, 0.0));
+        assert_eq!(
+            initial_position(main_at(0.0, 0.0), tiny, STUDIO),
+            (0.0, 0.0)
+        );
+    }
+
+    #[test]
+    fn opens_tall_enough_for_the_whole_editor_if_the_screen_is() {
+        assert_eq!(first_size(SCREEN), (380.0, 960.0));
+        let laptop = Rect {
+            bottom: 875.0,
+            ..SCREEN
+        };
+        assert_eq!(first_size(laptop), (380.0, 850.0 - TITLE_BAR));
+        let tiny = Rect {
+            bottom: 300.0,
+            ..SCREEN
+        };
+        assert_eq!(first_size(tiny), (380.0, MIN_SIZE.1));
+    }
+
+    #[test]
+    fn grows_down_to_the_edge_of_the_screen_not_below() {
+        // window at 100, title bar and borders of 30
+        assert_eq!(allowed_height(700, 100.0, 30.0, SCREEN), 700.0);
+        assert_eq!(allowed_height(100_000, 100.0, 30.0, SCREEN), 950.0);
+        assert_eq!(allowed_height(0, 100.0, 30.0, SCREEN), MIN_SIZE.1);
+        // no room at all: the smallest size, never less
+        assert_eq!(allowed_height(700, 1000.0, 30.0, SCREEN), MIN_SIZE.1);
     }
 
     #[test]

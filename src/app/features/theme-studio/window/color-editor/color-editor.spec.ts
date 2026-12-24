@@ -83,6 +83,53 @@ describe('ColorEditor', () => {
     return n;
   };
 
+  describe('other items with this colour', () => {
+    const find = () => el.querySelector<HTMLButtonElement>('app-same-colour .find')!;
+    const boxes = () => [...el.querySelectorAll<HTMLInputElement>('app-same-colour li input')];
+    const all = () => el.querySelector<HTMLInputElement>('app-same-colour .all input')!;
+
+    it('are found, chosen and changed together', () => {
+      store.setColor('--color-dialog-bg', '#2f6fde', 'commit');
+      edit(ACCENT);
+      expect(find().textContent).toMatch(/Find other items with this colour \(\d+\)/);
+      expect(find().getAttribute('aria-expanded')).toBe('false');
+      find().click();
+      render();
+      expect(find().getAttribute('aria-expanded')).toBe('true');
+      expect(boxes().length).toBeGreaterThan(0);
+      expect(boxes().every((b) => b.checked)).toBe(true);
+      expect(el.querySelector('app-same-colour')!.textContent).toContain('Dialogs');
+      type(hex(), '#101112');
+      expect(value('--color-dialog-bg')).toBe('#101112');
+      expect(value()).toBe('#101112');
+    });
+
+    it('all or single ones; what follows a chosen colour cannot be left out', () => {
+      edit('--color-surface');
+      find().click();
+      render();
+      const along = boxes().filter((b) => b.disabled);
+      expect(along.length).toBeGreaterThan(0); // the list background follows the surface
+      const free = boxes().find((b) => !b.disabled)!;
+      free.click();
+      render();
+      expect(all().indeterminate).toBe(true);
+      all().click();
+      render();
+      expect(boxes().every((b) => b.checked)).toBe(true);
+      all().click();
+      render();
+      expect(boxes().filter((b) => b.checked && !b.disabled)).toEqual([]);
+    });
+
+    it('the row stays when there is none – nothing may move during a drag', () => {
+      edit('--color-icon-video'); // no other colour follows it
+      type(hex(), '#010203');
+      expect(find().disabled).toBe(true);
+      expect(find().textContent).toContain('(0)');
+    });
+  });
+
   it('invites to choose a colour first', () => {
     expect(el.textContent).toContain('Point at a colour');
     expect(el.querySelector('[role=slider]')).toBeNull();

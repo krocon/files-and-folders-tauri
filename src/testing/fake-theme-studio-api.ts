@@ -12,6 +12,8 @@ export class FakeStudioRelay {
   readonly opened: string[] = [];
   openError: unknown = null;
   focusMainCalls = 0;
+  /** Heights the studio asked its window for. */
+  readonly heights: number[] = [];
   /** Answer of the system's eyedropper. */
   screenColor: string | null | Promise<never> = null;
   readonly sent: { toMain: StudioMsg[]; toStudio: HostMsg[] } = { toMain: [], toStudio: [] };
@@ -94,6 +96,11 @@ class Side extends ThemeStudioApi {
 
   focusMain(): Promise<void> {
     this.relay.focusMainCalls++;
+    return Promise.resolve();
+  }
+
+  setHeight(height: number): Promise<void> {
+    this.relay.heights.push(height);
     return Promise.resolve();
   }
 
