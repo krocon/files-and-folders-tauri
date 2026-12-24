@@ -1,6 +1,8 @@
 import { markerCss, markerOf, ProbeDom } from './token-probe';
 
 const STYLE_ID = 'fnf-probe';
+const STILL = 'fnf-still';
+const PROBING = 'fnf-probing';
 
 /** The browser behind the probe. Leaves nothing behind after each read. */
 export function realProbeDom(doc: Document, tokens: readonly string[]): ProbeDom {
@@ -13,18 +15,9 @@ export function realProbeDom(doc: Document, tokens: readonly string[]): ProbeDom
       style.id = STYLE_ID;
       style.textContent = markerCss(tokens);
       doc.head.append(style);
-    }
-  };
-  const withClass = <T>(name: string, read: () => T): T => {
-    sheet();
-    root.classList.add(name);
-    try {
-      return read();
-    } finally {
-      root.classList.remove(name);
-      if (root.classList.length === 0) {
-        root.removeAttribute('class');
-      }
+      root.classList.add(STILL);
+      // without transitions from here on, before the first marker is set
+      void root.offsetWidth;
     }
   };
   /** Boxes of the element's own text. */
@@ -70,12 +63,21 @@ export function realProbeDom(doc: Document, tokens: readonly string[]): ProbeDom
           (y > bottom && borderBottom > 6 && scrolls('x')))
       );
     },
-    withMarkers: (read) => withClass('fnf-probing', read),
+    withMarkers: (read) => {
+      sheet();
+      root.classList.add(PROBING);
+      try {
+        return read();
+      } finally {
+        root.classList.remove(PROBING);
+      }
+    },
     withSubset: (some, read) => {
+      sheet();
       const old = some.map((t) => [t, root.style.getPropertyValue(t)] as const);
       some.forEach((t) => root.style.setProperty(t, markerOf(tokens.indexOf(t)), 'important'));
       try {
-        return withClass('fnf-still', read);
+        return read();
       } finally {
         for (const [t, value] of old) {
           if (value) {
@@ -89,9 +91,14 @@ export function realProbeDom(doc: Document, tokens: readonly string[]): ProbeDom
   };
 }
 
-/** Removes the style sheet of the markers. */
+/** Removes the style sheet of the markers and the classes on `<html>`. */
 export function removeProbe(doc: Document): void {
   doc.getElementById(STYLE_ID)?.remove();
+  const root = doc.documentElement;
+  root.classList.remove(STILL, PROBING);
+  if (root.classList.length === 0) {
+    root.removeAttribute('class');
+  }
 }
 
 function isField(el: Element): el is HTMLInputElement | HTMLTextAreaElement {

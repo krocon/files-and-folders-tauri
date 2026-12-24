@@ -101,6 +101,20 @@ describe('pointer in the studio', () => {
     expect(store.editing()).toBe(LIST);
   });
 
+  it('counts the contrast problems; a click lists the colours concerned', () => {
+    expect(button('contrast')).toBeNull();
+    store.setColor('--color-dialog-danger-text', '#eeeeee', 'commit');
+    render();
+    expect(button('contrast').textContent?.trim()).toBe('1');
+    expect(button('contrast').getAttribute('aria-label')).toBe('1 contrast problem');
+    button('contrast').click();
+    render();
+    expect(store.filter()).toBe('contrast');
+    expect(
+      [...el.querySelectorAll('.token')].map((r) => (r as HTMLElement).dataset['key']),
+    ).toEqual(expect.arrayContaining(['--color-dialog-danger-text', '--color-dialog-bg']));
+  });
+
   it('undoes and redoes', () => {
     expect(button('undo').disabled).toBe(true);
     store.setColor(LIST, '#ff0000', 'commit');

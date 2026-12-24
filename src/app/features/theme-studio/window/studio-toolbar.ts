@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { formatShortcut } from '../../../core/actions/shortcut';
+import { checkContrast } from '../../../core/theme/theme-logic';
 import { STUDIO_TEXTS } from '../shared/studio-texts';
 import { StudioStore } from './studio.store';
 
@@ -12,7 +13,7 @@ import { StudioStore } from './studio.store';
       class="btn pointer"
       data-id="pointer"
       [attr.aria-pressed]="on()"
-      [title]="t.pointerTip"
+      [title]="t.pointerTip + (key() ? ' (' + key() + ')' : '')"
       (click)="store.togglePick()"
     >
       <i class="fa fa-crosshairs" aria-hidden="true"></i>
@@ -32,6 +33,18 @@ import { StudioStore } from './studio.store';
       <i class="fa fa-clock-o" aria-hidden="true"></i> 3 s
     </button>
     <span class="spacer"></span>
+    @if (problems() > 0) {
+      <button
+        type="button"
+        class="btn problems"
+        data-id="contrast"
+        [attr.aria-label]="t.contrastProblems(problems())"
+        [title]="t.contrastProblems(problems()) + ' – ' + t.contrastProblemsTip"
+        (click)="store.filter.set('contrast')"
+      >
+        <i class="fa fa-exclamation-triangle" aria-hidden="true"></i> {{ problems() }}
+      </button>
+    }
     <button
       type="button"
       class="btn icon"
@@ -69,6 +82,9 @@ import { StudioStore } from './studio.store';
       min-width: 0;
       padding-inline: 10px;
     }
+    .problems {
+      color: var(--color-dialog-danger-text);
+    }
     .icon {
       width: 32px;
       padding: 0;
@@ -81,6 +97,12 @@ import { StudioStore } from './studio.store';
       background: var(--color-shortcut-bg);
       border-radius: 3px;
     }
+    /* the narrowest window: the shortcut is in the tooltip, too */
+    @media (max-width: 370px) {
+      kbd {
+        display: none;
+      }
+    }
   `,
   host: { role: 'toolbar', '[attr.aria-label]': 't.tools' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -89,6 +111,9 @@ export class StudioToolbar {
   protected readonly store = inject(StudioStore);
   protected readonly t = STUDIO_TEXTS;
   protected readonly on = computed(() => this.store.pick().mode === 'token');
+  protected readonly problems = computed(
+    () => checkContrast(this.store.draft().tokens).filter((r) => !r.ok).length,
+  );
   protected readonly key = computed(() => this.label(this.store.pickShortcut()));
   protected readonly undoKey = computed(() => this.label('Mod+Z'));
   protected readonly redoKey = computed(() => this.label('Mod+Shift+Z'));

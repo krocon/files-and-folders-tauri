@@ -94,16 +94,14 @@ export function tokenOfMarker(
 }
 
 /**
- * The style sheet behind {@link ProbeDom.withMarkers}: on while `html` has the class
- * (`fnf-still`: only without transitions, for a subset of the tokens).
+ * The style sheet behind {@link ProbeDom.withMarkers}: markers while `html` has
+ * `fnf-probing`. `fnf-still` stays as long as the pointer is on: with transitions, every
+ * look would start one from the marker colour back to the real one.
  */
 export function markerCss(tokens: readonly string[]): string {
   const all = tokens.map((t, i) => `${t}:${markerOf(i)}!important`).join(';');
-  const still = 'transition:none!important;animation:none!important';
-  const any = ['fnf-probing', 'fnf-still']
-    .flatMap((c) => ['', ' *', ' *::before', ' *::after'].map((el) => `html.${c}${el}`))
-    .join(',');
-  return `html.fnf-probing{${all};}${any}{${still}}`;
+  const any = ['', ' *', ' *::before', ' *::after'].map((el) => `html.fnf-still${el}`).join(',');
+  return `html.fnf-probing{${all};}${any}{transition:none!important}`;
 }
 
 const SRGB = /^color\(srgb\s+([\d.e+-]+)\s+([\d.e+-]+)\s+([\d.e+-]+)(?:\s*\/\s*([\d.e+-]+))?\)$/i;

@@ -21,10 +21,21 @@ describe('realProbeDom', () => {
 
   const state = () => [root.className, root.getAttribute('style'), root.hasAttribute('class')];
 
+  it('stops transitions as long as the pointer is on: none may start from a marker', () => {
+    const dom = realProbeDom(document, TOKENS);
+    dom.withMarkers(() => 1);
+    expect(root.className).toBe('fnf-still');
+    // … but no animation: it would start anew after every look
+    expect(document.querySelector('#fnf-probe')!.textContent).not.toContain('animation');
+    removeProbe(document);
+    expect(root.hasAttribute('class')).toBe(false);
+  });
+
   it('marks all tokens for one read and leaves nothing behind', () => {
     const dom = realProbeDom(document, TOKENS);
+    dom.withMarkers(() => 1);
     const before = state();
-    expect(dom.withMarkers(() => root.className)).toBe('fnf-probing');
+    expect(dom.withMarkers(() => root.className)).toBe('fnf-still fnf-probing');
     expect(dom.withMarkers(() => 1)).toBe(1);
     expect(state()).toEqual(before);
     expect(document.querySelectorAll('#fnf-probe').length).toBe(1);
@@ -41,6 +52,7 @@ describe('realProbeDom', () => {
 
   it('marks some tokens and gives them their values back, also after an error', () => {
     const dom = realProbeDom(document, TOKENS);
+    dom.withMarkers(() => 1);
     const before = state();
     const seen = dom.withSubset(['--color-bg', '--color-border'], () => [
       root.style.getPropertyValue('--color-bg'),

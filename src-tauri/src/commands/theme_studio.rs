@@ -13,7 +13,7 @@ use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, Runtime, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 /// Size of the window in logical pixels.
-const SIZE: (f64, f64) = (380.0, 680.0);
+const SIZE: (f64, f64) = (380.0, 760.0);
 const MIN_SIZE: (f64, f64) = (340.0, 520.0);
 const MAX_TITLE_LEN: usize = 80;
 
@@ -260,7 +260,7 @@ mod tests {
         // low main window: moved up so that the whole studio is on the screen
         assert_eq!(
             initial_position(main_at(100.0, 600.0), SCREEN, SIZE),
-            (1212.0, 400.0)
+            (1212.0, 320.0)
         );
     }
 
@@ -272,7 +272,7 @@ mod tests {
         );
         // main window sticks out of the screen: the studio stays on it
         let (x, y) = initial_position(main_at(1500.0, 900.0), SCREEN, SIZE);
-        assert_eq!((x, y), (1920.0 - 380.0, 400.0));
+        assert_eq!((x, y), (1920.0 - 380.0, 320.0));
         // screen smaller than the studio: its top left corner is reachable
         let tiny = Rect {
             left: 0.0,

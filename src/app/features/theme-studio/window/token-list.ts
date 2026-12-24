@@ -139,6 +139,12 @@ export class TokenList {
   );
 
   constructor() {
+    // "3 contrast problems" in the tools: bring the list into view
+    effect(() => {
+      if (this.store.filter() === 'contrast') {
+        this.host.nativeElement.scrollIntoView?.({ block: 'end' });
+      }
+    });
     effect(() => {
       if (this.store.searchRequest() > 0) {
         this.search().nativeElement.focus();

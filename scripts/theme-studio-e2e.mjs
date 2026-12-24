@@ -61,7 +61,7 @@ const token = (page, name) =>
   page.evaluate((n) => document.documentElement.style.getPropertyValue(n).trim(), name);
 
 /** The main window with a scheme, and a way to open the studio like a user does. */
-async function session({ theme, language = 'en', studioSize = { width: 380, height: 680 } }) {
+async function session({ theme, language = 'en', studioSize = { width: 380, height: 760 } }) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 760 } });
   const errors = [];
   const watch = (page, name) => {
@@ -119,7 +119,7 @@ const shot = async (page, name) => {
 /** Sets a colour through the list and the text field. */
 async function setColour(studio, name, value) {
   await studio.click(`[data-key="${name}"]`);
-  const field = studio.locator('app-color-editor input.value');
+  const field = studio.locator('app-color-editor input.hex');
   await field.fill(value);
   await field.press('Enter');
 }
@@ -280,7 +280,7 @@ await scenario('pointer: every area names its colours (Norton)', async () => {
   check(await until(async () => (await heading()) === 'Selected tab background'), 'another row, another colour', await heading());
   await shot(main, 'pointer-tab');
   await shot(studio, 'studio-spot');
-  const field = studio.locator('app-color-editor input.value');
+  const field = studio.locator('app-color-editor input.hex');
   await field.fill('#aa0000');
   await field.press('Enter');
   const value = main.locator('app-pick-overlay [data-token="--color-active-panel-tab-bg"] .value');
@@ -321,6 +321,20 @@ await scenario('pointer: every area names its colours (Norton)', async () => {
   await pointer();
   await expectAt(main, 'dialog button', await spot(main, 'app-modal .btn.primary', { edge: 'left' }), c('button-primary-bg', 'button-primary-text', 'shortcut-bg'));
   await expectAt(main, 'dialog field', await spot(main, 'app-modal input[type=text]'), c('input-text', 'input-bg'));
+  const flicker = await main.evaluate(async () => {
+    const button = document.querySelector('app-modal .btn.primary');
+    const colour = () => getComputedStyle(button).backgroundColor;
+    const seen = new Set([colour()]);
+    for (let i = 0; i < 12; i++) {
+      const r = button.getBoundingClientRect();
+      const at = { clientX: r.left + 4 + i, clientY: r.top + (i % 2 ? 4 : r.height + 20) };
+      window.dispatchEvent(new PointerEvent('pointermove', at));
+      await new Promise((ok) => requestAnimationFrame(ok));
+      seen.add(colour());
+    }
+    return [...seen];
+  });
+  check(flicker.length === 1, 'looking never changes what is on screen', flicker.join(' | '));
   await shot(main, 'pointer-dialog');
   await main.keyboard.press('Escape');
   await main.waitForTimeout(80);
@@ -364,19 +378,70 @@ await scenario('pointer: every area names its colours (Norton)', async () => {
   await s.context.close();
 });
 
+// ---- colour editor (086) ----
+await scenario('editor: drag, keys, links, wrong values', async () => {
+  const s = await session({ theme: 'dark' });
+  const studio = await s.open();
+  const accent = () => token(s.main, '--color-cursor-bg');
+  await studio.click('[data-key="--color-cursor-bg"]');
+  const start = await accent();
+  const hue = await studio.locator('app-strip-slider').first().boundingBox();
+  const y = hue.y + hue.height / 2;
+  await studio.mouse.move(hue.x + 20, y);
+  await studio.mouse.down();
+  const seen = new Set();
+  for (let x = 40; x < hue.width; x += 40) {
+    await studio.mouse.move(hue.x + x, y);
+    await studio.waitForTimeout(40);
+    seen.add(await accent());
+  }
+  check(seen.size >= 4, 'the main window follows while the slider is still held', [...seen].join());
+  await studio.mouse.up();
+  await studio.keyboard.press('Control+z');
+  check(await until(async () => (await accent()) === start), 'one undo takes the whole drag back', await accent());
+
+  // keyboard only: the hue slider has the focus from the drag
+  await studio.keyboard.press('Shift+ArrowRight');
+  check(await until(async () => (await accent()) !== start), 'the arrow keys change it');
+  await studio.keyboard.press('Control+z');
+
+  const field = studio.locator('app-color-editor input.hex');
+  await field.fill('nonsense');
+  await field.press('Enter');
+  check((await studio.locator('#studio-invalid').count()) === 1, 'a wrong value is named');
+  check((await accent()) === start, 'and changes nothing');
+
+  await studio.locator('app-token-list input').fill('selected tab background');
+  await studio.click('[data-key="--color-tab-selected-bg"]');
+  check((await studio.locator('.link').innerText()).includes('follows “Background”'), 'a link is shown');
+  await studio.click('app-used-colours button:nth-child(3)');
+  check(await until(async () => !(await token(s.main, '--color-tab-selected-bg')).startsWith('var')), 'a used colour replaces it');
+  await studio.click('[data-id=undo]');
+  check(await until(async () => (await token(s.main, '--color-tab-selected-bg')) === 'var(--color-list-bg)'), 'undo links it again');
+  check(s.errors.length === 0, 'no errors in the console', s.errors.join(' | '));
+  await s.context.close();
+});
+
 await scenario('pictures', async () => {
   await Promise.all(
     [
-      { theme: 'light', language: 'en', file: 'studio-light-en' },
-      { theme: 'dark', language: 'de', file: 'studio-dark-de' },
-    ].map(async ({ theme, language, file }) => {
-      const s = await session({ theme, language });
+      { theme: 'light', language: 'en', file: 'light-en' },
+      { theme: 'dark', language: 'de', file: 'dark-de' },
+      { theme: 'light', language: 'de', file: 'light-de-small', studioSize: { width: 340, height: 520 } },
+      { theme: 'classic-norton', language: 'fr', file: 'norton-fr-tall', studioSize: { width: 460, height: 1000 } },
+    ].map(async ({ theme, language, file, studioSize }) => {
+      const s = await session({ theme, language, studioSize });
       const studio = await s.open();
-      await shot(studio, `${file}-empty`);
+      if (!studioSize) await shot(studio, `studio-${file}-empty`);
+      await studio.click('[data-key="--color-tab-selected-bg"]');
+      await studio.waitForTimeout(100);
+      await shot(studio, `studio-${file}-link`);
       await studio.click('[data-key="--color-cursor-bg"]');
-      await setColour(studio, '--color-cursor-bg', '#7a2fd0');
+      await studio.locator('app-color-editor input.hex').fill('#7a2fd0');
+      await studio.keyboard.press('Enter');
+      if (file === 'light-en') await studio.click('app-color-fields .tabs button:nth-child(3)');
       await studio.waitForTimeout(150);
-      await shot(studio, file);
+      await shot(studio, `studio-${file}`);
       check(s.errors.length === 0, `${file}: no errors in the console`, s.errors.join(' | '));
       await s.context.close();
     }),

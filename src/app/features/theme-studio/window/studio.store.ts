@@ -20,6 +20,7 @@ import {
   EMPTY_HISTORY,
   History,
   isDirty,
+  linkOf,
   ListFilter,
   pushStep,
   stepBetween,
@@ -58,6 +59,8 @@ export class StudioStore {
     countdownMs: 0,
   });
   readonly message = signal<StudioMessage | null>(null);
+  /** How the editor shows numbers. */
+  readonly notation = signal<'hex' | 'rgb' | 'hsl'>('hex');
   /** The question about unsaved changes is on screen. */
   readonly confirming = signal(false);
   readonly platform = signal<Platform>(detectPlatform());
@@ -111,12 +114,18 @@ export class StudioStore {
     if (this.dragged && this.dragged.token !== token) {
       this.finishDrag();
     }
+    const unlinks = linkOf(token, this.draft().tokens) !== null && !value.startsWith('var(');
+    const sameDrag = this.dragged !== null;
     this.dragged ??= { token, before: this.draft() };
     this.draft.update((d) => ({ ...d, tokens: { ...d.tokens, [token]: value } }));
     if (step === 'commit') {
       this.finishDrag();
     }
-    this.message.set(null);
+    if (unlinks) {
+      this.message.set({ kind: 'info', text: STUDIO_TEXTS.unlinked });
+    } else if (!sameDrag) {
+      this.message.set(null); // a hint stays until the drag is over
+    }
     void this.post({ type: 'patch', tokens: { [token]: value }, dirty: this.dirty() });
     this.settle();
     return true;

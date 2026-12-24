@@ -4,8 +4,11 @@ import {
   DestroyRef,
   DOCUMENT,
   effect,
+  ElementRef,
   inject,
   signal,
+  untracked,
+  viewChild,
 } from '@angular/core';
 import { errorText, toFsError } from '../../../core/fs/fs-error';
 import { STUDIO_TEXTS } from '../shared/studio-texts';
@@ -26,11 +29,11 @@ import { TokenList } from './token-list';
     @if (store.base()) {
       <app-studio-header />
       <app-studio-toolbar />
-      <main>
+      <main #main>
         @if (store.picked().length > 0) {
           <app-picked-list />
         }
-        <app-color-editor />
+        <app-color-editor #editor />
         <app-token-list />
       </main>
       <app-studio-footer />
@@ -46,11 +49,25 @@ import { TokenList } from './token-list';
 export class StudioApp {
   protected readonly store = inject(StudioStore);
   protected readonly t = STUDIO_TEXTS;
+  private readonly main = viewChild<ElementRef<HTMLElement>>('main');
+  private readonly editor = viewChild<unknown, ElementRef<HTMLElement>>('editor', {
+    read: ElementRef,
+  });
   protected readonly error = signal<string | null>(null);
 
   constructor() {
     const doc = inject(DOCUMENT);
     effect(() => applyChrome(doc, this.store.draft().dark));
+    // a chosen colour is there to be edited: its editor comes into view
+    effect(() => {
+      const token = this.store.editing();
+      const main = this.main()?.nativeElement;
+      const editor = this.editor()?.nativeElement;
+      if (token && main && editor) {
+        const spot = untracked(this.store.picked).some((i) => i.token === token);
+        main.scrollTop = spot ? 0 : editor.offsetTop - main.offsetTop;
+      }
+    });
     // the pointer works in the main window: it follows the mouse there only with the focus
     // (macOS), so it gets it as soon as the mouse is on its way
     const leave = () => {

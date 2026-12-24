@@ -16,7 +16,7 @@ drive(async () => {
     ),
   );
   document.querySelector('[data-key="--color-list-bg"]').click();
-  const field = await until(() => document.querySelector('app-color-editor input.value'), 'field');
+  const field = await until(() => document.querySelector('app-color-editor input.hex'), 'field');
   type(field, '#ff0000', 'change');
   await pause(700);
   document.querySelector('app-studio-footer [data-id=save]').click();
