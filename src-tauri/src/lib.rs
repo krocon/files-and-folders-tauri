@@ -142,6 +142,7 @@ pub fn run() {
         commands::theme_studio::theme_studio_send,
         commands::theme_studio::theme_studio_host_send,
         commands::theme_studio::theme_studio_focus_main,
+        commands::theme_studio::theme_studio_pick_screen_color,
         commands::theme_studio::theme_studio_close,
         commands::terminal::terminal_profiles,
         commands::terminal::terminal_spawn,
@@ -446,6 +447,9 @@ pub fn run() {
                         if hub.must_ask() && hub.request_close(false) =>
                     {
                         api.prevent_close();
+                    }
+                    WindowEvent::CloseRequested { .. } => {
+                        commands::remember_studio(window.app_handle());
                     }
                     WindowEvent::Focused(focused) => hub.studio_focus(*focused),
                     WindowEvent::Destroyed => hub.studio_closed(),

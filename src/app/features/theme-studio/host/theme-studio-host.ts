@@ -264,7 +264,12 @@ export class ThemeStudioHost {
     ref.setInput('platform', this.actions.platform());
     ref.setInput('shortcut', this.pickShortcut());
     ref.setInput('alt', mac ? '⌥' : 'Alt');
-    ref.instance.picked.subscribe((p) => this.post({ type: 'picked', purpose: mode, ...p }));
+    ref.instance.picked.subscribe((p) => {
+      this.post({ type: 'picked', purpose: mode, ...p });
+      if (mode === 'color') {
+        this.setPick('off', 0); // the eyedropper takes one colour
+      }
+    });
     ref.instance.stopped.subscribe(() => this.setPick('off', 0));
     this.doc.body.append(ref.location.nativeElement);
     this.app.attachView(ref.hostView);

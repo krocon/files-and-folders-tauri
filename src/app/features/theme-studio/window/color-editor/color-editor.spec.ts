@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { FakeStudioRelay } from '../../../../../testing/fake-theme-studio-api';
 import { LIGHT } from '../../../../core/theme/builtin-themes';
 import { ThemeStudioApi } from '../../../../core/themestudio/theme-studio-api';
@@ -274,5 +274,51 @@ describe('ColorEditor', () => {
     type(hex(), '#111111');
     button('Reset').click();
     expect(value()).toBe('#2f6fde');
+  });
+
+  describe('eyedropper (087)', () => {
+    afterEach(() => Reflect.deleteProperty(window, 'EyeDropper'));
+
+    it('from the window; pressed while it is on', () => {
+      edit(ACCENT);
+      const b = button('From the main window');
+      expect(b.getAttribute('aria-pressed')).toBe('false');
+      b.click();
+      expect(relay.sent.toMain.at(-1)).toEqual({ type: 'pick', mode: 'color', delayMs: 0 });
+      relay.toStudio({ type: 'pickState', mode: 'color', countdownMs: 0 });
+      render();
+      expect(b.getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('from the screen only where the system has one', async () => {
+      edit(ACCENT);
+      expect(button('From the screen')).toBeUndefined();
+      store.platform.set('macos');
+      render();
+      relay.screenColor = '#0080ff';
+      button('From the screen').click();
+      render();
+      expect(button('From the screen').disabled).toBe(true);
+      await new Promise((ok) => setTimeout(ok));
+      render();
+      expect(value()).toBe('#0080ff');
+      expect(hex().value).toBe('#0080ff');
+    });
+
+    it('uses the one of the web view on Windows; Esc there is no error', async () => {
+      let answer: () => Promise<{ sRGBHex: string }> = () =>
+        Promise.resolve({ sRGBHex: '#0A0b0c' });
+      (window as unknown as Record<string, unknown>)['EyeDropper'] = class {
+        open = () => answer();
+      };
+      store.platform.set('windows');
+      edit(ACCENT);
+      await store.pickFromScreen();
+      expect(value()).toBe('#0a0b0c');
+      answer = () => Promise.reject(new DOMException('cancelled', 'AbortError'));
+      await store.pickFromScreen();
+      expect(value()).toBe('#0a0b0c');
+      expect(store.message()?.kind).not.toBe('error');
+    });
   });
 });

@@ -78,6 +78,27 @@
     <p id="studio-invalid" class="error" role="alert">{{ t.invalidColour }}</p>
   }
 
+  <div class="pipette" role="group" [attr.aria-label]="t.eyedropper">
+    <button
+      type="button"
+      class="btn"
+      [attr.aria-pressed]="store.pick().mode === 'color'"
+      (click)="store.toggleEyedropper()"
+    >
+      <i class="fa fa-eyedropper" aria-hidden="true"></i>{{ t.fromWindow }}
+    </button>
+    @if (store.screenPicker()) {
+      <button
+        type="button"
+        class="btn"
+        [disabled]="store.sampling()"
+        (click)="store.pickFromScreen()"
+      >
+        <i class="fa fa-desktop" aria-hidden="true"></i>{{ t.fromScreen }}
+      </button>
+    }
+  </div>
+
   <app-used-colours (chosen)="use($event)" />
   <app-contrast-rows [token]="token" />
 

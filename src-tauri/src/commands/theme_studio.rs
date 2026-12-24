@@ -126,7 +126,17 @@ pub async fn theme_studio_open<R: Runtime>(
         let (x, y) = initial_position(window, screen, SIZE);
         builder = builder.position(x, y);
     }
-    builder.parent(&main).map_err(io)?.build().map_err(io)?;
+    let last = super::last_studio_window(&app);
+    if last.is_some() {
+        builder = builder.visible(false); // no jump from the first place to the last one
+    }
+    let window = builder.parent(&main).map_err(io)?.build().map_err(io)?;
+    if let Some(geom) = last {
+        let min = (MIN_SIZE.0 as u32, MIN_SIZE.1 as u32);
+        crate::window_state::restore_studio(&window, &geom, min);
+        window.show().map_err(io)?;
+        window.set_focus().map_err(io)?;
+    }
     Ok(())
 }
 
@@ -187,6 +197,22 @@ pub fn theme_studio_focus_main<R: Runtime>(app: AppHandle<R>) -> Result<(), FsEr
     }
 }
 
+/// The system's eyedropper for the whole screen (macOS; `None` = cancelled or not there).
+/// Runs after a click in the studio and gives back a colour, nothing else.
+#[tauri::command]
+pub async fn theme_studio_pick_screen_color<R: Runtime>(
+    app: AppHandle<R>,
+) -> Result<Option<String>, FsError> {
+    let (tx, mut rx) = tauri::async_runtime::channel(1);
+    app.run_on_main_thread(move || {
+        crate::platform::color_sampler::pick(move |color| {
+            let _ = tx.try_send(color);
+        });
+    })
+    .map_err(io)?;
+    Ok(rx.recv().await.flatten())
+}
+
 /// Closes the studio without a question (it has asked itself) and goes on with a quit
 /// that waited for the answer.
 #[tauri::command(async)]
@@ -205,6 +231,7 @@ pub fn theme_studio_close<R: Runtime>(
 
 pub fn destroy_studio<R: Runtime>(app: &AppHandle<R>) {
     if let Some(window) = app.get_webview_window(STUDIO_WINDOW) {
+        super::remember_studio(app);
         let _ = window.destroy();
     }
 }

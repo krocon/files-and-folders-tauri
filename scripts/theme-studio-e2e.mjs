@@ -432,6 +432,25 @@ await scenario('editor: drag, keys, links, wrong values', async () => {
   check(await until(async () => (await studio.locator('#studio-invalid').count()) === 1), 'a wrong value is named');
   check((await accent()) === start, 'and changes nothing');
 
+  // eyedropper: the value of a spot, for the colour in the editor
+  const main = s.main;
+  await studio.click('app-color-editor .pipette button:first-child');
+  await main.waitForSelector('app-pick-overlay');
+  const text = await spot(main, '.crumb.current');
+  const wanted = await main.evaluate(() => {
+    const [r, g, b] = getComputedStyle(document.querySelector('.crumb.current')).color.match(/\d+/g);
+    return '#' + [r, g, b].map((v) => Number(v).toString(16).padStart(2, '0')).join('');
+  });
+  await main.mouse.move(text.x, text.y);
+  await main.waitForTimeout(120);
+  await shot(main, 'eyedropper');
+  await main.mouse.click(text.x, text.y);
+  check(await until(async () => (await accent()) === wanted), 'the eyedropper takes the value of the spot', `${await accent()} / ${wanted}`);
+  check(await until(async () => (await main.locator('app-pick-overlay').count()) === 0), 'and is off afterwards');
+  check((await studio.locator('app-color-editor h2').innerText()) === 'Cursor background', 'the colour in the editor stays', await studio.locator('app-color-editor h2').innerText());
+  await studio.click('[data-id=undo]');
+  check(await until(async () => (await accent()) === start), 'one undo takes it back');
+
   await studio.locator('app-token-list input').fill('selected tab background');
   await studio.click('[data-key="--color-tab-selected-bg"]');
   check((await studio.locator('.link').innerText()).includes('follows “Background”'), 'a link is shown');

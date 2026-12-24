@@ -67,10 +67,8 @@ mod tests {
 
     #[test]
     fn every_listed_command_is_registered() {
-        // comes with prompt 087 (the eyedropper for the whole screen)
-        const LATER: &str = "theme_studio_pick_screen_color";
         let lib = include_str!("lib.rs");
-        for c in STUDIO_COMMANDS.iter().filter(|c| **c != LATER) {
+        for c in STUDIO_COMMANDS {
             assert!(lib.contains(&format!("::{c}")), "{c}");
         }
         // one gate in front of every command

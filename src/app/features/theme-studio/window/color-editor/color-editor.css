@@ -133,6 +133,26 @@ p {
   color: var(--color-dialog-danger-text);
 }
 
+.pipette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  .btn {
+    flex: 1 1 auto;
+    gap: 6px;
+    min-width: 0;
+    padding-inline: 8px;
+    white-space: nowrap;
+
+    &[aria-pressed='true'] {
+      color: var(--color-button-primary-text);
+      background: var(--color-button-primary-bg);
+      border-color: transparent;
+    }
+  }
+}
+
 .actions {
   display: flex;
   gap: 6px;

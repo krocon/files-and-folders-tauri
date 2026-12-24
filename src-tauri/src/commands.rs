@@ -36,6 +36,7 @@ use crate::paths::{Danger, expand_tilde, validate_input_path};
 use crate::rename_presets::{self, LoadedPresets, RenamePresets};
 use crate::session::{self, LoadOutcome, LoadedSession, Session, WindowGeometry};
 use crate::themes::{self, LoadedThemes, ThemesFile};
+use crate::window_gate::STUDIO_WINDOW;
 use crate::window_state;
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -682,6 +683,7 @@ pub async fn load_session<R: Runtime>(app: AppHandle<R>) -> Result<LoadedSession
         });
         let adjusted = session::resolve_missing_paths(&mut session);
         session.window = None;
+        session.studio_window = None;
         LoadedSession {
             session,
             warning,
@@ -747,10 +749,35 @@ fn remember<R: Runtime>(
         .get_webview_window(MAIN_WINDOW)
         .and_then(|w| window_state::capture(&w, previous))
         .or(previous);
+    let studio = app
+        .get_webview_window(STUDIO_WINDOW)
+        .and_then(|w| window_state::capture_studio(&w));
     let mut inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
+    // closed meanwhile or before: where it was last
+    session.studio_window = studio.or(inner.last.studio_window);
     inner.seq += 1;
     inner.last = session.clone();
     (session, inner.file.clone(), inner.seq)
+}
+
+/// The studio window is about to close: its place goes into the next session file
+/// (written at the latest when the app closes). Same rule about the lock as above.
+pub fn remember_studio<R: Runtime>(app: &AppHandle<R>) {
+    let geom = app
+        .get_webview_window(STUDIO_WINDOW)
+        .and_then(|w| window_state::capture_studio(&w));
+    if geom.is_some() {
+        let state = app.state::<SessionState>();
+        let mut inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
+        inner.last.studio_window = geom;
+    }
+}
+
+/// Where the studio window was last, if it was open before.
+pub fn last_studio_window<R: Runtime>(app: &AppHandle<R>) -> Option<WindowGeometry> {
+    let state = app.state::<SessionState>();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
+    inner.last.studio_window
 }
 
 fn write<R: Runtime>(

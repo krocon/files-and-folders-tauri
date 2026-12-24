@@ -364,6 +364,16 @@ describe('ThemeStudioHost', () => {
       expect(states().at(-1)).toEqual(['off', 0]);
     });
 
+    it('the eyedropper takes one colour, then it is off', async () => {
+      await start();
+      await pick('color');
+      const items = [{ role: 'text' as const, token: null, value: '#123456', mixed: false }];
+      host.overlay!.instance.picked.emit({ items, selected: 0 });
+      expect(last('picked')).toEqual({ type: 'picked', purpose: 'color', items, selected: 0 });
+      expect(overlay()).toBeNull();
+      expect(states().at(-1)).toEqual(['off', 0]);
+    });
+
     it('the action opens the studio with the pointer on, then switches it', async () => {
       await host.togglePick();
       expect(relay.opened.length).toBe(1);

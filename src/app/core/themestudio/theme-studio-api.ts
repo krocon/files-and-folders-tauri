@@ -20,6 +20,8 @@ export abstract class ThemeStudioApi {
   abstract send(msg: StudioMsg): Promise<void>;
   /** Gives the main window the keyboard focus (the pointer works there). */
   abstract focusMain(): Promise<void>;
+  /** Studio, macOS: the system's eyedropper for the whole screen; `null` = cancelled. */
+  abstract pickScreenColor(): Promise<string | null>;
   /** Studio: closes its window without a question. */
   abstract close(): Promise<void>;
 }
@@ -52,6 +54,10 @@ export class TauriThemeStudioApi extends ThemeStudioApi {
 
   focusMain(): Promise<void> {
     return call('theme_studio_focus_main', {});
+  }
+
+  pickScreenColor(): Promise<string | null> {
+    return call('theme_studio_pick_screen_color', {});
   }
 
   close(): Promise<void> {

@@ -3,6 +3,7 @@ import { detectPlatform, Platform } from '../../../core/actions/platform';
 import { strokeFromEvent, strokeToString } from '../../../core/actions/shortcut';
 import { errorText, toFsError } from '../../../core/fs/fs-error';
 import { Language, LANGUAGES, setLanguage } from '../../../core/i18n/i18n';
+import { parseColor } from '../../../core/theme/color';
 import { tokenValueOk } from '../../../core/theme/theme-logic';
 import { ThemeStudioApi } from '../../../core/themestudio/theme-studio-api';
 import {
@@ -13,6 +14,7 @@ import {
   Scheme,
   StudioMsg,
 } from '../../../core/themestudio/theme-studio.models';
+import { formatColor } from '../shared/color-math';
 import {
   applyStep,
   changedTokens,
@@ -228,6 +230,54 @@ export class StudioStore {
     }
   }
 
+  /** The system's eyedropper is open. */
+  readonly sampling = signal(false);
+
+  /** The system has an eyedropper for the whole screen (Linux has none for us). */
+  readonly screenPicker = computed(() => this.platform() === 'macos' || webEyeDropper() !== null);
+
+  /** Eyedropper in the main window: the value of a spot for the colour in the editor. */
+  toggleEyedropper(): void {
+    if (this.pick().mode === 'color') {
+      this.stopPick();
+    } else if (this.editing() !== null) {
+      this.startPick('color');
+    }
+  }
+
+  async pickFromScreen(): Promise<void> {
+    const token = this.editing();
+    if (token === null || this.sampling()) {
+      return;
+    }
+    if (this.pick().mode !== 'off') {
+      this.stopPick();
+    }
+    this.sampling.set(true);
+    try {
+      const EyeDropper = webEyeDropper();
+      const value =
+        this.platform() === 'macos' || !EyeDropper
+          ? await this.api.pickScreenColor()
+          : (await new EyeDropper().open()).sRGBHex;
+      this.take(token, value);
+    } catch (err) {
+      if (!(err instanceof DOMException && err.name === 'AbortError')) {
+        this.message.set({ kind: 'error', text: errorText(toFsError(err)) });
+      }
+    } finally {
+      this.sampling.set(false);
+    }
+  }
+
+  /** A picked value, written like the editor writes it; one step. */
+  private take(token: string | null, value: string | null): void {
+    const colour = value === null ? null : parseColor(value);
+    if (token !== null && colour) {
+      this.setColor(token, formatColor(colour), 'commit');
+    }
+  }
+
   /** Lets a colour blink in the main window. */
   flash(token: string): void {
     void this.post({ type: 'flash', token });
@@ -397,6 +447,10 @@ export class StudioStore {
   }
 
   private onPicked(msg: Extract<HostMsg, { type: 'picked' }>): void {
+    if (msg.purpose === 'color') {
+      this.take(this.editing(), msg.items[msg.selected]?.value ?? null);
+      return;
+    }
     this.picked.set(msg.items);
     const token = msg.items[msg.selected]?.token;
     if (token) {
@@ -483,6 +537,15 @@ export class StudioStore {
       },
     );
   }
+}
+
+interface WebEyeDropper {
+  open(): Promise<{ readonly sRGBHex: string }>;
+}
+
+/** Chromium has one (WebView2 on Windows), WebKit has not. */
+function webEyeDropper(): (new () => WebEyeDropper) | null {
+  return (window as { EyeDropper?: new () => WebEyeDropper }).EyeDropper ?? null;
 }
 
 function isTextField(target: EventTarget | null): boolean {

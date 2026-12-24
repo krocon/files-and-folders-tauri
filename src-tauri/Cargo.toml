@@ -94,6 +94,8 @@ dbus-secret-service-keyring-store = { version = "1", features = ["crypto-rust"] 
 apple-native-keyring-store = { version = "1", features = ["keychain"] }
 # paste files: NSPasteboard (both already in the tree through Tauri, same features)
 objc2-app-kit = "0.3"
+# design 084 E15: the handler of NSColorSampler (in the tree through objc2-app-kit)
+block2 = "0.6"
 objc2-foundation = "0.3"
 
 # design 028 E4: native drag source on macOS/Windows

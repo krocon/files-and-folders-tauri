@@ -319,6 +319,79 @@ describe('StudioStore', () => {
       expect(sent().length).toBe(1);
     });
 
+    describe('eyedropper (087)', () => {
+      const take = (selected: number) =>
+        relay.toStudio({ type: 'picked', purpose: 'color', items, selected });
+
+      it('takes the value of the spot, not its colour – one step', () => {
+        init(NORTON);
+        store.edit(BG);
+        const before = store.draft().tokens[BG];
+        take(0); // a colour outside of the scheme is as good as any
+        expect(store.draft().tokens[BG]).toBe('#123456');
+        expect(store.editing()).toBe(BG);
+        expect(store.picked()).toEqual([]);
+        store.undo();
+        expect(store.draft().tokens[BG]).toBe(before);
+        expect(store.canUndo()).toBe(false);
+      });
+
+      it('writes other notations like the editor does', () => {
+        init(NORTON);
+        store.edit(BG);
+        const odd: PickItem = { role: 'text', token: null, value: 'rgb(1, 2, 3)', mixed: false };
+        relay.toStudio({ type: 'picked', purpose: 'color', items: [odd], selected: 0 });
+        expect(store.draft().tokens[BG]).toBe('#010203');
+      });
+
+      it('without a colour in the editor nothing happens', () => {
+        init(NORTON);
+        const draft = store.draft();
+        take(0);
+        expect(store.draft()).toBe(draft);
+        sent();
+        store.toggleEyedropper();
+        expect(sent()).toEqual([]);
+      });
+
+      it('its button switches it on and off', () => {
+        init(NORTON);
+        store.edit(BG);
+        sent();
+        store.toggleEyedropper();
+        expect(sent()).toEqual([{ type: 'pick', mode: 'color', delayMs: 0 }]);
+        relay.toStudio({ type: 'pickState', mode: 'color', countdownMs: 0 });
+        store.toggleEyedropper();
+        expect(sent()).toEqual([{ type: 'pick', mode: 'off', delayMs: 0 }]);
+      });
+
+      it('from the screen: one step for the colour it was started for', async () => {
+        init(NORTON);
+        store.edit(BG);
+        relay.screenColor = '#0080ff';
+        const picking = store.pickFromScreen();
+        expect(store.sampling()).toBe(true);
+        store.edit(TAB);
+        await picking;
+        expect(store.sampling()).toBe(false);
+        expect(store.draft().tokens[BG]).toBe('#0080ff');
+        store.undo();
+        expect(store.canUndo()).toBe(false);
+      });
+
+      it('from the screen: cancelled changes nothing, an error is named', async () => {
+        init(NORTON);
+        store.edit(BG);
+        const draft = store.draft();
+        await store.pickFromScreen();
+        expect(store.draft()).toBe(draft);
+        relay.screenColor = Promise.reject({ code: 'io', message: 'x', path: null });
+        await store.pickFromScreen();
+        expect(store.message()?.kind).toBe('error');
+        expect(store.sampling()).toBe(false);
+      });
+    });
+
     it('lists the spot and opens the chosen colour', () => {
       init(NORTON);
       relay.toStudio({ type: 'picked', purpose: 'token', items, selected: 1 });

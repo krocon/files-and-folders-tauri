@@ -12,6 +12,8 @@ export class FakeStudioRelay {
   readonly opened: string[] = [];
   openError: unknown = null;
   focusMainCalls = 0;
+  /** Answer of the system's eyedropper. */
+  screenColor: string | null | Promise<never> = null;
   readonly sent: { toMain: StudioMsg[]; toStudio: HostMsg[] } = { toMain: [], toStudio: [] };
   studioOpen = false;
   private onMain: Listener | null = null;
@@ -93,6 +95,10 @@ class Side extends ThemeStudioApi {
   focusMain(): Promise<void> {
     this.relay.focusMainCalls++;
     return Promise.resolve();
+  }
+
+  async pickScreenColor(): Promise<string | null> {
+    return this.relay.screenColor;
   }
 
   close(): Promise<void> {

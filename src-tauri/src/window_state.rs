@@ -3,7 +3,9 @@
 //! no window permissions for this.
 
 use crate::session::WindowGeometry;
-use tauri::{PhysicalPosition, PhysicalSize, Runtime, WebviewWindow};
+use tauri::{
+    LogicalPosition, LogicalSize, Monitor, PhysicalPosition, PhysicalSize, Runtime, WebviewWindow,
+};
 
 /// A monitor's work area in physical pixels.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -17,8 +19,7 @@ pub struct MonitorRect {
 /// Minimum part of the title bar (px) that must lie on a monitor so the window
 /// can still be grabbed – otherwise the saved position is ignored.
 const GRAB_MARGIN: i64 = 48;
-const MIN_WIDTH: u32 = 640;
-const MIN_HEIGHT: u32 = 400;
+const MIN_SIZE: (u32, u32) = (640, 400);
 
 /// True if the top strip of the window intersects one of the monitors.
 pub fn is_reachable(geom: &WindowGeometry, monitors: &[MonitorRect]) -> bool {
@@ -31,20 +32,100 @@ pub fn is_reachable(geom: &WindowGeometry, monitors: &[MonitorRect]) -> bool {
     })
 }
 
-/// Applies a saved geometry (size always, position only if reachable).
-pub fn restore<R: Runtime>(window: &WebviewWindow<R>, geom: &WindowGeometry) {
-    let size = PhysicalSize::new(geom.width.max(MIN_WIDTH), geom.height.max(MIN_HEIGHT));
-    let _ = window.set_size(size);
+/// The saved size, not below the smallest one of its window.
+pub fn clamp_size(geom: &WindowGeometry, min: (u32, u32)) -> (u32, u32) {
+    (geom.width.max(min.0), geom.height.max(min.1))
+}
+
+/// Pixels per unit of the studio's saved geometry. macOS places windows in points: they
+/// mean the same on every screen, pixels depend on the scale of the screen a window is on.
+fn unit(scale: f64) -> f64 {
+    if cfg!(target_os = "macos") {
+        scale
+    } else {
+        1.0
+    }
+}
+
+fn in_units(m: &MonitorRect, unit: f64) -> MonitorRect {
+    MonitorRect {
+        x: (f64::from(m.x) / unit).round() as i32,
+        y: (f64::from(m.y) / unit).round() as i32,
+        width: (f64::from(m.width) / unit).round() as u32,
+        height: (f64::from(m.height) / unit).round() as u32,
+    }
+}
+
+/// Where the live colour editor's window is (design 084 E20) – often on another screen
+/// than the main window, so in points on macOS.
+pub fn capture_studio<R: Runtime>(window: &WebviewWindow<R>) -> Option<WindowGeometry> {
+    if window.is_minimized().unwrap_or(false) {
+        return None;
+    }
+    let geom = current(window)?;
+    let rect = in_units(
+        &MonitorRect {
+            x: geom.x,
+            y: geom.y,
+            width: geom.width,
+            height: geom.height,
+        },
+        unit(window.scale_factor().ok()?),
+    );
+    Some(WindowGeometry {
+        x: rect.x,
+        y: rect.y,
+        width: rect.width,
+        height: rect.height,
+        maximized: false,
+    })
+}
+
+/// Puts the studio where it was; `false` if that place is on no screen any more.
+pub fn restore_studio<R: Runtime>(
+    window: &WebviewWindow<R>,
+    geom: &WindowGeometry,
+    min: (u32, u32),
+) -> bool {
     let monitors: Vec<MonitorRect> = window
         .available_monitors()
         .unwrap_or_default()
         .iter()
-        .map(|m| MonitorRect {
-            x: m.position().x,
-            y: m.position().y,
-            width: m.size().width,
-            height: m.size().height,
-        })
+        .map(|m| in_units(&rect_of(m), unit(m.scale_factor())))
+        .collect();
+    if !is_reachable(geom, &monitors) {
+        return false;
+    }
+    let (width, height) = clamp_size(geom, min);
+    if cfg!(target_os = "macos") {
+        let _ = window.set_size(LogicalSize::new(width, height));
+        let _ = window.set_position(LogicalPosition::new(geom.x, geom.y));
+    } else {
+        // the position first: the size may depend on the scale of the screen
+        let _ = window.set_position(PhysicalPosition::new(geom.x, geom.y));
+        let _ = window.set_size(PhysicalSize::new(width, height));
+    }
+    true
+}
+
+fn rect_of(m: &Monitor) -> MonitorRect {
+    MonitorRect {
+        x: m.position().x,
+        y: m.position().y,
+        width: m.size().width,
+        height: m.size().height,
+    }
+}
+
+/// Applies a saved geometry (size always, position only if reachable).
+pub fn restore<R: Runtime>(window: &WebviewWindow<R>, geom: &WindowGeometry) {
+    let (width, height) = clamp_size(geom, MIN_SIZE);
+    let _ = window.set_size(PhysicalSize::new(width, height));
+    let monitors: Vec<MonitorRect> = window
+        .available_monitors()
+        .unwrap_or_default()
+        .iter()
+        .map(rect_of)
         .collect();
     if is_reachable(geom, &monitors) {
         let _ = window.set_position(PhysicalPosition::new(geom.x, geom.y));
@@ -132,5 +213,37 @@ mod tests {
             "only 20 px visible"
         );
         assert!(!is_reachable(&geom(100, 100), &[]));
+    }
+
+    #[test]
+    fn the_smallest_size_belongs_to_the_window() {
+        let studio = WindowGeometry {
+            width: 380,
+            height: 680,
+            ..geom(0, 0)
+        };
+        assert_eq!(clamp_size(&studio, (340, 520)), (380, 680));
+        assert_eq!(clamp_size(&studio, (640, 400)), (640, 680));
+    }
+
+    #[test]
+    fn two_screens_with_different_scales_do_not_overlap_in_points() {
+        // MacBook (2x) left, normal screen (1x) right: in pixels both cover x = 2000
+        let retina = MonitorRect {
+            x: 0,
+            y: 0,
+            width: 3024,
+            height: 1964,
+        };
+        assert_eq!(
+            in_units(&retina, 2.0),
+            MonitorRect {
+                x: 0,
+                y: 0,
+                width: 1512,
+                height: 982
+            }
+        );
+        assert_eq!(in_units(&LEFT, 1.0), LEFT);
     }
 }
