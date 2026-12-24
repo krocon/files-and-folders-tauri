@@ -247,6 +247,13 @@ built with **Tauri 2**, **Angular 22** (Signals, zoneless), **TypeScript**, **CS
   panel's folder, **Export (old format)** writes the legacy `--fnf-*` format. All schemes pass WCAG AA; where legacy
   colors fell short, they were minimally adjusted ([contrast report](legacy-themes-contrast.md)).
   Saved in `themes.json` in the app config directory.
+- **Live colour editor** (Prompts 084–087, _View ▸ Colour scheme ▸ Edit colours live…_): a second window edits a copy of
+  the active scheme while the app beside it shows every change at once. **Colour pointer** (`Ctrl+Shift+E` / `⌘⇧E`, or in
+  3 seconds – time to open a menu): click an area, a small card names its colours (text, background layers, line) as
+  clickable rows; `Alt`/`⌥` keeps the state under the mouse. Editor with saturation/brightness area, hue and opacity,
+  HEX/RGB/HSL, before/now, used colours, links between colours (unlink, link again) and contrast (WCAG). **Eyedropper**
+  from the main window, on macOS and Windows also from the whole screen. All 136 colours with search and filters, undo/redo
+  per drag, _Save as copy_ – built-in schemes are never changed; closing or quitting with unsaved changes asks.
 - **Settings** (`Ctrl+,` / `⌘,`, Prompt 015): dialog with search across all sections; every change takes effect
   immediately (or says "takes effect on next restart"). View (binary/decimal/bytes sizes, locale or ISO dates, row
   height, `[folder]`, names without extension, menu bar), Behavior (Trash, confirmations, double-click, Space key,
@@ -347,6 +354,7 @@ Plain keys (Space, Enter, Tab, letters) only act when the file list has focus; l
 | Open with tool…                       | `Ctrl+Shift+X`                                                 | `⌘⇧X`                    |
 | Tasks…                                | `Ctrl+F11`                                                     | `⌃K F6`                  |
 | Next colour scheme                    | `Ctrl+Alt+Shift+T`                                             | `⌘⌃⌥T`                   |
+| Colour pointer (live colour editor)   | `Ctrl+Shift+E`                                                 | `⌘⇧E`                    |
 
 Mouse: double-click opens, `Ctrl/⌘+click` toggles mark, `Shift+click` marks a range, double-click on a column header
 sorts. Tab bar: `←` `→` `Home` `End`, `Delete`, `Shift+F10`; splitter: drag, `←` `→` `Home` `End`,

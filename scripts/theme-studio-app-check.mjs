@@ -36,7 +36,16 @@ const config =
     ? join(home, 'Library/Application Support/io.github.krocon.filesandfolders')
     : join(home, '.config/io.github.krocon.filesandfolders');
 mkdirSync(config, { recursive: true });
-writeFileSync(join(config, 'settings.json'), JSON.stringify({ version: 1, settings: { 'general.language': 'en', 'general.diskAccessHint': false } }));
+writeFileSync(
+  join(config, 'settings.json'),
+  JSON.stringify({
+    version: 1,
+    settings: { 'general.language': 'en', 'general.diskAccessHint': false },
+  }),
+);
+// where the studio was "last time" (design 084 E20)
+const place = { x: 260, y: 140, width: 420, height: 700, maximized: false };
+writeFileSync(join(config, 'session.json'), JSON.stringify({ version: 1, studioWindow: place }));
 const common = readFileSync(join(here, 'theme-studio-app/common.js'), 'utf8');
 const script = (name) => {
   const file = join(home, `${name}.js`);
@@ -51,6 +60,8 @@ const check = (ok, what, detail) => {
   console.log(`  ${ok ? '✓' : '✖'} ${what}${ok ? '' : ` – ${JSON.stringify(detail)}`}`);
 };
 
+// a sleeping display is no monitor for macOS, and no place is on a screen then
+const awake = process.platform === 'darwin' ? spawn('caffeinate', ['-u', '-t', '90']) : null;
 const app = spawn(binary, [], {
   env: {
     ...process.env,
@@ -65,6 +76,7 @@ const app = spawn(binary, [], {
 for (const signal of ['SIGINT', 'SIGTERM'])
   process.on(signal, () => {
     app.kill('SIGKILL');
+    awake?.kill();
     rmSync(home, { recursive: true, force: true });
     process.exit(1);
   });
@@ -108,12 +120,29 @@ try {
   const gateHost = await report('theme-studio.gate-host');
   check(gateHost === 'window_not_allowed', 'nor speak for the main window', gateHost);
   const followed = await report('main.followed');
-  check(followed?.token === '#ff0000' && followed.lists.includes('#ff0000'), 'the main window follows', followed);
+  check(
+    followed?.token === '#ff0000' && followed.lists.includes('#ff0000'),
+    'the main window follows',
+    followed,
+  );
   const saved = await report('theme-studio.saved');
   check(saved?.startsWith('Saved as'), 'saved as a copy', saved);
   const size = await report('theme-studio.size', 5000);
-  check(size?.width === 380, 'the window has its size', size);
-  console.log(`    main window: ${JSON.stringify(await report('main.visible'))}`);
+  // behind a locked screen a WebView is hidden: its own numbers stand still, timers crawl.
+  // What Rust measures (session.json below) is right in both cases.
+  const { state } = (await report('main.visible')) ?? {};
+  const seen = state === 'visible';
+  if (seen) {
+    check(
+      size?.width === place.width && size.height === place.height,
+      'the page has the size of last time',
+      size,
+    );
+    check(size?.x === place.x && Math.abs(size.y - place.y) <= 40, 'and it is where it was', size);
+  } else
+    console.log(
+      `  – windows are ${state} (locked screen?): size in the page and speed not measured`,
+    );
   const tokens = await report('main.tokens');
   const has = (key, name) => tokens?.[key]?.includes(`--color-${name}`);
   check(
@@ -124,11 +153,23 @@ try {
     'the pointer names the colours',
     tokens,
   );
-  const ms = await report('main.ms');
+  const ms = await report('main.ms', 60000);
   // over 8 ms the pointer waits for the mouse to rest (design 084 R3); this is the sanity limit
-  check(ms?.p95 <= 40, `a look takes ${ms?.median} ms (median), ${ms?.p95} ms (p95), ${ms?.max} ms (max)`, ms);
+  if (seen)
+    check(
+      ms?.p95 <= 40,
+      `a look takes ${ms?.median} ms (median), ${ms?.p95} ms (p95), ${ms?.max} ms (max)`,
+      ms,
+    );
   check(await report('main.clean'), 'it leaves nothing behind');
   check(await report('theme-studio.pointer-off'), 'the studio knows that it is off');
+  check(await report('main.session'), 'the session is saved after the studio closed');
+  const kept = JSON.parse(readFileSync(join(config, 'session.json'), 'utf8')).studioWindow;
+  check(
+    JSON.stringify(kept) === JSON.stringify(place),
+    'the studio was where it was last time (measured by Rust)',
+    kept,
+  );
   const file = join(config, 'themes.json');
   const themes = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
   const copy = themes?.themes?.find((t) => t.name === open?.name);
@@ -137,8 +178,12 @@ try {
   for (const w of ['main', 'theme-studio'])
     if (got.has(`${w}.error`)) check(false, `${w}: script`, got.get(`${w}.error`));
 } finally {
+  awake?.kill();
   app.kill();
-  await Promise.race([new Promise((r) => app.once('exit', r)), new Promise((r) => setTimeout(r, 3000))]);
+  await Promise.race([
+    new Promise((r) => app.once('exit', r)),
+    new Promise((r) => setTimeout(r, 3000)),
+  ]);
   if (app.exitCode === null && app.signalCode === null) app.kill('SIGKILL');
   if (failed && stderr) console.log(stderr.slice(-1500));
   rmSync(home, { recursive: true, force: true });

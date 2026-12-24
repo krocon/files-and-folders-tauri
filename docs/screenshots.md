@@ -42,6 +42,12 @@ danach pngquant (18 Bilder ≈ 1 MB). README und `../site/index.html` verweisen 
 `scripts/site.test.mjs` prüft, dass jedes Bild existiert und benutzt wird. Die Werbeseite bekommt ihre Kopien mit
 `pnpm site` (→ `site/dist/img/`, s. `../site/README.md`).
 
+Ein Bild der README braucht zwei Fenster und kommt deshalb aus einem anderen Skript:
+`pnpm studio:e2e --readme --chrome` (oder ohne `--chrome` mit Playwrights Chromium) schreibt
+`docs/screenshots/readme/live-colour-editor.png` – das Hauptfenster mit dem Zeiger und darüber der Live-Farbeditor mit
+gezeichneter Titelleiste (084–087). Ohne `--readme` prüft dasselbe Skript beide Fenster im Zusammenspiel und legt Bilder
+zum Ansehen nach `screenshots/theme-studio/`.
+
 ## Bilder für die Doku
 
 `pnpm screenshots:docs` erzeugt die eingecheckten Bilder in `docs/screenshots/` neu: die Auswahl aus

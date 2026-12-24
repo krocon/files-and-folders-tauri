@@ -185,3 +185,11 @@ pestaña y lista forman una sola pieza (Marc, 02.11.2026). Antes, Mystico – C6
 Rainglow tenían una pestaña coloreada en el lado activo (color distintivo). El lado activo sigue reconociéndose por la
 línea de acento de la pestaña, el cursor y la línea de estado. `scripts/rainglow-theme.mjs` lo genera igual; una regla
 en `builtin-themes.spec.ts` lo verifica.
+
+## Crear esquemas propios en vivo
+
+_Ver ▸ Esquema de colores ▸ Editar los colores en vivo…_ abre una pequeña ventana que edita una copia del esquema activo
+(diseño 084). Haz clic en una zona con el puntero, cambia su color y observa la aplicación. Muchos colores siguen a otro
+(`var(--color-…)`): empieza por el grupo general y cambia un color vinculado solo donde el esquema deba diferir. El filtro de
+contraste muestra los pares por debajo de WCAG AA. Las fuentes, las sombras, la importación y la exportación siguen en el
+diálogo de esquemas de colores.

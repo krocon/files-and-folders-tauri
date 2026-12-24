@@ -23,11 +23,11 @@ drive(async () => {
   const status = () => document.querySelector('app-studio-footer [role=status]').textContent;
   await until(() => status().startsWith('Saved') || status().startsWith('Not'), 'saving');
   await report('saved', status());
-  await report('size', { width: innerWidth, height: innerHeight });
+  await report('size', { width: innerWidth, height: innerHeight, x: screenX, y: screenY });
   const pointer = document.querySelector('[data-id=pointer]');
   pointer.click();
   await until(() => pointer.getAttribute('aria-pressed') === 'true', 'the pointer');
-  await until(() => pointer.getAttribute('aria-pressed') === 'false', 'the end of it', 25000);
+  await until(() => pointer.getAttribute('aria-pressed') === 'false', 'the end of it', 60000);
   await report('pointer-off', true);
   document.querySelector('app-studio-footer [data-id=close]').click();
 });

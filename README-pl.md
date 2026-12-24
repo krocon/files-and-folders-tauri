@@ -402,6 +402,18 @@ _Konfiguracja ▸ Edytor motywów…_ · `Ctrl+Alt+Shift+T` następny schemat ·
 
 ![Edytor schematów kolorów z wybranym schematem Norton i zaliczonym testem kontrastu](docs/screenshots/readme/themes.png)
 
+### Edycja kolorów na żywo
+
+**Wskaż, zmień, od razu zobacz.**
+Mały edytor we własnym oknie – aplikacja obok pozostaje bez zmian i natychmiast pokazuje każdy ruch suwaka.
+**Wskaźnik** podaje kolory klikniętego obszaru: tekst, tło, linia. Pole koloru, suwaki, HEX, RGB i HSL, kolory już użyte
+w schemacie oraz **pipeta** dla aplikacji i (macOS, Windows) całego ekranu; kontrast jest sprawdzany na bieżąco. Cofnij
+wycofuje całe przeciągnięcia. Wbudowane schematy nigdy się nie zmieniają: pracujesz na kopii.
+
+_Widok ▸ Schemat kolorów ▸ Edytuj kolory na żywo…_ · Wskaźnik `Ctrl+Shift+E` · macOS: `⌘⇧E`
+
+![Edytor kolorów na żywo obok głównego okna w błękicie Nortona: wskaźnik podaje kolory listy plików](docs/screenshots/readme/live-colour-editor.png)
+
 Wszystkie jedenaście schematów:
 
 ![Główne okno we wszystkich jedenastu schematach kolorów](docs/screenshots/colour-schemes-overview.png)

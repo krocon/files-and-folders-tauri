@@ -258,6 +258,14 @@ backend en **Rust**.
   diseños superan WCAG AA; donde los colores antiguos no lo lograban, se han ajustado mínimamente
   ([informe de contraste](../legacy-themes-contrast.md)).
   Guardados en `themes.json` en el directorio de configuración de la app.
+- **Editor de colores en vivo** (Prompts 084–087, _Ver ▸ Esquema de colores ▸ Editar los colores en vivo…_): una segunda
+  ventana edita una copia del esquema activo mientras la aplicación muestra al lado cada cambio al instante. **Puntero de
+  colores** (`Ctrl+Mayús+E` / `⌘⇧E`, o dentro de 3 segundos, para abrir antes un menú): al hacer clic en una zona, una
+  tarjeta nombra sus colores (texto, capas de fondo, línea) en filas seleccionables; `Alt`/`⌥` conserva el estado bajo el
+  ratón. Editor con área de saturación/brillo, tono y opacidad, HEX/RGB/HSL, antes/ahora, colores usados, vínculos entre
+  colores y contraste (WCAG). **Cuentagotas** desde la ventana principal y, en macOS y Windows, desde toda la pantalla. Los
+  136 colores con búsqueda y filtros, deshacer por arrastre, _Guardar como copia_: los esquemas integrados no cambian nunca;
+  al cerrar o salir con cambios sin guardar se pregunta.
 - **Ajustes** (`Ctrl+,` / `⌘,`, Prompt 015): diálogo con búsqueda en todas las secciones; cada cambio surte efecto de inmediato
   (o indica «surte efecto al próximo inicio»). Vista (tamaños en binario/decimal/bytes, fecha en idioma local o ISO,
   altura de fila, `[Carpeta]`, nombres sin extensión, barra de menús), Comportamiento (papelera, confirmación, doble clic,
@@ -358,6 +366,7 @@ navegación (`↑ ↓ RePág AvPág Inicio Fin`) permanece en la tabla.
 | Abrir con herramienta…                             | `Ctrl+Shift+X`                                                             | `⌘⇧X`                    |
 | Tareas…                                            | `Ctrl+F11`                                                                 | `⌃K F6`                  |
 | Siguiente esquema de color                         | `Ctrl+Alt+Shift+T`                                                         | `⌘⌃⌥T`                   |
+| Puntero de colores (editor en vivo)                | `Ctrl+Shift+E`                                                             | `⌘⇧E`                    |
 
 Ratón: doble clic abre, `Ctrl/⌘+clic` alterna el marcado, `Mayús+clic` marca un rango,
 doble clic en una cabecera de columna ordena. Barra de pestañas: `←` `→` `Inicio` `Fin`, `Supr`, `Mayús+F10`; divisor: arrastrar,

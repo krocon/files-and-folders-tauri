@@ -413,6 +413,19 @@ _Configuration ▸ Éditeur de thèmes…_ · `Ctrl+Alt+Maj+T` thème suivant ·
 
 ![L'éditeur de thèmes de couleurs avec le thème Norton sélectionné et le contrôle de contraste réussi](docs/screenshots/readme/themes.png)
 
+### Modifier les couleurs en direct
+
+**Pointez, modifiez, voyez le résultat aussitôt.**
+Un petit éditeur dans sa propre fenêtre : l'application reste telle quelle à côté et montre immédiatement chaque
+mouvement d'un curseur. Le **pointeur** nomme les couleurs de la zone cliquée : texte, arrière-plan, ligne. Zone de
+couleur, curseurs, HEX, RGB et HSL, couleurs déjà utilisées par le thème, **pipette** pour l'application et (macOS,
+Windows) pour tout l'écran ; le contraste est vérifié au fur et à mesure. Annuler revient sur un glissement entier. Les
+thèmes intégrés ne changent jamais : vous travaillez sur une copie.
+
+_Affichage ▸ Thème de couleurs ▸ Modifier les couleurs en direct…_ · Pointeur `Ctrl+Maj+E` · macOS : `⌘⇧E`
+
+![L'éditeur de couleurs en direct à côté de la fenêtre principale en bleu Norton : le pointeur nomme les couleurs de la liste de fichiers](docs/screenshots/readme/live-colour-editor.png)
+
 Les onze thèmes :
 
 ![La fenêtre principale dans les onze thèmes de couleurs](docs/screenshots/colour-schemes-overview.png)

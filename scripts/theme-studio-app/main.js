@@ -5,7 +5,10 @@ drive(async () => {
   await pause(800);
   const mac = navigator.platform.startsWith('Mac');
   press(document.body, 'P', { code: 'KeyP', shiftKey: true, metaKey: mac, ctrlKey: !mac });
-  const field = await until(() => document.querySelector('app-command-palette input'), 'the palette');
+  const field = await until(
+    () => document.querySelector('app-command-palette input'),
+    'the palette',
+  );
   type(field, 'Edit colours live', 'input');
   await pause(500);
   press(field, 'Enter', { code: 'Enter' });
@@ -43,13 +46,25 @@ drive(async () => {
   }
   await report('tokens', found);
   const ms = [];
-  for (let i = 0; i < 60; i++) {
+  const looks = document.visibilityState === 'visible' ? 60 : 8;
+  for (let i = 0; i < looks; i++) {
     await look((i * 137) % innerWidth, (i * 89) % innerHeight);
     ms.push(Number(overlay.dataset.probeMs));
   }
   ms.sort((a, b) => a - b);
-  await report('ms', { median: ms[30], p95: ms[56], max: ms[59] });
+  await report('ms', {
+    median: ms[looks >> 1],
+    p95: ms[Math.floor(looks * 0.95)],
+    max: ms[looks - 1],
+  });
   window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape' }));
   await until(() => !document.querySelector('app-pick-overlay'), 'the end of the pointer');
-  await report('clean', !document.querySelector('#fnf-probe') && !document.documentElement.className);
+  await report(
+    'clean',
+    !document.querySelector('#fnf-probe') && !document.documentElement.className,
+  );
+  await pause(1500); // the studio closes itself
+  const { session } = await invoke('load_session', {});
+  await invoke('save_session', { session });
+  await report('session', true);
 });

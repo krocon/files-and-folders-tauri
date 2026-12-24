@@ -763,8 +763,8 @@ unabhängig vom Entwurf, wie E8). Texte im Kärtchen nur über `textContent`.
 
 - [x] 084 Fenster, Relay, Sitzung
 - [x] 085 Zeiger
-- [ ] 086 Farbeditor
-- [ ] 087 Pipette, Feinschliff, Doku, Abschluss
+- [x] 086 Farbeditor
+- [x] 087 Pipette, Feinschliff, Doku, Abschluss (Abnahme im echten Fenster: Liste in 087)
 
 ## Entscheidungen bei der Umsetzung
 
@@ -789,3 +789,16 @@ unabhängig vom Entwurf, wie E8). Texte im Kärtchen nur über `textContent`.
 - **Native Menüleiste (E21)** ist auch bei aktivem Zeiger gesperrt (`StudioFocus.pointing`).
 - **Review 085 (frischer Agent):** 12 Befunde, alle behoben (u. a. Übergänge, falsche Farbe im Speicher-Diagramm,
   Meldungen vom Hinweis verdeckt, gehaltenes Kürzel, Farben aus `box-shadow`/Verläufen, Ziehen über den Start hinweg).
+- **Farbwert im Editor (E13):** `EditorColor {hsv, hsl, a}` statt HEX – sonst verlieren Regler bei Grau den Farbton und
+  runden bei jedem Schritt.
+- **Verknüpfungszeile (E14)** bleibt nach dem Lösen stehen („folgte …“, „Wieder verknüpfen“): sonst springt der Editor
+  unter dem Regler, an dem gerade gezogen wird.
+- **Palette (E13)** behält ihre Reihenfolge, solange dieselbe Farbe bearbeitet wird, und zeigt 25 Farben + „+n“.
+- **Gehaltene Pfeiltaste** am Regler = ein Rückgängig-Schritt, wie ein Zug mit der Maus.
+- **Review 086 (frischer Agent):** 11 Befunde behoben, je Befund erst ein roter Test (kritisch: ein getippter Wert ohne
+  Enter landete beim Wechsel in der falschen Farbe).
+- **Pipette (E15)** sind zwei Knöpfe („Aus dem Hauptfenster“, „Vom Bildschirm“) statt eines Menüs. `block2` ist jetzt
+  direkte Abhängigkeit (war im Baum).
+- **Fensterlage (E20)** unter macOS in Punkten: Pixel zweier Bildschirme mit verschiedener Skalierung überlappen. Bei
+  schlafendem Bildschirm meldet macOS keinen Monitor – dann gilt die Standardlage (vom App-Check gefunden; der Check
+  weckt den Bildschirm deshalb).

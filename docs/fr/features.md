@@ -258,6 +258,15 @@ backend **Rust**.
   thèmes respectent WCAG AA ; lorsque les anciennes couleurs ne suffisaient pas, elles ont été minimalement ajustées
   ([rapport de contraste](../legacy-themes-contrast.md)).
   Enregistré dans `themes.json` dans le dossier de configuration de l’application.
+- **Éditeur de couleurs en direct** (Prompts 084–087, _Affichage ▸ Thème de couleurs ▸ Modifier les couleurs en
+  direct…_) : une seconde fenêtre modifie une copie du thème actif, l’application à côté montre aussitôt chaque
+  changement. **Pointeur de couleurs** (`Ctrl+Maj+E` / `⌘⇧E`, ou dans 3 secondes, le temps d’ouvrir un menu) : un clic sur
+  une zone, et une fiche nomme ses couleurs (texte, couches d’arrière-plan, ligne) en lignes cliquables ; `Alt`/`⌥`
+  conserve l’état sous la souris. Éditeur avec zone saturation/luminosité, teinte et opacité, HEX/RGB/HSL, avant/après,
+  couleurs utilisées, liens entre couleurs et contraste (WCAG). **Pipette** depuis la fenêtre principale et, sous macOS et
+  Windows, depuis tout l’écran. Les 136 couleurs avec recherche et filtres, annulation par glissement, _Enregistrer une
+  copie_ : les thèmes intégrés ne changent jamais ; fermer ou quitter avec des modifications non enregistrées demande
+  confirmation.
 - **Paramètres** (`Ctrl+,` / `⌘,`, Prompt 015) : boîte de dialogue avec recherche sur toutes les rubriques ; chaque modification s’applique immédiatement
   (ou indique « prend effet au prochain démarrage »). Affichage (tailles binaires/décimales/octets, date selon la langue ou ISO,
   hauteur de ligne, `[Dossier]`, noms sans extension, barre de menus), Comportement (corbeille, confirmation, double-clic,
@@ -358,6 +367,7 @@ navigation (`↑ ↓ Page↑ Page↓ Origine Fin`) reste gérée par la table.
 | Ouvrir avec un outil…                               | `Ctrl+Shift+X`                                                             | `⌘⇧X`                    |
 | Tâches…                                             | `Ctrl+F11`                                                                 | `⌃K F6`                  |
 | Thème de couleurs suivant                           | `Ctrl+Alt+Shift+T`                                                         | `⌘⌃⌥T`                   |
+| Pointeur de couleurs (éditeur en direct)            | `Ctrl+Shift+E`                                                             | `⌘⇧E`                    |
 
 Souris : double-clic ouvre, `Ctrl/⌘+clic` bascule le marquage, `Maj+clic` marque une plage,
 double-clic sur un en-tête de colonne trie. Barre d’onglets : `←` `→` `Origine` `Fin`, `Suppr`, `Maj+F10` ; séparateur : glisser,

@@ -6,6 +6,8 @@
 // windows together show, and writes pictures to look at. Not covered: real windows
 // (focus, position, closing) – see scripts/theme-studio-app-check.mjs and prompt 087.
 //
+// --readme writes only the picture of the README (docs/screenshots/readme/live-colour-editor.png).
+//
 // Options: --only <start of a scenario's title>  --chrome (installed Google Chrome)  --headed  --no-build  --out <dir>
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
@@ -88,11 +90,13 @@ async function session({ theme, language = 'en', studioSize = { width: 380, heig
   });
   await harness.prepare(main, harness.config({ theme, platform: PLATFORM, language }));
   await main.goto(baseUrl);
-  await main.waitForFunction(() => document.body.innerText.includes('IMG_4711.jpg'), null, {
-    timeout: 8000,
-  }).catch((err) => {
-    throw new Error(`${err.message.split('\n')[0]} ${errors.join(' | ')}`);
-  });
+  await main
+    .waitForFunction(() => document.body.innerText.includes('IMG_4711.jpg'), null, {
+      timeout: 8000,
+    })
+    .catch((err) => {
+      throw new Error(`${err.message.split('\n')[0]} ${errors.join(' | ')}`);
+    });
   await main.waitForTimeout(300);
   return {
     context,
@@ -137,6 +141,68 @@ async function scenario(title, run) {
   }
 }
 
+/** Both windows in one picture: the app, the studio over its right edge with a drawn title bar. */
+async function readmePicture() {
+  const target = join(ROOT, 'docs/screenshots/readme/live-colour-editor.png');
+  const s = await session({ theme: 'classic-norton', studioSize: { width: 380, height: 640 } });
+  const { main } = s;
+  const studio = await s.open();
+  await studio.click('[data-id=pointer]');
+  await main.waitForSelector('app-pick-overlay');
+  const at = await main.evaluate(() => {
+    const names = [...document.querySelectorAll('#fnf-pane-left .fnf-name')];
+    const r = names
+      .find(
+        (e) =>
+          e.textContent.includes('.') &&
+          !e.closest('.fnf-cursor, .fnf-hidden') &&
+          e.textContent.trim() !== '..',
+      )
+      .getBoundingClientRect();
+    return { x: r.left + 60, y: r.top + r.height / 2 };
+  });
+  await main.mouse.move(at.x, at.y);
+  await main.waitForTimeout(120);
+  await main.mouse.click(at.x, at.y);
+  await studio.waitForSelector('app-picked-list');
+  await main.click('app-pick-overlay [data-token="--color-list-bg"]');
+  await studio.waitForTimeout(250);
+  const data = async (page) =>
+    `data:image/png;base64,${(await page.screenshot()).toString('base64')}`;
+  const [app, editor] = [await data(main), await data(studio)];
+  const sheet = await s.context.newPage();
+  await sheet.setViewportSize({ width: 1440, height: 800 });
+  await sheet.setContent(`<style>
+    body { margin: 0; width: 1440px; height: 800px; position: relative; background: #d9dee6; font: 13px system-ui; }
+    .app { position: absolute; left: 20px; top: 20px; border-radius: 8px; box-shadow: 0 6px 24px #0005; }
+    .win { position: absolute; right: 20px; top: 84px; border-radius: 10px; overflow: hidden; box-shadow: 0 14px 44px #000a, 0 0 0 1px #0006; }
+    .bar { height: 30px; line-height: 30px; text-align: center; background: #e9ebef; color: #333; position: relative; }
+    .bar i { position: absolute; top: 9px; width: 12px; height: 12px; border-radius: 50%; }
+    img { display: block; }
+  </style><img class="app" src="${app}"><div class="win"><div class="bar"><i style="left:10px;background:#ff5f57"></i><i style="left:30px;background:#c9ccd1"></i><i style="left:50px;background:#28c840"></i>Edit colours live</div><img src="${editor}"></div>`);
+  await sheet.screenshot({ path: target });
+  await s.context.close();
+  const packed = spawnSync('pngquant', [
+    '--force',
+    '--skip-if-larger',
+    '--strip',
+    '--quality',
+    '70-95',
+    '--output',
+    target,
+    target,
+  ]);
+  console.log(
+    `▣ ${relative(ROOT, target)}${packed.error ? ' (pngquant not found: not compressed)' : ''}`,
+  );
+}
+if (args.readme) {
+  await readmePicture();
+  await browser.close();
+  closeServer();
+  process.exit(0);
+}
+
 await scenario('open, change, save as a copy, discard (Norton)', async () => {
   const s = await session({ theme: 'classic-norton' });
   const studio = await s.open();
@@ -150,8 +216,8 @@ await scenario('open, change, save as a copy, discard (Norton)', async () => {
   const start = Date.now();
   const red = await until(async () => (await token(s.main, '--color-list-bg')) === '#ff0000', 500);
   check(red, `the main window follows (${Date.now() - start} ms)`);
-  const painted = await s.main.evaluate(
-    () => getComputedStyle(document.querySelector('.ge-table')).getPropertyValue('--ge-table-bg'),
+  const painted = await s.main.evaluate(() =>
+    getComputedStyle(document.querySelector('.ge-table')).getPropertyValue('--ge-table-bg'),
   );
   check(painted.trim() === '#ff0000', 'the file list is painted with it', painted);
   await shot(s.main, 'main-norton');
@@ -168,7 +234,11 @@ await scenario('open, change, save as a copy, discard (Norton)', async () => {
 
   await studio.click('app-studio-footer [data-id=save]');
   await until(async () => (await status.textContent()).startsWith('Saved'));
-  check((await status.textContent()) === 'Saved as “Norton (2)”', 'saved', await status.textContent());
+  check(
+    (await status.textContent()) === 'Saved as “Norton (2)”',
+    'saved',
+    await status.textContent(),
+  );
   const file = await s.main.evaluate(() => window.__fnfSavedThemes);
   const saved = file?.themes.find((t) => t.name === 'Norton (2)');
   check(saved?.tokens['--color-list-bg'] === '#ff0000', 'themes.json has the copy');
@@ -256,16 +326,51 @@ await scenario('pointer: every area names its colours (Norton)', async () => {
   });
   const name = (side, text) => spot(main, '.fnf-name', { side, text });
   await expectAt(main, 'list', await name('left', list.left), c('list-text', 'list-bg'));
-  await expectAt(main, 'active list', await name('right', list.right), c('active-list-text', 'active-list-bg'));
+  await expectAt(
+    main,
+    'active list',
+    await name('right', list.right),
+    c('active-list-text', 'active-list-bg'),
+  );
   await expectAt(main, 'cursor', await name('right', list.cursor), c('cursor-text', 'cursor-bg'));
-  await expectAt(main, 'marked', await name('right', list.marked), c('active-marked', 'active-marked-bg'));
-  await expectAt(main, 'column header', await spot(main, '.ge-table-label', { side: 'left' }), c('list-header-bg', 'list-header-text'));
+  await expectAt(
+    main,
+    'marked',
+    await name('right', list.marked),
+    c('active-marked', 'active-marked-bg'),
+  );
+  await expectAt(
+    main,
+    'column header',
+    await spot(main, '.ge-table-label', { side: 'left' }),
+    c('list-header-bg', 'list-header-text'),
+  );
   const tab = await spot(main, 'app-tab-bar.fnf-active-panel .tab.selected');
-  await expectAt(main, 'selected tab, active panel', tab, c('active-panel-tab-text', 'active-panel-tab-bg', 'active-panel-accent'));
-  await expectAt(main, 'tab', await spot(main, 'app-tab-bar:not(.fnf-active-panel) .tab:not(.selected)'), c('tab-text', 'header-bg'));
+  await expectAt(
+    main,
+    'selected tab, active panel',
+    tab,
+    c('active-panel-tab-text', 'active-panel-tab-bg', 'active-panel-accent'),
+  );
+  await expectAt(
+    main,
+    'tab',
+    await spot(main, 'app-tab-bar:not(.fnf-active-panel) .tab:not(.selected)'),
+    c('tab-text', 'header-bg'),
+  );
   await expectAt(main, 'path', await spot(main, '.crumb.current'), c('header-text', 'header-bg'));
-  await expectAt(main, 'status line', await spot(main, 'footer.status span'), c('footer-text', 'footer-bg'));
-  await expectAt(main, 'function button', await spot(main, '.fbtn', { edge: 'left' }), c('footer-button-bg'));
+  await expectAt(
+    main,
+    'status line',
+    await spot(main, 'footer.status span'),
+    c('footer-text', 'footer-bg'),
+  );
+  await expectAt(
+    main,
+    'function button',
+    await spot(main, '.fbtn', { edge: 'left' }),
+    c('footer-button-bg'),
+  );
   await expectAt(main, 'keycap', await spot(main, 'kbd.badge'), c('shortcut-text', 'shortcut-bg'));
   await shot(main, 'pointer-status');
 
@@ -275,16 +380,27 @@ await scenario('pointer: every area names its colours (Norton)', async () => {
   await main.mouse.click(tab.x, tab.y);
   await studio.waitForSelector('app-picked-list');
   const heading = () => studio.locator('app-color-editor h2').innerText();
-  check(await until(async () => (await heading()) === 'Selected tab text'), 'a click opens the colour in the studio', await heading());
+  check(
+    await until(async () => (await heading()) === 'Selected tab text'),
+    'a click opens the colour in the studio',
+    await heading(),
+  );
   await main.click('app-pick-overlay [data-token="--color-active-panel-tab-bg"]');
-  check(await until(async () => (await heading()) === 'Selected tab background'), 'another row, another colour', await heading());
+  check(
+    await until(async () => (await heading()) === 'Selected tab background'),
+    'another row, another colour',
+    await heading(),
+  );
   await shot(main, 'pointer-tab');
   await shot(studio, 'studio-spot');
   const field = studio.locator('app-color-editor input.hex');
   await field.fill('#aa0000');
   await field.press('Enter');
   const value = main.locator('app-pick-overlay [data-token="--color-active-panel-tab-bg"] .value');
-  check(await until(async () => (await value.innerText()) === '#aa0000'), 'the kept callout follows the draft');
+  check(
+    await until(async () => (await value.innerText()) === '#aa0000'),
+    'the kept callout follows the draft',
+  );
   const url = await main.evaluate(() => document.querySelector('.crumb.current').textContent);
   await main.mouse.dblclick((await name('left', list.left)).x, (await name('left', list.left)).y);
   await main.keyboard.press('F8');
@@ -306,21 +422,42 @@ await scenario('pointer: every area names its colours (Norton)', async () => {
     }
     return all.sort((a, b) => a - b);
   });
-  check(ms[189] <= 8, `a look takes ${ms[100]} ms (median), ${ms[189]} ms (p95), ${ms[199]} ms (max)`);
+  check(
+    ms[189] <= 8,
+    `a look takes ${ms[100]} ms (median), ${ms[189]} ms (p95), ${ms[199]} ms (max)`,
+  );
 
   await main.keyboard.press('Escape');
-  check(await until(async () => (await main.locator('app-pick-overlay').count()) === 0), 'Esc ends it');
   check(
-    await main.evaluate(() => !document.querySelector('#fnf-probe') && !document.documentElement.classList.length),
+    await until(async () => (await main.locator('app-pick-overlay').count()) === 0),
+    'Esc ends it',
+  );
+  check(
+    await main.evaluate(
+      () => !document.querySelector('#fnf-probe') && !document.documentElement.classList.length,
+    ),
     'and nothing is left in the page',
   );
-  check((await studio.locator('[data-id=pointer]').getAttribute('aria-pressed')) === 'false', 'the studio knows');
+  check(
+    (await studio.locator('[data-id=pointer]').getAttribute('aria-pressed')) === 'false',
+    'the studio knows',
+  );
 
   await act('OPEN_COPY_DLG');
   await main.waitForSelector('app-modal .dialog');
   await pointer();
-  await expectAt(main, 'dialog button', await spot(main, 'app-modal .btn.primary', { edge: 'left' }), c('button-primary-bg', 'button-primary-text', 'shortcut-bg'));
-  await expectAt(main, 'dialog field', await spot(main, 'app-modal input[type=text]'), c('input-text', 'input-bg'));
+  await expectAt(
+    main,
+    'dialog button',
+    await spot(main, 'app-modal .btn.primary', { edge: 'left' }),
+    c('button-primary-bg', 'button-primary-text', 'shortcut-bg'),
+  );
+  await expectAt(
+    main,
+    'dialog field',
+    await spot(main, 'app-modal input[type=text]'),
+    c('input-text', 'input-bg'),
+  );
   const flicker = await main.evaluate(async () => {
     const button = document.querySelector('app-modal .btn.primary');
     const colour = () => getComputedStyle(button).backgroundColor;
@@ -377,7 +514,8 @@ await scenario('pointer: every area names its colours (Norton)', async () => {
     const [x, y] = [at.x * m.a + m.e, at.y * m.d + m.f];
     for (let k = 0; k < 1; k += 0.05) {
       const q = { x: x + (r.left + r.width / 2 - x) * k, y: y + (r.top + r.height / 2 - y) * k };
-      if (k > 0.05 && document.elementsFromPoint(q.x, q.y).includes(p)) return { ...q, token: p.dataset.themeTokens };
+      if (k > 0.05 && document.elementsFromPoint(q.x, q.y).includes(p))
+        return { ...q, token: p.dataset.themeTokens };
     }
     return null;
   });
@@ -387,12 +525,19 @@ await scenario('pointer: every area names its colours (Norton)', async () => {
   await act('CLOSE_TAB');
 
   await act('TOGGLE_TERMINAL');
-  await main.waitForSelector('[data-terminal-screen] .xterm-screen', { timeout: 6000 }).catch(async (e) => {
-    await shot(main, 'failed-terminal');
-    throw e;
-  });
+  await main
+    .waitForSelector('[data-terminal-screen] .xterm-screen', { timeout: 6000 })
+    .catch(async (e) => {
+      await shot(main, 'failed-terminal');
+      throw e;
+    });
   await pointer();
-  await expectAt(main, 'terminal', await spot(main, '[data-terminal-screen]'), c('terminal-text', 'terminal-bg', 'terminal-cursor'));
+  await expectAt(
+    main,
+    'terminal',
+    await spot(main, '[data-terminal-screen]'),
+    c('terminal-text', 'terminal-bg', 'terminal-cursor'),
+  );
   await shot(main, 'pointer-terminal');
   await main.keyboard.press('Escape');
   check(s.errors.length === 0, 'no errors in the console', s.errors.join(' | '));
@@ -419,7 +564,11 @@ await scenario('editor: drag, keys, links, wrong values', async () => {
   check(seen.size >= 4, 'the main window follows while the slider is still held', [...seen].join());
   await studio.mouse.up();
   await studio.keyboard.press('Control+z');
-  check(await until(async () => (await accent()) === start), 'one undo takes the whole drag back', await accent());
+  check(
+    await until(async () => (await accent()) === start),
+    'one undo takes the whole drag back',
+    await accent(),
+  );
 
   // keyboard only: the hue slider has the focus from the drag
   await studio.keyboard.press('Shift+ArrowRight');
@@ -431,7 +580,10 @@ await scenario('editor: drag, keys, links, wrong values', async () => {
   const field = studio.locator('app-color-editor input.hex');
   await field.fill('nonsense');
   await field.press('Enter');
-  check(await until(async () => (await studio.locator('#studio-invalid').count()) === 1), 'a wrong value is named');
+  check(
+    await until(async () => (await studio.locator('#studio-invalid').count()) === 1),
+    'a wrong value is named',
+  );
   check((await accent()) === start, 'and changes nothing');
 
   // eyedropper: the value of a spot, for the colour in the editor
@@ -440,26 +592,50 @@ await scenario('editor: drag, keys, links, wrong values', async () => {
   await main.waitForSelector('app-pick-overlay');
   const text = await spot(main, '.crumb.current');
   const wanted = await main.evaluate(() => {
-    const [r, g, b] = getComputedStyle(document.querySelector('.crumb.current')).color.match(/\d+/g);
+    const [r, g, b] = getComputedStyle(document.querySelector('.crumb.current')).color.match(
+      /\d+/g,
+    );
     return '#' + [r, g, b].map((v) => Number(v).toString(16).padStart(2, '0')).join('');
   });
   await main.mouse.move(text.x, text.y);
   await main.waitForTimeout(120);
   await shot(main, 'eyedropper');
   await main.mouse.click(text.x, text.y);
-  check(await until(async () => (await accent()) === wanted), 'the eyedropper takes the value of the spot', `${await accent()} / ${wanted}`);
-  check(await until(async () => (await main.locator('app-pick-overlay').count()) === 0), 'and is off afterwards');
-  check((await studio.locator('app-color-editor h2').innerText()) === 'Cursor background', 'the colour in the editor stays', await studio.locator('app-color-editor h2').innerText());
+  check(
+    await until(async () => (await accent()) === wanted),
+    'the eyedropper takes the value of the spot',
+    `${await accent()} / ${wanted}`,
+  );
+  check(
+    await until(async () => (await main.locator('app-pick-overlay').count()) === 0),
+    'and is off afterwards',
+  );
+  check(
+    (await studio.locator('app-color-editor h2').innerText()) === 'Cursor background',
+    'the colour in the editor stays',
+    await studio.locator('app-color-editor h2').innerText(),
+  );
   await studio.click('[data-id=undo]');
   check(await until(async () => (await accent()) === start), 'one undo takes it back');
 
   await studio.locator('app-token-list input').fill('selected tab background');
   await studio.click('[data-key="--color-tab-selected-bg"]');
-  check((await studio.locator('.link').innerText()).includes('follows “Background”'), 'a link is shown');
+  check(
+    (await studio.locator('.link').innerText()).includes('follows “Background”'),
+    'a link is shown',
+  );
   await studio.click('app-used-colours button:nth-child(3)');
-  check(await until(async () => !(await token(s.main, '--color-tab-selected-bg')).startsWith('var')), 'a used colour replaces it');
+  check(
+    await until(async () => !(await token(s.main, '--color-tab-selected-bg')).startsWith('var')),
+    'a used colour replaces it',
+  );
   await studio.click('[data-id=undo]');
-  check(await until(async () => (await token(s.main, '--color-tab-selected-bg')) === 'var(--color-list-bg)'), 'undo links it again');
+  check(
+    await until(
+      async () => (await token(s.main, '--color-tab-selected-bg')) === 'var(--color-list-bg)',
+    ),
+    'undo links it again',
+  );
   check(s.errors.length === 0, 'no errors in the console', s.errors.join(' | '));
   await s.context.close();
 });
@@ -469,8 +645,18 @@ await scenario('pictures', async () => {
     [
       { theme: 'light', language: 'en', file: 'light-en' },
       { theme: 'dark', language: 'de', file: 'dark-de' },
-      { theme: 'light', language: 'de', file: 'light-de-small', studioSize: { width: 340, height: 520 } },
-      { theme: 'classic-norton', language: 'fr', file: 'norton-fr-tall', studioSize: { width: 460, height: 1000 } },
+      {
+        theme: 'light',
+        language: 'de',
+        file: 'light-de-small',
+        studioSize: { width: 340, height: 520 },
+      },
+      {
+        theme: 'classic-norton',
+        language: 'fr',
+        file: 'norton-fr-tall',
+        studioSize: { width: 460, height: 1000 },
+      },
     ].map(async ({ theme, language, file, studioSize }) => {
       const s = await session({ theme, language, studioSize });
       const studio = await s.open();

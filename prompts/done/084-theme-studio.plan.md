@@ -25,7 +25,7 @@ Regeln: `CLAUDE.md`, `prompts/000-arbeitsweise.md`.
 ## Start-Kommando (Marc)
 
 ```text
-Lies prompts/000-arbeitsweise.md und prompts/084-theme-studio.plan.md und setze den Plan ab der ersten offenen Aufgabe vollständig und selbständig um (Prompts 084 → 085 → 086 → 087, Branch feat/theme-studio). Design und Plan sind freigegeben: kein Haltepunkt, keine Rückfragen. Höre erst auf, wenn alle Aufgaben abgehakt sind und der Abschlussbericht steht.
+Lies prompts/000-arbeitsweise.md und prompts/done/084-theme-studio.plan.md und setze den Plan ab der ersten offenen Aufgabe vollständig und selbständig um (Prompts 084 → 085 → 086 → 087, Branch feat/theme-studio). Design und Plan sind freigegeben: kein Haltepunkt, keine Rückfragen. Höre erst auf, wenn alle Aufgaben abgehakt sind und der Abschlussbericht steht.
 ```
 
 Dasselbe Kommando setzt eine unterbrochene Sitzung fort (Haken und Protokoll unten zeigen den Stand).
@@ -619,15 +619,15 @@ export function sameColor(a: Rgba, b: Rgba): boolean;
 
 ### Task 21: Feinschliff der Oberfläche, E2E, Review 086
 
-- [ ] Skill `frontend-design` laden; das Studio gegen Design §4 „Gestaltung“ durchgehen: Abstände im 8-px-Raster,
+- [x] Skill `frontend-design` laden; das Studio gegen Design §4 „Gestaltung“ durchgehen: Abstände im 8-px-Raster,
   Schrift und Ziffern, Farbfelder (Innenlinie, Schachbrett), Regler (Griff ≥ 16 px, Spur als Verlauf), Fokusringe,
   Zustände (leer, verbunden, Zeiger aktiv, Nachfrage, Fehler), Verhalten bei 340 × 520 und bei großem Fenster.
-- [ ] E2E erweitern: Farbton-Regler ziehen → Farbe im Hauptfenster folgt während des Ziehens; Tastatur allein
+- [x] E2E erweitern: Farbton-Regler ziehen → Farbe im Hauptfenster folgt während des Ziehens; Tastatur allein
   (Tab, Pfeile, Enter) ändert eine Farbe; Feld mit ungültigem Wert; Palette; Verknüpfung lösen und rückgängig;
   Bilder `studio-editor-{light,dark}-{en,de}`, `studio-min-size`.
-- [ ] Mindestens zwei Runden: Bilder ansehen, Mängelliste, nachbessern. Kontraste der Studio-Oberfläche in hell und
+- [x] Mindestens zwei Runden: Bilder ansehen, Mängelliste, nachbessern. Kontraste der Studio-Oberfläche in hell und
   dunkel prüfen (Text 4,5 : 1, Bedienteile 3 : 1).
-- [ ] Review (frischer Agent): Bedienbarkeit per Tastatur und Screenreader (Rollen, Namen, Live-Regionen),
+- [x] Review (frischer Agent): Bedienbarkeit per Tastatur und Screenreader (Rollen, Namen, Live-Regionen),
   Randfälle der Farbrechnung. Befunde beheben. Doku, `pnpm check`; Commit; Push.
 
 **Definition of Done 086** – Akzeptanzkriterien erfüllt · jede Funktion per Tastatur · Bilder in hell/dunkel und
@@ -642,11 +642,11 @@ de/en angesehen · Review eingearbeitet.
 **Files:** Modify `host/pick/pick-overlay.ts` (+ Spec), `host/theme-studio-host.ts` (+ Spec), `studio.store.ts`
 (+ Spec), `color-editor.ts`, Texte
 
-- [ ] Specs zuerst: `startPick('color')` → Overlay im Modus `color`; Klick auf die Fläche → `picked { purpose:
+- [x] Specs zuerst: `startPick('color')` → Overlay im Modus `color`; Klick auf die Fläche → `picked { purpose:
   'color' }`, das Studio setzt den **Wert** der gewählten Zeile in die bearbeitete Farbe (ein Schritt, formatiert
   über `formatColor`), der Zeiger ist danach aus; auch Zeilen ohne Token sind wählbar (feste Farben sind gültige
   Quellen); ohne bearbeitete Farbe ist der Pipetten-Knopf aus; Esc bricht ab, nichts ändert sich.
-- [ ] Implementieren, Checks grün; Commit `feat(theme-studio): eyedropper inside the window`.
+- [x] Implementieren, Checks grün; Commit `feat(theme-studio): eyedropper inside the window`.
 
 ### Task 23: Pipette vom Bildschirm
 
@@ -657,13 +657,13 @@ de/en angesehen · Review eingearbeitet.
 **Interfaces – Produces:** `platform::color_sampler::{pick(app) -> Option<(u8, u8, u8)>, to_hex(r: f64, g: f64, b:
 f64) -> String}`; Command `theme_studio_pick_screen_color() -> Option<String>`.
 
-- [ ] Tests zuerst: `to_hex(0.0, 0.5, 1.0)` = `#0080ff`, Werte außerhalb 0–1 werden begrenzt, `NaN` → 0; der Test aus
+- [x] Tests zuerst: `to_hex(0.0, 0.5, 1.0)` = `#0080ff`, Werte außerhalb 0–1 werden begrenzt, `NaN` → 0; der Test aus
   Aufgabe 4 verliert seine Ausnahme (der Command ist jetzt registriert); Studio: Menü „Pipette“ zeigt „From the
   screen“ nur unter macOS oder wenn `'EyeDropper' in window`; Ergebnis → ein Schritt; Abbruch (`null`) ändert nichts.
-- [ ] macOS: `NSColorSampler` auf dem Main-Thread (`run_on_main_thread`, Ergebnis über einen Kanal zurück), Farbe
+- [x] macOS: `NSColorSampler` auf dem Main-Thread (`run_on_main_thread`, Ergebnis über einen Kanal zurück), Farbe
   nach sRGB wandeln; andere Systeme `None`. Windows im Studio: `new EyeDropper().open()` → `sRGBHex`.
   Rückfall (Zeitkasten): nur die Pipette aus dem Fenster ausliefern, Bildschirm-Pipette als Folge-Prompt vermerken.
-- [ ] Checks grün (auch `pnpm rust:cross`, falls eingerichtet); Commit `feat(theme-studio): eyedropper for the whole screen`.
+- [x] Checks grün (auch `pnpm rust:cross`, falls eingerichtet); Commit `feat(theme-studio): eyedropper for the whole screen`.
 
 ### Task 24: Fensterlage merken
 
@@ -674,25 +674,25 @@ f64) -> String}`; Command `theme_studio_pick_screen_color() -> Option<String>`.
 `(640, 400)`, Studio mit `(340, 520)`); rein: `window_state::clamp_size(geom: &WindowGeometry, min: (u32, u32)) ->
 (u32, u32)`; `Session.studio_window: Option<WindowGeometry>`.
 
-- [ ] Tests zuerst: `clamp_size` – 380 × 680 bleibt mit Minimum 340 × 520 und wird mit 640 × 400 zu 640 × 680;
+- [x] Tests zuerst: `clamp_size` – 380 × 680 bleibt mit Minimum 340 × 520 und wird mit 640 × 400 zu 640 × 680;
   alte Sitzungsdatei ohne `studioWindow` lädt; Feld überlebt Speichern/Laden; das Frontend kann es nicht setzen (wird
   wie `window` von Rust überschrieben); nicht erreichbare Lage → `initial_position`.
-- [ ] Implementieren: erfassen, wenn das Studio schließt und wenn die Sitzung gespeichert wird; wiederherstellen in
+- [x] Implementieren: erfassen, wenn das Studio schließt und wenn die Sitzung gespeichert wird; wiederherstellen in
   `theme_studio_open` (`window_state::is_reachable`). Checks grün; Commit `feat(theme-studio): remember where the studio window was`.
 
 ### Task 25: Doku, Bilder, Seite
 
-- [ ] Muster ansehen: die Doku-Commits von 082/083 (`git log --oneline -- README.md docs/features.md | head`), dann
+- [x] Muster ansehen: die Doku-Commits von 082/083 (`git log --oneline -- README.md docs/features.md | head`), dann
   genauso: README (alle Sprachfassungen) Abschnitt „Live colour editor“ mit Bild und Kürzeln, `docs/features.md` und
   die Sprachordner, `docs/roadmap.md`, `docs/feature-parity.md` (neue Zeile, „neu gegenüber mr“), `docs/themes.md`
   (kurzer Abschnitt „Eigene Schemata live bauen“), `docs/screenshots.md`, `docs/architecture.md` (vollständig),
   `CLAUDE.md` §1 (Stand), §2 (`pnpm studio:e2e`, App-Check), §3, §4.
-- [ ] README-Bild reproduzierbar: `node scripts/theme-studio-e2e.mjs --readme --chrome` schreibt
+- [x] README-Bild reproduzierbar: `node scripts/theme-studio-e2e.mjs --readme --chrome` schreibt
   `docs/screenshots/readme/live-colour-editor.png` (Norton; Hauptfenster mit Kärtchen, rechts darüber das Studio mit
   gezeichneter Titelleiste und Schatten; komprimiert wie die übrigen README-Bilder).
-- [ ] Wird `site/` geändert: `pnpm site` und der Abgleich nach `CLAUDE.md` §10.
-- [ ] `prompts/README.md`: 084–087 abhaken; Prompts, Design und Plan nach `prompts/done/` (`git mv`, Links anpassen).
-- [ ] Commit `docs: live colour editor`.
+- [x] Wird `site/` geändert: `pnpm site` und der Abgleich nach `CLAUDE.md` §10.
+- [x] `prompts/README.md`: 084–087 abhaken; Prompts, Design und Plan nach `prompts/done/` (`git mv`, Links anpassen).
+- [x] Commit `docs: live colour editor`.
 
 ### Task 26: Abschluss
 
@@ -722,3 +722,5 @@ aktuell, Prompts in `done/` · Branch gepusht, Draft-PR grün oder Ursache benan
 | 24.12.2026 | 11 | App-Check, Review | `theme-studio-app-check.mjs` grün im echten Debug-Build (2 Fenster, Schranke, Relay, Datei). Review: 14 Befunde behoben. Volle Prüfung parallel in 67 s |
 | 24.12.2026 | 12,13,14,15,16 | Zeiger | E2E: 14 Flächen inkl. Dialog, Menü, Terminal treffen. Ein Blick: Chrome 0,3 ms Median / 2,7 ms p95; WKWebView (Debug-Build, Bildschirm gesperrt) 1 / 15 ms → ab drei langsamen Blicken wartet der Zeiger 40 ms Ruhe ab |
 | 24.12.2026 | 17,18,19,20 | Farbeditor | Specs 2359 grün, E2E 4 Szenarien grün; zwei Bildrunden (100 % brach um, Werkzeugzeile lief bei 340 px über, Liste lag zu tief). `color-math`: Spec und Code in einem Zug geschrieben, Rot nicht gesehen |
+| 24.12.2026 | 21,22,23,24 | Review 086, Pipette, Fensterlage | Review: 11 Befunde (1 kritisch: getippter Wert landete in der falschen Farbe) und die meisten kleinen behoben, je Befund erst rot. 2379 + 1377 Tests grün, E2E grün. NSColorSampler im echten Fenster = Abnahme |
+| 24.12.2026 | 25 | 087 Doku | README, features, themes in sechs Sprachen, Architektur, CLAUDE.md, README-Bild aus dem E2E-Skript, Prompts nach done/ |

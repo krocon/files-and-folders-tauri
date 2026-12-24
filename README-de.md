@@ -408,6 +408,19 @@ _Konfiguration ▸ Farbschema-Editor…_ · `Strg+Alt+Shift+T` nächstes Schema 
 
 ![Der Farbschema-Editor mit dem gewählten Norton-Schema und bestandener Kontrastprüfung](docs/screenshots/readme/themes.png)
 
+### Farben live bearbeiten
+
+**Draufzeigen, ändern, sofort sehen.**
+Ein kleiner Editor in einem eigenen Fenster – die App daneben bleibt, wie sie ist, und zeigt jede Reglerbewegung
+sofort. Der **Zeiger** nennt die Farben jeder Fläche, die du anklickst: Text, Hintergrund, Linie. Farbfläche, Regler,
+HEX, RGB und HSL, die schon benutzten Farben des Schemas, eine **Pipette** für die App und (macOS, Windows) den ganzen
+Bildschirm; der Kontrast wird dabei geprüft. Rückgängig nimmt ganze Züge zurück. Eingebaute Schemata bleiben
+unverändert: du arbeitest an einer Kopie.
+
+_Ansicht ▸ Farbschema ▸ Farben live bearbeiten…_ · Zeiger `Strg+Shift+E` · macOS: `⌘⇧E`
+
+![Der Live-Farbeditor neben dem Hauptfenster in Norton-Blau: der Zeiger nennt die Farben der Dateiliste](docs/screenshots/readme/live-colour-editor.png)
+
 Alle elf Schemata:
 
 ![Das Hauptfenster in allen elf Farbschemata](docs/screenshots/colour-schemes-overview.png)
