@@ -200,40 +200,6 @@ fn remove_tree(
     Ok(plan)
 }
 
-/// Test hooks: something happens to a folder between the steps of [`remove_tree`]
-/// (review 077 #3–#5: a running unpacker). Keyed by path, so parallel tests do not meet.
-#[cfg(test)]
-pub(crate) mod hooks {
-    use std::path::{Path, PathBuf};
-    use std::sync::Mutex;
-
-    #[derive(Clone, Copy, PartialEq, Eq)]
-    pub enum Stage {
-        /// The tree was planned, nothing checked again yet.
-        AfterPlan,
-        /// Right before the first entry is removed.
-        BeforeRemove,
-    }
-
-    type Hook = (PathBuf, Stage, Box<dyn Fn() + Send>);
-    static HOOKS: Mutex<Vec<Hook>> = Mutex::new(Vec::new());
-
-    pub fn set(path: &Path, stage: Stage, f: impl Fn() + Send + 'static) {
-        HOOKS
-            .lock()
-            .unwrap()
-            .push((path.to_path_buf(), stage, Box::new(f)));
-    }
-
-    pub fn fire(path: &Path, stage: Stage) {
-        for (p, s, f) in HOOKS.lock().unwrap().iter() {
-            if p == path && *s == stage {
-                f();
-            }
-        }
-    }
-}
-
 /// How a listed folder ended.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Outcome {
@@ -382,4 +348,38 @@ pub fn run(
         JobState::Done
     };
     (state, summary)
+}
+
+/// Test hooks: something happens to a folder between the steps of [`remove_tree`]
+/// (review 077 #3–#5: a running unpacker). Keyed by path, so parallel tests do not meet.
+#[cfg(test)]
+pub(crate) mod hooks {
+    use std::path::{Path, PathBuf};
+    use std::sync::Mutex;
+
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    pub enum Stage {
+        /// The tree was planned, nothing checked again yet.
+        AfterPlan,
+        /// Right before the first entry is removed.
+        BeforeRemove,
+    }
+
+    type Hook = (PathBuf, Stage, Box<dyn Fn() + Send>);
+    static HOOKS: Mutex<Vec<Hook>> = Mutex::new(Vec::new());
+
+    pub fn set(path: &Path, stage: Stage, f: impl Fn() + Send + 'static) {
+        HOOKS
+            .lock()
+            .unwrap()
+            .push((path.to_path_buf(), stage, Box::new(f)));
+    }
+
+    pub fn fire(path: &Path, stage: Stage) {
+        for (p, s, f) in HOOKS.lock().unwrap().iter() {
+            if p == path && *s == stage {
+                f();
+            }
+        }
+    }
 }
