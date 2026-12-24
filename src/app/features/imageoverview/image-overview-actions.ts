@@ -23,6 +23,7 @@ export const OVERVIEW_ACTIONS: ReadonlySet<ActionId> = new Set<ActionId>([
   'OPEN_SETUP_DLG',
   'OPEN_THEMES_DLG',
   'OPEN_THEME_STUDIO',
+  'THEME_STUDIO_PICK',
   'OPEN_THEME_PICKER',
   'NEXT_THEME',
   'THEME_FOLLOW_SYSTEM',

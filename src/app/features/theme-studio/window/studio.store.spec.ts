@@ -4,7 +4,12 @@ import { FakeStudioRelay } from '../../../../testing/fake-theme-studio-api';
 import { language, setLanguage } from '../../../core/i18n/i18n';
 import { DARK, LIGHT } from '../../../core/theme/builtin-themes';
 import { ThemeStudioApi } from '../../../core/themestudio/theme-studio-api';
-import { HostMsg, Scheme, StudioMsg } from '../../../core/themestudio/theme-studio.models';
+import {
+  HostMsg,
+  PickItem,
+  Scheme,
+  StudioMsg,
+} from '../../../core/themestudio/theme-studio.models';
 import { StudioStore } from './studio.store';
 
 const BG = '--color-bg';
@@ -276,6 +281,38 @@ describe('StudioStore', () => {
       expect(types()).toEqual(['end']);
       await settle();
       expect(relay.studioOpen).toBe(false);
+    });
+  });
+
+  describe('pointer (085)', () => {
+    const items: PickItem[] = [
+      { role: 'text', token: null, value: '#123456', mixed: false },
+      { role: 'background', token: TAB, value: '#ffffff', mixed: false },
+      { role: 'border', token: BG, value: '#f4f5f7', mixed: false },
+    ];
+
+    it('starts here, works in the main window', () => {
+      init(NORTON);
+      sent();
+      store.startPick('token', 3000);
+      expect(sent()).toEqual([{ type: 'pick', mode: 'token', delayMs: 3000 }]);
+      expect(relay.focusMainCalls).toBe(1);
+      relay.toStudio({ type: 'pickState', mode: 'token', countdownMs: 2000 });
+      expect(store.pick()).toEqual({ mode: 'token', countdownMs: 2000 });
+      store.togglePick();
+      expect(sent()).toEqual([{ type: 'pick', mode: 'off', delayMs: 0 }]);
+    });
+
+    it('lists the spot and opens the chosen colour', () => {
+      init(NORTON);
+      relay.toStudio({ type: 'picked', purpose: 'token', items, selected: 1 });
+      expect(store.picked()).toEqual(items);
+      expect(store.editing()).toBe(TAB);
+      expect(sent().at(-1)).toEqual({ type: 'editing', token: TAB });
+      // a spot without a colour of the scheme leaves the editor alone
+      relay.toStudio({ type: 'picked', purpose: 'token', items: items.slice(0, 1), selected: 0 });
+      expect(store.editing()).toBe(TAB);
+      expect(store.picked().length).toBe(1);
     });
   });
 

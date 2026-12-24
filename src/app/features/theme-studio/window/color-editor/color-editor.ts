@@ -34,6 +34,9 @@ import { StudioStore } from '../studio.store';
       @if (invalid()) {
         <p class="error" role="alert">{{ t.invalidColour }}</p>
       }
+      <button type="button" class="btn" [title]="t.showInWindowTip" (click)="store.flash(d.name)">
+        {{ t.showInWindow }}
+      </button>
     } @else {
       <h2>{{ t.emptyTitle }}</h2>
       <p>{{ t.emptyText }}</p>
@@ -61,6 +64,9 @@ import { StudioStore } from '../studio.store';
     .value {
       flex: 1;
       font-family: var(--font-mono);
+    }
+    .btn {
+      margin-top: 8px;
     }
     .error {
       margin: 6px 0 0;

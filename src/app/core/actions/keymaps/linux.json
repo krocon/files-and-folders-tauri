@@ -97,6 +97,7 @@
   "OPEN_STARTER_MENU": ["Alt+S"],
   "OPEN_TASK_DLG": ["Mod+F11"],
   "NEXT_THEME": ["Ctrl+Alt+Shift+T"],
+  "THEME_STUDIO_PICK": ["Mod+Shift+E"],
   "OPEN_SETUP_DLG": ["Mod+,"],
   "DUP_NEXT_GROUP": ["Alt+ArrowDown"],
   "DUP_PREV_GROUP": ["Alt+ArrowUp"]

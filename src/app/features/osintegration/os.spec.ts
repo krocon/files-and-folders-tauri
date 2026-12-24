@@ -234,7 +234,7 @@ describe('OS integration (design 011)', () => {
     osApi.tools = {
       tools: [
         tool('edit'),
-        tool('code', { shortcut: 'Mod+Shift+E' }),
+        tool('code', { shortcut: 'Mod+Alt+E' }),
         tool('taken', { shortcut: 'F5' }),
         tool('broken', { shortcut: 'Mod+Banana' }),
       ],
@@ -248,7 +248,7 @@ describe('OS integration (design 011)', () => {
       'tool:taken',
       'tool:broken',
     ]);
-    expect(actions.extraShortcutLabel('tool:code')).toBe('Ctrl+Shift+E');
+    expect(actions.extraShortcutLabel('tool:code')).toBe('Ctrl+Alt+E');
     expect(actions.extraShortcutLabel('tool:taken')).toBe('');
     const msgs = actions.messages();
     expect(msgs).toContain('Skipped a tool: tool x: …');
@@ -263,8 +263,8 @@ describe('OS integration (design 011)', () => {
       code: 'KeyE',
       ctrlKey: true,
       metaKey: false,
-      altKey: false,
-      shiftKey: true,
+      altKey: true,
+      shiftKey: false,
       repeat: false,
       target: null,
       preventDefault: () => undefined,

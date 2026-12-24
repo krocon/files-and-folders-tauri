@@ -199,7 +199,9 @@ export function probeAt(
       ? [{ role: 'outline', el: target, prop: 'outline-color' }]
       : [];
 
-  const hit = dom.hasTextAt(target, x, y) || front.some((r) => r.role === 'icon');
+  // an icon element is hit anywhere; a keycap or arrow next to a text is not
+  const hit =
+    dom.hasTextAt(target, x, y) || (!dom.hasText(target) && front.some((r) => r.role === 'icon'));
   const reads = [
     ...onEdge,
     ...shapes,
@@ -230,7 +232,10 @@ export function probeAt(
     return c ? found.map((f) => ({ role: r.role, value: pickedColor(toHex(c), c), ...f })) : [];
   });
 
-  const owner = layers.find((el) => dom.attr(el, DECLARED_ATTR) !== null);
+  let owner: Element | null = target;
+  while (owner && dom.attr(owner, DECLARED_ATTR) === null) {
+    owner = dom.parent(owner);
+  }
   if (owner) {
     // what a script painted there is no colour "outside of the scheme"
     items = [

@@ -1,18 +1,20 @@
 import { TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeKeymapApi } from '../../../../testing/fake-keymap-api';
 import { FakeThemeApi } from '../../../../testing/fake-theme-api';
 import { FakeStudioRelay } from '../../../../testing/fake-theme-studio-api';
 import { ActionService } from '../../../core/actions/action.service';
 import { KeymapApi } from '../../../core/actions/keymap-api';
 import { setLanguage } from '../../../core/i18n/i18n';
+import { parseColor } from '../../../core/theme/color';
 import { ThemeApi } from '../../../core/theme/theme-api';
 import { ThemeService } from '../../../core/theme/theme.service';
 import { TOKEN_NAMES } from '../../../core/theme/tokens';
 import { StudioFocus } from '../../../core/themestudio/studio-focus';
 import { ThemeStudioApi } from '../../../core/themestudio/theme-studio-api';
 import { HostMsg, StudioMsg, Tokens } from '../../../core/themestudio/theme-studio.models';
-import { STUDIO_FRAME, ThemeStudioHost } from './theme-studio-host';
+import { STUDIO_FRAME } from './studio-frame';
+import { flashColour, ThemeStudioHost } from './theme-studio-host';
 
 const settle = () => new Promise((r) => setTimeout(r));
 
@@ -111,7 +113,7 @@ describe('ThemeStudioHost', () => {
     expect(init.scheme).toMatchObject({ id: 'classic-norton', name: 'Norton', builtIn: true });
     expect(Object.keys(init.scheme.tokens).sort()).toEqual([...TOKEN_NAMES].sort());
     expect(init.takenNames).toEqual(expect.arrayContaining(['Norton', 'Old', 'Light']));
-    expect(init).toMatchObject({ language: 'en', platform: 'macos', pickShortcut: null });
+    expect(init).toMatchObject({ language: 'en', platform: 'macos' });
   });
 
   it('connects again when the studio is there already (reloaded main window)', async () => {
@@ -300,6 +302,128 @@ describe('ThemeStudioHost', () => {
     expect(relay.opened).toEqual([]);
     expect(host.active()).toBe(false);
     expect(actions.messages().join()).toContain('Close the colour scheme dialog first');
+  });
+
+  describe('pointer (085)', () => {
+    const overlay = () => document.querySelector('app-pick-overlay');
+    const pick = (mode: 'off' | 'token' | 'color', delayMs = 0) =>
+      say({ type: 'pick', mode, delayMs });
+    const states = () =>
+      relay.sent.toStudio.flatMap((m) => (m.type === 'pickState' ? [[m.mode, m.countdownMs]] : []));
+    beforeEach(() => vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] }));
+    afterEach(() => {
+      vi.useRealTimers();
+      relay.destroyStudio();
+      expect(overlay()).toBeNull();
+    });
+
+    it('switches on and off, and gives the main window the focus', async () => {
+      await start();
+      await pick('token');
+      expect(overlay()).not.toBeNull();
+      expect(host.pick()).toEqual({ mode: 'token', countdownMs: 0 });
+      expect(relay.focusMainCalls).toBe(1);
+      await pick('off');
+      expect(overlay()).toBeNull();
+      expect(states()).toEqual([
+        ['token', 0],
+        ['off', 0],
+      ]);
+    });
+
+    it('counts down first', async () => {
+      await start();
+      await pick('token', 3000);
+      expect(relay.focusMainCalls).toBe(1); // to open a menu there
+      vi.advanceTimersByTime(3000);
+      expect(states()).toEqual([
+        ['token', 3000],
+        ['token', 2000],
+        ['token', 1000],
+        ['token', 0],
+      ]);
+      await pick('token', 2000);
+      await pick('off');
+      vi.advanceTimersByTime(5000);
+      expect(host.pick().mode).toBe('off');
+    });
+
+    it('sends what was picked; Esc in the main window ends it', async () => {
+      await start();
+      await pick('token');
+      const ref = host.overlay!;
+      const items = [
+        { role: 'text' as const, token: '--color-text', value: '#ffffff', mixed: false },
+      ];
+      ref.instance.picked.emit({ items, selected: 0 });
+      expect(last('picked')).toEqual({ type: 'picked', purpose: 'token', items, selected: 0 });
+      expect(overlay()).not.toBeNull();
+      await say({ type: 'editing', token: '--color-text' });
+      expect(ref.instance.editing()).toBe('--color-text');
+      ref.instance.stopped.emit();
+      expect(states().at(-1)).toEqual(['off', 0]);
+    });
+
+    it('the action opens the studio with the pointer on, then switches it', async () => {
+      await host.togglePick();
+      expect(relay.opened.length).toBe(1);
+      expect(overlay()).toBeNull();
+      await relay.studio.subscribe(() => undefined);
+      expect(overlay()).toBeNull(); // the page still starts
+      await draft({}, false);
+      expect(overlay()).not.toBeNull();
+      await host.togglePick();
+      expect(overlay()).toBeNull();
+      await host.togglePick();
+      expect(overlay()).not.toBeNull();
+    });
+
+    it('sends the shortcut of the keymap, also a changed one', async () => {
+      await start();
+      expect(last('init')?.pickShortcut).toBe('Mod+Shift+E');
+      relay.destroyStudio();
+      actions.override.set({ THEME_STUDIO_PICK: ['Mod+Alt+9'] });
+      await start();
+      expect(last('init')?.pickShortcut).toBe('Mod+Alt+9');
+      relay.destroyStudio();
+      actions.override.set({ THEME_STUDIO_PICK: [] });
+      await start();
+      expect(last('init')?.pickShortcut).toBeNull();
+    });
+
+    it('lets a colour blink without touching the draft; a change stops it', async () => {
+      await start();
+      const shown = () => theme.preview()?.tokens['--color-list-bg'] ?? 'scheme';
+      await say({ type: 'flash', token: '--color-list-bg' });
+      const seen = [shown()];
+      for (let i = 0; i < 7; i++) {
+        vi.advanceTimersByTime(150);
+        seen.push(shown());
+      }
+      expect(seen).toEqual([
+        '#ff00d4',
+        'scheme',
+        '#ff00d4',
+        'scheme',
+        '#ff00d4',
+        'scheme',
+        'scheme',
+        'scheme',
+      ]);
+      expect(host.dirty()).toBe(false);
+      await say({ type: 'flash', token: '--color-list-bg' });
+      await say({ type: 'patch', tokens: { '--color-list-bg': '#010101' }, dirty: true });
+      frame();
+      expect(shown()).toBe('#010101');
+      vi.advanceTimersByTime(1000);
+      expect(shown()).toBe('#010101');
+    });
+
+    it('blinks in another colour where the first one would not be seen', () => {
+      expect(flashColour(parseColor('#0000aa'))).toBe('#ff00d4');
+      expect(flashColour(parseColor('#f010c8'))).toBe('#00e5ff');
+      expect(flashColour(null)).toBe('#ff00d4');
+    });
   });
 
   it('tells the studio about a new language', async () => {

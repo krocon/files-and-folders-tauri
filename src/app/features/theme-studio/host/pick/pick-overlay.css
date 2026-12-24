@@ -1,0 +1,143 @@
+/* The colour pointer: fixed neutral colours, readable over every draft (design 084 §4). */
+:host {
+  position: fixed;
+  z-index: 2147483000;
+  inset: 0;
+  overflow: hidden;
+  color: #f2f2f2;
+  font: 12px/1.35 var(--font-sans);
+  cursor: crosshair;
+
+  &.through {
+    pointer-events: none;
+  }
+}
+
+.frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 1px dashed #fff;
+  outline: 1px dashed #000;
+  pointer-events: none;
+
+  &.held {
+    border-style: solid;
+    outline-style: solid;
+  }
+}
+
+.callout {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 320px;
+  padding: 5px;
+  background: #262626;
+  border: 1px solid #6b6b6b;
+  border-radius: 7px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 35%);
+  pointer-events: auto;
+}
+
+.row,
+button {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  height: 38px;
+  padding: 0 5px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+}
+
+button {
+  cursor: pointer;
+
+  &:hover:not(:disabled, [aria-pressed='true']) {
+    background: #3d3d3d;
+  }
+
+  &[aria-pressed='true'] {
+    background: #2f5fb8;
+
+    .detail,
+    .value {
+      color: inherit;
+    }
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.off,
+button:disabled {
+  .name {
+    color: #a8a8a8;
+    font-style: italic;
+  }
+}
+
+.text {
+  display: grid;
+}
+
+.name,
+.detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail {
+  color: #b4b4b4;
+  font-size: 11px;
+}
+
+app-swatch {
+  width: 24px;
+  height: 24px;
+}
+
+.value {
+  max-width: 12ch;
+  overflow: hidden;
+  color: #b4b4b4;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hint {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  max-width: calc(100% - 24px);
+  padding: 6px 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: #262626;
+  border: 1px solid #6b6b6b;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  pointer-events: none;
+
+  &.low {
+    top: auto;
+    bottom: 12px;
+  }
+
+  .fa {
+    margin-right: 4px;
+  }
+}

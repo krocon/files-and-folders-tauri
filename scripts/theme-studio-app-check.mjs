@@ -61,6 +61,13 @@ const app = spawn(binary, [], {
   },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
+// stopped from outside (Ctrl+C, a time limit): never leave the app behind
+for (const signal of ['SIGINT', 'SIGTERM'])
+  process.on(signal, () => {
+    app.kill('SIGKILL');
+    rmSync(home, { recursive: true, force: true });
+    process.exit(1);
+  });
 let stderr = '';
 app.stderr.on('data', (d) => (stderr += d));
 const got = new Map();
@@ -106,6 +113,22 @@ try {
   check(saved?.startsWith('Saved as'), 'saved as a copy', saved);
   const size = await report('theme-studio.size', 5000);
   check(size?.width === 380, 'the window has its size', size);
+  console.log(`    main window: ${JSON.stringify(await report('main.visible'))}`);
+  const tokens = await report('main.tokens');
+  const has = (key, name) => tokens?.[key]?.includes(`--color-${name}`);
+  check(
+    has('tab', 'active-panel-tab-bg') &&
+      has('status', 'footer-bg') &&
+      has('button', 'footer-button-bg') &&
+      has('keycap', 'shortcut-bg'),
+    'the pointer names the colours',
+    tokens,
+  );
+  const ms = await report('main.ms');
+  // over 8 ms the pointer waits for the mouse to rest (design 084 R3); this is the sanity limit
+  check(ms?.p95 <= 40, `a look takes ${ms?.median} ms (median), ${ms?.p95} ms (p95), ${ms?.max} ms (max)`, ms);
+  check(await report('main.clean'), 'it leaves nothing behind');
+  check(await report('theme-studio.pointer-off'), 'the studio knows that it is off');
   const file = join(config, 'themes.json');
   const themes = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
   const copy = themes?.themes?.find((t) => t.name === open?.name);

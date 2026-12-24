@@ -268,6 +268,25 @@ describe('probeAt', () => {
     expect(fakeDom([shape, panel]).rows()[0]).toEqual(['fill', '--color-usage-1']);
   });
 
+  it('a keycap on a button comes after the button itself', () => {
+    const button: Node = {
+      name: 'button',
+      text: false,
+      css: {
+        color: '--color-list-text',
+        'background-color': '--color-bg',
+        '::after content': '"↩"',
+        '::after color': '--color-icon',
+        '::after background-color': '--color-border',
+      },
+    };
+    expect(
+      fakeDom([button])
+        .rows()
+        .map((r) => r[1]),
+    ).toEqual(['--color-bg', '--color-list-text', '--color-icon', '--color-border']);
+  });
+
   it('reports what an area declares (colours set by scripts), without doubles', () => {
     const { probe } = fakeDom([
       { name: 'span', text: true, css: { color: 'rgb(9, 9, 9)' } },
@@ -281,6 +300,18 @@ describe('probeAt', () => {
     expect(probe()!.items).toEqual([
       { role: 'background', token: '--color-list-bg', value: '#0000aa', mixed: false },
       { role: 'declared', token: '--color-list-text', value: '#ffffff', mixed: false },
+    ]);
+  });
+
+  it('finds the declaration also behind a background that a script painted (xterm)', () => {
+    const { rows } = fakeDom([
+      { name: 'viewport', css: { 'background-color': '#000080' } },
+      { name: 'screen', attr: '--color-list-text --color-list-bg' },
+      { name: 'window', css: { 'background-color': '--color-bg' } },
+    ]);
+    expect(rows()).toEqual([
+      ['declared', '--color-list-text'],
+      ['declared', '--color-list-bg'],
     ]);
   });
 

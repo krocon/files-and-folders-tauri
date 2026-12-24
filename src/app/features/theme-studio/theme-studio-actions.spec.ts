@@ -10,7 +10,10 @@ import type { ThemeStudioHost } from './host/theme-studio-host';
 import { registerThemeStudioActions } from './theme-studio-actions';
 
 describe('live colour editor actions', () => {
-  const host = { open: vi.fn(() => Promise.resolve()) };
+  const host = {
+    open: vi.fn(() => Promise.resolve()),
+    togglePick: vi.fn(() => Promise.resolve()),
+  };
   let actions: ActionService;
   let loads: number;
 
@@ -36,6 +39,8 @@ describe('live colour editor actions', () => {
     expect(await actions.run('OPEN_THEME_STUDIO')).toBe(true);
     expect(loads).toBe(1);
     expect(host.open).toHaveBeenCalledOnce();
+    await actions.run('THEME_STUDIO_PICK');
+    expect(host.togglePick).toHaveBeenCalledOnce();
   });
 
   it('says when it cannot be opened', async () => {

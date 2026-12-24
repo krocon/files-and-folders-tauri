@@ -24,6 +24,10 @@ drive(async () => {
   await until(() => status().startsWith('Saved') || status().startsWith('Not'), 'saving');
   await report('saved', status());
   await report('size', { width: innerWidth, height: innerHeight });
-  await pause(300);
+  const pointer = document.querySelector('[data-id=pointer]');
+  pointer.click();
+  await until(() => pointer.getAttribute('aria-pressed') === 'true', 'the pointer');
+  await until(() => pointer.getAttribute('aria-pressed') === 'false', 'the end of it', 25000);
+  await report('pointer-off', true);
   document.querySelector('app-studio-footer [data-id=close]').click();
 });

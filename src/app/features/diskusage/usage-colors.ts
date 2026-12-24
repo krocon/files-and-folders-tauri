@@ -35,20 +35,33 @@ export function readPalette(read: (name: string) => string): UsagePalette {
 /** Lighter with each level below the first (towards the surface, at most 60 %). */
 const FADE_PER_LEVEL = 0.16;
 
-export function fillOf(shape: Shape, p: UsagePalette): Rgba {
+/** The token whose colour a shape has (before it fades with its depth). */
+export function tokenOf(shape: Shape): string {
   const n = shape.node;
-  let base: Rgba;
   if (n.kind === 'files') {
-    base = p.files;
-  } else if (n.kind === 'rest' || shape.branch < 0) {
-    base = p.rest;
-  } else if (n.unreadable > 0 && n.kind === 'dir' && n.files === 0 && n.dirs === 0) {
-    base = p.unreadable;
-  } else if (n.kind === 'mount') {
-    base = p.rest;
-  } else {
-    base = p.branches[shape.branch % p.branches.length];
+    return '--color-usage-files';
   }
+  if (n.kind === 'rest' || shape.branch < 0) {
+    return '--color-usage-rest';
+  }
+  if (n.unreadable > 0 && n.kind === 'dir' && n.files === 0 && n.dirs === 0) {
+    return '--color-usage-unreadable';
+  }
+  return n.kind === 'mount'
+    ? '--color-usage-rest'
+    : BRANCH_TOKENS[shape.branch % BRANCH_TOKENS.length];
+}
+
+export function fillOf(shape: Shape, p: UsagePalette): Rgba {
+  const token = tokenOf(shape);
+  const base =
+    token === '--color-usage-files'
+      ? p.files
+      : token === '--color-usage-rest'
+        ? p.rest
+        : token === '--color-usage-unreadable'
+          ? p.unreadable
+          : p.branches[shape.branch % p.branches.length];
   const fade = Math.min(0.6, FADE_PER_LEVEL * (shape.depth - 1));
   return fade > 0 ? blend({ ...base, a: 1 - fade }, p.surface) : { ...base, a: 1 };
 }

@@ -311,6 +311,7 @@ export const MENU_BAR: readonly TopMenu[] = [
           'THEME_FOLLOW_SYSTEM',
           'OPEN_THEMES_DLG',
           'OPEN_THEME_STUDIO',
+          'THEME_STUDIO_PICK',
         ],
       },
       '-',

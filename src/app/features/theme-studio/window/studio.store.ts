@@ -218,6 +218,11 @@ export class StudioStore {
     }
   }
 
+  /** Lets a colour blink in the main window. */
+  flash(token: string): void {
+    void this.post({ type: 'flash', token });
+  }
+
   focusMain(): void {
     this.api.focusMain().catch(() => undefined); // no focus is no harm
   }
@@ -374,7 +379,16 @@ export class StudioStore {
         this.pick.set({ mode: msg.mode, countdownMs: msg.countdownMs });
         break;
       case 'picked':
+        this.onPicked(msg);
         break;
+    }
+  }
+
+  private onPicked(msg: Extract<HostMsg, { type: 'picked' }>): void {
+    this.picked.set(msg.items);
+    const token = msg.items[msg.selected]?.token;
+    if (token) {
+      this.edit(token);
     }
   }
 

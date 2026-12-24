@@ -141,6 +141,7 @@ export const ACTION_LABELS_ES: Readonly<Record<ActionId, string>> = {
   OPEN_SETUP_DLG: 'Ajustes…',
   OPEN_THEMES_DLG: 'Esquemas de colores…',
   OPEN_THEME_STUDIO: 'Editar los colores en vivo…',
+  THEME_STUDIO_PICK: 'Puntero de colores',
   OPEN_THEME_PICKER: 'Elegir esquema de colores…',
   NEXT_THEME: 'Siguiente esquema de colores',
   THEME_FOLLOW_SYSTEM: 'Esquema de colores: seguir al sistema',

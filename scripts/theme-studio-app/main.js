@@ -19,4 +19,37 @@ drive(async () => {
       getComputedStyle(t).getPropertyValue('--ge-table-bg').trim(),
     ),
   });
+
+  // the pointer (085) in this WebView: tokens and what a look costs
+  const overlay = await until(() => document.querySelector('app-pick-overlay'), 'the pointer');
+  await report('visible', { state: document.visibilityState, focus: document.hasFocus() });
+  const look = async (x, y) => {
+    window.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y }));
+    await pause(90);
+    return [...overlay.querySelectorAll('[data-token]')].map((r) => r.dataset.token);
+  };
+  const middle = (el) => {
+    const r = el.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  };
+  const found = {};
+  for (const [key, selector] of Object.entries({
+    tab: 'app-tab-bar.fnf-active-panel .tab.selected',
+    status: 'footer.status',
+    button: '.fbtn',
+    keycap: 'kbd.badge',
+  })) {
+    found[key] = await look(...middle(document.querySelector(selector)));
+  }
+  await report('tokens', found);
+  const ms = [];
+  for (let i = 0; i < 60; i++) {
+    await look((i * 137) % innerWidth, (i * 89) % innerHeight);
+    ms.push(Number(overlay.dataset.probeMs));
+  }
+  ms.sort((a, b) => a - b);
+  await report('ms', { median: ms[30], p95: ms[56], max: ms[59] });
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape' }));
+  await until(() => !document.querySelector('app-pick-overlay'), 'the end of the pointer');
+  await report('clean', !document.querySelector('#fnf-probe') && !document.documentElement.className);
 });

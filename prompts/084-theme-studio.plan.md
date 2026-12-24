@@ -463,7 +463,7 @@ export function probeAt(dom: ProbeDom, x: number, y: number, tokens: readonly st
 export const SCROLLBAR_TOKENS: readonly string[];
 ```
 
-- [ ] Specs zuerst (Fake-`ProbeDom` aus einer kleinen Baumbeschreibung): Marker hin und zurück für die Indizes 0,
+- [x] Specs zuerst (Fake-`ProbeDom` aus einer kleinen Baumbeschreibung): Marker hin und zurück für die Indizes 0,
   135, 199, 200, 299, auch in den Schreibweisen `rgb(1, 1, 254)` und `rgba(1, 1, 254, 0.5)` (→ `derived: true`);
   Hintergrund-Kette (Markierung halbtransparent über deckender Liste → zwei Zeilen, oberste zuerst; endet an der
   ersten deckenden Schicht); Text zuerst, wenn `hasTextAt`, sonst Hintergrund zuerst; Rahmen nur ≤ 6 px von der Kante,
@@ -472,7 +472,7 @@ export const SCROLLBAR_TOKENS: readonly string[];
   `withSubset` gefunden, `mixed: true`; feste Farbe → Zeile mit `token: null`; `selected` = erste Zeile mit Token;
   alles vom Overlay (`ignore`) wird übersprungen; kein Element → `null`; wirft `read` in `withMarkers`, bleibt nichts
   gesetzt (Review Focus 4).
-- [ ] Implementieren, grün, Commit `feat(theme-studio): token probe – which scheme colour paints this spot`.
+- [x] Implementieren, grün, Commit `feat(theme-studio): token probe – which scheme colour paints this spot`.
 
 ### Task 13: Overlay, Kärtchen, Zeiger-Zustand im Host
 
@@ -484,7 +484,7 @@ export const SCROLLBAR_TOKENS: readonly string[];
 `stopped`); Host: `pick`-Signal, Ablauf `pick { mode, delayMs }` → Countdown (`pickState` je Sekunde) → Overlay an;
 `picked` → `hostSend`; `editing` → Hervorhebung im Kärtchen.
 
-- [ ] Specs zuerst: `probe-dom` in jsdom (Klasse wird gesetzt und entfernt, auch bei Ausnahme; `<style id="fnf-probe">`
+- [x] Specs zuerst: `probe-dom` in jsdom (Klasse wird gesetzt und entfernt, auch bei Ausnahme; `<style id="fnf-probe">`
   genau einmal; `withSubset` räumt seine Inline-Werte wieder ab); Overlay: Bewegung → Zeilen aus einer ersetzten
   Sonde, höchstens eine Abfrage je Bild und Element (Cache); Klick → `picked`, Kärtchen bleibt, Zeilen sind `button`;
   Klick auf eine Zeile → neues `picked` mit anderem `selected`; Zeile ohne Token ist `disabled`; Esc → `stopped`,
@@ -492,9 +492,9 @@ export const SCROLLBAR_TOKENS: readonly string[];
   `window` abgefangen; Hinweis-Pille `role="status"`, weicht aus, wenn der Zeiger in ihre Nähe kommt; `mouseleave`
   des Dokuments blendet Kärtchen und Rahmen aus, `mouseenter` wieder ein; Host mit falschen Uhren: Countdown 3 → 0,
   Einschalten ruft `focusMain()`, `off` baut ab, Sitzungsende schaltet aus.
-- [ ] Implementieren nach Design E9/E10 und §4 (feste neutrale Farben des Kärtchens, Rahmen um das Ziel, Umklappen
+- [x] Implementieren nach Design E9/E10 und §4 (feste neutrale Farben des Kärtchens, Rahmen um das Ziel, Umklappen
   an den Rändern, `z-index: 2147483000`, Diagnose-Attribut `data-probe-ms` am Overlay = Dauer der letzten Abfrage).
-- [ ] Checks grün; Commit `feat(theme-studio): colour pointer – overlay, callout, countdown`.
+- [x] Checks grün; Commit `feat(theme-studio): colour pointer – overlay, callout, countdown`.
 
 ### Task 14: Zeiger im Studio, Fokus
 
@@ -504,11 +504,11 @@ export const SCROLLBAR_TOKENS: readonly string[];
 **Interfaces – Produces:** `StudioStore.{startPick(mode, delayMs?), stopPick(), picked, pick}`; Komponenten
 `app-studio-toolbar` (Zeiger-Knopf `aria-pressed`, Menü „in 3 Sekunden“, Rückgängig/Wiederholen), `app-picked-list`.
 
-- [ ] Specs zuerst: `startPick('token')` sendet `pick` und ruft `focusMain()`; mit `delayMs: 3000` zeigt die
+- [x] Specs zuerst: `startPick('token')` sendet `pick` und ruft `focusMain()`; mit `delayMs: 3000` zeigt die
   Statuszeile den Countdown aus `pickState`; `picked` → Liste „An dieser Stelle“, die gewählte Zeile ist die
   bearbeitete Farbe (`editing` gesendet); Zeile ohne Token ist nicht wählbar; Klick auf eine andere Zeile sendet
   `editing`; `mouseleave` des Dokuments bei aktivem Zeiger → `focusMain()`, sonst nicht; Esc im Studio → `pick off`.
-- [ ] Implementieren, Checks grün; Commit `feat(theme-studio): pointer controls and "at this spot" in the studio`.
+- [x] Implementieren, Checks grün; Commit `feat(theme-studio): pointer controls and "at this spot" in the studio`.
 
 ### Task 15: Was die Sonde nicht sieht, Blinken, Kürzel
 
@@ -520,29 +520,29 @@ export const SCROLLBAR_TOKENS: readonly string[];
 dass es in allen drei Keymaps frei ist; sonst das nächste freie nehmen und im Design vermerken);
 `ThemeStudioHost.flash(token)`; `flashColour(current: Rgba | null): string` (`#ff00d4`, bei ähnlicher Farbe `#00e5ff`).
 
-- [ ] Specs zuerst: Terminal-Bildschirm trägt die vier `--color-terminal-*`; Diagramm trägt seine `--color-usage-*`
+- [x] Specs zuerst: Terminal-Bildschirm trägt die vier `--color-terminal-*`; Diagramm trägt seine `--color-usage-*`
   (je Form, wenn ohne Umbau möglich, sonst am Diagramm); Scrollbar-Zone → vier Scrollbar-Tokens; `flash`: dreimal an/aus
   im Abstand von 150 ms über `preview`, der Entwurf bleibt gleich, ein `patch` bricht ab; `THEME_STUDIO_PICK`:
   Studio zu → öffnet und startet den Zeiger nach `peerReady`; Studio offen → schaltet um; Keymaps bleiben eindeutig;
   `init.pickShortcut` trägt jetzt die erste Bindung (auch eine aus dem Override, `null` ohne Bindung), das Studio
   zeigt sie als Tastenkappe am Zeiger-Knopf und schaltet damit den Zeiger (Review Focus 6).
-- [ ] Implementieren; Knopf „Im Fenster zeigen“ im Studio (sendet `flash`). Checks grün; Commit
+- [x] Implementieren; Knopf „Im Fenster zeigen“ im Studio (sendet `flash`). Checks grün; Commit
   `feat(theme-studio): declared colours, "show in window", pointer shortcut`.
 
 ### Task 16: E2E, Messung, Review 085
 
 **Files:** Modify `scripts/theme-studio-e2e.mjs`, `scripts/theme-studio-app/{main.js, studio.js}`, Doku
 
-- [ ] E2E erweitern: Zeiger an; Maus über Zeile der inaktiven Liste → Kärtchen nennt `--color-list-text` und
+- [x] E2E erweitern: Zeiger an; Maus über Zeile der inaktiven Liste → Kärtchen nennt `--color-list-text` und
   `--color-list-bg`; aktive Liste → `--color-active-list-*`; Cursorzeile → `--color-cursor-*`; markierte Zeile →
   `--color-marked`/`--color-active-marked`; gewählter Tab der aktiven Seite → `--color-active-panel-tab-*` und Linie
   `--color-active-panel-accent`; Statuszeile, Funktionsknopf, Tastenkappe; **Dialog** (vorher geöffnet) →
   `--color-dialog-*`; **Kontextmenü** über „in 3 s“ → `--color-menu-*`; Klick → Studio zeigt die Zeilen und öffnet
   die Farbe; Wert ändern → Fläche folgt; Esc beendet; Bild `main-pointer`.
-- [ ] Messen: `data-probe-ms` über 200 Bewegungen, p95 ins Protokoll – in Chrome und (App-Check) in WKWebView.
+- [x] Messen: `data-probe-ms` über 200 Bewegungen, p95 ins Protokoll – in Chrome und (App-Check) in WKWebView.
   Über 8 ms: nur abfragen, wenn die Maus ≥ 40 ms ruht.
-- [ ] Bilder ansehen und nachbessern (Kärtchen lesbar auf hellem **und** dunklem Schema, an allen vier Rändern).
-- [ ] Review (frischer Agent): Sonde/Overlay – bleibt je etwas am DOM zurück? erreicht ein Klick die App? Tastatur?
+- [x] Bilder ansehen und nachbessern (Kärtchen lesbar auf hellem **und** dunklem Schema, an allen vier Rändern).
+- [x] Review (frischer Agent): Sonde/Overlay – bleibt je etwas am DOM zurück? erreicht ein Klick die App? Tastatur?
   Befunde beheben. Doku (`CLAUDE.md` §3, README-Kürzel, Design „Fortschritt“). `pnpm check`; Commit; Push.
 
 **Definition of Done 085** – Akzeptanzkriterien erfüllt · Sonde trifft alle Flächen der E2E-Liste · p95 gemessen ·
@@ -720,3 +720,4 @@ aktuell, Prompts in `done/` · Branch gepusht, Draft-PR grün oder Ursache benan
 | 24.12.2026 | 0,1,2,3,4 | Rust | Ausgangsprüfung: alles grün bis auf `notices:check` (pnpm-Store, bekannt). Aufgaben 1–4 in einem Commit (`lib.rs` verbindet sie). 26 neue Rust-Tests, 1371 grün |
 | 24.12.2026 | 5,6,7,8,9,10 | Frontend, E2E | Studio-Fenster, Host, geprüftes Speichern, Menüsperre, Zwei-Seiten-E2E. Hauptbündel 4,23 MB initial (Schwelle 4,5), Studio 53 kB als eigener Chunk. E2E fand: `inject(Injector)` außerhalb des Kontexts in `workspace.ts` – behoben |
 | 24.12.2026 | 11 | App-Check, Review | `theme-studio-app-check.mjs` grün im echten Debug-Build (2 Fenster, Schranke, Relay, Datei). Review: 14 Befunde behoben. Volle Prüfung parallel in 67 s |
+| 24.12.2026 | 12,13,14,15,16 | Zeiger | E2E: 14 Flächen inkl. Dialog, Menü, Terminal treffen. Ein Blick: Chrome 0,3 ms Median / 2,7 ms p95; WKWebView (Debug-Build, Bildschirm gesperrt) 1 / 15 ms → ab drei langsamen Blicken wartet der Zeiger 40 ms Ruhe ab |

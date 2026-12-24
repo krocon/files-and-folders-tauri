@@ -1,10 +1,22 @@
-import { effect, inject, Injectable, InjectionToken, signal, untracked } from '@angular/core';
+import {
+  ApplicationRef,
+  ComponentRef,
+  createComponent,
+  DOCUMENT,
+  effect,
+  EnvironmentInjector,
+  inject,
+  Injectable,
+  signal,
+  untracked,
+} from '@angular/core';
 import { ActionService } from '../../../core/actions/action.service';
 import { errorText, toFsError } from '../../../core/fs/fs-error';
 import { FsError } from '../../../core/fs/fs.models';
 import { language } from '../../../core/i18n/i18n';
 import { DARK, LIGHT } from '../../../core/theme/builtin-themes';
-import { completeTokens } from '../../../core/theme/theme-logic';
+import { Rgba } from '../../../core/theme/color';
+import { completeTokens, resolveColor } from '../../../core/theme/theme-logic';
 import { Theme } from '../../../core/theme/theme.models';
 import { MAX_USER_THEMES, ThemeDraft, ThemeService } from '../../../core/theme/theme.service';
 import { TOKEN_NAMES } from '../../../core/theme/tokens';
@@ -13,17 +25,28 @@ import { ThemeStudioApi } from '../../../core/themestudio/theme-studio-api';
 import {
   HostMsg,
   MAX_SAVE_MESSAGE,
+  PickMode,
   RelayEvent,
   StudioMsg,
   Tokens,
 } from '../../../core/themestudio/theme-studio.models';
 import { STUDIO_TEXTS } from '../shared/studio-texts';
+import { PickOverlay } from './pick/pick-overlay';
+import { STUDIO_FRAME } from './studio-frame';
 
-/** Runs something with the next frame (tests replace it). */
-export const STUDIO_FRAME = new InjectionToken<(run: () => void) => unknown>('STUDIO_FRAME', {
-  providedIn: 'root',
-  factory: () => (run) => requestAnimationFrame(run),
-});
+const PICK_OFF = { mode: 'off', countdownMs: 0 } as const;
+const FLASHES = 3;
+const FLASH_MS = 150;
+
+/** A colour that stands out from `current`. */
+export function flashColour(current: Rgba | null): string {
+  const pink = { r: 255, g: 0, b: 212 };
+  const far =
+    !current ||
+    Math.abs(current.r - pink.r) + Math.abs(current.g - pink.g) + Math.abs(current.b - pink.b) >
+      150;
+  return far ? '#ff00d4' : '#00e5ff';
+}
 
 /**
  * The main window's end of the live colour editor (design 084 E4): sends the active
@@ -37,11 +60,22 @@ export class ThemeStudioHost {
   private readonly actions = inject(ActionService);
   private readonly focus = inject(StudioFocus);
   private readonly frame = inject(STUDIO_FRAME);
+  private readonly app = inject(ApplicationRef);
+  private readonly injector = inject(EnvironmentInjector);
+  private readonly doc = inject(DOCUMENT);
 
   /** A session runs (from opening the window until it is gone). */
   readonly active = signal(false);
   /** The studio has unsaved colours. */
   readonly dirty = signal(false);
+
+  readonly pick = signal<{ readonly mode: PickMode; readonly countdownMs: number }>(PICK_OFF);
+  /** The pointer over the app while it is on. */
+  overlay: ComponentRef<PickOverlay> | null = null;
+  private countdown: ReturnType<typeof setInterval> | undefined;
+  private pickWhenReady = false;
+  private editing: string | null = null;
+  private flashing: ReturnType<typeof setInterval> | undefined;
 
   /** The scheme the studio works on, `null` until it was sent. */
   private readonly base = signal<Theme | null>(null);
@@ -101,6 +135,16 @@ export class ThemeStudioHost {
     }
   }
 
+  /** THEME_STUDIO_PICK: switches the pointer, opens the studio for it if need be. */
+  async togglePick(): Promise<void> {
+    if (!this.active()) {
+      this.pickWhenReady = true;
+      await this.open();
+    } else {
+      this.setPick(this.pick().mode === 'off' ? 'token' : 'off', 0);
+    }
+  }
+
   private begin(): void {
     this.session++;
     this.active.set(true);
@@ -111,6 +155,10 @@ export class ThemeStudioHost {
 
   private end(): void {
     this.session++;
+    this.pickWhenReady = false;
+    this.editing = null;
+    this.stopFlash();
+    this.removeOverlay();
     this.active.set(false);
     this.dirty.set(false);
     this.base.set(null);
@@ -149,12 +197,26 @@ export class ThemeStudioHost {
       case 'draft':
         this.draft = { name: msg.name, dark: msg.dark, tokens: msg.tokens };
         this.changed(msg.dirty);
+        if (this.pickWhenReady) {
+          this.pickWhenReady = false;
+          this.setPick('token', 0);
+        }
         break;
       case 'patch':
         if (this.draft) {
           this.draft = { ...this.draft, tokens: { ...this.draft.tokens, ...msg.tokens } };
           this.changed(msg.dirty);
         }
+        break;
+      case 'pick':
+        this.setPick(msg.mode, msg.delayMs);
+        break;
+      case 'editing':
+        this.editing = msg.token;
+        this.overlay?.setInput('editing', msg.token);
+        break;
+      case 'flash':
+        this.flash(msg.token);
         break;
       case 'save':
         void this.save(msg.requestId, msg.name, msg.asCopy);
@@ -167,6 +229,7 @@ export class ThemeStudioHost {
 
   /** Shows the newest state with the next frame – however many changes come until then. */
   private changed(dirty: boolean): void {
+    this.stopFlash();
     this.dirty.set(dirty);
     if (this.framePending) {
       return;
@@ -180,6 +243,94 @@ export class ThemeStudioHost {
 
   private show(): void {
     this.theme.preview.set(this.dirty() ? this.draft : null);
+  }
+
+  // ---- pointer ----
+
+  private setPick(mode: PickMode, delayMs: number): void {
+    this.removeOverlay();
+    if (mode === 'off') {
+      this.tellPick(mode, 0);
+      return;
+    }
+    const ref = createComponent(PickOverlay, { environmentInjector: this.injector });
+    this.overlay = ref;
+    const mac = this.actions.platform() === 'macos';
+    let seconds = Math.ceil(delayMs / 1000);
+    ref.setInput('mode', mode);
+    ref.setInput('seconds', seconds);
+    ref.setInput('editing', this.editing);
+    ref.setInput('platform', this.actions.platform());
+    ref.setInput('shortcut', this.pickShortcut());
+    ref.setInput('alt', mac ? '⌥' : 'Alt');
+    ref.instance.picked.subscribe((p) => this.post({ type: 'picked', purpose: mode, ...p }));
+    ref.instance.stopped.subscribe(() => this.setPick('off', 0));
+    this.doc.body.append(ref.location.nativeElement);
+    this.app.attachView(ref.hostView);
+    // pointing works in the main window; so does opening a menu during the countdown
+    this.api.focusMain().catch(() => undefined);
+    this.tellPick(mode, seconds * 1000);
+    if (seconds > 0) {
+      this.countdown = setInterval(() => {
+        seconds--;
+        ref.setInput('seconds', seconds);
+        this.tellPick(mode, seconds * 1000);
+        if (seconds === 0) {
+          clearInterval(this.countdown);
+        }
+      }, 1000);
+    }
+  }
+
+  private removeOverlay(): void {
+    clearInterval(this.countdown);
+    this.overlay?.destroy();
+    this.overlay = null;
+    this.pick.set(PICK_OFF);
+  }
+
+  private tellPick(mode: PickMode, countdownMs: number): void {
+    this.pick.set({ mode, countdownMs });
+    this.post({ type: 'pickState', mode, countdownMs });
+  }
+
+  /** The pointer's shortcut for the studio, which has no keymap; chords stay here. */
+  private pickShortcut(): string | null {
+    const first = this.actions.shortcuts('THEME_STUDIO_PICK')[0];
+    return first && !first.includes(' ') ? first : null;
+  }
+
+  /** "Show in window": the colour blinks three times – in the preview, never in the draft. */
+  private flash(token: string): void {
+    this.stopFlash();
+    const t = this.draft ?? this.theme.active();
+    const now = completeTokens(t, LIGHT, DARK);
+    const on: ThemeDraft = {
+      name: t.name,
+      dark: t.dark,
+      tokens: { ...now, [token]: flashColour(resolveColor(token, now)) },
+    };
+    let phase = 0;
+    this.theme.preview.set(on);
+    this.flashing = setInterval(() => {
+      phase++;
+      if (phase % 2 === 0) {
+        this.theme.preview.set(on);
+      } else {
+        this.show();
+      }
+      if (phase === 2 * FLASHES - 1) {
+        this.stopFlash();
+      }
+    }, FLASH_MS);
+  }
+
+  private stopFlash(): void {
+    if (this.flashing !== undefined) {
+      clearInterval(this.flashing);
+      this.flashing = undefined;
+      this.show();
+    }
   }
 
   private async save(requestId: number, name: string, asCopy: boolean): Promise<void> {
@@ -239,7 +390,7 @@ export class ThemeStudioHost {
       takenNames: this.theme.themes().map((s) => s.name),
       language: this.toldLanguage,
       platform: this.actions.platform(),
-      pickShortcut: null,
+      pickShortcut: this.pickShortcut(),
     });
   }
 

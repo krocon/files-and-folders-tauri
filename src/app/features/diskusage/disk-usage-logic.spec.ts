@@ -5,7 +5,7 @@ import { selectionForAction } from '../ops/ops-logic';
 import { basketView, withLevelMarks, withoutPaths } from './basket-logic';
 import { arcPath, MIN_ANGLE, sunburst, TILE_HEAD, TILE_PAD, treemap } from './chart-layout';
 import { usageStart } from './disk-usage-actions';
-import { fillOf, labelOn, UsagePalette } from './usage-colors';
+import { fillOf, labelOn, tokenOf, UsagePalette } from './usage-colors';
 import {
   anyUsageScanId,
   isUsageChartKey,
@@ -287,6 +287,11 @@ describe('disk usage colours', () => {
     expect(fillOf(shape(node(1, 'a', 1), 2), p).g).toBeGreaterThan(0);
     expect(fillOf(shape(node(1, '', 1, 'files'), 1), p)).toEqual(p.files);
     expect(fillOf(shape(node(1, '', 1, 'rest'), 1), p)).toEqual(p.rest);
+    // the colour pointer of the live editor asks for the token behind a shape (085)
+    expect(tokenOf(shape(node(1, 'a', 1), 1))).toBe('--color-usage-1');
+    expect(tokenOf(shape(node(1, 'a', 1), 3))).toBe('--color-usage-1');
+    expect(tokenOf(shape(node(1, '', 1, 'files'), 1))).toBe('--color-usage-files');
+    expect(tokenOf(shape(node(1, '', 1, 'rest'), 1))).toBe('--color-usage-rest');
     expect(labelOn({ r: 250, g: 250, b: 250, a: 1 })).toBe('#000000');
     expect(labelOn({ r: 20, g: 20, b: 60, a: 1 })).toBe('#ffffff');
   });

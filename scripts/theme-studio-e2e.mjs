@@ -6,7 +6,7 @@
 // windows together show, and writes pictures to look at. Not covered: real windows
 // (focus, position, closing) – see scripts/theme-studio-app-check.mjs and prompt 087.
 //
-// Options: --chrome (installed Google Chrome)  --headed  --no-build  --out <dir>
+// Options: --only <start of a scenario's title>  --chrome (installed Google Chrome)  --headed  --no-build  --out <dir>
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -125,10 +125,11 @@ async function setColour(studio, name, value) {
 }
 
 async function scenario(title, run) {
+  if (typeof args.only === 'string' && !title.startsWith(args.only)) return;
   console.log(`▸ ${title}`);
   try {
     const limit = new Promise((_, no) =>
-      setTimeout(() => no(new Error('took longer than 40 s')), 40000).unref(),
+      setTimeout(() => no(new Error('took longer than 60 s')), 60000).unref(),
     );
     await Promise.race([run(), limit]);
   } catch (err) {
@@ -185,6 +186,180 @@ await scenario('open, change, save as a copy, discard (Norton)', async () => {
     'the main window shows the saved scheme again',
     `${await token(s.main, '--color-list-bg')} (was ${before})`,
   );
+  check(s.errors.length === 0, 'no errors in the console', s.errors.join(' | '));
+  await s.context.close();
+});
+
+// ---- pointer (085) ----
+/** Middle of an element (`text`: of its text), in the main window. */
+const spot = (page, selector, { text, side, edge } = {}) =>
+  page.evaluate(
+    ({ selector, text, side, edge }) => {
+      const root = side ? document.querySelector(`#fnf-pane-${side}`) : document;
+      const el = [...root.querySelectorAll(selector)].find(
+        (e) => (!text || e.textContent.trim() === text) && e.getBoundingClientRect().width > 0,
+      );
+      if (!el) return null;
+      const node = text && [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+      let r = el.getBoundingClientRect();
+      if (node) {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        r = range.getBoundingClientRect();
+      }
+      if (edge === 'bottom') return { x: r.left + r.width / 2, y: r.bottom - 0.5 };
+      if (edge === 'left') return { x: r.left + 3, y: r.top + r.height / 2 };
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    },
+    { selector, text, side, edge },
+  );
+const calloutTokens = (page) =>
+  page.$$eval('app-pick-overlay .callout [data-index]', (rows) => rows.map((r) => r.dataset.token));
+/** Moves the mouse there and compares the first colours of the callout. */
+async function expectAt(page, what, at, wanted) {
+  if (!at) return check(false, what, 'nothing there to point at');
+  await page.mouse.move(at.x + 1, at.y);
+  await page.mouse.move(at.x, at.y);
+  let got = [];
+  const ok = await until(async () => {
+    got = await calloutTokens(page);
+    return wanted.every((w) => got.includes(w)) && got[0] === wanted[0];
+  }, 1200);
+  check(ok, `${what}: ${wanted.map((w) => w.replace('--color-', '')).join(', ')}`, got.join(', '));
+}
+
+await scenario('pointer: every area names its colours (Norton)', async () => {
+  const s = await session({ theme: 'classic-norton' });
+  const { main } = s;
+  const act = (id) => harness.pressAction(main, id, PLATFORM);
+  await act('SELECT_RIGHT_PANEL');
+  await act('TOGGLE_MARK_AND_ADVANCE');
+  await act('TOGGLE_MARK_AND_ADVANCE');
+  await main.keyboard.press('ArrowDown');
+  const studio = await s.open();
+  const pointer = async (id = 'pointer') => {
+    await studio.click(`[data-id="${id}"]`);
+    if (id === 'pointer') await main.waitForSelector('app-pick-overlay');
+  };
+  await pointer();
+  const c = (...names) => names.map((n) => `--color-${n}`);
+  const list = await main.evaluate(() => {
+    const row = (side, pick) =>
+      [...document.querySelectorAll(`#fnf-pane-${side} .fnf-name`)].find(pick)?.textContent.trim();
+    const free = (e) => !e.closest('.fnf-cursor, .fnf-marked') && !e.closest('.fnf-hidden');
+    return {
+      left: row('left', (e) => free(e) && e.textContent.trim() !== '..'),
+      right: row('right', (e) => free(e) && e.textContent.trim() !== '..'),
+      cursor: row('right', (e) => e.closest('.fnf-cursor')),
+      marked: row('right', (e) => e.closest('.fnf-marked') && !e.closest('.fnf-cursor')),
+    };
+  });
+  const name = (side, text) => spot(main, '.fnf-name', { side, text });
+  await expectAt(main, 'list', await name('left', list.left), c('list-text', 'list-bg'));
+  await expectAt(main, 'active list', await name('right', list.right), c('active-list-text', 'active-list-bg'));
+  await expectAt(main, 'cursor', await name('right', list.cursor), c('cursor-text', 'cursor-bg'));
+  await expectAt(main, 'marked', await name('right', list.marked), c('active-marked', 'active-marked-bg'));
+  await expectAt(main, 'column header', await spot(main, '.ge-table-label', { side: 'left' }), c('list-header-bg', 'list-header-text'));
+  const tab = await spot(main, 'app-tab-bar.fnf-active-panel .tab.selected');
+  await expectAt(main, 'selected tab, active panel', tab, c('active-panel-tab-text', 'active-panel-tab-bg', 'active-panel-accent'));
+  await expectAt(main, 'tab', await spot(main, 'app-tab-bar:not(.fnf-active-panel) .tab:not(.selected)'), c('tab-text', 'header-bg'));
+  await expectAt(main, 'path', await spot(main, '.crumb.current'), c('header-text', 'header-bg'));
+  await expectAt(main, 'status line', await spot(main, 'footer.status span'), c('footer-text', 'footer-bg'));
+  await expectAt(main, 'function button', await spot(main, '.fbtn', { edge: 'left' }), c('footer-button-bg'));
+  await expectAt(main, 'keycap', await spot(main, 'kbd.badge'), c('shortcut-text', 'shortcut-bg'));
+  await shot(main, 'pointer-status');
+
+  // keep the tab, change it, look
+  await main.mouse.move(tab.x, tab.y);
+  await main.waitForTimeout(80);
+  await main.mouse.click(tab.x, tab.y);
+  await studio.waitForSelector('app-picked-list');
+  const heading = () => studio.locator('app-color-editor h2').innerText();
+  check(await until(async () => (await heading()) === 'Selected tab text'), 'a click opens the colour in the studio', await heading());
+  await main.click('app-pick-overlay [data-token="--color-active-panel-tab-bg"]');
+  check(await until(async () => (await heading()) === 'Selected tab background'), 'another row, another colour', await heading());
+  await shot(main, 'pointer-tab');
+  await shot(studio, 'studio-spot');
+  const field = studio.locator('app-color-editor input.value');
+  await field.fill('#aa0000');
+  await field.press('Enter');
+  const value = main.locator('app-pick-overlay [data-token="--color-active-panel-tab-bg"] .value');
+  check(await until(async () => (await value.innerText()) === '#aa0000'), 'the kept callout follows the draft');
+  const url = await main.evaluate(() => document.querySelector('.crumb.current').textContent);
+  await main.mouse.dblclick((await name('left', list.left)).x, (await name('left', list.left)).y);
+  await main.keyboard.press('F8');
+  check(
+    (await main.evaluate(() => document.querySelector('.crumb.current').textContent)) === url &&
+      (await main.locator('app-modal').count()) === 0,
+    'the app gets neither clicks nor keys',
+  );
+
+  // what a look costs
+  const ms = await main.evaluate(async () => {
+    const own = document.querySelector('app-pick-overlay');
+    const all = [];
+    for (let i = 0; i < 200; i++) {
+      const at = { clientX: (i * 137) % innerWidth, clientY: (i * 89) % innerHeight };
+      window.dispatchEvent(new PointerEvent('pointermove', at));
+      await new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
+      all.push(Number(own.dataset.probeMs));
+    }
+    return all.sort((a, b) => a - b);
+  });
+  check(ms[189] <= 8, `a look takes ${ms[100]} ms (median), ${ms[189]} ms (p95), ${ms[199]} ms (max)`);
+
+  await main.keyboard.press('Escape');
+  check(await until(async () => (await main.locator('app-pick-overlay').count()) === 0), 'Esc ends it');
+  check(
+    await main.evaluate(() => !document.querySelector('#fnf-probe') && !document.documentElement.classList.length),
+    'and nothing is left in the page',
+  );
+  check((await studio.locator('[data-id=pointer]').getAttribute('aria-pressed')) === 'false', 'the studio knows');
+
+  await act('OPEN_COPY_DLG');
+  await main.waitForSelector('app-modal .dialog');
+  await pointer();
+  await expectAt(main, 'dialog button', await spot(main, 'app-modal .btn.primary', { edge: 'left' }), c('button-primary-bg', 'button-primary-text', 'shortcut-bg'));
+  await expectAt(main, 'dialog field', await spot(main, 'app-modal input[type=text]'), c('input-text', 'input-bg'));
+  await shot(main, 'pointer-dialog');
+  await main.keyboard.press('Escape');
+  await main.waitForTimeout(80);
+  check((await main.locator('app-modal').count()) === 1, 'Esc ends the pointer, not the dialog');
+  await main.keyboard.press('Escape');
+  await main.waitForTimeout(150);
+
+  await pointer('pointer-delayed');
+  await main.waitForSelector('app-pick-overlay');
+  await act('OPEN_CONTEXT_MENU');
+  const item = await until(() => spot(main, '[role=menu] [role=menuitem]', { edge: 'left' }));
+  await main.waitForFunction(
+    () => !document.querySelector('app-pick-overlay')?.classList.contains('through'),
+    null,
+    { timeout: 5000 },
+  );
+  check((await main.locator('[role=menu]').count()) > 0, 'the menu stays open under the pointer');
+  const menuItem = await spot(main, '[role=menu]', { edge: 'bottom' });
+  await main.mouse.move(menuItem.x, menuItem.y - 8);
+  await main.waitForTimeout(100);
+  const menuTokens = await calloutTokens(main);
+  check(menuTokens.length > 0 && menuTokens.every((t) => t), 'context menu', menuTokens.join(', '));
+  await main.mouse.move(item.x + 30, item.y);
+  await main.waitForTimeout(100);
+  await shot(main, 'pointer-menu');
+  await main.keyboard.press('Escape');
+  await main.waitForTimeout(80);
+  await main.keyboard.press('Escape');
+  await main.waitForSelector('[role=menu]', { state: 'detached' });
+
+  await act('TOGGLE_TERMINAL');
+  await main.waitForSelector('[data-terminal-screen] .xterm-screen', { timeout: 6000 }).catch(async (e) => {
+    await shot(main, 'failed-terminal');
+    throw e;
+  });
+  await pointer();
+  await expectAt(main, 'terminal', await spot(main, '[data-terminal-screen]'), c('terminal-text', 'terminal-bg', 'terminal-cursor'));
+  await shot(main, 'pointer-terminal');
+  await main.keyboard.press('Escape');
   check(s.errors.length === 0, 'no errors in the console', s.errors.join(' | '));
   await s.context.close();
 });

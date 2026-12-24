@@ -12,7 +12,7 @@ import { TokenGroup } from '../../../core/theme/tokens';
 import { ListFilter, problemTokens, tokenRows } from '../shared/studio-logic';
 import { STUDIO_TEXTS } from '../shared/studio-texts';
 import { StudioStore } from './studio.store';
-import { Swatch } from './swatch';
+import { Swatch } from '../shared/swatch';
 
 /**
  * All colours of the scheme by group, with search and filters – the way to everything the

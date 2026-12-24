@@ -59,7 +59,13 @@ function isJsdom(): boolean {
 @Component({
   selector: 'app-terminal-view',
   template: `
-    <div #screen class="screen" data-terminal-screen (pointerdown)="onPointerDown()"></div>
+    <div
+      #screen
+      class="screen"
+      data-terminal-screen
+      data-theme-tokens="--color-terminal-text --color-terminal-bg --color-terminal-cursor --color-terminal-selection"
+      (pointerdown)="onPointerDown()"
+    ></div>
     <span #probe class="probe" aria-hidden="true"></span>
     @if (pendingPaste(); as p) {
       <!-- a shell without bracketed paste runs every pasted line at once (design 080 E10) -->

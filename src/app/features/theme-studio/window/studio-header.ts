@@ -33,7 +33,7 @@ import { StudioStore } from './studio.store';
   styles: `
     :host {
       display: block;
-      padding: 12px 12px 8px;
+      padding: 12px 12px 10px;
     }
     .row {
       display: flex;

@@ -16,5 +16,6 @@ export function registerThemeStudioActions(
   const host = async () => injector.get((await load()).ThemeStudioHost);
   return actions.register({
     OPEN_THEME_STUDIO: { run: async () => (await host()).open() },
+    THEME_STUDIO_PICK: { run: async () => (await host()).togglePick() },
   });
 }
