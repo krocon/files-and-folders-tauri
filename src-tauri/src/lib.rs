@@ -56,6 +56,8 @@ pub mod collect;
 pub mod commands;
 pub mod compare;
 pub mod config_file;
+#[cfg(debug_assertions)]
+mod debug_driver;
 pub mod diff;
 pub mod dirsize;
 pub mod disk_access;
@@ -122,6 +124,8 @@ where
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let commands = typed::<tauri::Wry, _>(tauri::generate_handler![
+        #[cfg(debug_assertions)]
+        debug_driver::debug_report,
         commands::list_directory,
         commands::disk_usage::disk_usage_view,
         commands::disk_usage::disk_usage_largest,
@@ -272,7 +276,10 @@ pub fn run() {
         commands::local_server::local_server_stop_all,
         commands::local_server::local_server_list
     ]);
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(debug_assertions)]
+    let builder = builder.on_page_load(debug_driver::on_page_load);
+    builder
         .manage(commands::SessionState::default())
         .manage(commands::KeymapState::default())
         .manage(commands::JobsState::default())

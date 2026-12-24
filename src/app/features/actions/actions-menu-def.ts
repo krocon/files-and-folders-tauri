@@ -87,6 +87,7 @@ export const ACTIONS_MENU_COLUMNS: readonly (readonly ActionsMenuEntry[])[] = [
   [
     'OPEN_SETUP_DLG',
     'OPEN_THEMES_DLG',
+    'OPEN_THEME_STUDIO',
     'OPEN_BUTTON_CONFIG_DLG',
     'OPEN_TOOL_CONFIG_DLG',
     'OPEN_STARTER_CONFIG_DLG',
@@ -147,6 +148,7 @@ export const OPENS_DIALOG: ReadonlySet<ActionId> = new Set<ActionId>([
   'OPEN_MOLE_CLEAN_DLG',
   'OPEN_SETUP_DLG',
   'OPEN_THEMES_DLG',
+  'OPEN_THEME_STUDIO',
   'OPEN_BUTTON_CONFIG_DLG',
   'OPEN_TOOL_CONFIG_DLG',
   'OPEN_STARTER_CONFIG_DLG',

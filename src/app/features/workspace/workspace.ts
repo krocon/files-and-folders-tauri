@@ -6,6 +6,7 @@ import {
   effect,
   ElementRef,
   inject,
+  Injector,
   OnInit,
   signal,
   untracked,
@@ -84,6 +85,7 @@ import { registerImageOverviewActions } from '../imageoverview/image-overview-ac
 import { ImageOverviewStore } from '../imageoverview/image-overview.store';
 import { ThemeService } from '../../core/theme/theme.service';
 import { registerThemeActions } from '../themes/theme-actions';
+import { registerThemeStudioActions } from '../theme-studio/theme-studio-actions';
 import { ThemeDialog } from '../themes/theme-dialog';
 import { ThemePicker } from '../themes/theme-picker';
 import { SearchStore } from '../search/search.store';
@@ -292,6 +294,7 @@ export class Workspace implements OnInit {
   private readonly localServer = inject(LocalServerStore);
   private readonly menuApi = inject(MenuApi);
   private readonly keyboard = inject(KeyboardDispatcher);
+  private readonly injector = inject(Injector);
   protected readonly menus = inject(MenuService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly texts = TEXTS;
@@ -472,6 +475,7 @@ export class Workspace implements OnInit {
     );
     this.destroyRef.onDestroy(registerAttributesActions(this.actions, this.attrs));
     this.destroyRef.onDestroy(registerThemeActions(this.actions, this.theme, this.dialogs));
+    this.destroyRef.onDestroy(registerThemeStudioActions(this.actions, this.injector));
     this.destroyRef.onDestroy(registerMenuActions(this.actions, this.menus));
     this.destroyRef.onDestroy(registerAboutActions(this.actions, this.dialogs));
     this.destroyRef.onDestroy(registerUpdateActions(this.actions, this.update, this.dialogs));

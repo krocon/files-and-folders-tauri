@@ -4,6 +4,7 @@ import { isArchiveEntry } from '../../core/archive/archive-names';
 import { DirEntry, isParentRow } from '../../core/fs/fs.models';
 import { errorText, toFsError } from '../../core/fs/fs-error';
 import { SettingsStore } from '../../core/settings/settings.store';
+import { StudioFocus } from '../../core/themestudio/studio-focus';
 import { MenuApi } from '../../core/menu/menu-api';
 import { NativeMenuSpec } from '../../core/menu/menu.models';
 import { Side } from '../../core/session/session.models';
@@ -61,6 +62,7 @@ export class MenuService {
   private readonly settings = inject(SettingsStore);
   private readonly dialogs = inject(DialogService);
   private readonly localServer = inject(LocalServerStore);
+  private readonly studio = inject(StudioFocus);
   private readonly api = inject(MenuApi);
   private readonly injector = inject(Injector);
 
@@ -113,7 +115,7 @@ export class MenuService {
       .subscribe((evt) => this.onNativeEvent(evt.id))
       .catch((err) => this.actions.report(ACTION_TEXTS.menuFailed(errorText(toFsError(err)))));
     const spec = computed(() =>
-      toNativeSpec(this.actions, this.actions.platform(), this.dialogs.open() !== null),
+      toNativeSpec(this.actions, this.actions.platform(), this.blocked()),
     );
     let timer: ReturnType<typeof setTimeout> | null = null;
     // what the native menu shows: its structure (labels, shortcuts, tools) and the states
@@ -172,12 +174,17 @@ export class MenuService {
     );
   }
 
+  /** A dialog is open, or the live colour editor's window has the focus (design 084 E21). */
+  private blocked(): boolean {
+    return this.dialogs.open() !== null || this.studio.focused();
+  }
+
   /** A native menu item was chosen. */
   onNativeEvent(id: string): void {
     // like the keyboard dispatcher: keys and menus wait while a dialog is open;
     // a menu event right after the same key is its echo (design 014 E6) – also when the
     // dispatcher held that key back in a text field (review 014 #1)
-    if (this.dialogs.open() !== null || this.actions.handledByKeyRecently(id)) {
+    if (this.blocked() || this.actions.handledByKeyRecently(id)) {
       return;
     }
     void this.actions.runAny(id);

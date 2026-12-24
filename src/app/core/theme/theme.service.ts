@@ -31,6 +31,9 @@ export const THEME_CHOICE_LABELS = { follow: (): string => 'Follow the system' }
 /** Below this luminance white text beats black text (WCAG): a dark frame. */
 const DARK_FRAME_LUMINANCE = 0.179;
 
+/** As many own schemes as Rust keeps (`themes.rs` `MAX_THEMES`); it drops the rest silently. */
+export const MAX_USER_THEMES = 50;
+
 /** Result of an import: selected only without contrast problems. */
 export interface ImportedScheme extends ImportedTheme {
   readonly id: string;
@@ -64,6 +67,11 @@ export class ThemeService {
   /** The editor's unsaved scheme, shown instead of the active one. */
   readonly preview = signal<ThemeDraft | null>(null);
   readonly loaded = signal(false);
+  /**
+   * Why the scheme must not change right now (the live colour editor has unsaved colours,
+   * design 084 E6); `null` = free. Saving still works.
+   */
+  readonly lock = signal<(() => string) | null>(null);
 
   /** Own schemes first (by name), then the built-in ones (mr). */
   readonly themes = computed<readonly Theme[]>(() => [
@@ -162,9 +170,18 @@ export class ThemeService {
     }
   }
 
+  /** Reports why the scheme is locked. */
+  private locked(): boolean {
+    const why = this.lock();
+    if (why) {
+      this.actions.report(why());
+    }
+    return why !== null;
+  }
+
   /** Fixed scheme. */
   select(id: string): Promise<void> {
-    if (!this.find(id)) {
+    if (!this.find(id) || this.locked()) {
       return Promise.resolve();
     }
     this.selection.update((s) => ({ ...s, mode: 'fixed', theme: id }));
@@ -173,6 +190,9 @@ export class ThemeService {
 
   /** Follow `prefers-color-scheme`; optionally with other light/dark schemes. */
   followSystem(pair: { light?: string; dark?: string } = {}): Promise<void> {
+    if (this.locked()) {
+      return Promise.resolve();
+    }
     this.selection.update((s) => ({
       ...s,
       mode: 'system',
@@ -196,6 +216,44 @@ export class ThemeService {
    * Selects it unless `select` is false; resolves with its id.
    */
   async saveTheme(draft: ThemeDraft, id?: string, select = true): Promise<string> {
+    const theme = this.put(draft, id, select);
+    await this.save();
+    return theme.id;
+  }
+
+  /**
+   * Like {@link saveTheme}, but it can fail (design 084 E22): rejects when the scheme was
+   * not written, or when there are {@link MAX_USER_THEMES} already – then everything is as
+   * before. Without a backend it is kept in memory only.
+   */
+  async saveThemeChecked(draft: ThemeDraft, id?: string, select = true): Promise<string> {
+    const before = this.userThemes();
+    const replaces = before.find((t) => t.id === id);
+    if (!replaces && before.length >= MAX_USER_THEMES) {
+      throw toFsError({
+        code: 'too_many',
+        message: `Not more than ${MAX_USER_THEMES} own colour schemes`,
+        path: null,
+      });
+    }
+    const selection = this.selection();
+    const theme = this.put(draft, id, select);
+    try {
+      await this.write();
+    } catch (err) {
+      this.userThemes.update((list) =>
+        replaces ? list.map((t) => (t === theme ? replaces : t)) : list.filter((t) => t !== theme),
+      );
+      if (select && this.selection().theme === theme.id) {
+        this.selection.set(selection);
+      }
+      throw toFsError(err);
+    }
+    return theme.id;
+  }
+
+  /** Puts an own scheme into the list (and selects it) – in memory. */
+  private put(draft: ThemeDraft, id: string | undefined, select: boolean): Theme {
     const own = id ? this.userThemes().find((t) => t.id === id) : undefined;
     const others = this.themes().filter((t) => t.id !== own?.id);
     const name = uniqueName(
@@ -212,13 +270,12 @@ export class ThemeService {
     if (select) {
       this.selection.update((s) => ({ ...s, mode: 'fixed', theme: themeId }));
     }
-    await this.save();
-    return themeId;
+    return theme;
   }
 
   /** Removes an own scheme; a selection pointing to it falls back to the built-in ones. */
   deleteTheme(id: string): Promise<void> {
-    if (!this.userThemes().some((t) => t.id === id)) {
+    if (!this.userThemes().some((t) => t.id === id) || this.locked()) {
       return Promise.resolve();
     }
     this.userThemes.update((list) => list.filter((t) => t.id !== id));
@@ -237,6 +294,10 @@ export class ThemeService {
    * design 026 E9). Resolves with what was read.
    */
   async importFile(path: string, options?: { select?: boolean }): Promise<ImportedScheme> {
+    const why = this.lock();
+    if (why) {
+      throw toFsError({ code: 'io', message: why(), path });
+    }
     const raw = await this.api.importFile(path);
     let imported = normalizeImport(raw);
     if (typeof imported === 'string') {
@@ -278,29 +339,37 @@ export class ThemeService {
     return this.api.exportFile(dir, theme.name, content);
   }
 
-  private save(): Promise<void> {
+  private async save(): Promise<void> {
+    try {
+      await this.write();
+    } catch (err) {
+      this.actions.report(ACTION_TEXTS.themesSaveFailed(errorText(toFsError(err))));
+    }
+  }
+
+  /** Writes the state of this moment; rejects when that fails. */
+  private write(): Promise<void> {
     const file: ThemesFile = {
       version: 1,
       selection: this.selection(),
       themes: this.userThemes().map(({ id, name, dark, tokens }) => ({ id, name, dark, tokens })),
     };
     // one write after the other: the last state wins on disk
-    this.saving = this.saving.then(async () => {
+    const written = this.saving.then(async () => {
       if (!this.persist) {
         return;
       }
       try {
         await this.api.save(file);
       } catch (err) {
-        const e = toFsError(err);
-        if (e.code === 'no_backend') {
-          this.persist = false;
-          return;
+        if (toFsError(err).code !== 'no_backend') {
+          throw err;
         }
-        this.actions.report(ACTION_TEXTS.themesSaveFailed(errorText(e)));
+        this.persist = false;
       }
     });
-    return this.saving;
+    this.saving = written.catch(() => undefined);
+    return written;
   }
 
   private apply(theme: ThemeDraft): void {

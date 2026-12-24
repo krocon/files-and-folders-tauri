@@ -19,7 +19,11 @@ pub const STUDIO_COMMANDS: &[&str] = &[
 pub fn allowed(window: &str, command: &str) -> bool {
     match window {
         MAIN_WINDOW => true,
-        STUDIO_WINDOW => STUDIO_COMMANDS.contains(&command),
+        STUDIO_WINDOW => {
+            STUDIO_COMMANDS.contains(&command)
+                // debug builds only: the reports of the real-window check
+                || (cfg!(debug_assertions) && command == "debug_report")
+        }
         _ => false,
     }
 }

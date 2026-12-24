@@ -126,4 +126,22 @@ describe('colour scheme picker (design 070)', () => {
     await actions.runAny('theme:dark');
     expect(theme.active().id).toBe('dark');
   });
+
+  it('„Edit live…“ keeps the chosen scheme and opens the live colour editor on it (084)', async () => {
+    const { fixture, el, key } = await render();
+    let active = '';
+    TestBed.inject(ActionService).register({
+      OPEN_THEME_STUDIO: { run: () => void (active = `${theme.active().id} ${theme.preview()}`) },
+    });
+    key('ArrowRight');
+    fixture.detectChanges();
+    const chosen = el.querySelector<HTMLElement>('[aria-selected="true"]')!.dataset['id'];
+    expect(chosen).not.toBe('light');
+    [...el.querySelectorAll<HTMLButtonElement>('button')]
+      .find((b) => b.textContent?.includes('Edit live…'))!
+      .click();
+    await new Promise((r) => setTimeout(r));
+    expect(dialogs.open()).toBeNull();
+    expect(active).toBe(`${chosen} null`);
+  });
 });

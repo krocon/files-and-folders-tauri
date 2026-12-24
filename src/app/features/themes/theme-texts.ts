@@ -55,6 +55,7 @@ export const THEME_EN = {
   exported: (path: string) => `Exported to ${path}`,
   menuLabel: 'Colour scheme',
   menuEdit: 'Edit colour schemes…',
+  menuEditLive: 'Edit live…',
   menuFollow: 'Follow the system',
   paletteEntry: (name: string) => `Colour scheme: ${name}`,
   // picker (design 070)

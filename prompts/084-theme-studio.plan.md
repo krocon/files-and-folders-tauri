@@ -238,16 +238,16 @@ theme_studio;`, `command_rules::SOURCES`), `lib.rs` (State, Commands, `on_window
 string[]; focusMainCalls: number; sent: { toMain: StudioMsg[]; toStudio: HostMsg[] }; destroyStudio(): void;
 askClose(quit: boolean): void; focusStudio(focused: boolean): void }`.
 
-- [ ] Specs zuerst: `window-kind` (Label `theme-studio` → `'theme-studio'`; kein `__TAURI_INTERNALS__`, Label `main`,
+- [x] Specs zuerst: `window-kind` (Label `theme-studio` → `'theme-studio'`; kein `__TAURI_INTERNALS__`, Label `main`,
   fremdes Label → `'main'`); `contract.spec` liest `messages.json` (`node:fs`, `// @ts-expect-error` am Import wie
   `builtin-themes.spec.ts`): die Menge der `type`-Werte je Richtung = `STUDIO_MSG_TYPES` / `HOST_MSG_TYPES`, die
   Feldnamen jedes Beispiels sind die des TS-Typs; Fake: `main.hostSend(x)` kommt beim Studio als `{ type: 'host', msg:
   x }` an, zweites `subscribe` löst `peerReady` bei der ersten Seite aus, `studio.close()` → `peerClosed` beim
   Hauptfenster, `askClose(true)` → `closeRequested` beim Studio.
-- [ ] Implementieren. `main.ts`: `windowKind() === 'theme-studio'` → `import('./app/features/theme-studio/window/
+- [x] Implementieren. `main.ts`: `windowKind() === 'theme-studio'` → `import('./app/features/theme-studio/window/
   studio-main').then((m) => m.bootstrapStudio())`, sonst unverändert. Bis Aufgabe 8 existiert `studio-main.ts` als
   Platzhalter, der „Live colour editor“ als Text zeigt.
-- [ ] Frontend-Checks grün (Budget prüfen); Commit `feat(theme-studio): frontend core – window kind, relay facade, fake`.
+- [x] Frontend-Checks grün (Budget prüfen); Commit `feat(theme-studio): frontend core – window kind, relay facade, fake`.
 
 ### Task 6: ThemeService (Sperre, geprüftes Speichern), Menü-Sperre, Host im Hauptfenster
 
@@ -260,14 +260,14 @@ ThemeDraft, id?: string, select = true): Promise<string>` und `MAX_USER_THEMES =
 auch bei `StudioFocus.focused()`; `ThemeStudioHost { active, dirty, pick, open(): Promise<void>, togglePick():
 Promise<void> }` (`providedIn: 'root'`, nur per `import()` geladen).
 
-- [ ] Specs zuerst – ThemeService: mit `lock` ändern `select`, `next`, `followSystem`, `deleteTheme`, `importFile`
+- [x] Specs zuerst – ThemeService: mit `lock` ändern `select`, `next`, `followSystem`, `deleteTheme`, `importFile`
   nichts und melden den Text. `saveThemeChecked`: Erfolg wie `saveTheme` (gleiche Id-, Namens- und Differenz-Regeln);
   bei 50 eigenen Schemata lehnt ein **neues** mit `too_many` ab, das Ersetzen eines vorhandenen geht weiter;
   schlägt `api.save` fehl, lehnt es mit diesem Fehler ab und `userThemes()` und `selection()` sind wie vorher; ohne
   Backend (`no_backend`) kein Fehler; `saveTheme` selbst verhält sich wie bisher (bestehende Specs unverändert grün).
-- [ ] Specs zuerst – MenuService: `StudioFocus.focused` = `true` → der native Spec ist `blocked` (alle Aktionen
+- [x] Specs zuerst – MenuService: `StudioFocus.focused` = `true` → der native Spec ist `blocked` (alle Aktionen
   `enabled: false`, System-Einträge bleiben) und `onNativeEvent` führt nichts aus; zurück auf `false` → wie vorher.
-- [ ] Specs zuerst – Host (Bild-Takt als injizierbare Funktion): `open()` → `relay.opened` hat den Titel;
+- [x] Specs zuerst – Host (Bild-Takt als injizierbare Funktion): `open()` → `relay.opened` hat den Titel;
   `peerReady` – oder `peerPresent` schon beim Abonnieren – → `init` mit den **Katalog-Tokens** (vollständig, keine
   anderen), `builtIn`, allen Namen, Sprache, Plattform und `pickShortcut` (in 084 immer `null`; ab Aufgabe 15 die
   erste Bindung von `THEME_STUDIO_PICK` aus der Keymap samt Override); zweites `open()` bei laufender Sitzung ruft
@@ -281,10 +281,10 @@ Promise<void> }` (`providedIn: 'root'`, nur per `import()` geladen).
   → `StudioFocus.focused`; `dirty` → `lock` gesetzt und Veto für `OPEN_THEMES_DLG`/`OPEN_THEME_PICKER`;
   Schemawechsel ohne Änderungen → neues `init`; `open()` bei laufender Vorschau (`preview() !== null`) → Meldung,
   kein Fenster; Sprachwechsel → `language`.
-- [ ] Implementieren; `pick`, `flash`, `editing` nimmt der Host in 084 an und ignoriert sie (Aufgabe 13/15).
+- [x] Implementieren; `pick`, `flash`, `editing` nimmt der Host in 084 an und ignoriert sie (Aufgabe 13/15).
   Befund in `TODO.md` eintragen: „51. eigenes Farbschema: `themes::bound` verwirft es ohne Fehler; Dialog ‚Colour
   schemes…‘ und Importe melden nichts (Live-Farbeditor prüft selbst, Design 084 E22)“.
-- [ ] Checks grün; Commit `feat(theme-studio): host in the main window – live preview, checked save, locks`.
+- [x] Checks grün; Commit `feat(theme-studio): host in the main window – live preview, checked save, locks`.
 
 ### Task 7: Reine Studio-Logik und Texte
 
@@ -315,7 +315,7 @@ export function pairsOf(token: string, tokens: Readonly<Record<string, string>>)
 export function problemTokens(tokens: Readonly<Record<string, string>>): ReadonlySet<string>;
 ```
 
-- [ ] Specs zuerst: Kopiername (`Norton` + vorhandenes `Norton (2)` → `Norton (3)`); `isDirty` je Basisart;
+- [x] Specs zuerst: Kopiername (`Norton` + vorhandenes `Norton (2)` → `Norton (3)`); `isDirty` je Basisart;
   `draftOf` trägt **alle** Tokens weiter, die im `init` kamen – auch Schrift und Schatten, die das Studio nicht
   zeigt (E19; Tokens außerhalb des Katalogs kommen gar nicht an, die behält der Host);
   Verlauf (leerer Schritt wird nicht abgelegt, 201 Schritte → 200, Rückgängig/Wiederholen stellt Werte **und** eine
@@ -323,9 +323,9 @@ export function problemTokens(tokens: Readonly<Record<string, string>>): Readonl
   Label, Token-Name, Wert, Gruppe; Filter `changed`/`contrast`; `usedColours` (`#FFF` und `rgb(255 255 255)` = ein
   Feld, häufigste zuerst, Verweise zählen mit ihrer aufgelösten Farbe); `linkOf`/`followers` (Kette über zwei Stufen,
   Zyklus ohne Endlosschleife); `pairsOf('--color-list-text')` enthält das Paar mit `--color-list-bg`.
-- [ ] Implementieren; Texte: Fenstertitel, Kopfzeile, Werkzeuge, Zustände, Fußzeile, Nachfrage, Meldungen des Hosts
+- [x] Implementieren; Texte: Fenstertitel, Kopfzeile, Werkzeuge, Zustände, Fußzeile, Nachfrage, Meldungen des Hosts
   (`lockedUnsaved`, `closeStudioFirst`, `previewBusy`), Rollen des Zeigers – alles über `translatable()`.
-- [ ] Checks grün; Commit `feat(theme-studio): pure studio logic – draft, history, palette, links`.
+- [x] Checks grün; Commit `feat(theme-studio): pure studio logic – draft, history, palette, links`.
 
 ### Task 8: Studio-Fenster (Gerüst)
 
@@ -338,7 +338,7 @@ token-list.spec.ts, studio-footer.ts, studio-footer.spec.ts, color-editor/color-
 `app-studio-header`, `app-token-list`, `app-studio-footer`, `app-color-editor` (in 084: Farbfeld, Name, Textfeld für
 den Wert, `<input type="color">` – wird in 086 ersetzt).
 
-- [ ] Specs zuerst – Store (mit `FakeStudioRelay`): `init` → Entwurf aus der Basis, Antwort `draft`; `init` für das
+- [x] Specs zuerst – Store (mit `FakeStudioRelay`): `init` → Entwurf aus der Basis, Antwort `draft`; `init` für das
   Schema, das schon Basis ist, lässt einen geänderten Entwurf stehen und sendet ihn als `draft` (Review Focus 1);
   `init` für ein anderes Schema ersetzt Basis und Entwurf; `setColor(t, v, 'live')` sendet `patch` ohne Verlauf,
   `'commit'` legt **einen** Schritt ab; ungültiger Wert ändert nichts; `undo()` sendet `draft`;
@@ -356,10 +356,10 @@ den Wert, `<input type="color">` – wird in 086 ersetzt).
   Feldern; Liste: Suche, Filter, Pfeiltasten, Enter wählt; Texte nur als Text (kein `innerHTML`); `applyChrome`
   setzt nur `applicableToken`-Werte, `data-theme`, `color-scheme`; hell/dunkel kommt vom Schalter „dunkel“ des
   Entwurfs (E8) – das Umlegen wechselt die Oberfläche, `prefers-color-scheme` wird nirgends gelesen.
-- [ ] Implementieren nach Design §4 (Aufbau, Tastatur, Zustände „Verbinde …“, leerer Editor). Provider des Studios:
+- [x] Implementieren nach Design §4 (Aufbau, Tastatur, Zustände „Verbinde …“, leerer Editor). Provider des Studios:
   nur `ThemeStudioApi`. Skill `frontend-design` laden; die Gestaltung hier schon ernst nehmen (Raster, Schrift,
   Farbfelder mit Innenlinie und Schachbrett) – der Farbeditor selbst kommt in 086.
-- [ ] Checks grün; Commit `feat(theme-studio): the studio window – scheme, colour list, save as copy`.
+- [x] Checks grün; Commit `feat(theme-studio): the studio window – scheme, colour list, save as copy`.
 
 ### Task 9: Aktion, Menüs, Picker-Link
 
@@ -371,11 +371,11 @@ den Wert, `<input type="color">` – wird in 086 ersetzt).
 **Interfaces – Produces:** `OPEN_THEME_STUDIO: m('Edit colours live…', 'config', '084')`;
 `registerThemeStudioActions(actions: ActionService, injector: Injector, load?: () => Promise<{ ThemeStudioHost: Type<ThemeStudioHost> }>): () => void`.
 
-- [ ] Specs zuerst: Handler lädt den Host (Loader im Test ersetzt) und ruft `open()`; ohne Backend die übliche
+- [x] Specs zuerst: Handler lädt den Host (Loader im Test ersetzt) und ruft `open()`; ohne Backend die übliche
   Meldung; Menü *View ▸ Colour scheme* und Spalte *Configuration* enthalten den Eintrag nach `OPEN_THEMES_DLG`;
   Spiegel-Test Actions-Menü ↔ Menüleiste grün; Label endet auf „…“ und steht in `OPENS_DIALOG`, wenn es im
   Actions-Menü steht; Picker: Link „Edit live…“ schließt den Picker (gewähltes Schema bleibt) und startet die Aktion.
-- [ ] Implementieren, Checks grün (Budget!); Commit `feat(theme-studio): action, menus and the link in the picker`.
+- [x] Implementieren, Checks grün (Budget!); Commit `feat(theme-studio): action, menus and the link in the picker`.
 
 ### Task 10: Zwei-Seiten-E2E
 
@@ -390,9 +390,9 @@ label`; Handler `theme_studio_open` (ruft `window.__fnfOpenStudio?.(title)`), `t
 `BroadcastChannel('fnf-theme-studio')`; `save_themes` merkt die Datei in `window.__fnfSavedThemes` und lehnt einmal
 mit einem `io`-Fehler ab, wenn `window.__fnfFailNextSave` gesetzt ist.
 
-- [ ] `run.mjs` auf `harness.mjs` umstellen; `pnpm scripts:test` und `pnpm screenshots --theme light --scene main
+- [x] `run.mjs` auf `harness.mjs` umstellen; `pnpm scripts:test` und `pnpm screenshots --theme light --scene main
   --chrome --no-build` laufen wie vorher.
-- [ ] `theme-studio-e2e.mjs` (Optionen `--chrome`, `--headed`, `--out`, `--no-build`): Hauptseite (Schema
+- [x] `theme-studio-e2e.mjs` (Optionen `--chrome`, `--headed`, `--out`, `--no-build`): Hauptseite (Schema
   `classic-norton`), Aktion über die Palette, zweite Seite mit `windowLabel: 'theme-studio'`. Prüfungen (Exit-Code
   ≠ 0 bei Fehlschlag, jede mit Klartext-Meldung): (1) Studio zeigt `Norton (2)` und mindestens 100 Farbzeilen;
   (2) Wert `#ff0000` für „Background“ der Dateiliste → im Hauptfenster `--color-list-bg` = `#ff0000` binnen 500 ms;
@@ -401,8 +401,8 @@ mit einem `io`-Fehler ab, wenn `window.__fnfFailNextSave` gesetzt ist.
   zeigt wieder die gespeicherte Farbe; (5) `save_themes` des Mocks lehnt einmal ab → das Studio meldet den Fehler
   und bleibt „geändert“; (6) keine Konsolenfehler. Bilder nach `screenshots/theme-studio/`: `studio-light-en`
   (Basis `light`), `studio-dark-de` (Basis `dark` – die Oberfläche folgt dem Schalter des Schemas), `main-norton`.
-- [ ] Bilder ansehen (Read auf die PNG), Mängelliste, nachbessern, erneut – bis das Gerüst sauber aussieht.
-- [ ] Commit `test(theme-studio): two-page end-to-end run with a mock relay`.
+- [x] Bilder ansehen (Read auf die PNG), Mängelliste, nachbessern, erneut – bis das Gerüst sauber aussieht.
+- [x] Commit `test(theme-studio): two-page end-to-end run with a mock relay`.
 
 ### Task 11: Echte App, Review, Doku 084
 
@@ -718,3 +718,4 @@ aktuell, Prompts in `done/` · Branch gepusht, Draft-PR grün oder Ursache benan
 | 24.12.2026 | Design, Plan, Prompts | – | Sonde in Chrome gemessen: 136 Tokens, 641 Elemente, 2,7 ms je Abfrage |
 | 24.12.2026 | Gegenlesen (frischer Agent) | – | drei Lücken eingearbeitet: Menü/Kürzel bei Fokus im Studio (E21), Speichern meldet Fehler (E22), hell/dunkel des Studios (E8); sechs Annahmen über den Bestand korrigiert |
 | 24.12.2026 | 0,1,2,3,4 | Rust | Ausgangsprüfung: alles grün bis auf `notices:check` (pnpm-Store, bekannt). Aufgaben 1–4 in einem Commit (`lib.rs` verbindet sie). 26 neue Rust-Tests, 1371 grün |
+| 24.12.2026 | 5,6,7,8,9,10 | Frontend, E2E | Studio-Fenster, Host, geprüftes Speichern, Menüsperre, Zwei-Seiten-E2E. Hauptbündel 4,23 MB initial (Schwelle 4,5), Studio 53 kB als eigener Chunk. E2E fand: `inject(Injector)` außerhalb des Kontexts in `workspace.ts` – behoben |
