@@ -55,6 +55,7 @@ export const THEME_ES: Translation<typeof THEME_EN> = {
   exported: (path) => `Exportado a ${path}`,
   menuLabel: 'Esquema de colores',
   menuEdit: 'Editar esquemas de colores…',
+  menuEditLive: 'Editar en vivo…',
   menuFollow: 'Seguir al sistema',
   paletteEntry: (name) => `Esquema de colores: ${name}`,
   pickerTitle: 'Esquema de colores',

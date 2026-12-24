@@ -109,6 +109,9 @@ export const FS_ERROR_FR: Translation<typeof FS_ERROR_EN> = {
     'Cette version d’ExifTool est trop ancienne (12.38 ou plus récente requise).',
   metadata_unsupported: 'Les métadonnées ne sont pas disponibles ici.',
   metadata_failed: 'ExifTool n’a pas pu être exécuté.',
+  window_not_allowed: 'Cette fenêtre n’est pas autorisée à faire cela.',
+  invalid_message:
+    'Les deux fenêtres de l’éditeur de couleurs ne se comprennent pas – veuillez le fermer puis le rouvrir.',
   io: 'Erreur de lecture ou d’écriture.',
   unknown: 'Erreur de lecture ou d’écriture.',
 };

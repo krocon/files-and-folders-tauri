@@ -1558,6 +1558,7 @@ dependencies = [
  "aes 0.9.3",
  "apple-native-keyring-store",
  "async-trait",
+ "block2",
  "cbc 0.2.1",
  "crc32fast",
  "dbus-secret-service-keyring-store",

@@ -11,6 +11,7 @@ import { FileClipboardApi, TauriFileClipboardApi } from './core/os/file-clipboar
 import { PreviewApi, TauriPreviewApi } from './core/preview/preview-api';
 import { DiskUsageApi, TauriDiskUsageApi } from './core/diskusage/disk-usage-api';
 import { TauriThemeApi, ThemeApi } from './core/theme/theme-api';
+import { TauriThemeStudioApi, ThemeStudioApi } from './core/themestudio/theme-studio-api';
 import { TauriWatchApi, WatchApi } from './core/watch/watch-api';
 import { DragDropApi, TauriDragDropApi } from './core/dnd/drag-drop-api';
 import { OsDragApi, TauriOsDragApi } from './core/dnd/os-drag-api';
@@ -31,6 +32,7 @@ export const appConfig: ApplicationConfig = {
     { provide: PreviewApi, useClass: TauriPreviewApi },
     { provide: DiskUsageApi, useClass: TauriDiskUsageApi },
     { provide: ThemeApi, useClass: TauriThemeApi },
+    { provide: ThemeStudioApi, useClass: TauriThemeStudioApi },
     { provide: WatchApi, useClass: TauriWatchApi },
     { provide: DragDropApi, useClass: TauriDragDropApi },
     { provide: OsDragApi, useClass: TauriOsDragApi },

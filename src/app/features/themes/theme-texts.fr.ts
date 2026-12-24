@@ -56,6 +56,7 @@ export const THEME_FR: Translation<typeof THEME_EN> = {
   exported: (path) => `Exporté vers ${path}`,
   menuLabel: 'Jeu de couleurs',
   menuEdit: 'Modifier les jeux de couleurs…',
+  menuEditLive: 'Modifier en direct…',
   menuFollow: 'Suivre le système',
   paletteEntry: (name) => `Jeu de couleurs : ${name}`,
   pickerTitle: 'Jeu de couleurs',

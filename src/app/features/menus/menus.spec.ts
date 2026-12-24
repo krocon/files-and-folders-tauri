@@ -5,6 +5,7 @@ import { KeymapApi } from '../../core/actions/keymap-api';
 import { FsApi } from '../../core/fs/fs-api';
 import { setLanguage } from '../../core/i18n/i18n';
 import { SessionApi } from '../../core/session/session-api';
+import { StudioFocus } from '../../core/themestudio/studio-focus';
 import { MenuApi } from '../../core/menu/menu-api';
 import { DialogService } from '../../shared/dialog/dialog.service';
 import { FakeKeymapApi } from '../../../testing/fake-keymap-api';
@@ -130,6 +131,38 @@ describe('menus', () => {
     expect(ran).toEqual(['RELOAD_DIR']);
     TestBed.inject(DialogService).show('palette');
     api.emit('OPEN_COPY_DLG');
+    expect(ran).toEqual(['RELOAD_DIR']);
+  });
+
+  it('native: while the live colour editor has the focus nothing runs, as with a dialog (084 E21)', async () => {
+    api.native = true;
+    menus.init();
+    TestBed.tick();
+    await new Promise((r) => setTimeout(r, 10));
+    const focus = TestBed.inject(StudioFocus);
+    focus.focused.set(true);
+    TestBed.tick();
+    await new Promise((r) => setTimeout(r, NATIVE_DEBOUNCE_MS + 20));
+    const off = api.enabledCalls.at(-1)!;
+    expect(off).toEqual(
+      expect.arrayContaining([
+        { id: 'RELOAD_DIR', enabled: false },
+        { id: 'OPEN_COPY_DLG', enabled: false },
+      ]),
+    );
+    api.emit('RELOAD_DIR');
+    expect(ran).toEqual([]);
+    focus.focused.set(false);
+    focus.pointing.set(true); // the colour pointer takes every key and click (085)
+    api.emit('RELOAD_DIR');
+    expect(ran).toEqual([]);
+    focus.pointing.set(false);
+    TestBed.tick();
+    await new Promise((r) => setTimeout(r, NATIVE_DEBOUNCE_MS + 20));
+    expect(api.enabledCalls.at(-1)).toEqual(
+      expect.arrayContaining([{ id: 'RELOAD_DIR', enabled: true }]),
+    );
+    api.emit('RELOAD_DIR');
     expect(ran).toEqual(['RELOAD_DIR']);
   });
 

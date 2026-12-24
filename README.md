@@ -395,6 +395,18 @@ _Configuration ▸ Theme Editor…_ · `Ctrl+Alt+Shift+T` next scheme · macOS: 
 
 ![The colour scheme editor with the Norton scheme selected and the contrast check passed](docs/screenshots/readme/themes.png)
 
+### Edit colours live
+
+**Point at it, change it, see it at once.**
+A small editor in a window of its own – the app beside it stays as it is, and every move of a slider shows there
+immediately. The **pointer** names the colours of any area you click: text, background, line. Area, sliders, HEX, RGB
+and HSL, the colours the scheme uses already, an **eyedropper** for the app and (macOS, Windows) the whole screen;
+contrast is checked as you go. Undo takes back whole drags. Built-in schemes are never changed: you work on a copy.
+
+_View ▸ Colour scheme ▸ Edit colours live…_ · Pointer `Ctrl+Shift+E` · macOS: `⌘⇧E`
+
+![The live colour editor beside the main window in Norton blue: the pointer names the colours of the file list](docs/screenshots/readme/live-colour-editor.png)
+
 All eleven schemes:
 
 ![The main window in all eleven colour schemes](docs/screenshots/colour-schemes-overview.png)

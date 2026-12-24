@@ -258,6 +258,13 @@ backend w **Ruście**.
   motywy spełniają WCAG AA; tam, gdzie stare kolory nie wystarczały, zostały minimalnie skorygowane
   ([raport kontrastu](../legacy-themes-contrast.md)).
   Zapisywane w `themes.json` w katalogu konfiguracji aplikacji.
+- **Edytor kolorów na żywo** (Prompty 084–087, _Widok ▸ Schemat kolorów ▸ Edytuj kolory na żywo…_): drugie okno edytuje
+  kopię aktywnego schematu, a aplikacja obok od razu pokazuje każdą zmianę. **Wskaźnik kolorów** (`Ctrl+Shift+E` / `⌘⇧E`
+  albo za 3 sekundy – czas na otwarcie menu): kliknięcie obszaru pokazuje kartę z jego kolorami (tekst, warstwy tła, linia)
+  jako klikalnymi wierszami; `Alt`/`⌥` zachowuje stan pod myszą. Edytor z polem nasycenia/jasności, odcieniem i kryciem,
+  HEX/RGB/HSL, przed/teraz, użytymi kolorami, powiązaniami kolorów i kontrastem (WCAG). **Znajdź inne elementy w tym kolorze** pokazuje wszystko, co wygląda tak samo; zaznaczone zmieniają się razem w jednym kroku, powiązania zostają. **Pipeta** z głównego okna (kółko lub `↑` `↓` wybierają warstwę), a w
+  macOS i Windows także z całego ekranu. Wszystkie 136 kolorów z wyszukiwaniem i filtrami, cofanie całych przeciągnięć,
+  _Zapisz jako kopię_ – wbudowane schematy nigdy się nie zmieniają; zamknięcie z niezapisanymi zmianami wymaga decyzji.
 - **Ustawienia** (`Ctrl+,` / `⌘,`, Prompt 015): okno dialogowe z wyszukiwaniem po wszystkich sekcjach; każda zmiana działa natychmiast
   (lub informuje „zadziała przy następnym uruchomieniu”). Widok (rozmiary binarne/dziesiętne/bajty, data wg języka lub ISO,
   wysokość wiersza, `[Folder]`, nazwy bez rozszerzenia, pasek menu), Zachowanie (Kosz, potwierdzenia, dwuklik,
@@ -358,6 +365,7 @@ nawigacja (`↑ ↓ PgUp PgDn Home End`) pozostaje obsługiwana przez tabelę.
 | Otwórz narzędziem…                                         | `Ctrl+Shift+X`                                                     | `⌘⇧X`                    |
 | Zadania…                                                   | `Ctrl+F11`                                                         | `⌃K F6`                  |
 | Następny schemat kolorów                                   | `Ctrl+Alt+Shift+T`                                                 | `⌘⌃⌥T`                   |
+| Wskaźnik kolorów (edytor na żywo)                          | `Ctrl+Shift+E`                                                     | `⌘⇧E`                    |
 
 Mysz: dwuklik otwiera, `Ctrl/⌘+klik` przełącza zaznaczenie, `Shift+klik` zaznacza zakres,
 dwuklik na nagłówku kolumny sortuje. Pasek kart: `←` `→` `Home` `End`, `Del`, `Shift+F10`; splitter: przeciąganie,

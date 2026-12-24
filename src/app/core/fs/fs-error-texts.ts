@@ -107,6 +107,9 @@ export const FS_ERROR_EN: Readonly<Record<FsErrorCode, string>> = {
   metadata_tool_too_old: 'This version of ExifTool is too old (12.38 or newer is needed).',
   metadata_unsupported: 'Metadata is not available here.',
   metadata_failed: 'ExifTool could not be run.',
+  window_not_allowed: 'This window may not do that.',
+  invalid_message:
+    'The two windows of the colour editor do not understand each other – please close and reopen it.',
   io: 'Read or write error.',
   unknown: 'Read or write error.',
 };
@@ -214,6 +217,9 @@ const FS_ERROR_DE: Translation<typeof FS_ERROR_EN> = {
   metadata_tool_too_old: 'Diese Version von ExifTool ist zu alt (nötig ist 12.38 oder neuer).',
   metadata_unsupported: 'Metadaten sind hier nicht verfügbar.',
   metadata_failed: 'ExifTool konnte nicht ausgeführt werden.',
+  window_not_allowed: 'Dieses Fenster darf das nicht.',
+  invalid_message:
+    'Die beiden Fenster des Farbeditors verstehen sich nicht – bitte schließen und neu öffnen.',
   io: 'Lese- oder Schreibfehler.',
   unknown: 'Lese- oder Schreibfehler.',
 };

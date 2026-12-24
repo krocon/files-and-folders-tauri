@@ -40,6 +40,8 @@
 //! - [`url_download`] download from URLs with yt-dlp: URL and template checks, argument array, progress
 //!   lines, finding the programs (design 078)
 //! - [`mcp`]          MCP interface: local socket, tools in three tiers, proposals (design 071)
+//! - [`theme_studio`] live colour editor in a second window: bounded messages, relay (design 084)
+//! - [`window_gate`]  which window may call which command (design 084 E2)
 //! - [`commands`]     thin Tauri command layer
 
 pub mod about;
@@ -54,6 +56,8 @@ pub mod collect;
 pub mod commands;
 pub mod compare;
 pub mod config_file;
+#[cfg(debug_assertions)]
+mod debug_driver;
 pub mod diff;
 pub mod dirsize;
 pub mod disk_access;
@@ -98,18 +102,186 @@ pub mod terminal;
 #[cfg(test)]
 pub mod test_paths;
 pub mod test_slow;
+pub mod theme_studio;
 pub mod themes;
 pub mod tools;
 pub mod update_check;
 pub mod url_download;
 pub mod watch;
+pub mod window_gate;
 pub mod window_state;
 
 use tauri::{Manager, RunEvent, WindowEvent};
 
+/// Gives the closure of `generate_handler!` its type, so that it can be wrapped.
+fn typed<R: tauri::Runtime, F>(handler: F) -> F
+where
+    F: Fn(tauri::ipc::Invoke<R>) -> bool + Send + Sync + 'static,
+{
+    handler
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let commands = typed::<tauri::Wry, _>(tauri::generate_handler![
+        #[cfg(debug_assertions)]
+        debug_driver::debug_report,
+        commands::list_directory,
+        commands::disk_usage::disk_usage_view,
+        commands::disk_usage::disk_usage_largest,
+        commands::disk_usage::disk_usage_locate,
+        commands::disk_usage::disk_usage_prune,
+        commands::disk_usage::disk_usage_release,
+        commands::shell::run_shell,
+        commands::shell::shell_quote,
+        commands::shell::load_shell_history,
+        commands::shell::shell_login_status,
+        commands::shell::clear_shell_history,
+        commands::theme_studio::theme_studio_open,
+        commands::theme_studio::theme_studio_subscribe,
+        commands::theme_studio::theme_studio_send,
+        commands::theme_studio::theme_studio_host_send,
+        commands::theme_studio::theme_studio_focus_main,
+        commands::theme_studio::theme_studio_set_height,
+        commands::theme_studio::theme_studio_pick_screen_color,
+        commands::theme_studio::theme_studio_close,
+        commands::terminal::terminal_profiles,
+        commands::terminal::terminal_spawn,
+        commands::terminal::terminal_write,
+        commands::terminal::terminal_resize,
+        commands::terminal::terminal_close,
+        commands::terminal::terminal_quote_cd,
+        commands::terminal::terminal_quote_package_script,
+        commands::package_scripts::read_package_scripts,
+        commands::get_app_info,
+        commands::url_download::download_tools,
+        commands::url_download::download_presets,
+        commands::url_download::download_check,
+        commands::url_download::download_command_line,
+        commands::update::check_for_update,
+        commands::update::load_update_state,
+        commands::update::skip_update_version,
+        commands::update::open_release_page,
+        commands::mole::mole_status,
+        commands::mole::mole_protect,
+        commands::mole::mole_locate_row,
+        commands::mole::mole_open_homepage,
+        commands::metadata::metadata_status,
+        commands::metadata::read_metadata,
+        commands::metadata::metadata_open_homepage,
+        commands::disk_access::disk_access_status,
+        commands::disk_access::open_disk_access_settings,
+        commands::load_session,
+        commands::save_session,
+        commands::load_settings,
+        commands::save_settings,
+        commands::export_settings,
+        commands::import_settings,
+        commands::load_keymap_override,
+        commands::save_keymap_override,
+        commands::resolve_location,
+        commands::diagnose_missing_path,
+        commands::open_file,
+        commands::make_dir,
+        commands::create_file,
+        commands::rename_entry,
+        commands::check_paths,
+        commands::subscribe_jobs,
+        commands::start_job,
+        commands::cancel_job,
+        commands::pause_job,
+        commands::resume_job,
+        commands::start_job_now,
+        commands::resolve_conflict,
+        commands::list_jobs,
+        commands::clear_finished_jobs,
+        commands::cancel_all_and_quit,
+        commands::plan_rename,
+        commands::create_folders,
+        commands::find_empty_dirs,
+        commands::cancel_clean_scan,
+        commands::collect_files,
+        commands::undo_rename,
+        commands::retry_job,
+        commands::load_rename_presets,
+        commands::save_rename_presets,
+        commands::duplicates::classify_paths,
+        commands::duplicates::duplicate_thumbnails,
+        commands::image_overview::image_overview_open,
+        commands::image_overview::image_overview_close,
+        commands::duplicates::load_duplicate_rules,
+        commands::duplicates::save_duplicate_rules,
+        commands::list_volumes,
+        commands::reveal_in_file_manager,
+        commands::open_terminal,
+        commands::load_tools,
+        commands::run_tool,
+        commands::open_tools_config,
+        commands::read_preview,
+        commands::diff_files,
+        commands::get_properties,
+        commands::load_themes,
+        commands::save_themes,
+        commands::import_theme,
+        commands::export_theme,
+        commands::set_window_chrome,
+        commands::set_app_menu,
+        commands::set_menu_enabled,
+        commands::subscribe_menu,
+        commands::close_main_window,
+        commands::palette::palette_configure,
+        commands::palette::palette_status,
+        commands::palette::palette_query,
+        commands::palette::palette_cancel,
+        commands::palette::palette_rebuild,
+        commands::palette::palette_clear,
+        commands::watch::subscribe_watch,
+        commands::watch::watch_dirs,
+        commands::watch::describe_paths,
+        commands::os_drag::start_os_drag,
+        commands::clipboard::clipboard_files,
+        commands::set_archive_password,
+        commands::config::load_buttons,
+        commands::config::save_buttons,
+        commands::config::load_file_types,
+        commands::config::save_file_types,
+        commands::config::toggle_fullscreen,
+        commands::config::load_folder_memory,
+        commands::config::save_folder_memory,
+        commands::starter::load_starter,
+        commands::starter::save_starter,
+        commands::starter::run_starter,
+        commands::file_actions::load_file_actions,
+        commands::file_actions::save_file_actions,
+        commands::file_actions::run_file_action,
+        commands::mr_import::scan_old_config,
+        commands::mr_import::apply_old_config,
+        commands::remote::load_connections,
+        commands::remote::save_connection,
+        commands::remote::delete_connection,
+        commands::remote::remote_connect,
+        commands::remote::remote_trust_host_key,
+        commands::remote::remote_trust_certificate,
+        commands::remote::remote_disconnect,
+        commands::remote::remote_forget_secret,
+        commands::remote::remote_parse_url,
+        commands::remote::subscribe_remote,
+        commands::mcp::subscribe_mcp,
+        commands::mcp::mcp_sync,
+        commands::mcp::mcp_publish_state,
+        commands::mcp::mcp_reply,
+        commands::mcp::mcp_status,
+        commands::mcp::mcp_disconnect,
+        commands::local_server::local_server_start,
+        commands::local_server::local_server_open_browser,
+        commands::local_server::local_server_stop,
+        commands::local_server::local_server_stop_all,
+        commands::local_server::local_server_list
+    ]);
+    let builder = tauri::Builder::default();
+    #[cfg(debug_assertions)]
+    let builder = builder.on_page_load(debug_driver::on_page_load);
+    builder
         .manage(commands::SessionState::default())
         .manage(commands::KeymapState::default())
         .manage(commands::JobsState::default())
@@ -125,6 +297,7 @@ pub fn run() {
         .manage(commands::watch::WatchState::default())
         .manage(commands::shell::ShellState::default())
         .manage(commands::terminal::TerminalState::default())
+        .manage(commands::theme_studio::ThemeStudioState::default())
         .manage(commands::local_server::LocalServerState::default())
         .manage(commands::mole::MoleState::default())
         .manage(commands::config::ButtonsState::default())
@@ -265,10 +438,34 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            if window.label() == window_gate::STUDIO_WINDOW {
+                // the live colour editor (design 084 E7/E21)
+                let hub = &window
+                    .state::<commands::theme_studio::ThemeStudioState>()
+                    .hub;
+                match event {
+                    WindowEvent::CloseRequested { api, .. }
+                        if hub.must_ask() && hub.request_close(false) =>
+                    {
+                        api.prevent_close();
+                    }
+                    WindowEvent::CloseRequested { .. } => {
+                        commands::remember_studio(window.app_handle());
+                    }
+                    WindowEvent::Focused(focused) => hub.studio_focus(*focused),
+                    WindowEvent::Destroyed => hub.studio_closed(),
+                    _ => {}
+                }
+                return;
+            }
             if window.label() != commands::MAIN_WINDOW {
                 return;
             }
             if let WindowEvent::CloseRequested { api, .. } = event {
+                if commands::theme_studio::hold_back_quit(window.app_handle()) {
+                    api.prevent_close();
+                    return;
+                }
                 let jobs = window.state::<commands::JobsState>();
                 if jobs.must_ask_before_quit() {
                     // running jobs: the frontend asks, `cancel_all_and_quit` closes
@@ -277,153 +474,25 @@ pub fn run() {
                     return;
                 }
                 commands::save_on_close(window.app_handle());
+                commands::theme_studio::destroy_studio(window.app_handle());
             }
         })
-        .invoke_handler(tauri::generate_handler![
-            commands::list_directory,
-            commands::disk_usage::disk_usage_view,
-            commands::disk_usage::disk_usage_largest,
-            commands::disk_usage::disk_usage_locate,
-            commands::disk_usage::disk_usage_prune,
-            commands::disk_usage::disk_usage_release,
-            commands::shell::run_shell,
-            commands::shell::shell_quote,
-            commands::shell::load_shell_history,
-            commands::shell::shell_login_status,
-            commands::shell::clear_shell_history,
-            commands::terminal::terminal_profiles,
-            commands::terminal::terminal_spawn,
-            commands::terminal::terminal_write,
-            commands::terminal::terminal_resize,
-            commands::terminal::terminal_close,
-            commands::terminal::terminal_quote_cd,
-            commands::terminal::terminal_quote_package_script,
-            commands::package_scripts::read_package_scripts,
-            commands::get_app_info,
-            commands::url_download::download_tools,
-            commands::url_download::download_presets,
-            commands::url_download::download_check,
-            commands::url_download::download_command_line,
-            commands::update::check_for_update,
-            commands::update::load_update_state,
-            commands::update::skip_update_version,
-            commands::update::open_release_page,
-            commands::mole::mole_status,
-            commands::mole::mole_protect,
-            commands::mole::mole_locate_row,
-            commands::mole::mole_open_homepage,
-            commands::metadata::metadata_status,
-            commands::metadata::read_metadata,
-            commands::metadata::metadata_open_homepage,
-            commands::disk_access::disk_access_status,
-            commands::disk_access::open_disk_access_settings,
-            commands::load_session,
-            commands::save_session,
-            commands::load_settings,
-            commands::save_settings,
-            commands::export_settings,
-            commands::import_settings,
-            commands::load_keymap_override,
-            commands::save_keymap_override,
-            commands::resolve_location,
-            commands::diagnose_missing_path,
-            commands::open_file,
-            commands::make_dir,
-            commands::create_file,
-            commands::rename_entry,
-            commands::check_paths,
-            commands::subscribe_jobs,
-            commands::start_job,
-            commands::cancel_job,
-            commands::pause_job,
-            commands::resume_job,
-            commands::start_job_now,
-            commands::resolve_conflict,
-            commands::list_jobs,
-            commands::clear_finished_jobs,
-            commands::cancel_all_and_quit,
-            commands::plan_rename,
-            commands::create_folders,
-            commands::find_empty_dirs,
-            commands::cancel_clean_scan,
-            commands::collect_files,
-            commands::undo_rename,
-            commands::retry_job,
-            commands::load_rename_presets,
-            commands::save_rename_presets,
-            commands::duplicates::classify_paths,
-            commands::duplicates::duplicate_thumbnails,
-            commands::image_overview::image_overview_open,
-            commands::image_overview::image_overview_close,
-            commands::duplicates::load_duplicate_rules,
-            commands::duplicates::save_duplicate_rules,
-            commands::list_volumes,
-            commands::reveal_in_file_manager,
-            commands::open_terminal,
-            commands::load_tools,
-            commands::run_tool,
-            commands::open_tools_config,
-            commands::read_preview,
-            commands::diff_files,
-            commands::get_properties,
-            commands::load_themes,
-            commands::save_themes,
-            commands::import_theme,
-            commands::export_theme,
-            commands::set_window_chrome,
-            commands::set_app_menu,
-            commands::set_menu_enabled,
-            commands::subscribe_menu,
-            commands::close_main_window,
-            commands::palette::palette_configure,
-            commands::palette::palette_status,
-            commands::palette::palette_query,
-            commands::palette::palette_cancel,
-            commands::palette::palette_rebuild,
-            commands::palette::palette_clear,
-            commands::watch::subscribe_watch,
-            commands::watch::watch_dirs,
-            commands::watch::describe_paths,
-            commands::os_drag::start_os_drag,
-            commands::clipboard::clipboard_files,
-            commands::set_archive_password,
-            commands::config::load_buttons,
-            commands::config::save_buttons,
-            commands::config::load_file_types,
-            commands::config::save_file_types,
-            commands::config::toggle_fullscreen,
-            commands::config::load_folder_memory,
-            commands::config::save_folder_memory,
-            commands::starter::load_starter,
-            commands::starter::save_starter,
-            commands::starter::run_starter,
-            commands::file_actions::load_file_actions,
-            commands::file_actions::save_file_actions,
-            commands::file_actions::run_file_action,
-            commands::mr_import::scan_old_config,
-            commands::mr_import::apply_old_config,
-            commands::remote::load_connections,
-            commands::remote::save_connection,
-            commands::remote::delete_connection,
-            commands::remote::remote_connect,
-            commands::remote::remote_trust_host_key,
-            commands::remote::remote_trust_certificate,
-            commands::remote::remote_disconnect,
-            commands::remote::remote_forget_secret,
-            commands::remote::remote_parse_url,
-            commands::remote::subscribe_remote,
-            commands::mcp::subscribe_mcp,
-            commands::mcp::mcp_sync,
-            commands::mcp::mcp_publish_state,
-            commands::mcp::mcp_reply,
-            commands::mcp::mcp_status,
-            commands::mcp::mcp_disconnect,
-            commands::local_server::local_server_start,
-            commands::local_server::local_server_open_browser,
-            commands::local_server::local_server_stop,
-            commands::local_server::local_server_stop_all,
-            commands::local_server::local_server_list
-        ])
+        // the one gate in front of every command (design 084 E2)
+        .invoke_handler(move |invoke| {
+            let allowed = window_gate::allowed(
+                invoke.message.webview_ref().label(),
+                invoke.message.command(),
+            );
+            if !allowed {
+                invoke.resolver.reject(error::FsError::new(
+                    error::FsErrorCode::WindowNotAllowed,
+                    "This window may not call that command",
+                    None,
+                ));
+                return true;
+            }
+            commands(invoke)
+        })
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
         .run(|app, event| {
@@ -440,6 +509,10 @@ pub fn run() {
             }
             // Cmd+Q / quit from the menu does not send CloseRequested
             if let RunEvent::ExitRequested { api, .. } = event {
+                if commands::theme_studio::hold_back_quit(app) {
+                    api.prevent_exit();
+                    return;
+                }
                 let jobs = app.state::<commands::JobsState>();
                 if jobs.must_ask_before_quit() {
                     api.prevent_exit();

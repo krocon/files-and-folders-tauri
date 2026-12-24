@@ -178,3 +178,11 @@ Tab und Liste wirken aus einem Guss (Marc, 02.11.2026). Vorher hatten Mystico �
 Rainglow-Schemata einen farbigen Tab auf der aktiven Seite (Signaturfarbe). Die aktive Seite bleibt an der Akzentlinie
 des Tabs, dem Cursor und der Statuszeile erkennbar. `scripts/rainglow-theme.mjs` erzeugt es ebenso; eine Regel in
 `builtin-themes.spec.ts` hält es fest.
+
+## Eigene Schemata live bauen
+
+_Ansicht ▸ Farbschema ▸ Farben live bearbeiten…_ öffnet ein kleines Fenster, das eine Kopie des aktiven Schemas bearbeitet
+(Design 084). Mit dem Zeiger eine Fläche anklicken, ihre Farbe ändern, der App zusehen. Viele Farben folgen einer anderen
+(`var(--color-…)`): mit der Gruppe _Allgemein_ beginnen und eine folgende Farbe nur ändern, wo das Schema abweichen soll –
+_Lösen_ gibt ihr einen eigenen Wert, _Wieder verknüpfen_ stellt die Verknüpfung her. Der Filter _Kontrast_ zeigt die Paare
+unter WCAG AA. Schrift, Schriftgröße und Schatten sowie Import und Export bleiben im Dialog _Farbschemata…_.

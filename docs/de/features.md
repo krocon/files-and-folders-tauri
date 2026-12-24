@@ -258,6 +258,14 @@ gebaut mit **Tauri 2**, **Angular 22** (Signals, zoneless), **TypeScript**, **CS
   Designs bestehen WCAG AA; wo die alten Farben das nicht schafften, sind sie minimal angepasst
   ([Kontrastbericht](../legacy-themes-contrast.md)).
   Gespeichert in `themes.json` im App-Config-Verzeichnis.
+- **Live-Farbeditor** (Prompts 084–087, _Ansicht ▸ Farbschema ▸ Farben live bearbeiten…_): ein zweites Fenster bearbeitet
+  eine Kopie des aktiven Schemas, die App daneben zeigt jede Änderung sofort. **Farbzeiger** (`Strg+Shift+E` / `⌘⇧E`, oder
+  in 3 Sekunden – Zeit, ein Menü zu öffnen): eine Fläche anklicken, ein Kärtchen nennt ihre Farben (Text,
+  Hintergrund-Schichten, Linie) als anklickbare Zeilen; `Alt`/`⌥` hält den Zustand unter der Maus. Editor mit Fläche für
+  Sättigung/Helligkeit, Farbton und Deckkraft, HEX/RGB/HSL, vorher/jetzt, benutzten Farben, Verknüpfungen (lösen, wieder
+  verknüpfen) und Kontrast (WCAG). **Andere mit dieser Farbe finden** listet alles, was gleich aussieht; Angehaktes ändert sich gemeinsam in einem Zug, Verknüpfungen bleiben. **Pipette** aus dem Hauptfenster (Mausrad oder `↑` `↓` wählen die Schicht), unter macOS und Windows auch vom ganzen Bildschirm.
+  Alle 136 Farben mit Suche und Filtern, Rückgängig je Zug, _Als Kopie speichern_ – eingebaute Schemata bleiben
+  unverändert; Schließen oder Beenden mit ungespeicherten Änderungen fragt nach.
 - **Einstellungen** (`Strg+,` / `⌘,`, Prompt 015): Dialog mit Suche über alle Bereiche; jede Änderung wirkt sofort
   (oder sagt „wirkt beim nächsten Start“). Ansicht (Größen binär/dezimal/Bytes, Datum in Sprache oder ISO,
   Zeilenhöhe, `[Ordner]`, Namen ohne Endung, Menüleiste), Verhalten (Papierkorb, Bestätigung, Doppelklick,
@@ -358,6 +366,7 @@ Navigation (`↑ ↓ Bild↑ Bild↓ Pos1 Ende`) bleibt bei der Tabelle.
 | Open with tool…                       | `Ctrl+Shift+X`                                                | `⌘⇧X`                    |
 | Tasks…                                | `Ctrl+F11`                                                    | `⌃K F6`                  |
 | Next colour scheme                    | `Ctrl+Alt+Shift+T`                                            | `⌘⌃⌥T`                   |
+| Farbzeiger (Live-Farbeditor)          | `Ctrl+Shift+E`                                                | `⌘⇧E`                    |
 
 Maus: Doppelklick öffnet, `Strg/⌘+Klick` schaltet die Markierung um, `Shift+Klick` markiert einen Bereich,
 Doppelklick auf einen Spaltenkopf sortiert. Tab-Leiste: `←` `→` `Pos1` `Ende`, `Entf`, `Shift+F10`; Splitter: Ziehen,

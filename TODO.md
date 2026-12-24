@@ -143,6 +143,8 @@ Fertig und in `main`: **001–022, 024–026, 028–031** (023 verworfen); **032
 
 ## 4. Kleinere offene Punkte
 
+- [ ] 51. eigenes Farbschema: Rust `themes::bound` verwirft es ohne Fehler; Dialog „Colour schemes…“ und Importe melden
+      nichts (der Live-Farbeditor prüft selbst, Design 084 E22).
 - [ ] 022: doppelte Kategorienamen nur in der gespeicherten Form verglichen („Filme“ neben `movies`); `aria-invalid` an
       `role=option`; Buttons für Tools aus `tools.json`.
 - [ ] 024: Eigentümer/Gruppe ändern (`getgroups` + `fchownat`); Windows: Zwischenordner werden per Pfad aufgelöst.

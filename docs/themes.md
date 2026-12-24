@@ -176,3 +176,11 @@ tab and list appear as one piece (Marc, 2026-11-02). Previously Mystico – C64,
 Rainglow schemes used a coloured tab on the active side (signature colour). The active side remains clearly visible
 via the tab's accent line, the cursor and the status line. `scripts/rainglow-theme.mjs` generates it the same way;
 a rule in `builtin-themes.spec.ts` enforces it.
+
+## Building your own scheme live
+
+_View ▸ Colour scheme ▸ Edit colours live…_ opens a small window that edits a copy of the active scheme (design 084). Click
+an area with the pointer, change its colour, watch the app. Most colours follow another one (`var(--color-…)`): start
+with the group _General_ and change a following colour only where the scheme shall differ – _Unlink_ gives it a value of
+its own, _Link again_ brings the link back. The filter _Contrast_ lists the pairs below WCAG AA. Fonts, font size and
+shadows stay in the dialog _Colour schemes…_, import and export too.

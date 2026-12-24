@@ -21,7 +21,6 @@
 //          --list (print schemes and scenes)  --verbose (browser console)  --docs  --readme
 import { spawnSync } from 'node:child_process';
 import {
-  createReadStream,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -30,16 +29,14 @@ import {
   statSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { createServer } from 'node:http';
-import { dirname, extname, join, normalize, relative, resolve, sep } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HOME, PHOTOS, PROJECT, buildDemoFs, demoPhotoSvg, demoTexts } from './demo-fs.mjs';
-import { actionLabel, firstBinding, list, parseArgs, pick, toPlaywrightStrokes } from './lib.mjs';
+import { createHarness, KEY_DELAY_MS } from './harness.mjs';
+import { list, parseArgs, pick, toPlaywrightStrokes } from './lib.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..', '..');
 const DIST = join(ROOT, 'dist', 'files-and-folders-tauri', 'browser');
-const KEY_DELAY_MS = 120;
 const SETTLE_MS = 700;
 
 function fail(message) {
@@ -124,115 +121,12 @@ try {
   fail('Playwright is missing – run `pnpm install`');
 }
 
-// ---- static server for dist/ (SPA fallback to index.html) ------------------------------
-const TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.ico': 'image/x-icon',
-  '.woff': 'font/woff',
-  '.woff2': 'font/woff2',
-  '.ttf': 'font/ttf',
-  '.eot': 'application/vnd.ms-fontobject',
-  '.otf': 'font/otf',
-};
-const server = createServer((req, res) => {
-  const urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  if (urlPath.startsWith('/__demo-image/')) {
-    res.writeHead(200, { 'content-type': 'image/svg+xml' });
-    res.end(demoPhotoSvg(urlPath.slice('/__demo-image/'.length)));
-    return;
-  }
-  let file = normalize(join(DIST, urlPath));
-  if (!file.startsWith(DIST + sep) && file !== DIST) {
-    res.writeHead(403).end();
-    return;
-  }
-  if (!existsSync(file) || statSync(file).isDirectory()) file = join(DIST, 'index.html');
-  res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
-  createReadStream(file).pipe(res);
-});
-await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-const baseUrl = `http://127.0.0.1:${server.address().port}/`;
-
-// ---- demo data and keymap ----------------------------------------------------------------
-const demoFs = buildDemoFs(ROOT);
-const texts = demoTexts(ROOT);
-// a scene may ask for its own platform (`"platform": "macos"`, design 082: Mole is macOS only)
-const keymaps = Object.fromEntries(
-  ['linux', 'windows', 'macos'].map((p) => [
-    p,
-    JSON.parse(
-      readFileSync(join(ROOT, 'src', 'app', 'core', 'actions', 'keymaps', `${p}.json`), 'utf8'),
-    ),
-  ]),
-);
-const catalog = readFileSync(
-  join(ROOT, 'src', 'app', 'core', 'actions', 'action-catalog.ts'),
-  'utf8',
-);
-const appVersion = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
-const mockScript = readFileSync(join(HERE, 'mock-backend.js'), 'utf8');
-
-const tab = (id, path, extra = {}) => ({
-  id,
-  path,
-  title: path.slice(path.lastIndexOf('/') + 1),
-  history: [],
-  cursor: null,
-  hiddenVisible: false,
-  filterActive: false,
-  filterText: '',
-  table: null,
-  ...extra,
-});
-const session = {
-  version: 1,
-  activeSide: 'right',
-  splitter: 0.5,
-  favorites: [PROJECT, PHOTOS],
-  recent: [`${HOME}/Downloads`, `${HOME}/Music`, `${HOME}/Documents`],
-  panels: {
-    left: {
-      activeTab: 0,
-      tabs: [
-        tab('l1', PROJECT, { cursor: `${PROJECT}/src-tauri` }),
-        tab('l2', `${HOME}/Downloads`),
-        tab('l3', `${HOME}/Music`),
-      ],
-    },
-    right: {
-      activeTab: 0,
-      tabs: [tab('r1', PHOTOS, { cursor: `${PHOTOS}/IMG_4738.jpg` }), tab('r2', HOME)],
-    },
-  },
-  shell: { visible: false, outputOpen: true, outputHeight: 160 },
-};
-const settings = { 'general.language': lang, 'view.dateFormat': 'iso' };
+// ---- demo data, static server, keymaps: shared with scripts/theme-studio-e2e.mjs ---------
+const harness = createHarness(ROOT, { lang });
+const { baseUrl, close: closeServer } = await harness.startServer();
+const { pressAction } = harness;
 
 // ---- one screenshot ---------------------------------------------------------------------
-async function pressAction(page, actionId, plat) {
-  const binding = firstBinding(keymaps[plat], actionId);
-  if (binding) {
-    for (const stroke of toPlaywrightStrokes(binding, plat)) {
-      await page.keyboard.press(stroke);
-      await page.waitForTimeout(KEY_DELAY_MS);
-    }
-    return;
-  }
-  // no shortcut: through the command palette, by its English label
-  const label = actionLabel(catalog, actionId);
-  if (!label) throw new Error(`unknown action ${actionId}`);
-  await pressAction(page, 'OPEN_COMMAND_PALETTE', plat);
-  await page.keyboard.type(label, { delay: 10 });
-  await page.waitForTimeout(KEY_DELAY_MS * 2);
-  await page.keyboard.press('Enter');
-  await page.waitForTimeout(KEY_DELAY_MS);
-}
-
 async function runStep(page, step, plat) {
   if (step.action) await pressAction(page, step.action, plat);
   else if (step.key) await page.keyboard.press(step.key);
@@ -269,19 +163,14 @@ async function capture(browser, theme, scene, target) {
   });
   page.on('pageerror', (err) => errors.push(`[pageerror] ${err.message}`));
   const plat = scene.platform ?? platform;
-  const cfg = {
-    fs: demoFs,
-    texts,
+  // a scene may set its own settings (041: date format, columns)
+  const cfg = harness.config({
     theme,
     platform: plat,
-    session,
-    // a scene may set its own settings (041: date format, columns)
-    settings: { ...settings, ...(scene.settings ?? {}) },
-    appVersion,
-    mock: scene.mock ?? {},
-  };
-  await page.addInitScript({ content: `window.__FNF_SCREENSHOT__ = ${JSON.stringify(cfg)};` });
-  await page.addInitScript({ content: mockScript });
+    settings: scene.settings,
+    mock: scene.mock,
+  });
+  await harness.prepare(page, cfg);
   try {
     await page.goto(baseUrl, { waitUntil: 'load' });
     // ready: both lists rendered with a known name (a scene may name another one)
@@ -385,7 +274,7 @@ let browser;
 try {
   browser = await chromium.launch(launchOptions);
 } catch (err) {
-  server.close();
+  closeServer();
   fail(
     `${err.message.split('\n')[0]}\n  → install the browser once: pnpm screenshots:install\n` +
       '    (or use your Google Chrome: pnpm screenshots --chrome)',
@@ -461,7 +350,7 @@ if (docs && failed === 0) {
 if (readme && failed === 0) compress(config.readme.images.map((img) => join(outDir, img.file)));
 if (overviewDir) rmSync(overviewDir, { recursive: true, force: true });
 await browser.close();
-server.close();
+closeServer();
 const secs = ((Date.now() - started) / 1000).toFixed(1);
 console.log(`${failed ? '✖' : '✔'} ${total - failed}/${total} screenshots in ${secs} s`);
 process.exit(failed ? 1 : 0);

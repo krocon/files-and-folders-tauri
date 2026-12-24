@@ -23,7 +23,7 @@ import { WorkspaceStore } from '../workspace/workspace.store';
 import { Arc, arcPath, RING_DEPTH, Shape, sunburst, Tile, treemap } from './chart-layout';
 import { DiskUsageStore } from './disk-usage.store';
 import { USAGE_TEXTS } from './disk-usage-texts';
-import { fillOf, hex, labelOn, readPalette, UsagePalette } from './usage-colors';
+import { fillOf, hex, labelOn, readPalette, tokenOf, UsagePalette } from './usage-colors';
 import { shareText, usageOf } from './usage-rows';
 
 interface Drawn {
@@ -75,6 +75,7 @@ interface Drawn {
             <path
               [attr.d]="d.d"
               [attr.fill]="d.fill"
+              [attr.data-theme-tokens]="tokenOf(d.shape)"
               [class.virtual]="d.shape.virtual"
               [class.hot]="d.shape.node.id === highlight() && !d.shape.virtual"
               [class.nav]="d.shape.node.kind === 'dir'"
@@ -90,6 +91,7 @@ interface Drawn {
               [attr.width]="r.w"
               [attr.height]="r.h"
               [attr.fill]="d.fill"
+              [attr.data-theme-tokens]="tokenOf(d.shape)"
               [class.virtual]="d.shape.virtual"
               [class.hot]="d.shape.node.id === highlight() && !d.shape.virtual"
               [class.nav]="d.shape.node.kind === 'dir'"
@@ -579,6 +581,9 @@ export class DiskUsageChart {
       );
     });
   }
+
+  /** Names the colour for the pointer of the live colour editor (design 084 E11). */
+  protected readonly tokenOf = tokenOf;
 
   private drawArc(arc: Arc, i: number, p: UsagePalette): Drawn {
     const r = this.ring();

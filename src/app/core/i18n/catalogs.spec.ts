@@ -60,6 +60,7 @@ import '../../features/terminal/terminal-texts';
 import '../../features/fileactions/file-actions-texts';
 import '../../features/starter/starter-texts';
 import '../../features/themes/theme-texts';
+import '../../features/theme-studio/shared/studio-texts';
 import '../../features/update/update-texts';
 import '../../features/diskaccess/disk-access-texts';
 import '../../features/urldownload/urldownload-texts';

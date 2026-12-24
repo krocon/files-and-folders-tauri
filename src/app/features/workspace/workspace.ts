@@ -1,3 +1,4 @@
+import { keepsWebViewMenu } from '../../shared/webview-menu';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -6,6 +7,7 @@ import {
   effect,
   ElementRef,
   inject,
+  Injector,
   OnInit,
   signal,
   untracked,
@@ -84,6 +86,7 @@ import { registerImageOverviewActions } from '../imageoverview/image-overview-ac
 import { ImageOverviewStore } from '../imageoverview/image-overview.store';
 import { ThemeService } from '../../core/theme/theme.service';
 import { registerThemeActions } from '../themes/theme-actions';
+import { registerThemeStudioActions } from '../theme-studio/theme-studio-actions';
 import { ThemeDialog } from '../themes/theme-dialog';
 import { ThemePicker } from '../themes/theme-picker';
 import { SearchStore } from '../search/search.store';
@@ -292,6 +295,7 @@ export class Workspace implements OnInit {
   private readonly localServer = inject(LocalServerStore);
   private readonly menuApi = inject(MenuApi);
   private readonly keyboard = inject(KeyboardDispatcher);
+  private readonly injector = inject(Injector);
   protected readonly menus = inject(MenuService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly texts = TEXTS;
@@ -472,6 +476,7 @@ export class Workspace implements OnInit {
     );
     this.destroyRef.onDestroy(registerAttributesActions(this.actions, this.attrs));
     this.destroyRef.onDestroy(registerThemeActions(this.actions, this.theme, this.dialogs));
+    this.destroyRef.onDestroy(registerThemeStudioActions(this.actions, this.injector));
     this.destroyRef.onDestroy(registerMenuActions(this.actions, this.menus));
     this.destroyRef.onDestroy(registerAboutActions(this.actions, this.dialogs));
     this.destroyRef.onDestroy(registerUpdateActions(this.actions, this.update, this.dialogs));
@@ -587,32 +592,4 @@ export class Workspace implements OnInit {
       void this.settings.flush();
     }
   }
-}
-
-/**
- * The WebView's own menu (copy/paste) stays for text fields, editable content
- * (any `contenteditable` value) and a text selection under the pointer – a
- * selection elsewhere does not unlock it on rows or buttons (review 014 #6).
- */
-export function keepsWebViewMenu(target: Element | null): boolean {
-  if (!target) {
-    return false;
-  }
-  if (
-    (target as HTMLElement).isContentEditable === true ||
-    target.closest('input, textarea, [contenteditable]:not([contenteditable="false"])')
-  ) {
-    return true;
-  }
-  const sel = target.ownerDocument.getSelection();
-  if (!sel || sel.toString() === '') {
-    return false;
-  }
-  // not containsNode(…, true): it misses an element that holds the whole selection
-  for (let i = 0; i < sel.rangeCount; i++) {
-    if (sel.getRangeAt(i).intersectsNode(target)) {
-      return true;
-    }
-  }
-  return false;
 }

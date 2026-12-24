@@ -407,6 +407,19 @@ _Configuración ▸ Editor de temas…_ · `Ctrl+Alt+Mayús+T` siguiente esquema
 
 ![El editor de esquemas de colores con el esquema Norton seleccionado y la comprobación de contraste superada](docs/screenshots/readme/themes.png)
 
+### Editar los colores en vivo
+
+**Señálalo, cámbialo y míralo al instante.**
+Un pequeño editor en su propia ventana: la aplicación sigue igual a su lado y muestra al momento cada movimiento de un
+control. El **puntero** nombra los colores de la zona en la que haces clic: texto, fondo, línea. Área de color,
+controles, HEX, RGB y HSL, los colores que el esquema ya usa y un **cuentagotas** para la aplicación y (macOS, Windows)
+toda la pantalla; el contraste se comprueba sobre la marcha. Deshacer revierte arrastres completos. Los esquemas
+integrados no cambian nunca: trabajas con una copia.
+
+_Ver ▸ Esquema de colores ▸ Editar los colores en vivo…_ · Puntero `Ctrl+Mayús+E` · macOS: `⌘⇧E`
+
+![El editor de colores en vivo junto a la ventana principal en azul Norton: el puntero nombra los colores de la lista de archivos](docs/screenshots/readme/live-colour-editor.png)
+
 Los once esquemas:
 
 ![La ventana principal en los once esquemas de colores](docs/screenshots/colour-schemes-overview.png)

@@ -193,6 +193,12 @@ pub fn token_ok(name: &str, value: &str) -> bool {
         }
 }
 
+/// One colour as it is written or computed (no `var()`), e.g. from the live colour editor.
+pub(crate) fn color_value_ok(value: &str) -> bool {
+    let v = value.trim();
+    value_ok(v) && color_literal(v)
+}
+
 const NAMED_COLORS: [&str; 21] = [
     "black",
     "white",

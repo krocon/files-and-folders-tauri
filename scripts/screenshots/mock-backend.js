@@ -2003,6 +2003,57 @@
     };
   }
 
+  // ---- live colour editor (design 084): the relay of Rust's hub between two pages -------
+  // Both pages (main window, studio) run this mock; a BroadcastChannel stands for the hub.
+  // `__fnfOpenStudio` / `__fnfCloseStudio` / `__fnfFocusMain` are the test's part.
+  const windowLabel = cfg.windowLabel ?? 'main';
+  const relay = new BroadcastChannel('fnf-theme-studio');
+  let relayChannel = null;
+  let relayIndex = 0;
+  let peerAnswered = null;
+  const hear = (message) =>
+    relayChannel &&
+    window.__TAURI_INTERNALS__.runCallback(relayChannel.id, { index: relayIndex++, message });
+  relay.onmessage = ({ data }) => {
+    if (data.kind === 'hello' && relayChannel) {
+      relay.postMessage({ kind: 'here' });
+      hear({ type: 'peerReady' });
+    } else if (data.kind === 'here') peerAnswered?.();
+    else if (data.kind === 'event') hear(data.event);
+  };
+  const say = (event) => relay.postMessage({ kind: 'event', event });
+  Object.assign(handlers, {
+    theme_studio_open: (a) => window.__fnfOpenStudio?.(a.title),
+    theme_studio_subscribe: async (a) => {
+      relayChannel = a.onEvent;
+      relayIndex = 0;
+      const peerPresent = await new Promise((done) => {
+        peerAnswered = () => done(true);
+        setTimeout(() => done(false), 60);
+        relay.postMessage({ kind: 'hello' });
+      });
+      return { peerPresent };
+    },
+    theme_studio_send: (a) => {
+      if (a.msg.type !== 'keepOpen') say({ type: 'studio', msg: a.msg });
+    },
+    theme_studio_host_send: (a) => say({ type: 'host', msg: a.msg }),
+    theme_studio_focus_main: () => window.__fnfFocusMain?.(),
+    theme_studio_set_height: (a) => window.__fnfSetHeight?.(a.height),
+    theme_studio_pick_screen_color: () => window.__fnfScreenColor ?? null,
+    theme_studio_close: () => {
+      say({ type: 'peerClosed' });
+      setTimeout(() => window.__fnfCloseStudio?.(), 30);
+    },
+    save_themes: (a) => {
+      if (window.__fnfFailNextSave) {
+        window.__fnfFailNextSave = false;
+        throw fsError('disk_full', 'No space left on device');
+      }
+      window.__fnfSavedThemes = a.file;
+    },
+  });
+
   async function invoke(cmd, args) {
     if (cmd.startsWith('plugin:')) return null;
     const handler = handlers[cmd];
@@ -2038,8 +2089,8 @@
         : `${protocol}://localhost/${encodeURIComponent(path)}`;
     },
     metadata: {
-      currentWindow: { label: 'main' },
-      currentWebview: { windowLabel: 'main', label: 'main' },
+      currentWindow: { label: windowLabel },
+      currentWebview: { windowLabel, label: windowLabel },
     },
   };
   window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener: () => undefined };

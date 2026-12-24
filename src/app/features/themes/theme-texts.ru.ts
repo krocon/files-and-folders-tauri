@@ -65,6 +65,7 @@ export const THEME_RU: Translation<typeof THEME_EN> = {
   exported: (path) => `Экспортировано в ${path}`,
   menuLabel: 'Цветовая схема',
   menuEdit: 'Редактировать цветовые схемы…',
+  menuEditLive: 'Изменить вживую…',
   menuFollow: 'Как в системе',
   paletteEntry: (name) => `Цветовая схема: ${name}`,
   pickerTitle: 'Цветовая схема',

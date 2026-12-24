@@ -5,6 +5,7 @@
 pub mod attributes;
 pub mod clipboard;
 pub mod clock;
+pub mod color_sampler;
 pub mod desktop;
 pub mod disk_usage;
 pub mod io_hints;

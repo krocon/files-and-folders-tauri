@@ -185,3 +185,10 @@ oraz wiersz nagłówków kolumn po każdej stronie mają kolor tła listy poniż
 całość (Marc, 02.11.2026). Wcześniej Mystico – C64, True Dark/Black/Light oraz schematy Rainglow miały kolorową kartę po
 aktywnej stronie (kolor przewodni). Aktywną stronę nadal rozpoznaje się po linii akcentu na karcie, kursorze i pasku
 stanu. `scripts/rainglow-theme.mjs` generuje to w ten sam sposób; pilnuje tego reguła w `builtin-themes.spec.ts`.
+
+## Własne schematy na żywo
+
+_Widok ▸ Schemat kolorów ▸ Edytuj kolory na żywo…_ otwiera małe okno, które edytuje kopię aktywnego schematu (projekt 084).
+Kliknij obszar wskaźnikiem, zmień jego kolor i obserwuj aplikację. Wiele kolorów podąża za innym (`var(--color-…)`): zacznij
+od grupy ogólnej, a powiązany kolor zmieniaj tylko tam, gdzie schemat ma się różnić. Filtr kontrastu pokazuje pary poniżej
+WCAG AA. Czcionki, cienie, import i eksport pozostają w oknie schematów kolorów.

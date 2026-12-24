@@ -30,6 +30,8 @@ export interface TokenDef {
   readonly name: string;
   readonly group: TokenGroup;
   readonly label: string;
+  /** The English label (search finds it in every language). */
+  readonly en?: string;
   readonly kind: TokenKind;
 }
 
@@ -75,6 +77,7 @@ const t = (
   get label() {
     return themeLabel(label);
   },
+  en: label,
   kind,
 });
 

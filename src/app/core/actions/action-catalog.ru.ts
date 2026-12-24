@@ -140,6 +140,8 @@ export const ACTION_LABELS_RU: Readonly<Record<ActionId, string>> = {
   OPEN_SHORTCUT_DLG: 'Сочетания клавиш…',
   OPEN_SETUP_DLG: 'Настройки…',
   OPEN_THEMES_DLG: 'Цветовые схемы…',
+  OPEN_THEME_STUDIO: 'Изменить цвета вживую…',
+  THEME_STUDIO_PICK: 'Указатель цветов',
   OPEN_THEME_PICKER: 'Выбрать цветовую схему…',
   NEXT_THEME: 'Следующая цветовая схема',
   THEME_FOLLOW_SYSTEM: 'Цветовая схема: как в системе',

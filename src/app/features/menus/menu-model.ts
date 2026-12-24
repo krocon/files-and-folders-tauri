@@ -310,6 +310,8 @@ export const MENU_BAR: readonly TopMenu[] = [
           'NEXT_THEME',
           'THEME_FOLLOW_SYSTEM',
           'OPEN_THEMES_DLG',
+          'OPEN_THEME_STUDIO',
+          'THEME_STUDIO_PICK',
         ],
       },
       '-',
@@ -393,6 +395,7 @@ export const MENU_BAR: readonly TopMenu[] = [
     items: [
       { when: 'notMacos', items: ['OPEN_SETUP_DLG'] },
       'OPEN_THEMES_DLG',
+      'OPEN_THEME_STUDIO',
       'OPEN_BUTTON_CONFIG_DLG',
       'OPEN_TOOL_CONFIG_DLG',
       'OPEN_STARTER_CONFIG_DLG',

@@ -140,6 +140,8 @@ export const ACTION_LABELS_PL: Readonly<Record<ActionId, string>> = {
   OPEN_SHORTCUT_DLG: 'Skróty klawiszowe…',
   OPEN_SETUP_DLG: 'Ustawienia…',
   OPEN_THEMES_DLG: 'Schematy kolorów…',
+  OPEN_THEME_STUDIO: 'Edytuj kolory na żywo…',
+  THEME_STUDIO_PICK: 'Wskaźnik kolorów',
   OPEN_THEME_PICKER: 'Wybierz schemat kolorów…',
   NEXT_THEME: 'Następny schemat kolorów',
   THEME_FOLLOW_SYSTEM: 'Schemat kolorów: zgodnie z systemem',

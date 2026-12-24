@@ -188,6 +188,10 @@ pub enum FsErrorCode {
     MetadataUnsupported,
     /// ExifTool could not be started or did not answer.
     MetadataFailed,
+    /// This window may not call that command (design 084 E2, `window_gate`).
+    WindowNotAllowed,
+    /// A message between the windows is out of bounds (design 084 §3).
+    InvalidMessage,
     Io,
 }
 

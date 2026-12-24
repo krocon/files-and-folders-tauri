@@ -188,3 +188,11 @@ dessous (`--color-tab-selected-bg` = `var(--color-list-bg)`, `--color-active-pan
 Mystico – C64, True Dark/Black/Light et les thèmes Rainglow utilisaient un onglet coloré sur le côté actif (couleur
 signature). Le panneau actif reste reconnaissable grâce à la ligne d'accent de l'onglet, au curseur et à la ligne
 d'état. `scripts/rainglow-theme.mjs` génère le même comportement ; une règle dans `builtin-themes.spec.ts` le garantit.
+
+## Créer ses thèmes en direct
+
+_Affichage ▸ Thème de couleurs ▸ Modifier les couleurs en direct…_ ouvre une petite fenêtre qui modifie une copie du thème
+actif (conception 084). Cliquez sur une zone avec le pointeur, changez sa couleur, observez l’application. Beaucoup de
+couleurs en suivent une autre (`var(--color-…)`) : commencez par le groupe général et ne modifiez une couleur liée que là où
+le thème doit différer. Le filtre de contraste montre les paires sous WCAG AA. Les polices, les ombres, l’import et l’export
+restent dans la boîte de dialogue des thèmes.

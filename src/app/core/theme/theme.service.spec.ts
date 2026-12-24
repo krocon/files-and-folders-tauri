@@ -9,7 +9,8 @@ import { readFileSync } from 'node:fs';
 import { CLASSIC_ADJUSTMENTS, CLASSIC_THEMES, DARK, EXTRA_THEMES, LIGHT } from './builtin-themes';
 import { LegacyThemeFileContent, ThemeApi, ThemeFileContent } from './theme-api';
 import { completeTokens } from './theme-logic';
-import { ThemeService } from './theme.service';
+import { Theme } from './theme.models';
+import { MAX_USER_THEMES, ThemeService } from './theme.service';
 
 /** A controllable `prefers-color-scheme: dark` query. */
 function fakeMedia(dark: boolean) {
@@ -385,5 +386,93 @@ describe('ThemeService', () => {
     api.saveError = { code: 'io', message: 'disk on fire', path: null };
     await s.select('dark');
     expect(TestBed.inject(ActionService).messages().join()).toContain('disk on fire');
+  });
+
+  describe('for the live colour editor (design 084)', () => {
+    const own = (n: number) => ({
+      id: `user-${n}`,
+      name: `Own ${n}`,
+      dark: false,
+      tokens: { '--color-bg': '#ffffff' },
+    });
+    const messages = () => TestBed.inject(ActionService).messages().join();
+    const withThemes = (themes: Theme[]) =>
+      (api.loaded = { file: { ...api.loaded.file, themes }, warning: null });
+    const draft = {
+      name: 'Mine',
+      dark: false,
+      tokens: { ...LIGHT.tokens, '--color-bg': '#abcdef' },
+    };
+
+    it('a lock keeps the scheme and says why; saving still works', async () => {
+      withThemes([own(1)]);
+      api.files.set('/t/x.json', { name: 'x', dark: false, tokens: { '--color-bg': '#fff' } });
+      const s = create();
+      await s.init();
+      const before = s.selection();
+      s.lock.set(() => 'unsaved colours');
+      await s.select('dark');
+      await s.next();
+      await s.followSystem({ light: 'dark' });
+      await s.deleteTheme('user-1');
+      await expect(s.importFile('/t/x.json')).rejects.toMatchObject({ message: 'unsaved colours' });
+      expect(s.selection()).toEqual(before);
+      expect(s.userThemes().length).toBe(1);
+      expect(api.saved).toEqual([]);
+      expect(messages()).toContain('unsaved colours');
+      const id = await s.saveThemeChecked(draft);
+      expect(s.active().id).toBe(id);
+      s.lock.set(null);
+      await s.select('dark');
+      expect(s.active().id).toBe('dark');
+    });
+
+    it('saves checked like saveTheme: unique name, only the difference, selected', async () => {
+      const s = create();
+      await s.init();
+      const id = await s.saveThemeChecked({ ...draft, name: LIGHT.name });
+      expect(s.find(id)).toMatchObject({
+        name: `${LIGHT.name} (2)`,
+        tokens: { '--color-bg': '#abcdef' },
+      });
+      expect(s.selection()).toMatchObject({ mode: 'fixed', theme: id });
+      expect(await s.saveThemeChecked({ ...draft, name: 'New name' }, id)).toBe(id);
+      expect(api.saved.at(-1)?.themes.map((t) => t.name)).toEqual(['New name']);
+    });
+
+    it('refuses the 51st own scheme (Rust would drop it), but replaces an existing one', async () => {
+      withThemes(Array.from({ length: MAX_USER_THEMES }, (_, i) => own(i)));
+      const s = create();
+      await s.init();
+      await expect(s.saveThemeChecked(draft)).rejects.toMatchObject({ code: 'too_many' });
+      expect(s.userThemes().length).toBe(MAX_USER_THEMES);
+      expect(await s.saveThemeChecked(draft, 'user-3')).toBe('user-3');
+    });
+
+    it('rejects when writing fails and takes the change back', async () => {
+      withThemes([own(1)]);
+      const s = create();
+      await s.init();
+      const before = { themes: s.userThemes(), selection: s.selection() };
+      api.saveError = { code: 'disk_full', message: 'full', path: null };
+      await expect(s.saveThemeChecked(draft)).rejects.toMatchObject({ code: 'disk_full' });
+      await expect(s.saveThemeChecked(draft, 'user-1')).rejects.toMatchObject({
+        code: 'disk_full',
+      });
+      expect({ themes: s.userThemes(), selection: s.selection() }).toEqual(before);
+      expect(messages()).toBe('');
+      // the next one works again
+      api.saveError = null;
+      await s.saveThemeChecked(draft);
+      expect(s.userThemes().length).toBe(2);
+    });
+
+    it('without a backend it is kept in memory, as before', async () => {
+      const s = create();
+      await s.init();
+      api.saveError = { code: 'no_backend', message: '', path: null };
+      const id = await s.saveThemeChecked(draft);
+      expect(s.active().id).toBe(id);
+    });
   });
 });

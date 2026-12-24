@@ -1,0 +1,65 @@
+{
+  "studio": [
+    {
+      "type": "draft",
+      "name": "Norton (2)",
+      "dark": true,
+      "tokens": { "--color-list-bg": "#0000aa", "--font-size-list": "14px" },
+      "dirty": false
+    },
+    { "type": "patch", "tokens": { "--color-list-bg": "#ff0000" }, "dirty": true },
+    { "type": "pick", "mode": "token", "delayMs": 3000 },
+    { "type": "editing", "token": "--color-list-bg" },
+    { "type": "flash", "token": "--color-list-bg" },
+    { "type": "save", "requestId": 1, "name": "Norton (2)", "asCopy": false },
+    { "type": "keepOpen" },
+    { "type": "end" }
+  ],
+  "host": [
+    {
+      "type": "init",
+      "scheme": {
+        "id": "classic-norton",
+        "name": "Norton",
+        "dark": true,
+        "builtIn": true,
+        "tokens": { "--color-list-bg": "#0000aa", "--color-tab-selected-bg": "var(--color-list-bg)" }
+      },
+      "draft": null,
+      "takenNames": ["Light", "Norton"],
+      "language": "de",
+      "platform": "macos",
+      "pickShortcut": "Mod+Shift+E"
+    },
+    {
+      "type": "init",
+      "scheme": { "id": "light", "name": "Light", "dark": false, "builtIn": true, "tokens": {} },
+      "draft": { "name": "Mine", "dark": true, "tokens": { "--color-list-bg": "#123456" } },
+      "takenNames": [],
+      "language": "en",
+      "platform": "linux",
+      "pickShortcut": null
+    },
+    { "type": "pickState", "mode": "token", "countdownMs": 2000 },
+    {
+      "type": "picked",
+      "purpose": "token",
+      "items": [
+        { "role": "text", "token": "--color-list-text", "value": "rgb(255, 255, 255)", "mixed": false },
+        { "role": "background", "token": null, "value": "rgba(0, 0, 0, 0.5)", "mixed": false }
+      ],
+      "selected": 0
+    },
+    { "type": "saved", "requestId": 1, "id": "user-norton-2", "name": "Norton (2)" },
+    { "type": "saveFailed", "requestId": 1, "message": "Read or write error." },
+    { "type": "language", "language": "en" }
+  ],
+  "relay": [
+    { "type": "peerReady" },
+    { "type": "peerClosed" },
+    { "type": "closeRequested", "quit": true },
+    { "type": "studioFocus", "focused": true },
+    { "type": "studio", "msg": { "type": "end" } },
+    { "type": "host", "msg": { "type": "language", "language": "en" } }
+  ]
+}

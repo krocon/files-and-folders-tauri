@@ -8,6 +8,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { ActionService } from '../../core/actions/action.service';
 import { ThemeService } from '../../core/theme/theme.service';
 import { Theme } from '../../core/theme/theme.models';
 import { DialogKey } from '../../shared/dialog/dialog-key';
@@ -124,6 +125,9 @@ interface Section {
         <button type="button" class="btn link" appDialogKey="secondary:E" (click)="edit()">
           {{ t.menuEdit }}
         </button>
+        <button type="button" class="btn link" appDialogKey="secondary:L" (click)="editLive()">
+          {{ t.menuEditLive }}
+        </button>
         <span class="spacer"></span>
         <button type="button" class="btn" appDialogKey="cancel" (click)="cancel()">
           {{ t.cancel }}
@@ -146,6 +150,7 @@ export class ThemePicker {
   protected readonly t = THEME_TEXTS;
   private readonly theme = inject(ThemeService);
   private readonly dialogs = inject(DialogService);
+  private readonly actions = inject(ActionService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** The scheme on screen before the picker opened (Esc goes back to it). */
@@ -307,6 +312,12 @@ export class ThemePicker {
     this.done = true;
     this.dialogs.close();
     setTimeout(() => this.dialogs.show('themes'));
+  }
+
+  /** "Edit live…": keeps the chosen scheme and opens the live colour editor on it (design 084). */
+  protected editLive(): void {
+    this.ok();
+    setTimeout(() => void this.actions.run('OPEN_THEME_STUDIO'));
   }
 
   /** Chooses `id` and shows it. */

@@ -57,6 +57,10 @@ pub struct Session {
     /// Written by Rust only (the frontend never sends it).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub window: Option<WindowGeometry>,
+    /// The live colour editor's window (design 084 E20); by Rust only, like `window`.
+    /// On macOS in points, not pixels (see `window_state::capture_studio`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub studio_window: Option<WindowGeometry>,
 }
 
 impl Default for Session {
@@ -71,6 +75,7 @@ impl Default for Session {
             shell: ShellSession::default(),
             terminal: TerminalSession::default(),
             window: None,
+            studio_window: None,
         }
     }
 }
@@ -527,6 +532,13 @@ mod tests {
         s.panels.left.tabs[0].table =
             Some(json!({"version":1,"sort":[{"property":"size","sortState":"desc"}]}));
         s.panels.left.tabs[0].history = vec!["/y".into()];
+        s.studio_window = Some(WindowGeometry {
+            x: 2000,
+            y: -40,
+            width: 380,
+            height: 760,
+            maximized: false,
+        });
         s.window = Some(WindowGeometry {
             x: -100,
             y: 20,
@@ -556,12 +568,26 @@ mod tests {
         assert_eq!(v["panels"]["left"]["activeTab"], 1);
         assert_eq!(v["panels"]["left"]["tabs"][0]["hiddenVisible"], false);
         assert_eq!(v["window"]["width"], 1200);
+        assert_eq!(v["studioWindow"]["height"], 760);
         assert!(
             serde_json::to_value(Session::default())
                 .unwrap()
                 .get("window")
                 .is_none()
         );
+    }
+
+    #[test]
+    fn a_file_from_before_the_colour_editor_loads() {
+        let dir = tempdir().unwrap();
+        let file = dir.path().join("session.json");
+        let mut v = serde_json::to_value(sample()).unwrap();
+        v.as_object_mut().unwrap().remove("studioWindow");
+        fs::write(&file, v.to_string()).unwrap();
+        let out = load(&file);
+        assert_eq!(out.warning, None);
+        assert_eq!(out.session.studio_window, None);
+        assert_eq!(out.session.window, sample().window);
     }
 
     #[test]

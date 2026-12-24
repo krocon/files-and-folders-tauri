@@ -1,0 +1,134 @@
+@if (token(); as token) {
+  <header>
+    <h2>{{ names().label }}</h2>
+    <p>
+      {{ names().group }}
+      @if (changed()) {
+        <span class="changed"><i aria-hidden="true"></i>{{ t.changed }}</span>
+      }
+      @if (following().length > 0) {
+        <span [title]="followingNames()">{{ t.followers(following().length) }}</span>
+      }
+    </p>
+    @if (link(); as l) {
+      <p class="link">
+        <i class="fa" [class]="l.linked ? 'fa-link' : 'fa-chain-broken'" aria-hidden="true"></i>
+        <span class="source" [title]="l.label + ' (' + l.group + ')'">
+          {{ l.linked ? t.follows(l.label) : t.unlinkedFrom(l.label) }} ({{ l.group }})
+        </span>
+        @if (l.linked) {
+          <button type="button" (click)="store.edit(l.source)">{{ t.editSource }}</button>
+        }
+        <button type="button" (click)="switchLink(l.linked)">
+          {{ l.linked ? t.unlink : t.relink }}
+        </button>
+      </p>
+    }
+  </header>
+
+  <app-same-colour [token]="token" />
+
+  <div class="top">
+    <app-sv-area
+      [hue]="color().hsv.h"
+      [s]="color().hsv.s"
+      [v]="color().hsv.v"
+      (moved)="moveArea($event)"
+    />
+    <div class="compare">
+      <button
+        type="button"
+        data-id="old"
+        [disabled]="isBefore()"
+        [title]="t.restoreOld"
+        [attr.aria-label]="t.restoreOld"
+        (click)="store.restoreStart(token)"
+      >
+        <app-swatch [color]="before()" />
+      </button>
+      <app-swatch [color]="now()" />
+      <span aria-hidden="true">{{ t.oldColour }}</span>
+      <span aria-hidden="true">{{ t.newColour }}</span>
+    </div>
+  </div>
+
+  <div class="strips">
+    <span aria-hidden="true">{{ t.hue }}</span>
+    <app-strip-slider
+      [label]="t.hue"
+      [value]="color().hsv.h"
+      [max]="360"
+      unit="°"
+      [track]="hues"
+      (moved)="moveHue($event)"
+    />
+    <span class="number" aria-hidden="true">{{ color().hsv.h.toFixed(0) }}°</span>
+    <span aria-hidden="true">{{ t.opacity }}</span>
+    <app-strip-slider
+      [label]="t.opacity"
+      [value]="color().a * 100"
+      [max]="100"
+      unit=" %"
+      [track]="opaque()"
+      (moved)="moveOpacity($event)"
+    />
+    <span class="number" aria-hidden="true">{{ (color().a * 100).toFixed(0) }} %</span>
+  </div>
+
+  <app-color-fields
+    [token]="token"
+    [name]="names().label"
+    [color]="color()"
+    [invalid]="invalid()"
+    (moved)="moveTo($event)"
+    (refused)="invalid.set(true)"
+  />
+  @if (invalid()) {
+    <p id="studio-invalid" class="error" role="alert">{{ t.invalidColour }}</p>
+  }
+
+  <div class="pipette" role="group" [attr.aria-label]="t.eyedropper">
+    <button
+      type="button"
+      class="btn"
+      [attr.aria-pressed]="store.pick().mode === 'color'"
+      (click)="store.toggleEyedropper()"
+    >
+      <i class="fa fa-eyedropper" aria-hidden="true"></i>{{ t.fromWindow }}
+    </button>
+    @if (store.screenPicker()) {
+      <button
+        type="button"
+        class="btn"
+        [disabled]="store.sampling()"
+        (click)="store.pickFromScreen()"
+      >
+        <i class="fa fa-desktop" aria-hidden="true"></i>{{ t.fromScreen }}
+      </button>
+    }
+  </div>
+
+  <app-used-colours (chosen)="use($event)" />
+  <app-contrast-rows [token]="token" />
+
+  <div class="actions">
+    <button
+      type="button"
+      class="btn"
+      [disabled]="!canReset()"
+      [title]="t.resetTip"
+      (click)="store.resetToken(token)"
+    >
+      {{ t.reset }}
+    </button>
+    <button type="button" class="btn" [title]="t.showInWindowTip" (click)="store.flash(token)">
+      {{ t.showInWindow }}
+    </button>
+  </div>
+} @else {
+  <div class="empty">
+    <i class="fa fa-crosshairs" aria-hidden="true"></i>
+    <h2>{{ t.emptyTitle }}</h2>
+    <p>{{ t.emptyText }}</p>
+  </div>
+}

@@ -397,7 +397,7 @@ const LINE_LISTS: ReadonlySet<SettingKey> = new Set<SettingKey>([
                 appDialogKey="secondary:O"
                 type="button"
                 class="btn"
-                (click)="dialogs.show('themes')"
+                (click)="actions.run('OPEN_THEMES_DLG')"
               >
                 {{ t.editColors }}
               </button>
