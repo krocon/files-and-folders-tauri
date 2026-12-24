@@ -20,6 +20,7 @@ pub mod remote;
 pub mod shell;
 pub mod starter;
 pub mod terminal;
+pub mod theme_studio;
 pub mod update;
 pub mod url_download;
 pub mod watch;
@@ -45,7 +46,7 @@ use std::time::Duration;
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, Runtime};
 
-/// Label of the only window.
+/// Label of the app's window (the live colour editor has a second one, `window_gate`).
 pub const MAIN_WINDOW: &str = "main";
 
 /// Name, version and platform for the About dialog (design 017).
@@ -1771,6 +1772,10 @@ pub fn subscribe_menu<R: Runtime>(
 
 /// Called by Tauri for every chosen menu item: forwards ids of our spec only.
 pub fn forward_menu_event<R: Runtime>(app: &AppHandle<R>, id: &str) {
+    let studio = app.state::<theme_studio::ThemeStudioState>();
+    if !theme_studio::menu_event_passes(studio.hub.studio_focused()) {
+        return;
+    }
     let state = app.state::<MenuState>();
     if !state
         .ids
@@ -1806,7 +1811,11 @@ pub fn close_main_window<R: Runtime>(app: AppHandle<R>) -> Result<(), FsError> {
 /// slow call there freezes the whole window. Only the menu/window commands may.
 #[cfg(test)]
 mod command_rules {
-    const SOURCES: [(&str, &str); 23] = [
+    const SOURCES: [(&str, &str); 24] = [
+        (
+            "commands/theme_studio.rs",
+            include_str!("commands/theme_studio.rs"),
+        ),
         ("commands/terminal.rs", include_str!("commands/terminal.rs")),
         (
             "commands/local_server.rs",

@@ -104,6 +104,9 @@ export const FS_ERROR_RU: Translation<typeof FS_ERROR_EN> = {
   metadata_tool_too_old: 'Эта версия ExifTool слишком старая (нужна 12.38 или новее).',
   metadata_unsupported: 'Метаданные здесь недоступны.',
   metadata_failed: 'Не удалось запустить ExifTool.',
+  window_not_allowed: 'Этому окну это не разрешено.',
+  invalid_message:
+    'Окна редактора цветов не понимают друг друга – закройте его и откройте снова.',
   io: 'Ошибка чтения или записи.',
   unknown: 'Ошибка чтения или записи.',
 };

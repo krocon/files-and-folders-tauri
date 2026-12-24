@@ -108,12 +108,12 @@ Dasselbe Kommando setzt eine unterbrochene Sitzung fort (Haken und Protokoll unt
 
 ### Task 0: Start
 
-- [ ] Stand prüfen: gibt es `feat/theme-studio` oder Haken in diesem Plan? Dann dort weitermachen.
-- [ ] `git switch -c feat/theme-studio main`; die sechs Dateien `prompts/084-*.md`, `085-*`, `086-*`, `087-*` und
+- [x] Stand prüfen: gibt es `feat/theme-studio` oder Haken in diesem Plan? Dann dort weitermachen.
+- [x] `git switch -c feat/theme-studio main`; die sechs Dateien `prompts/084-*.md`, `085-*`, `086-*`, `087-*` und
   `prompts/README.md` einchecken: `docs(prompts): 084–087 live colour editor – design, plan, prompts`.
-- [ ] `node -v` (≥ 22.22.3), `pnpm -v`, `cargo -V`; `pnpm install --frozen-lockfile` nur, wenn `node_modules` fehlt.
-- [ ] `pnpm check` einmal laufen lassen, Ergebnis ins Protokoll (rote Schritte vor dem Start sind ein eigener Befund).
-- [ ] `CLAUDE.md` und das Design vollständig lesen; dazu `core/theme/theme.service.ts`, `theme-logic.ts`, `tokens.ts`,
+- [x] `node -v` (≥ 22.22.3), `pnpm -v`, `cargo -V`; `pnpm install --frozen-lockfile` nur, wenn `node_modules` fehlt.
+- [x] `pnpm check` einmal laufen lassen, Ergebnis ins Protokoll (rote Schritte vor dem Start sind ein eigener Befund).
+- [x] `CLAUDE.md` und das Design vollständig lesen; dazu `core/theme/theme.service.ts`, `theme-logic.ts`, `tokens.ts`,
   `features/themes/theme-dialog.ts`, `src-tauri/src/lib.rs`, `commands.rs` (`subscribe_jobs`, `set_window_chrome`,
   `command_rules`), `scripts/screenshots/mock-backend.js` (Ende: `__TAURI_INTERNALS__`), `scripts/mcp-e2e.mjs`.
 
@@ -125,14 +125,14 @@ Dasselbe Kommando setzt eine unterbrochene Sitzung fort (Haken und Protokoll unt
 **Interfaces – Produces:** `window_gate::{STUDIO_WINDOW, STUDIO_COMMANDS, allowed(window: &str, command: &str) -> bool}`;
 `FsErrorCode::{WindowNotAllowed, InvalidMessage}` = `window_not_allowed`, `invalid_message` (Rust + TS + Text).
 
-- [ ] Tests zuerst (`window_gate`): `main_may_call_everything` (`allowed("main", "start_job")`);
+- [x] Tests zuerst (`window_gate`): `main_may_call_everything` (`allowed("main", "start_job")`);
   `studio_may_call_only_its_list` (jeder Eintrag `true`; `list_directory`, `start_job`, `run_shell`, `save_themes`,
   `theme_studio_open`, `theme_studio_host_send` → `false`); `unknown_windows_may_call_nothing` (`"other"`, `""`).
   TS: `describeFsError` kennt beide Codes (eigener Text, nicht Rusts `message`).
-- [ ] Rot sehen, dann implementieren. `STUDIO_COMMANDS` = `theme_studio_subscribe`, `theme_studio_send`,
+- [x] Rot sehen, dann implementieren. `STUDIO_COMMANDS` = `theme_studio_subscribe`, `theme_studio_send`,
   `theme_studio_close`, `theme_studio_focus_main`, `theme_studio_pick_screen_color`; im Debug-Build zusätzlich
   `debug_report` (Aufgabe 11, `#[cfg(debug_assertions)]`).
-- [ ] `lib.rs`: den Handler umschließen –
+- [x] `lib.rs`: den Handler umschließen –
 
   ```rust
   fn typed<R: tauri::Runtime, F: Fn(tauri::ipc::Invoke<R>) -> bool + Send + Sync + 'static>(f: F) -> F { f }
@@ -150,7 +150,7 @@ Dasselbe Kommando setzt eine unterbrochene Sitzung fort (Haken und Protokoll unt
 
   (API am Tauri der `Cargo.lock` prüfen; trägt `typed` nicht, den Typ auf andere Weise festlegen – die Schranke
   bleibt an dieser einen Stelle.)
-- [ ] Rust- und Frontend-Checks grün; Commit `feat(theme-studio): window gate – a second window may only call its own commands`.
+- [x] Rust- und Frontend-Checks grün; Commit `feat(theme-studio): window gate – a second window may only call its own commands`.
 
 ### Task 2: Nachrichten
 
@@ -162,14 +162,14 @@ Dasselbe Kommando setzt eine unterbrochene Sitzung fort (Haken und Protokoll unt
 Result<(), FsError>`, `check_host(&HostMsg) -> Result<(), FsError>`, `MAX_ITEMS = 16`, `MAX_TAKEN_NAMES = 200`,
 `MAX_DELAY_MS = 10_000`, `MAX_MESSAGE_LEN = 300`, `MAX_SHORTCUT_LEN = 40`.
 
-- [ ] `testdata/messages.json` anlegen: `{ "studio": [ … ], "host": [ … ], "relay": [ … ] }`, je Variante ein
+- [x] `testdata/messages.json` anlegen: `{ "studio": [ … ], "host": [ … ], "relay": [ … ] }`, je Variante ein
   gültiges Beispiel in der Form des Frontends (`{"type":"patch","tokens":{"--color-list-bg":"#ff0000"},"dirty":true}`).
-- [ ] Tests zuerst: `fixture_round_trips` (jedes Beispiel deserialisiert, besteht `check_*`, serialisiert wieder
+- [x] Tests zuerst: `fixture_round_trips` (jedes Beispiel deserialisiert, besteht `check_*`, serialisiert wieder
   gleich); `rejects_unknown_fields`; je Grenze ein Fall → `InvalidMessage`: Name 101 Zeichen · 301 Tokens · Wert
   `red; x` · Token-Name `color-bg` · Wert eines Farb-Tokens `12px` · 17 Zeiger-Zeilen · Zeilen-Wert `url(x)` ·
   `delay_ms` 10 001 · Sprache `it` · Plattform `beos` · `id` `Bad Id` · `message` 301 Zeichen · 201 Namen ·
   `pick_shortcut` 41 Zeichen oder mit Steuerzeichen. Ein `Init` mit den 139 Tokens des Katalogs geht durch.
-- [ ] Implementieren (`#[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]`), grün, Commit
+- [x] Implementieren (`#[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]`), grün, Commit
   `feat(theme-studio): typed and bounded messages between the two windows`.
 
 ### Task 3: Hub
@@ -181,7 +181,7 @@ Result<(), FsError>`, `check_host(&HostMsg) -> Result<(), FsError>`, `MAX_ITEMS 
 request_close(quit: bool) -> bool, take_quit() -> bool, studio_focus(focused: bool), studio_focused() -> bool}`
 (Semantik: Design §3 „Der Hub im Einzelnen“, E21).
 
-- [ ] Tests zuerst (Sink = Vektor hinter einem Mutex, wahlweise „tot“): `peer_ready_goes_to_the_other_side` (beide
+- [x] Tests zuerst (Sink = Vektor hinter einem Mutex, wahlweise „tot“): `peer_ready_goes_to_the_other_side` (beide
   Reihenfolgen; Rückgabe `true`, wenn die Gegenseite schon da ist); `forwards_in_order`;
   `drops_messages_without_a_peer` (kein Fehler); `rejects_invalid_messages` (nichts wird weitergeleitet);
   `tracks_dirty_from_draft_and_patch`; `asks_once_then_lets_through` (`must_ask` → `request_close(false)` = `true`,
@@ -193,7 +193,7 @@ request_close(quit: bool) -> bool, take_quit() -> bool, studio_focus(focused: bo
   bekommt kein `PeerReady`); `resubscribing_main_gets_peer_ready_at_the_studio` (Review Focus 1);
   `focus_is_remembered_and_forwarded` (`studio_focus(true)` → `studio_focused()` und `StudioFocus { focused: true }`
   beim Hauptfenster; ohne verbundenes Hauptfenster nur gemerkt – Review Focus 6).
-- [ ] Implementieren, grün, Commit `feat(theme-studio): relay hub with close and quit questions`.
+- [x] Implementieren, grün, Commit `feat(theme-studio): relay hub with close and quit questions`.
 
 ### Task 4: Commands, Fensterbau, Lebenslauf
 
@@ -207,23 +207,23 @@ theme_studio;`, `command_rules::SOURCES`), `lib.rs` (State, Commands, `on_window
 `title_ok(&str) -> bool`, `initial_position(main: Rect, monitor: Rect, size: (f64, f64)) -> (f64, f64)`,
 `menu_event_passes(studio_focused: bool) -> bool` (E21).
 
-- [ ] Tests zuerst: `title_ok` (81 Zeichen, Steuerzeichen, leer → `false`); `initial_position`: Platz rechts →
+- [x] Tests zuerst: `title_ok` (81 Zeichen, Steuerzeichen, leer → `false`); `initial_position`: Platz rechts →
   `x = main.right + 12`, `y = main.top`; kein Platz → `x = main.right - 380 - 24`, `y = main.top + 64`; Ergebnis liegt
   im Monitor; `menu_event_passes(true)` = `false`, `(false)` = `true`, und `forward_menu_event` fragt es (Quelltext-
   Test: der Aufruf steht vor dem Senden – Review Focus 6);
   `window_gate::every_listed_command_is_registered` (jeder Name außer dem aus Aufgabe 23 steht in
   `include_str!("lib.rs")`; der Test nennt die Ausnahme bis Aufgabe 23 ausdrücklich); `command_rules` grün.
-- [ ] Implementieren. `theme_studio_open`: nur Hauptfenster; existiert das Fenster → `set_focus`; sonst bauen mit den
+- [x] Implementieren. `theme_studio_open`: nur Hauptfenster; existiert das Fenster → `set_focus`; sonst bauen mit den
   Schaltern aus E1 – **im asynchronen Command**, nie in einem synchronen Command oder Event-Handler (unter Windows
   blockiert `WebviewWindowBuilder` dort). `theme_studio_subscribe`: Label `main` → `Side::Main`, `theme-studio` →
   `Side::Studio`, sonst `WindowNotAllowed`. `ChannelSink(Channel<RelayEvent>)`.
-- [ ] `lib.rs`: Studio `CloseRequested` → `if hub.must_ask() && hub.request_close(false) { api.prevent_close() }`;
+- [x] `lib.rs`: Studio `CloseRequested` → `if hub.must_ask() && hub.request_close(false) { api.prevent_close() }`;
   Studio `Destroyed` → `hub.studio_closed()`; Studio `Focused(f)` → `hub.studio_focus(f)`; Hauptfenster
   `CloseRequested` und `RunEvent::ExitRequested` **vor** der Job-Prüfung → `if hub.must_ask() &&
   hub.request_close(true) { prevent; Studio nach vorn; return }`; schließt das Hauptfenster wirklich, das Studio
   zerstören. `theme_studio_close`: Studio zerstören; `if hub.take_quit()` → `main.close()` (läuft danach durch die
   Job-Prüfung). `commands::forward_menu_event`: `if !menu_event_passes(hub.studio_focused()) { return }`.
-- [ ] `cargo build`, clippy, Tests grün; Commit `feat(theme-studio): second window, commands and its life cycle`.
+- [x] `cargo build`, clippy, Tests grün; Commit `feat(theme-studio): second window, commands and its life cycle`.
 
 ### Task 5: Frontend-Kern
 
@@ -717,3 +717,4 @@ aktuell, Prompts in `done/` · Branch gepusht, Draft-PR grün oder Ursache benan
 |---|---|---|---|
 | 24.12.2026 | Design, Plan, Prompts | – | Sonde in Chrome gemessen: 136 Tokens, 641 Elemente, 2,7 ms je Abfrage |
 | 24.12.2026 | Gegenlesen (frischer Agent) | – | drei Lücken eingearbeitet: Menü/Kürzel bei Fokus im Studio (E21), Speichern meldet Fehler (E22), hell/dunkel des Studios (E8); sechs Annahmen über den Bestand korrigiert |
+| 24.12.2026 | 0,1,2,3,4 | Rust | Ausgangsprüfung: alles grün bis auf `notices:check` (pnpm-Store, bekannt). Aufgaben 1–4 in einem Commit (`lib.rs` verbindet sie). 26 neue Rust-Tests, 1371 grün |

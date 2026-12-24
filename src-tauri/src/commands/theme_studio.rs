@@ -1,0 +1,296 @@
+//! Commands of the live colour editor's second window (design 084): open it, connect
+//! both windows with the relay, pass messages on, close. Which window may call what is
+//! decided in `window_gate` – the sides here follow from the caller's label.
+
+use super::MAIN_WINDOW;
+use crate::error::{FsError, FsErrorCode};
+use crate::theme_studio::hub::{Hub, Side, Sink};
+use crate::theme_studio::messages::{HostMsg, RelayEvent, StudioMsg};
+use crate::window_gate::STUDIO_WINDOW;
+use serde::Serialize;
+use std::sync::Arc;
+use tauri::ipc::Channel;
+use tauri::{AppHandle, Manager, Runtime, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+
+/// Size of the window in logical pixels.
+const SIZE: (f64, f64) = (380.0, 680.0);
+const MIN_SIZE: (f64, f64) = (340.0, 520.0);
+const MAX_TITLE_LEN: usize = 80;
+
+#[derive(Default)]
+pub struct ThemeStudioState {
+    pub hub: Arc<Hub>,
+}
+
+struct ChannelSink(Channel<RelayEvent>);
+
+impl Sink for ChannelSink {
+    fn send(&self, event: &RelayEvent) -> bool {
+        self.0.send(event.clone()).is_ok()
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Rect {
+    pub left: f64,
+    pub top: f64,
+    pub right: f64,
+    pub bottom: f64,
+}
+
+fn io(e: tauri::Error) -> FsError {
+    FsError::new(FsErrorCode::Io, e.to_string(), None)
+}
+
+/// A window title: not empty, short, no control characters.
+fn title_ok(title: &str) -> bool {
+    !title.trim().is_empty()
+        && title.chars().count() <= MAX_TITLE_LEN
+        && !title.chars().any(char::is_control)
+}
+
+/// Next to the main window if the screen has room there, else inside at its right edge.
+fn initial_position(main: Rect, monitor: Rect, size: (f64, f64)) -> (f64, f64) {
+    let beside = main.right + 12.0;
+    let (x, y) = if beside + size.0 <= monitor.right {
+        (beside, main.top)
+    } else {
+        (main.right - size.0 - 24.0, main.top + 64.0)
+    };
+    // on the screen in any case; the top left corner wins if it is too small
+    (
+        x.min(monitor.right - size.0).max(monitor.left),
+        y.min(monitor.bottom - size.1).max(monitor.top),
+    )
+}
+
+/// Design 084 E21: while the studio has the focus, the menu bar (it belongs to the
+/// whole app on macOS) must not run actions in the main window.
+pub fn menu_event_passes(studio_focused: bool) -> bool {
+    !studio_focused
+}
+
+fn rects<R: Runtime>(main: &WebviewWindow<R>) -> Option<(Rect, Rect)> {
+    let scale = main.scale_factor().ok()?;
+    let (pos, size) = (main.outer_position().ok()?, main.outer_size().ok()?);
+    let monitor = main.current_monitor().ok()??;
+    let rect = |x: i32, y: i32, w: u32, h: u32| Rect {
+        left: f64::from(x) / scale,
+        top: f64::from(y) / scale,
+        right: (f64::from(x) + f64::from(w)) / scale,
+        bottom: (f64::from(y) + f64::from(h)) / scale,
+    };
+    let area = monitor.work_area();
+    Some((
+        rect(pos.x, pos.y, size.width, size.height),
+        rect(
+            area.position.x,
+            area.position.y,
+            area.size.width,
+            area.size.height,
+        ),
+    ))
+}
+
+/// Opens the studio window or brings it to the front. `async` on purpose: building a
+/// window in a synchronous command or an event handler blocks on Windows.
+#[tauri::command]
+pub async fn theme_studio_open<R: Runtime>(
+    app: AppHandle<R>,
+    title: String,
+) -> Result<(), FsError> {
+    if !title_ok(&title) {
+        return Err(FsError::new(
+            FsErrorCode::InvalidMessage,
+            "Out of bounds: title",
+            None,
+        ));
+    }
+    if let Some(window) = app.get_webview_window(STUDIO_WINDOW) {
+        return window.set_focus().map_err(io);
+    }
+    let main = app
+        .get_webview_window(MAIN_WINDOW)
+        .ok_or_else(|| FsError::new(FsErrorCode::Io, "The main window is not there", None))?;
+    let mut builder =
+        WebviewWindowBuilder::new(&app, STUDIO_WINDOW, WebviewUrl::App("index.html".into()))
+            .title(title)
+            .inner_size(SIZE.0, SIZE.1)
+            .min_inner_size(MIN_SIZE.0, MIN_SIZE.1)
+            .resizable(true)
+            .maximizable(false)
+            .minimizable(false)
+            .skip_taskbar(true)
+            .accept_first_mouse(true);
+    if let Some((window, screen)) = rects(&main) {
+        let (x, y) = initial_position(window, screen, SIZE);
+        builder = builder.position(x, y);
+    }
+    builder.parent(&main).map_err(io)?.build().map_err(io)?;
+    Ok(())
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SubscribeInfo {
+    /// The other window is connected already.
+    pub peer_present: bool,
+}
+
+/// Connects the calling window with the relay.
+#[tauri::command(async)]
+pub fn theme_studio_subscribe<R: Runtime>(
+    window: WebviewWindow<R>,
+    state: State<'_, ThemeStudioState>,
+    on_event: Channel<RelayEvent>,
+) -> Result<SubscribeInfo, FsError> {
+    let side = match window.label() {
+        MAIN_WINDOW => Side::Main,
+        STUDIO_WINDOW => Side::Studio,
+        _ => {
+            return Err(FsError::new(
+                FsErrorCode::WindowNotAllowed,
+                "This window has no part in the colour editor",
+                None,
+            ));
+        }
+    };
+    Ok(SubscribeInfo {
+        peer_present: state.hub.subscribe(side, Arc::new(ChannelSink(on_event))),
+    })
+}
+
+/// Studio → main window.
+#[tauri::command(async)]
+pub fn theme_studio_send(
+    state: State<'_, ThemeStudioState>,
+    msg: StudioMsg,
+) -> Result<(), FsError> {
+    state.hub.from_studio(msg)
+}
+
+/// Main window → studio (not on the studio's list in `window_gate`).
+#[tauri::command(async)]
+pub fn theme_studio_host_send(
+    state: State<'_, ThemeStudioState>,
+    msg: HostMsg,
+) -> Result<(), FsError> {
+    state.hub.from_host(msg)
+}
+
+/// The pointer works in the main window: give it the keyboard focus.
+#[tauri::command(async)]
+pub fn theme_studio_focus_main<R: Runtime>(app: AppHandle<R>) -> Result<(), FsError> {
+    match app.get_webview_window(MAIN_WINDOW) {
+        Some(w) => w.set_focus().map_err(io),
+        None => Ok(()),
+    }
+}
+
+/// Closes the studio without a question (it has asked itself) and goes on with a quit
+/// that waited for the answer.
+#[tauri::command(async)]
+pub fn theme_studio_close<R: Runtime>(
+    app: AppHandle<R>,
+    state: State<'_, ThemeStudioState>,
+) -> Result<(), FsError> {
+    let quit = state.hub.take_quit();
+    destroy_studio(&app);
+    state.hub.studio_closed();
+    if quit && let Some(main) = app.get_webview_window(MAIN_WINDOW) {
+        main.close().map_err(io)?;
+    }
+    Ok(())
+}
+
+pub fn destroy_studio<R: Runtime>(app: &AppHandle<R>) {
+    if let Some(window) = app.get_webview_window(STUDIO_WINDOW) {
+        let _ = window.destroy();
+    }
+}
+
+/// Closing the main window or quitting with unsaved colours: the studio asks. `true` =
+/// hold the quit back; the second attempt always goes through.
+pub fn hold_back_quit<R: Runtime>(app: &AppHandle<R>) -> bool {
+    let hub = &app.state::<ThemeStudioState>().hub;
+    if !(hub.must_ask() && hub.request_close(true)) {
+        return false;
+    }
+    if let Some(window) = app.get_webview_window(STUDIO_WINDOW) {
+        let _ = window.set_focus();
+    }
+    true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SCREEN: Rect = Rect {
+        left: 0.0,
+        top: 25.0,
+        right: 1920.0,
+        bottom: 1080.0,
+    };
+
+    fn main_at(left: f64, top: f64) -> Rect {
+        Rect {
+            left,
+            top,
+            right: left + 1100.0,
+            bottom: top + 720.0,
+        }
+    }
+
+    #[test]
+    fn titles_are_short_and_plain() {
+        assert!(title_ok("Live-Farbeditor"));
+        assert!(title_ok(&"x".repeat(80)));
+        for bad in ["", "   ", "a\nb", &"x".repeat(81)] {
+            assert!(!title_ok(bad), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn opens_beside_the_main_window_if_there_is_room() {
+        assert_eq!(
+            initial_position(main_at(100.0, 80.0), SCREEN, SIZE),
+            (1212.0, 80.0)
+        );
+        // low main window: moved up so that the whole studio is on the screen
+        assert_eq!(
+            initial_position(main_at(100.0, 600.0), SCREEN, SIZE),
+            (1212.0, 400.0)
+        );
+    }
+
+    #[test]
+    fn opens_inside_at_the_right_edge_without_room() {
+        assert_eq!(
+            initial_position(main_at(700.0, 80.0), SCREEN, SIZE),
+            (1800.0 - 380.0 - 24.0, 144.0)
+        );
+        // main window sticks out of the screen: the studio stays on it
+        let (x, y) = initial_position(main_at(1500.0, 900.0), SCREEN, SIZE);
+        assert_eq!((x, y), (1920.0 - 380.0, 400.0));
+        // screen smaller than the studio: its top left corner is reachable
+        let tiny = Rect {
+            left: 0.0,
+            top: 0.0,
+            right: 300.0,
+            bottom: 300.0,
+        };
+        assert_eq!(initial_position(main_at(0.0, 0.0), tiny, SIZE), (0.0, 0.0));
+    }
+
+    #[test]
+    fn no_menu_action_while_the_studio_has_the_focus() {
+        assert!(menu_event_passes(false));
+        assert!(!menu_event_passes(true));
+        // … and the one place that forwards menu events asks before it sends
+        let src = include_str!("../commands.rs");
+        let body = &src[src.find("pub fn forward_menu_event").unwrap()..];
+        let ask = body.find("menu_event_passes(").expect("asked");
+        assert!(ask < body.find("channel.send(").unwrap());
+    }
+}

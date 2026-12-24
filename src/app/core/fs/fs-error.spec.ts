@@ -21,6 +21,12 @@ describe('toFsError', () => {
       'Access denied',
     );
     expect(describeFsError(toFsError('x'))).toBeTruthy();
+    // the live colour editor (design 084): own texts, not Rust's technical message
+    for (const code of ['window_not_allowed', 'invalid_message']) {
+      const e = toFsError({ code, message: 'technical' });
+      expect(e.code).toBe(code);
+      expect(describeFsError(e)).toMatch(/window/);
+    }
   });
 });
 
