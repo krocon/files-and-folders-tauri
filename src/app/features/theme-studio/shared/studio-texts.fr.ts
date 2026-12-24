@@ -102,6 +102,7 @@ export const STUDIO_FR: Translation<typeof STUDIO_EN> = {
   tooManySchemes: (max) => `il existe déjà ${max} thèmes personnels – supprimez-en un d’abord.`,
   hostPointer: (alt) =>
     `Pointeur de couleurs – cliquez sur une zone · ${alt} : état sous la souris · Échap arrête`,
-  hostEyedropper: 'Pipette – cliquez sur la couleur voulue · Échap annule',
+  hostEyedropper:
+    'Pipette – un clic prend la couleur marquée · molette ou ↑ ↓ : une autre · Échap annule',
   hostCountdown: (seconds) => `Pointeur de couleurs dans ${seconds}…`,
 };

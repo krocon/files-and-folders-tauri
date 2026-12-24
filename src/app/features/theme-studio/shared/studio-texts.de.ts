@@ -100,6 +100,7 @@ export const STUDIO_DE: Translation<typeof STUDIO_EN> = {
   tooManySchemes: (max) => `es gibt schon ${max} eigene Farbschemata – zuerst eines löschen.`,
   hostPointer: (alt) =>
     `Farbzeiger – Fläche anklicken · ${alt}: Zustand unter der Maus · Esc beendet`,
-  hostEyedropper: 'Pipette – gewünschte Farbe anklicken · Esc bricht ab',
+  hostEyedropper:
+    'Pipette – Klick nimmt die markierte Farbe · Mausrad oder ↑ ↓: eine andere · Esc bricht ab',
   hostCountdown: (seconds) => `Farbzeiger in ${seconds} …`,
 };

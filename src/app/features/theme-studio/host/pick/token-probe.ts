@@ -142,6 +142,8 @@ export function probeAt(
   tokens: readonly string[],
   ignore: (el: Element) => boolean,
   cache: ProbeCache = new WeakMap(),
+  /** For the eyedropper: also what a script painted there, before the names of its tokens. */
+  measured = false,
 ): PickResult | null {
   const target = dom.elementsFromPoint(x, y).find((el) => !ignore(el));
   if (!target) {
@@ -263,9 +265,9 @@ export function probeAt(
   }
   if (owner) {
     // what a script painted there is no colour "outside of the scheme"
-    const own = items.filter((i) => i.token !== null);
+    const own = measured ? items : items.filter((i) => i.token !== null);
     const named = declared(dom, owner, dom.attr(owner, DECLARED_ATTR)!.split(/\s+/), tokens);
-    items = owner === target ? [...named, ...own] : [...own, ...named];
+    items = owner === target && !measured ? [...named, ...own] : [...own, ...named];
   }
   return result(target, items);
 }

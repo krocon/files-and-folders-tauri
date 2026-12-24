@@ -61,6 +61,15 @@ pub struct Scheme {
     pub tokens: BTreeMap<String, String>,
 }
 
+/// Unsaved changes, for a studio whose page was loaded again.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct DraftState {
+    pub name: String,
+    pub dark: bool,
+    pub tokens: BTreeMap<String, String>,
+}
+
 /// Studio → main window.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(
@@ -114,6 +123,7 @@ pub enum StudioMsg {
 pub enum HostMsg {
     Init {
         scheme: Scheme,
+        draft: Option<DraftState>,
         taken_names: Vec<String>,
         language: String,
         platform: String,
@@ -209,6 +219,7 @@ pub fn check_host(msg: &HostMsg) -> Result<(), FsError> {
     match msg {
         HostMsg::Init {
             scheme,
+            draft,
             taken_names,
             language,
             platform,
@@ -217,6 +228,10 @@ pub fn check_host(msg: &HostMsg) -> Result<(), FsError> {
             check(id_ok(&scheme.id), "scheme id")?;
             check(short(&scheme.name, MAX_NAME_LEN), "scheme name")?;
             check(tokens_ok(&scheme.tokens), "tokens")?;
+            if let Some(d) = draft {
+                check(short(&d.name, MAX_NAME_LEN), "draft name")?;
+                check(tokens_ok(&d.tokens), "draft tokens")?;
+            }
             check(
                 taken_names.len() <= MAX_TAKEN_NAMES
                     && taken_names.iter().all(|n| short(n, MAX_NAME_LEN)),
@@ -397,6 +412,21 @@ mod tests {
         refused(init("scheme.id", json!("Bad Id")), "id");
         refused(init("scheme.name", json!("x".repeat(101))), "name");
         refused(init("scheme.tokens", many_tokens(301)), "tokens");
+        init("draft", json!({"name":"","dark":true,"tokens":{}})).unwrap();
+        refused(
+            init(
+                "draft",
+                json!({"name":"x".repeat(101),"dark":true,"tokens":{}}),
+            ),
+            "draft name",
+        );
+        refused(
+            init(
+                "draft",
+                json!({"name":"n","dark":true,"tokens":many_tokens(301)}),
+            ),
+            "draft tokens",
+        );
         refused(init("takenNames", json!(vec!["n"; 201])), "201 names");
         refused(init("takenNames", json!(["x".repeat(101)])), "taken name");
         refused(init("language", json!("it")), "language");

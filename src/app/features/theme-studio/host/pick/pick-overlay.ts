@@ -46,6 +46,9 @@ const SLOW_MS = 8;
 const SLOW_LOOKS = 3;
 const REST_MS = 40;
 
+/** So much turning of the wheel chooses the next row (a trackpad sends many small steps). */
+const WHEEL_STEP = 100;
+
 const WIDTH = 320;
 const ROW = 38;
 
@@ -66,6 +69,16 @@ export function placeCallout(
 
 function sameColours(a: readonly PickItem[], b: readonly PickItem[]): boolean {
   return a.length === b.length && a.every((x, i) => x.token === b[i].token && x.role === b[i].role);
+}
+
+/** Still the same element with the same colours: the chosen row stays chosen. */
+function sameSpot(a: Spot | null, b: Spot | null): boolean {
+  return (
+    a !== null &&
+    b !== null &&
+    a.result.target === b.result.target &&
+    sameColours(a.result.items, b.result.items)
+  );
 }
 
 /** Mouse events the app must not see while the pointer is on. */
@@ -125,6 +138,7 @@ const BLOCKED = [
                 [attr.data-index]="$index"
                 [attr.data-token]="r.token"
                 [class.off]="r.disabled"
+                [class.aim]="mode() === 'color' && $index === aim()"
               >
                 <app-swatch [color]="r.value" />
                 <span class="text">
@@ -176,6 +190,9 @@ export class PickOverlay {
   private readonly hover = signal<Spot | null>(null);
   private readonly held = signal<Spot | null>(null);
   private readonly chosen = signal(0);
+  /** Eyedropper: the row a click takes. */
+  protected readonly aim = signal(0);
+  private wheel = 0;
   private framePending = false;
   private onCallout = false;
   /** A button went down while the pointer was on. */
@@ -315,7 +332,12 @@ export class PickOverlay {
       if (this.destroyed || this.seconds() > 0 || !p) {
         return;
       }
-      this.hover.set(this.onCallout ? null : this.probe(p.x, p.y));
+      const next = this.onCallout ? null : this.probe(p.x, p.y);
+      if (!sameSpot(next, this.hover())) {
+        this.aim.set(0);
+        this.wheel = 0;
+      }
+      this.hover.set(next);
       const held = this.held();
       if (held) {
         const again = this.probe(held.x, held.y);
@@ -335,7 +357,15 @@ export class PickOverlay {
   private probe(x: number, y: number): Spot | null {
     const start = performance.now();
     const own = this.host.nativeElement;
-    const result = probeAt(this.dom, x, y, this.tokens, (el) => own.contains(el), this.cache);
+    const result = probeAt(
+      this.dom,
+      x,
+      y,
+      this.tokens,
+      (el) => own.contains(el),
+      this.cache,
+      this.mode() === 'color',
+    );
     const took = performance.now() - start;
     own.dataset['probeMs'] = took.toFixed(2);
     this.slowLooks = Math.max(
@@ -356,6 +386,9 @@ export class PickOverlay {
     }
     e.preventDefault();
     e.stopImmediatePropagation();
+    if (e.type === 'wheel') {
+      this.onWheel((e as WheelEvent).deltaY);
+    }
     if (e.type !== 'click') {
       return;
     }
@@ -372,9 +405,23 @@ export class PickOverlay {
     this.point.set({ x: e.clientX, y: e.clientY });
     const spot = this.probe(e.clientX, e.clientY);
     if (spot && spot.result.items.length > 0) {
+      const aim = sameSpot(spot, this.hover()) ? this.aim() : 0;
       this.held.set(spot);
-      this.choose(spot, spot.result.selected);
+      this.choose(spot, this.mode() === 'color' ? aim : spot.result.selected);
     }
+  }
+
+  private onWheel(delta: number): void {
+    this.wheel += delta || 0;
+    if (Math.abs(this.wheel) >= WHEEL_STEP) {
+      this.moveAim(Math.sign(this.wheel));
+      this.wheel = 0;
+    }
+  }
+
+  private moveAim(by: number): void {
+    const count = this.hover()?.result.items.length ?? 0;
+    this.aim.update((i) => Math.max(0, Math.min(count - 1, i + by)));
   }
 
   private choose(spot: Spot, index: number): void {
@@ -395,6 +442,8 @@ export class PickOverlay {
     const stroke = strokeFromEvent(e, this.platform());
     if (e.key === 'Alt') {
       this.altHeld.set(true);
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      this.moveAim(e.key === 'ArrowUp' ? -1 : 1);
     } else if (
       stroke &&
       !e.repeat &&

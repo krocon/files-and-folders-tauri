@@ -18,7 +18,14 @@ const STUDIO: Fields<StudioMsg> = {
   end: {},
 };
 const HOST: Fields<HostMsg> = {
-  init: { scheme: true, takenNames: true, language: true, platform: true, pickShortcut: true },
+  init: {
+    scheme: true,
+    draft: true,
+    takenNames: true,
+    language: true,
+    platform: true,
+    pickShortcut: true,
+  },
   pickState: { mode: true, countdownMs: true },
   picked: { purpose: true, items: true, selected: true },
   saved: { requestId: true, id: true, name: true },

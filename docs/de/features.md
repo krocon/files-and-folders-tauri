@@ -263,7 +263,7 @@ gebaut mit **Tauri 2**, **Angular 22** (Signals, zoneless), **TypeScript**, **CS
   in 3 Sekunden – Zeit, ein Menü zu öffnen): eine Fläche anklicken, ein Kärtchen nennt ihre Farben (Text,
   Hintergrund-Schichten, Linie) als anklickbare Zeilen; `Alt`/`⌥` hält den Zustand unter der Maus. Editor mit Fläche für
   Sättigung/Helligkeit, Farbton und Deckkraft, HEX/RGB/HSL, vorher/jetzt, benutzten Farben, Verknüpfungen (lösen, wieder
-  verknüpfen) und Kontrast (WCAG). **Pipette** aus dem Hauptfenster, unter macOS und Windows auch vom ganzen Bildschirm.
+  verknüpfen) und Kontrast (WCAG). **Pipette** aus dem Hauptfenster (Mausrad oder `↑` `↓` wählen die Schicht), unter macOS und Windows auch vom ganzen Bildschirm.
   Alle 136 Farben mit Suche und Filtern, Rückgängig je Zug, _Als Kopie speichern_ – eingebaute Schemata bleiben
   unverändert; Schließen oder Beenden mit ungespeicherten Änderungen fragt nach.
 - **Einstellungen** (`Strg+,` / `⌘,`, Prompt 015): Dialog mit Suche über alle Bereiche; jede Änderung wirkt sofort

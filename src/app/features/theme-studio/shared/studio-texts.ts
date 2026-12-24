@@ -113,7 +113,8 @@ export const STUDIO_EN = {
     `there are ${max} own colour schemes already – delete one first.`,
   hostPointer: (alt: string) =>
     `Colour pointer – click an area · ${alt}: state under the mouse · Esc stops`,
-  hostEyedropper: 'Eyedropper – click the colour you want · Esc cancels',
+  hostEyedropper:
+    'Eyedropper – a click takes the marked colour · wheel or ↑ ↓: another one · Esc cancels',
   hostCountdown: (seconds: number) => `Colour pointer in ${seconds} …`,
 };
 

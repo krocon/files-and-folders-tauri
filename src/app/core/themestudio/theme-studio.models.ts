@@ -31,6 +31,13 @@ export interface Scheme {
   readonly tokens: Tokens;
 }
 
+/** Unsaved changes, for a studio whose page was loaded again. */
+export interface DraftState {
+  readonly name: string;
+  readonly dark: boolean;
+  readonly tokens: Tokens;
+}
+
 /** Studio → main window. */
 export type StudioMsg =
   | {
@@ -60,6 +67,7 @@ export type HostMsg =
   | {
       readonly type: 'init';
       readonly scheme: Scheme;
+      readonly draft?: DraftState | null;
       readonly takenNames: readonly string[];
       readonly language: string;
       readonly platform: string;

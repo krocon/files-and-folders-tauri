@@ -99,6 +99,14 @@ describe('viewer, quick view and properties (design 010)', () => {
       remove: { imports: [PreviewGrid] },
       add: { imports: [StubGrid] },
     });
+    // a component remembers its children from its first use – in the same worker that may
+    // have been another spec, with the real table; an override makes it look again
+    for (const parent of [QuickView, PropertiesDialog, ViewerDialog]) {
+      TestBed.overrideComponent(parent, {
+        remove: { imports: [MetadataView] },
+        add: { imports: [MetadataView] },
+      });
+    }
     actions = TestBed.inject(ActionService);
     dialogs = TestBed.inject(DialogService);
     ws = TestBed.inject(WorkspaceStore);

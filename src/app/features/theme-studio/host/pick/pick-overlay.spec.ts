@@ -28,6 +28,8 @@ describe('PickOverlay', () => {
   let stopped: number;
   let probes: number;
   let white: string;
+  /** The text has a colour of its own, not one of the scheme. */
+  let fixedText: boolean;
 
   beforeEach(() => {
     document.body.innerHTML = '<div id="a">docs</div><div id="b">src</div>';
@@ -38,6 +40,7 @@ describe('PickOverlay', () => {
     stopped = 0;
     probes = 0;
     white = 'rgb(255, 255, 255)';
+    fixedText = false;
     let marked = false;
     // both areas: list text on list background
     const dom: ProbeDom = {
@@ -48,7 +51,7 @@ describe('PickOverlay', () => {
         if (i < 0) {
           return prop === 'content' ? 'none' : '';
         }
-        return marked ? MARKERS[i] : [white, 'rgb(0, 0, 170)'][i];
+        return marked && !(fixedText && i === 0) ? MARKERS[i] : [white, 'rgb(0, 0, 170)'][i];
       },
       rect: () => ({ left: 10, top: 20, right: 110, bottom: 40 }),
       hasTextAt: () => true,
@@ -316,6 +319,56 @@ describe('PickOverlay', () => {
     expect(rows().length).toBe(0);
     click();
     expect(picked).toEqual([]);
+  });
+
+  describe('eyedropper', () => {
+    const aimed = () => rows().map((r) => r.classList.contains('aim'));
+    beforeEach(() => {
+      ref.setInput('mode', 'color');
+      render();
+    });
+
+    it('shows which colour a click takes: the topmost, also one outside of the scheme', () => {
+      fixedText = true;
+      move();
+      expect(aimed()).toEqual([true, false]);
+      click();
+      expect(picked.map((p) => [p.selected, p.items[p.selected].value])).toEqual([[0, '#ffffff']]);
+    });
+
+    it('wheel and arrow keys choose another row; a new area starts at the top', () => {
+      move();
+      expect(fire('wheel', 50, 200, el, {}).defaultPrevented).toBe(true);
+      const wheel = (deltaY: number) => {
+        el.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY }));
+        render();
+      };
+      wheel(120);
+      expect(aimed()).toEqual([false, true]);
+      wheel(120); // the end is the end
+      expect(aimed()).toEqual([false, true]);
+      move(51, 201); // still the same area
+      expect(aimed()).toEqual([false, true]);
+      key('ArrowUp');
+      expect(aimed()).toEqual([true, false]);
+      key('ArrowDown');
+      click(51, 201);
+      expect(picked.map((p) => p.selected)).toEqual([1]);
+    });
+
+    it('starts at the top again over another area', () => {
+      move();
+      key('ArrowDown');
+      hovered = document.querySelector('#b');
+      move(50, 400);
+      expect(aimed()).toEqual([true, false]);
+    });
+  });
+
+  it('the pointer marks no row before the click', () => {
+    move();
+    key('ArrowDown');
+    expect(el.querySelector('.aim')).toBeNull();
   });
 
   it('leaves nothing behind', () => {

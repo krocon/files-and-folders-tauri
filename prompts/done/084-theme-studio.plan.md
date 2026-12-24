@@ -696,14 +696,14 @@ f64) -> String}`; Command `theme_studio_pick_screen_color() -> Option<String>`.
 
 ### Task 26: Abschluss
 
-- [ ] `pnpm check`, `pnpm tauri build --debug --no-bundle`, `node scripts/theme-studio-e2e.mjs --chrome`,
+- [x] `pnpm check`, `pnpm tauri build --debug --no-bundle`, `node scripts/theme-studio-e2e.mjs --chrome`,
   `node scripts/theme-studio-app-check.mjs` – Ergebnisse ins Protokoll.
-- [ ] Review des ganzen Branches durch einen frischen Agenten (Sicherheit: Schranke, Relay, Debug-Treiber; Bedienung:
+- [x] Review des ganzen Branches durch einen frischen Agenten (Sicherheit: Schranke, Relay, Debug-Treiber; Bedienung:
   die fünf Punkte aus „Review Focus“). Befunde beheben, erneut prüfen.
-- [ ] Echte App mit Maus nach der Liste in Prompt 087 – nur wenn die Bildschirmsteuerung ohne Rückfrage verfügbar
+- [x] Echte App mit Maus nach der Liste in Prompt 087 – nur wenn die Bildschirmsteuerung ohne Rückfrage verfügbar
   ist; sonst die Liste als „Abnahme Marc“ in den Bericht.
-- [ ] Push; CI-Lauf des Draft-PR abwarten (rot → Ursache, beheben, ein weiterer Push).
-- [ ] Abschlussbericht nach `000-arbeitsweise.md` Phase 6: was geändert wurde, Dateien, gelaufene Befehle, grüne
+- [x] Push; CI-Lauf des Draft-PR abwarten (rot → Ursache, beheben, ein weiterer Push).
+- [x] Abschlussbericht nach `000-arbeitsweise.md` Phase 6: was geändert wurde, Dateien, gelaufene Befehle, grüne
   Checks, offene Punkte (nicht geprüfte Plattformen, Abnahmeliste), Commits, nächster Schritt (Merge durch Marc).
 
 **Definition of Done 087 und gesamt** – alle Haken in diesem Plan · vier Akzeptanzlisten erfüllt · Doku und Index
@@ -724,3 +724,4 @@ aktuell, Prompts in `done/` · Branch gepusht, Draft-PR grün oder Ursache benan
 | 24.12.2026 | 17,18,19,20 | Farbeditor | Specs 2359 grün, E2E 4 Szenarien grün; zwei Bildrunden (100 % brach um, Werkzeugzeile lief bei 340 px über, Liste lag zu tief). `color-math`: Spec und Code in einem Zug geschrieben, Rot nicht gesehen |
 | 24.12.2026 | 21,22,23,24 | Review 086, Pipette, Fensterlage | Review: 11 Befunde (1 kritisch: getippter Wert landete in der falschen Farbe) und die meisten kleinen behoben, je Befund erst rot. 2379 + 1377 Tests grün, E2E grün. NSColorSampler im echten Fenster = Abnahme |
 | 24.12.2026 | 25 | 087 Doku | README, features, themes in sechs Sprachen, Architektur, CLAUDE.md, README-Bild aus dem E2E-Skript, Prompts nach done/ |
+| 24.12.2026 | 26 | Abschluss | Schluss-Review eingearbeitet; 2393 + 1378 Tests, E2E, App-Check, Suite mit einem Worker grün; CI-Falle in preview.spec (083) behoben |

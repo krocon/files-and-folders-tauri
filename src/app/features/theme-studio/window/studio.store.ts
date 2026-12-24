@@ -4,7 +4,7 @@ import { strokeFromEvent, strokeToString } from '../../../core/actions/shortcut'
 import { errorText, toFsError } from '../../../core/fs/fs-error';
 import { Language, LANGUAGES, setLanguage } from '../../../core/i18n/i18n';
 import { parseColor } from '../../../core/theme/color';
-import { tokenValueOk } from '../../../core/theme/theme-logic';
+import { resolveColor, tokenValueOk } from '../../../core/theme/theme-logic';
 import { ThemeStudioApi } from '../../../core/themestudio/theme-studio-api';
 import {
   HostMsg,
@@ -268,7 +268,9 @@ export class StudioStore {
         this.platform() === 'macos' || !EyeDropper
           ? await this.api.pickScreenColor()
           : (await new EyeDropper().open()).sRGBHex;
-      this.take(token, value);
+      const before = resolveColor(token, this.draft().tokens)?.a ?? 1;
+      // the screen knows no opacity: a dimmed background stays one
+      this.take(token, value, before > 0 ? before : 1);
     } catch (err) {
       if (!(err instanceof DOMException && err.name === 'AbortError')) {
         this.message.set({ kind: 'error', text: errorText(toFsError(err)) });
@@ -279,10 +281,10 @@ export class StudioStore {
   }
 
   /** A picked value, written like the editor writes it; one step. */
-  private take(token: string | null, value: string | null): void {
+  private take(token: string | null, value: string | null, alpha?: number): void {
     const colour = value === null ? null : parseColor(value);
     if (token !== null && colour) {
-      this.setColor(token, formatColor(colour), 'commit');
+      this.setColor(token, formatColor({ ...colour, a: alpha ?? colour.a }), 'commit');
     }
   }
 
@@ -411,6 +413,12 @@ export class StudioStore {
       case 'Mod+W':
         this.requestClose();
         return true;
+      case 'F5':
+      case 'Mod+F5':
+      case 'Shift+F5':
+      case 'Mod+R':
+      case 'Mod+Shift+R':
+        return true; // WebView2 would load the page again, without its history
       default:
         return false;
     }
@@ -466,7 +474,10 @@ export class StudioStore {
     }
   }
 
-  /** The same scheme again (a window was reloaded, or it was just saved) keeps the changes. */
+  /**
+   * The same scheme again (a window was reloaded, or it was just saved) keeps the changes;
+   * a page that knows nothing yet takes the unsaved ones the main window still has.
+   */
   private onInit(msg: Extract<HostMsg, { type: 'init' }>): void {
     this.speak(msg.language);
     // what the old page of the main window did is over: the pointer (it says so if not) and
@@ -481,7 +492,7 @@ export class StudioStore {
     const keep = known && this.dirty();
     this.base.set(msg.scheme);
     if (!keep) {
-      this.draft.set(draftOf(msg.scheme, this.takenNames));
+      this.draft.set((!known && msg.draft) || draftOf(msg.scheme, this.takenNames));
     }
     if (!known) {
       this.start.set(msg.scheme);

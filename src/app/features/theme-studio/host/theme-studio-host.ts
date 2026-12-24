@@ -32,6 +32,7 @@ import {
 } from '../../../core/themestudio/theme-studio.models';
 import { STUDIO_TEXTS } from '../shared/studio-texts';
 import { PickOverlay } from './pick/pick-overlay';
+import { swallowClicks } from './pick/swallow-clicks';
 import { STUDIO_FRAME } from './studio-frame';
 
 const PICK_OFF = { mode: 'off', countdownMs: 0 } as const;
@@ -74,6 +75,7 @@ export class ThemeStudioHost {
   overlay: ComponentRef<PickOverlay> | null = null;
   private countdown: ReturnType<typeof setInterval> | undefined;
   private pickWhenReady = false;
+  private stopSwallowing: (() => void) | null = null;
   private editing: string | null = null;
   private flashing: ReturnType<typeof setInterval> | undefined;
 
@@ -160,6 +162,8 @@ export class ThemeStudioHost {
     this.editing = null;
     this.stopFlash();
     this.removeOverlay();
+    this.stopSwallowing?.();
+    this.stopSwallowing = null;
     this.active.set(false);
     this.dirty.set(false);
     this.base.set(null);
@@ -268,9 +272,17 @@ export class ThemeStudioHost {
       this.post({ type: 'picked', purpose: mode, ...p });
       if (mode === 'color') {
         this.setPick('off', 0); // the eyedropper takes one colour
+        this.stopSwallowing?.();
+        this.stopSwallowing = swallowClicks(this.doc.defaultView!, () => this.focusStudio());
+        this.focusStudio();
       }
     });
-    ref.instance.stopped.subscribe(() => this.setPick('off', 0));
+    ref.instance.stopped.subscribe(() => {
+      this.setPick('off', 0);
+      if (mode === 'color') {
+        this.focusStudio();
+      }
+    });
     this.doc.body.append(ref.location.nativeElement);
     this.app.attachView(ref.hostView);
     // pointing works in the main window; so does opening a menu during the countdown
@@ -285,6 +297,13 @@ export class ThemeStudioHost {
           clearInterval(this.countdown);
         }
       }, 1000);
+    }
+  }
+
+  /** The eyedropper came from the studio: the next key belongs there, not to the files. */
+  private focusStudio(): void {
+    if (this.active()) {
+      this.api.open(STUDIO_TEXTS.title).catch(() => undefined);
     }
   }
 
@@ -354,8 +373,10 @@ export class ThemeStudioHost {
     // limit of tokens cuts the end
     const tokens: Tokens = { ...draft.tokens, ...without(base.tokens) };
     const replace = !base.builtIn && !asCopy ? base.id : undefined;
+    // it is active already: "follow the system" goes on
+    const select = replace === undefined || this.theme.active().id !== replace;
     try {
-      const id = await this.theme.saveThemeChecked({ ...draft, name, tokens }, replace, true);
+      const id = await this.theme.saveThemeChecked({ ...draft, name, tokens }, replace, select);
       if (session !== this.session) {
         return;
       }
@@ -395,6 +416,8 @@ export class ThemeStudioHost {
     this.post({
       type: 'init',
       scheme: { id: t.id, name: t.name, dark: t.dark, builtIn: t.builtIn === true, tokens },
+      // its page was loaded again: what is not saved is only here
+      draft: this.dirty() ? this.draft : null,
       takenNames: this.theme.themes().map((s) => s.name),
       language: this.toldLanguage,
       platform: this.actions.platform(),

@@ -600,7 +600,8 @@ await scenario('editor: drag, keys, links, wrong values', async () => {
   await main.mouse.move(text.x, text.y);
   await main.waitForTimeout(120);
   await shot(main, 'eyedropper');
-  await main.mouse.click(text.x, text.y);
+  // a double click: the second half must not get through to the path
+  await main.mouse.dblclick(text.x, text.y);
   check(
     await until(async () => (await accent()) === wanted),
     'the eyedropper takes the value of the spot',
@@ -609,6 +610,10 @@ await scenario('editor: drag, keys, links, wrong values', async () => {
   check(
     await until(async () => (await main.locator('app-pick-overlay').count()) === 0),
     'and is off afterwards',
+  );
+  check(
+    (await main.locator('app-file-panel input.path, app-file-panel .path-input').count()) === 0,
+    'a double click stays with the eyedropper',
   );
   check(
     (await studio.locator('app-color-editor h2').innerText()) === 'Cursor background',

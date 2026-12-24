@@ -23,13 +23,35 @@ const MIN_SIZE: (u32, u32) = (640, 400);
 
 /// True if the top strip of the window intersects one of the monitors.
 pub fn is_reachable(geom: &WindowGeometry, monitors: &[MonitorRect]) -> bool {
+    monitors.iter().any(|m| title_bar_on(geom, m))
+}
+
+fn title_bar_on(geom: &WindowGeometry, m: &MonitorRect) -> bool {
     let (wx, wy, ww) = (i64::from(geom.x), i64::from(geom.y), i64::from(geom.width));
-    monitors.iter().any(|m| {
-        let (mx, my) = (i64::from(m.x), i64::from(m.y));
-        let (mr, mb) = (mx + i64::from(m.width), my + i64::from(m.height));
-        let overlap_x = (wx + ww).min(mr) - wx.max(mx);
-        wy >= my - GRAB_MARGIN / 2 && wy + GRAB_MARGIN / 2 <= mb && overlap_x >= GRAB_MARGIN
-    })
+    let (mx, my) = (i64::from(m.x), i64::from(m.y));
+    let (mr, mb) = (mx + i64::from(m.width), my + i64::from(m.height));
+    let overlap_x = (wx + ww).min(mr) - wx.max(mx);
+    wy >= my - GRAB_MARGIN / 2 && wy + GRAB_MARGIN / 2 <= mb && overlap_x >= GRAB_MARGIN
+}
+
+/// Height left for the title bar and borders around the saved inner size.
+const TITLE_BAR: u32 = 40;
+
+/// Not larger than the screen its title bar is on, and with its lower edge on it: the
+/// last one may have been larger, and the buttons are at the bottom.
+fn fit(geom: &WindowGeometry, areas: &[MonitorRect]) -> WindowGeometry {
+    let Some(m) = areas.iter().find(|m| title_bar_on(geom, m)) else {
+        return *geom;
+    };
+    let height = geom.height.min(m.height.saturating_sub(TITLE_BAR));
+    let bottom = i64::from(m.y) + i64::from(m.height);
+    let lowest = bottom - i64::from(TITLE_BAR) - i64::from(height);
+    WindowGeometry {
+        y: i64::from(geom.y).min(lowest) as i32,
+        width: geom.width.min(m.width),
+        height,
+        ..*geom
+    }
 }
 
 /// The saved size, not below the smallest one of its window.
@@ -87,15 +109,20 @@ pub fn restore_studio<R: Runtime>(
     geom: &WindowGeometry,
     min: (u32, u32),
 ) -> bool {
-    let monitors: Vec<MonitorRect> = window
-        .available_monitors()
-        .unwrap_or_default()
+    let screens = window.available_monitors().unwrap_or_default();
+    let monitors: Vec<MonitorRect> = screens
         .iter()
         .map(|m| in_units(&rect_of(m), unit(m.scale_factor())))
         .collect();
     if !is_reachable(geom, &monitors) {
         return false;
     }
+    // without task bar, Dock and menu bar
+    let areas: Vec<MonitorRect> = screens
+        .iter()
+        .map(|m| in_units(&work_area_of(m), unit(m.scale_factor())))
+        .collect();
+    let geom = &fit(geom, &areas);
     let (width, height) = clamp_size(geom, min);
     if cfg!(target_os = "macos") {
         let _ = window.set_size(LogicalSize::new(width, height));
@@ -114,6 +141,16 @@ fn rect_of(m: &Monitor) -> MonitorRect {
         y: m.position().y,
         width: m.size().width,
         height: m.size().height,
+    }
+}
+
+fn work_area_of(m: &Monitor) -> MonitorRect {
+    let area = m.work_area();
+    MonitorRect {
+        x: area.position.x,
+        y: area.position.y,
+        width: area.size.width,
+        height: area.size.height,
     }
 }
 
@@ -224,6 +261,39 @@ mod tests {
         };
         assert_eq!(clamp_size(&studio, (340, 520)), (380, 680));
         assert_eq!(clamp_size(&studio, (640, 400)), (640, 680));
+    }
+
+    #[test]
+    fn a_window_from_a_larger_screen_fits_the_smaller_one() {
+        let laptop = MonitorRect {
+            x: 0,
+            y: 25,
+            width: 1512,
+            height: 900,
+        };
+        let place = |x, y, width, height| WindowGeometry {
+            x,
+            y,
+            width,
+            height,
+            maximized: false,
+        };
+        // the buttons at the bottom would be below the screen
+        assert_eq!(
+            fit(&place(300, 100, 420, 1300), &[laptop]),
+            place(300, 25, 420, 900 - TITLE_BAR)
+        );
+        assert_eq!(
+            fit(&place(300, 500, 420, 700), &[laptop]),
+            place(300, 925 - TITLE_BAR as i32 - 700, 420, 700)
+        );
+        // fits: stays, also when it reaches over the side
+        let beside = place(1300, 100, 420, 700);
+        assert_eq!(fit(&beside, &[laptop]), beside);
+        // the screen its title bar is on counts
+        let left = place(-300, -100, 420, 1300);
+        assert_eq!(fit(&left, &[MAIN, LEFT]), left);
+        assert_eq!(fit(&left, &[MAIN]), left, "on no screen: not for us to say");
     }
 
     #[test]

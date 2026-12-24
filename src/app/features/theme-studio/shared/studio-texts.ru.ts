@@ -100,6 +100,6 @@ export const STUDIO_RU: Translation<typeof STUDIO_EN> = {
   tooManySchemes: (max) => `уже есть ${max} собственных схем – сначала удалите одну.`,
   hostPointer: (alt) =>
     `Указатель цветов – щёлкните область · ${alt}: состояние под мышью · Esc выключает`,
-  hostEyedropper: 'Пипетка – щёлкните нужный цвет · Esc отменяет',
+  hostEyedropper: 'Пипетка – щелчок берёт отмеченный цвет · колесо или ↑ ↓: другой · Esc отменяет',
   hostCountdown: (seconds) => `Указатель цветов через ${seconds}…`,
 };

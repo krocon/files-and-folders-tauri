@@ -100,6 +100,6 @@ export const STUDIO_ES: Translation<typeof STUDIO_EN> = {
   tooManySchemes: (max) => `ya hay ${max} esquemas propios: elimine uno primero.`,
   hostPointer: (alt) =>
     `Puntero de colores: haga clic en una zona · ${alt}: estado bajo el ratón · Esc termina`,
-  hostEyedropper: 'Cuentagotas: haga clic en el color deseado · Esc cancela',
+  hostEyedropper: 'Cuentagotas: un clic toma el color marcado · rueda o ↑ ↓: otro · Esc cancela',
   hostCountdown: (seconds) => `Puntero de colores en ${seconds}…`,
 };

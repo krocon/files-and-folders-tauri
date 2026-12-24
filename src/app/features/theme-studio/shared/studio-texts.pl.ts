@@ -99,6 +99,7 @@ export const STUDIO_PL: Translation<typeof STUDIO_EN> = {
   previewBusy: 'Najpierw zamknij okno schematów kolorów.',
   tooManySchemes: (max) => `istnieje już ${max} własnych schematów – najpierw usuń jeden.`,
   hostPointer: (alt) => `Wskaźnik kolorów – kliknij obszar · ${alt}: stan pod myszą · Esc kończy`,
-  hostEyedropper: 'Pipeta – kliknij wybrany kolor · Esc anuluje',
+  hostEyedropper:
+    'Pipeta – kliknięcie pobiera zaznaczony kolor · kółko lub ↑ ↓: inny · Esc anuluje',
   hostCountdown: (seconds) => `Wskaźnik kolorów za ${seconds}…`,
 };

@@ -12,6 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { errorText, toFsError } from '../../../core/fs/fs-error';
+import { keepsWebViewMenu } from '../../../shared/webview-menu';
 import { STUDIO_TEXTS } from '../shared/studio-texts';
 import { ColorEditor } from './color-editor/color-editor';
 import { PickedList } from './picked-list';
@@ -44,7 +45,11 @@ import { TokenList } from './token-list';
   `,
   styleUrl: './studio-app.css',
   // the class gives fields and buttons the look they have in every dialog (controls.css)
-  host: { class: 'dialog', '(document:keydown)': 'onKey($event)' },
+  host: {
+    class: 'dialog',
+    '(document:keydown)': 'onKey($event)',
+    '(document:contextmenu)': 'onContextMenu($event)',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StudioApp {
@@ -98,6 +103,13 @@ export class StudioApp {
       doc.documentElement.removeEventListener('mouseleave', leave),
     );
     this.store.connect().catch((err) => this.error.set(errorText(toFsError(err))));
+  }
+
+  /** The WebView's own menu has "Reload" – that would drop the page and its history. */
+  protected onContextMenu(e: MouseEvent): void {
+    if (!keepsWebViewMenu(e.target instanceof Element ? e.target : null)) {
+      e.preventDefault();
+    }
   }
 
   protected onKey(e: KeyboardEvent): void {

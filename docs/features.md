@@ -252,7 +252,7 @@ built with **Tauri 2**, **Angular 22** (Signals, zoneless), **TypeScript**, **CS
   3 seconds – time to open a menu): click an area, a small card names its colours (text, background layers, line) as
   clickable rows; `Alt`/`⌥` keeps the state under the mouse. Editor with saturation/brightness area, hue and opacity,
   HEX/RGB/HSL, before/now, used colours, links between colours (unlink, link again) and contrast (WCAG). **Eyedropper**
-  from the main window, on macOS and Windows also from the whole screen. All 136 colours with search and filters, undo/redo
+  from the main window (wheel or `↑` `↓` choose the layer), on macOS and Windows also from the whole screen. All 136 colours with search and filters, undo/redo
   per drag, _Save as copy_ – built-in schemes are never changed; closing or quitting with unsaved changes asks.
 - **Settings** (`Ctrl+,` / `⌘,`, Prompt 015): dialog with search across all sections; every change takes effect
   immediately (or says "takes effect on next restart"). View (binary/decimal/bytes sizes, locale or ISO dates, row

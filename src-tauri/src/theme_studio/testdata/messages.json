@@ -25,10 +25,20 @@
         "builtIn": true,
         "tokens": { "--color-list-bg": "#0000aa", "--color-tab-selected-bg": "var(--color-list-bg)" }
       },
+      "draft": null,
       "takenNames": ["Light", "Norton"],
       "language": "de",
       "platform": "macos",
       "pickShortcut": "Mod+Shift+E"
+    },
+    {
+      "type": "init",
+      "scheme": { "id": "light", "name": "Light", "dark": false, "builtIn": true, "tokens": {} },
+      "draft": { "name": "Mine", "dark": true, "tokens": { "--color-list-bg": "#123456" } },
+      "takenNames": [],
+      "language": "en",
+      "platform": "linux",
+      "pickShortcut": null
     },
     { "type": "pickState", "mode": "token", "countdownMs": 2000 },
     {

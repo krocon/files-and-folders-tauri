@@ -78,6 +78,15 @@ button {
   }
 }
 
+.aim {
+  background: #2f5fb8;
+
+  .detail,
+  .value {
+    color: inherit;
+  }
+}
+
 .off,
 button:disabled {
   .name {

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { FakeStudioRelay } from '../../../../testing/fake-theme-studio-api';
 import { language, setLanguage } from '../../../core/i18n/i18n';
 import { DARK, LIGHT } from '../../../core/theme/builtin-themes';
+import { parseColor } from '../../../core/theme/color';
 import { ThemeStudioApi } from '../../../core/themestudio/theme-studio-api';
 import {
   HostMsg,
@@ -79,6 +80,22 @@ describe('StudioStore', () => {
     expect(colour()).toBe('#111111');
     expect(lastDraft()).toMatchObject({ dirty: true, tokens: { [BG]: '#111111' } });
     expect(store.canUndo()).toBe(true);
+  });
+
+  it('a page that was loaded again goes on with the unsaved draft', () => {
+    const draft = { name: 'Mine', dark: true, tokens: { ...LIGHT.tokens, [BG]: '#123456' } };
+    init(NORTON, { draft });
+    expect(store.draft()).toEqual(draft);
+    expect(store.dirty()).toBe(true);
+    expect(store.canUndo()).toBe(false);
+    expect(lastDraft()).toMatchObject({ name: 'Mine', dirty: true });
+  });
+
+  it('a page that knows its draft better keeps it', () => {
+    init(NORTON);
+    store.setColor(BG, '#abcdef', 'commit');
+    init(NORTON, { draft: { name: 'x', dark: false, tokens: LIGHT.tokens } });
+    expect(colour()).toBe('#abcdef');
   });
 
   it('starts over with another scheme', () => {
@@ -396,6 +413,19 @@ describe('StudioStore', () => {
         expect(store.canUndo()).toBe(false);
       });
 
+      it('from the screen: a translucent colour stays translucent', async () => {
+        init(NORTON);
+        store.setColor(BG, 'rgb(0 0 0 / 25%)', 'commit');
+        store.edit(BG);
+        relay.screenColor = '#0080ff';
+        await store.pickFromScreen();
+        expect(parseColor(colour())).toEqual({ r: 0, g: 128, b: 255, a: 0.25 });
+        // an invisible one would show nothing of what was picked
+        store.setColor(BG, 'rgb(0 0 0 / 0%)', 'commit');
+        await store.pickFromScreen();
+        expect(colour()).toBe('#0080ff');
+      });
+
       it('from the screen: cancelled changes nothing, an error is named', async () => {
         init(NORTON);
         store.edit(BG);
@@ -541,6 +571,17 @@ describe('StudioStore', () => {
       expect(store.confirming()).toBe(true);
       expect(press('Escape', { code: 'Escape' })).toBe(true);
       expect(store.confirming()).toBe(false);
+    });
+
+    it('nothing loads the page again', () => {
+      init(NORTON, { platform: 'windows' });
+      const key = (k: string, more: KeyboardEventInit = {}) =>
+        store.handleKey(new KeyboardEvent('keydown', { key: k, ...more }));
+      expect(key('F5')).toBe(true);
+      expect(key('F5', { ctrlKey: true })).toBe(true);
+      expect(key('r', { code: 'KeyR', ctrlKey: true })).toBe(true);
+      expect(key('R', { code: 'KeyR', ctrlKey: true, shiftKey: true })).toBe(true);
+      expect(key('r', { code: 'KeyR' })).toBe(false);
     });
 
     it('leave undo to a text field and everything else alone', () => {

@@ -332,6 +332,22 @@ describe('probeAt', () => {
     ]);
   });
 
+  it('the eyedropper gets the painted colour of such a shape, on top', () => {
+    const shape: Node = {
+      name: 'slice',
+      svg: true,
+      attr: '--color-usage-1',
+      css: { fill: 'rgb(9, 9, 9)' },
+    };
+    const { dom } = fakeDom([shape, { name: 'w', css: { 'background-color': '--color-bg' } }]);
+    const items = probeAt(dom, 50, 50, TOKENS, () => false, new WeakMap(), true)!.items;
+    expect(items.map((i) => [i.role, i.value])).toEqual([
+      ['fill', '#090909'],
+      ['background', expect.any(String)],
+      ['declared', expect.any(String)],
+    ]);
+  });
+
   it('finds colours in shadows, gradients and check marks – only those of the scheme', () => {
     const row: Node = {
       name: 'row',

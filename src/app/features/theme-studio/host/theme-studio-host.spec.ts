@@ -195,6 +195,25 @@ describe('ThemeStudioHost', () => {
     expect(theme.active().tokens['--fnf-table-bg-color']).toBe('#222222');
   });
 
+  it('saving the active scheme does not end "follow the system"', async () => {
+    await theme.followSystem({ light: 'user-old', dark: 'user-old' });
+    expect(theme.active().id).toBe('user-old');
+    await start();
+    await draft({ '--color-bg': '#202020' }, true, 'Old');
+    await save(false, 'Old');
+    expect(theme.find('user-old')?.tokens['--color-bg']).toBe('#202020');
+    expect(theme.selection().mode).toBe('system');
+  });
+
+  it('gives a studio whose page was loaded again its unsaved draft back', async () => {
+    await start();
+    expect(last('init')!.draft).toBeNull();
+    await draft({ '--color-list-bg': '#123456' }, true, 'Mine');
+    await relay.studio.subscribe(() => undefined); // the new page connects
+    expect(last('init')!.draft).toMatchObject({ name: 'Mine' });
+    expect(last('init')!.draft!.tokens['--color-list-bg']).toBe('#123456');
+  });
+
   it('says when saving failed and keeps everything as it was', async () => {
     await start();
     await draft({ '--color-list-bg': '#ff0000' });
@@ -372,6 +391,56 @@ describe('ThemeStudioHost', () => {
       expect(last('picked')).toEqual({ type: 'picked', purpose: 'color', items, selected: 0 });
       expect(overlay()).toBeNull();
       expect(states().at(-1)).toEqual(['off', 0]);
+    });
+
+    it('after the eyedropper the studio has the keyboard again, also after Esc', async () => {
+      await start();
+      await pick('color');
+      const before = relay.opened.length;
+      host.overlay!.instance.picked.emit({ items: [], selected: 0 });
+      expect(relay.opened.length).toBe(before + 1);
+      await pick('color');
+      host.overlay!.instance.stopped.emit();
+      expect(relay.opened.length).toBe(before + 2);
+      // the pointer stays where one works with it
+      await pick('token');
+      host.overlay!.instance.stopped.emit();
+      expect(relay.opened.length).toBe(before + 2);
+      await pick('color');
+      await pick('off'); // from the studio itself
+      expect(relay.opened.length).toBe(before + 2);
+    });
+
+    it('the second click of a double click does not reach the app', async () => {
+      await start();
+      await pick('color');
+      const got: string[] = [];
+      const button = document.createElement('button');
+      document.body.append(button);
+      const types = ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick'];
+      types.forEach((t) => button.addEventListener(t, () => got.push(t)));
+      const press = (detail: number) =>
+        types
+          .slice(0, detail > 1 ? 6 : 5)
+          .forEach((t) =>
+            button.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true, detail })),
+          );
+      const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
+      host.overlay!.instance.picked.emit({ items: [], selected: 0 });
+      now.mockReturnValue(1200);
+      press(2);
+      expect(got).toEqual([]);
+      now.mockReturnValue(1650); // a slow double click is one, too
+      button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 3 }));
+      expect(got).toEqual([]);
+      now.mockReturnValue(1700);
+      press(1);
+      expect(got).toEqual(types.slice(0, 5));
+      got.length = 0;
+      press(2); // from now on double clicks work as always
+      expect(got).toEqual(types);
+      now.mockRestore();
+      button.remove();
     });
 
     it('the action opens the studio with the pointer on, then switches it', async () => {

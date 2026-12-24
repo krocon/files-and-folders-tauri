@@ -34,3 +34,20 @@ it('keeps the focus in the editor when the pressed button goes away', async () =
   expect(undo.disabled).toBe(true);
   expect(document.activeElement).toBe(el.querySelector('app-sv-area'));
 });
+
+it('offers no menu of the WebView (it could load the page again) except in text fields', async () => {
+  const relay = new FakeStudioRelay();
+  TestBed.configureTestingModule({
+    providers: [{ provide: ThemeStudioApi, useValue: relay.studio }],
+  });
+  const fixture = TestBed.createComponent(StudioApp);
+  const el = fixture.nativeElement as HTMLElement;
+  document.body.append(el);
+  await fixture.whenStable();
+  const input = document.createElement('input');
+  el.append(input);
+  const prevented = (target: Element) =>
+    !target.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+  expect(prevented(el)).toBe(true);
+  expect(prevented(input)).toBe(false);
+});

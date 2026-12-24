@@ -802,3 +802,13 @@ unabhängig vom Entwurf, wie E8). Texte im Kärtchen nur über `textContent`.
 - **Fensterlage (E20)** unter macOS in Punkten: Pixel zweier Bildschirme mit verschiedener Skalierung überlappen. Bei
   schlafendem Bildschirm meldet macOS keinen Monitor – dann gilt die Standardlage (vom App-Check gefunden; der Check
   weckt den Bildschirm deshalb).
+- **Pipette nimmt mit einem Klick die markierte Zeile (E15):** Das Kärtchen folgt der Maus, ein Klick auf eine Zeile wäre
+  also nie möglich gewesen. Markiert ist die oberste Farbe (auch eine feste), Mausrad oder `↑` `↓` wählen eine andere.
+  Danach hat das Studio wieder die Tastatur; der Rest eines Doppelklicks erreicht die App nicht.
+- **Entwurf übersteht ein Neuladen des Studios (E7):** `init` bringt einen ungespeicherten Entwurf mit
+  (`init.draft`); das WebView-Menü („Neu laden“), F5 und `Mod+R` sind im Studio gesperrt.
+- **Bildschirm-Pipette** behält die Deckkraft der bearbeiteten Farbe.
+- **Speichern des aktiven eigenen Schemas** beendet „System folgen“ nicht; eine Kopie wird wie in E5 fest gewählt.
+- **Schluss-Review (frischer Agent):** nichts Kritisches, 3 wichtige Befunde und 4 kleine behoben, je Befund erst rot.
+  Offen: Nach einem Absturz der Hauptseite verbindet sich das Studio erst über seine Aktion neu; mögliches Aufblitzen
+  an der ersten Stelle vor der gemerkten (nicht gesehen, nur vermutet).
