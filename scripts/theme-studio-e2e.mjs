@@ -425,6 +425,8 @@ await scenario('editor: drag, keys, links, wrong values', async () => {
   await studio.keyboard.press('Shift+ArrowRight');
   check(await until(async () => (await accent()) !== start), 'the arrow keys change it');
   await studio.keyboard.press('Control+z');
+  await until(async () => (await accent()) === start);
+  await studio.waitForTimeout(50); // the field shows it, too
 
   const field = studio.locator('app-color-editor input.hex');
   await field.fill('nonsense');

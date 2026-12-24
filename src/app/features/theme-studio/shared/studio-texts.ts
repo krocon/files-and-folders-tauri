@@ -66,6 +66,9 @@ export const STUDIO_EN = {
   follows: (label: string) => `follows “${label}”`,
   editSource: 'Edit source',
   unlink: 'Unlink',
+  unlinkedFrom: (label: string) => `followed “${label}”`,
+  relink: 'Link again',
+  showAllColours: 'Show all colours of the scheme',
   unlinked: 'The colour no longer follows another one.',
   followers: (n: number) =>
     n === 1 ? '1 colour follows this one' : `${n} colours follow this one`,

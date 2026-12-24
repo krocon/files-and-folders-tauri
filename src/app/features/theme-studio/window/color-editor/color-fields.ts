@@ -1,12 +1,23 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
 import { Rgba } from '../../../../core/theme/color';
 import {
   EditorColor,
+  editorColor,
   formatColor,
+  fromHsl,
   hslToRgb,
   hsvToRgb,
   parseUserColor,
-  rgbToHsl,
 } from '../../shared/color-math';
 import { STUDIO_TEXTS } from '../../shared/studio-texts';
 import { StudioStore } from '../studio.store';
@@ -31,11 +42,7 @@ const NOTATIONS = ['hex', 'rgb', 'hsl'] as const;
   template: `
     <div class="tabs" role="group" [attr.aria-label]="t.format">
       @for (n of notations; track n) {
-        <button
-          type="button"
-          [attr.aria-pressed]="store.notation() === n"
-          (click)="store.notation.set(n)"
-        >
+        <button type="button" [attr.aria-pressed]="store.notation() === n" (click)="show(n)">
           {{ n.toUpperCase() }}
         </button>
       }
@@ -47,7 +54,6 @@ const NOTATIONS = ['hex', 'rgb', 'hsl'] as const;
         class="hex"
         spellcheck="false"
         autocomplete="off"
-        [value]="text()"
         [attr.aria-label]="t.valueOf(name())"
         [attr.aria-invalid]="invalid() ? 'true' : null"
         [attr.aria-describedby]="invalid() ? 'studio-invalid' : null"
@@ -73,6 +79,8 @@ const NOTATIONS = ['hex', 'rgb', 'hsl'] as const;
             [attr.data-channel]="i"
             [value]="round(c.value)"
             [attr.aria-label]="c.label"
+            [attr.aria-describedby]="invalid() ? 'studio-invalid' : null"
+            (input)="counting(i, number, c)"
             (change)="count(i, number, c)"
           />
         }
@@ -83,11 +91,12 @@ const NOTATIONS = ['hex', 'rgb', 'hsl'] as const;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ColorFields {
+  readonly token = input.required<string>();
   /** Name of the colour (for the text field). */
   readonly name = input.required<string>();
   readonly color = input.required<EditorColor>();
   readonly invalid = input(false);
-  readonly moved = output<Move<Rgba>>();
+  readonly moved = output<Move<EditorColor>>();
   readonly refused = output<void>();
   protected readonly store = inject(StudioStore);
   protected readonly t = STUDIO_TEXTS;
@@ -96,13 +105,24 @@ export class ColorFields {
 
   private readonly rgba = computed(() => hsvToRgb(this.color().hsv, this.color().a));
   protected readonly text = computed(() => formatColor(this.rgba()));
+  private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
 
-  /** Hue and saturation of grey and black come from the editor, not from the bare colour. */
-  private readonly hsl = computed(() => {
-    const c = this.rgba();
-    const { h, s, l } = rgbToHsl(c);
-    return { h: s === 0 ? this.color().hsv.h : h, s, l };
-  });
+  constructor() {
+    // no binding: another colour replaces a wrong text also when its value is the same
+    effect(() => {
+      this.token();
+      const text = this.text();
+      const field = this.field()?.nativeElement;
+      if (field) {
+        field.value = text;
+      }
+    });
+  }
+
+  protected show(notation: (typeof NOTATIONS)[number]): void {
+    this.store.takePending();
+    this.store.notation.set(notation);
+  }
 
   protected readonly channels = computed<readonly Channel[]>(() => {
     const c = this.rgba();
@@ -119,7 +139,7 @@ export class ColorFields {
       });
       return [channel('r', this.t.red), channel('g', this.t.green), channel('b', this.t.blue)];
     }
-    const { h, s, l } = this.hsl();
+    const { h, s, l } = this.color().hsl;
     return [
       {
         label: this.t.hue,
@@ -158,26 +178,36 @@ export class ColorFields {
     this.moved.emit({ value: this.withChannel(i, value), step });
   }
 
-  private withChannel(i: number, value: number): Rgba {
-    const c = this.rgba();
+  private withChannel(i: number, value: number): EditorColor {
+    const before = this.color();
+    const a = before.a === 0 ? 1 : before.a; // moving an invisible colour would show nothing
     if (this.store.notation() === 'rgb') {
-      return { ...c, [(['r', 'g', 'b'] as const)[i]]: Math.round(value) };
+      const key = (['r', 'g', 'b'] as const)[i];
+      return editorColor({ ...this.rgba(), a, [key]: Math.round(value) }, before);
     }
-    const hsl = this.hsl();
-    return hslToRgb(
+    const { h, s, l } = before.hsl;
+    return fromHsl(
       {
-        h: i === 0 ? value : hsl.h,
-        s: i === 1 ? value / 100 : hsl.s,
-        l: i === 2 ? value / 100 : hsl.l,
+        h: i === 0 ? value : h,
+        s: i === 1 ? value / 100 : s,
+        l: i === 2 ? value / 100 : l,
       },
-      c.a,
+      a,
+      before,
     );
   }
 
+  /** Saving, closing or going on takes a value that is not entered yet. */
+  protected counting(i: number, field: HTMLInputElement, c: Channel): void {
+    this.store.pending =
+      field.value === String(Math.round(c.value)) ? null : () => this.count(i, field, c);
+  }
+
   protected count(i: number, field: HTMLInputElement, c: Channel): void {
+    this.store.pending = null;
     const n = Number(field.value.trim().replace(',', '.') || NaN);
     if (Number.isNaN(n)) {
-      field.value = String(Math.round(c.value));
+      this.refused.emit();
       return;
     }
     this.moved.emit({
@@ -187,16 +217,15 @@ export class ColorFields {
     field.value = String(Math.round(this.channels()[i].value));
   }
 
-  /** Saving or closing takes a value that is not entered yet. */
   protected typing(field: HTMLInputElement): void {
-    this.store.pending = () => this.typed(field);
+    this.store.pending = field.value === this.text() ? null : () => this.typed(field);
   }
 
   protected typed(field: HTMLInputElement): void {
     this.store.pending = null;
     const c = parseUserColor(field.value);
     if (c) {
-      this.moved.emit({ value: c, step: 'commit' });
+      this.moved.emit({ value: editorColor(c, this.color()), step: 'commit' });
       field.value = formatColor(c);
     } else {
       this.refused.emit();

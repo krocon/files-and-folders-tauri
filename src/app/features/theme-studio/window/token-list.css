@@ -144,3 +144,8 @@ button:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
+
+/* the ring of the focus would vanish on the selection */
+.token.current:focus-visible {
+  outline-color: var(--color-selection-text);
+}

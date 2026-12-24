@@ -1,4 +1,5 @@
 import {
+  afterEveryRender,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -66,6 +67,21 @@ export class StudioApp {
       if (token && main && editor) {
         const spot = untracked(this.store.picked).some((i) => i.token === token);
         main.scrollTop = spot ? 0 : editor.offsetTop - main.offsetTop;
+      }
+    });
+    // a button that goes away or is switched off by its own click must not take the
+    // keyboard focus with it
+    let last: HTMLElement | null = null;
+    const focus = (e: FocusEvent) => (last = e.target as HTMLElement);
+    doc.addEventListener('focusin', focus);
+    inject(DestroyRef).onDestroy(() => doc.removeEventListener('focusin', focus));
+    afterEveryRender(() => {
+      const gone = last && (!last.isConnected || (last as HTMLButtonElement).disabled);
+      if (gone && [last, doc.body].includes(doc.activeElement as HTMLElement)) {
+        last = null;
+        const next =
+          doc.querySelector('app-sv-area') ?? doc.querySelector('app-studio-toolbar button');
+        (next as HTMLElement | null)?.focus();
       }
     });
     // the pointer works in the main window: it follows the mouse there only with the focus

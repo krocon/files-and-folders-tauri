@@ -69,6 +69,7 @@ export class StudioStore {
   readonly pickShortcut = signal<string | null>(null);
   /** Counts up when the search field should get the focus. */
   readonly searchRequest = signal(0);
+  readonly problemsRequest = signal(0);
 
   readonly changed = computed(() => {
     const base = this.base();
@@ -104,6 +105,12 @@ export class StudioStore {
 
   async connect(): Promise<void> {
     await this.api.subscribe((e) => this.onEvent(e));
+  }
+
+  /** The contrast count in the tools: the list shows only those, and comes into view. */
+  showProblems(): void {
+    this.filter.set('contrast');
+    this.problemsRequest.update((n) => n + 1);
   }
 
   // ---- editing ----
@@ -207,6 +214,7 @@ export class StudioStore {
   // ---- pointer ----
 
   edit(token: string | null): void {
+    this.takePending(); // it belongs to the colour before
     this.finishDrag();
     this.editing.set(token);
     void this.post({ type: 'editing', token });
@@ -290,7 +298,7 @@ export class StudioStore {
   // ---- saving and closing ----
 
   /** The value in a text field counts, also when it was not entered yet. */
-  private takePending(): void {
+  takePending(): void {
     const take = this.pending;
     this.pending = null;
     take?.();
@@ -389,8 +397,8 @@ export class StudioStore {
         return false;
       case 'Mod+Z':
       case 'Mod+Shift+Z':
-        if (isTextField(e.target)) {
-          return false;
+        if (isTextField(e.target) && (this.pending || !isColourField(e.target))) {
+          return false; // the field undoes its text; an entered colour is a step of ours
         }
         this.travel(stroke.shift ? 'redo' : 'undo');
         return true;
@@ -546,6 +554,10 @@ interface WebEyeDropper {
 /** Chromium has one (WebView2 on Windows), WebKit has not. */
 function webEyeDropper(): (new () => WebEyeDropper) | null {
   return (window as { EyeDropper?: new () => WebEyeDropper }).EyeDropper ?? null;
+}
+
+function isColourField(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest('app-color-fields') !== null;
 }
 
 function isTextField(target: EventTarget | null): boolean {

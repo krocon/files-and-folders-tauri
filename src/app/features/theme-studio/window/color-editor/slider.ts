@@ -61,6 +61,28 @@ export function keyStep(e: KeyboardEvent): { x: number; y: number } | null {
   }
 }
 
+/**
+ * A held key is one step for undo: `live` while it is down, `commit` when it goes up or
+ * the focus goes away.
+ */
+export class KeyHold<T> {
+  private last: { readonly value: T } | null = null;
+  constructor(private readonly report: (move: Move<T>) => void) {}
+
+  press(value: T): void {
+    this.last = { value };
+    this.report({ value, step: 'live' });
+  }
+
+  release(): void {
+    const last = this.last;
+    this.last = null;
+    if (last) {
+      this.report({ value: last.value, step: 'commit' });
+    }
+  }
+}
+
 export interface Move<T> {
   readonly value: T;
   readonly step: 'live' | 'commit';

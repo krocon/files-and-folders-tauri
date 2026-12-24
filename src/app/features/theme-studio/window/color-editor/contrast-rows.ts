@@ -14,7 +14,11 @@ const SHOWN = 3;
       <ul>
         @for (r of rows(); track r.label) {
           <li [class.low]="!r.ok">
-            <i class="fa" [class]="r.ok ? 'fa-check' : 'fa-exclamation-triangle'"></i>
+            <i
+              class="fa"
+              [class]="r.ok ? 'fa-check' : 'fa-exclamation-triangle'"
+              aria-hidden="true"
+            ></i>
             <span class="label">{{ r.label }}</span>
             <span class="ratio">{{ r.ratio }} : 1</span>
             <span>{{ r.ok ? t.contrastOk(r.min) : t.contrastLow(r.min) }}</span>

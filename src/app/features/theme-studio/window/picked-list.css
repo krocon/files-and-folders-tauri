@@ -54,6 +54,11 @@ button {
     outline: 2px solid var(--color-focus);
     outline-offset: -2px;
   }
+
+  /* the ring would vanish on the selection */
+  &[aria-current='true']:focus-visible {
+    outline-color: var(--color-selection-text);
+  }
 }
 
 app-swatch {

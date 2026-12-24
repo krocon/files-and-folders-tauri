@@ -2,6 +2,7 @@
   --studio-squares: repeating-conic-gradient(#b9b9b9 0 25%, #fff 0 50%) 0 0 / 8px 8px;
 
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 11px;
   padding: 12px;
   border-bottom: 1px solid var(--color-border);

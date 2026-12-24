@@ -7,7 +7,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { drag, keyStep, Move } from './slider';
+import { drag, KeyHold, keyStep, Move } from './slider';
 
 /** A slider on a strip of colours: hue, opacity, or one channel. Whole numbers 0…`max`. */
 @Component({
@@ -24,6 +24,12 @@ import { drag, keyStep, Move } from './slider';
       box-shadow: inset 0 0 0 1px rgb(128 128 128 / 45%);
       cursor: pointer;
       touch-action: none;
+    }
+    /* the knob can be taken where it sticks out */
+    :host::before {
+      position: absolute;
+      inset: -5px -9px;
+      content: '';
     }
     :host(:focus-visible) {
       outline: 2px solid var(--color-focus);
@@ -53,6 +59,8 @@ import { drag, keyStep, Move } from './slider';
     '[style.background]': 'track()',
     '(pointerdown)': 'start($event)',
     '(keydown)': 'key($event)',
+    '(keyup)': 'hold.release()',
+    '(blur)': 'hold.release()',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -64,6 +72,7 @@ export class StripSlider {
   /** A gradient made of numbers of ours – never of raw values. */
   readonly track = input.required<string>();
   readonly moved = output<Move<number>>();
+  protected readonly hold = new KeyHold<number>((m) => this.moved.emit(m));
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly round = computed(() => Math.round(this.value()));
@@ -80,10 +89,7 @@ export class StripSlider {
     if (by) {
       e.preventDefault();
       const next = this.round() + by.x + by.y;
-      this.moved.emit({
-        value: Math.min(this.max(), Math.max(0, next)),
-        step: e.repeat ? 'live' : 'commit',
-      });
+      this.hold.press(Math.min(this.max(), Math.max(0, next)));
     }
   }
 }

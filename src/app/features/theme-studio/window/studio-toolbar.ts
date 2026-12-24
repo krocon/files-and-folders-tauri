@@ -40,7 +40,7 @@ import { StudioStore } from './studio.store';
         data-id="contrast"
         [attr.aria-label]="t.contrastProblems(problems())"
         [title]="t.contrastProblems(problems()) + ' – ' + t.contrastProblemsTip"
-        (click)="store.filter.set('contrast')"
+        (click)="store.showProblems()"
       >
         <i class="fa fa-exclamation-triangle" aria-hidden="true"></i> {{ problems() }}
       </button>

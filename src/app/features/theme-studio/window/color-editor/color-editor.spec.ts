@@ -134,13 +134,23 @@ describe('ColorEditor', () => {
     expect(area.getAttribute('aria-valuetext')).toBe('Saturation 100 %, brightness 86 %');
   });
 
-  it('holding a key is one step after the first', () => {
+  it('holding a key is one step; it ends with the key, or when the focus goes', () => {
     edit(ACCENT);
     const hue = slider('Hue');
-    key(hue, 'ArrowRight');
-    for (let i = 0; i < 20; i++) {
-      key(hue, 'ArrowRight', { repeat: true });
-    }
+    const hold = () => {
+      key(hue, 'ArrowRight');
+      for (let i = 0; i < 20; i++) {
+        key(hue, 'ArrowRight', { repeat: true });
+      }
+    };
+    hold();
+    hue.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowRight' }));
+    hold();
+    hue.dispatchEvent(new FocusEvent('blur'));
+    const held = value();
+    type(hex(), '#111111');
+    store.undo();
+    expect(value()).toBe(held);
     expect(undoSteps()).toBe(2);
   });
 
@@ -183,7 +193,13 @@ describe('ColorEditor', () => {
     type(field, '0');
     expect(value()).toBe('#ff00de');
     type(field, 'x');
-    expect(field.value).toBe('0');
+    expect(value()).toBe('#ff00de');
+    expect(el.querySelector('[role=alert]')?.textContent).toContain('Not a colour');
+    field.value = '16'; // saved before it was entered
+    field.dispatchEvent(new Event('input'));
+    store.save(false);
+    expect(value()).toBe('#ff10de');
+    render();
     button('HSL').click();
     render();
     key(slider('Lightness'), 'Home');
@@ -214,7 +230,81 @@ describe('ColorEditor', () => {
     used[0].click();
     render();
     expect(value()).toBe('#ffffff');
-    expect(undoSteps()).toBe(1);
+    // the order stays while one colour is edited: a second click hits the same
+    const names = () =>
+      [...el.querySelectorAll('app-used-colours [data-colour]')].map((b) =>
+        b.getAttribute('data-colour'),
+      );
+    const order = names();
+    type(hex(), '#123456');
+    expect(names()).toEqual(order);
+    edit(LIST);
+    expect(names()).toContain('#123456');
+    expect(undoSteps()).toBe(2);
+  });
+
+  it('shows two rows of the used colours, all of them on demand', () => {
+    edit(ACCENT);
+    const count = () => el.querySelectorAll('app-used-colours [data-colour]').length;
+    expect(count()).toBe(25);
+    const more = el.querySelector<HTMLButtonElement>('app-used-colours .more')!;
+    expect(more.textContent).toMatch(/^\s*\+\d+\s*$/);
+    more.click();
+    render();
+    expect(count()).toBeGreaterThan(25);
+  });
+
+  it('never writes text that was typed for another colour', () => {
+    edit(ACCENT);
+    const field = hex();
+    const typing = (text: string) => {
+      field.value = text;
+      field.dispatchEvent(new Event('input'));
+    };
+    typing('#2f6fd');
+    typing('#2f6fde'); // back to what it was: nothing to enter
+    edit(TAB);
+    store.save(true);
+    expect(value(TAB)).toBe('var(--color-list-bg)');
+    relay.toStudio({ type: 'saveFailed', requestId: 1, message: 'x' });
+    edit(ACCENT);
+    typing('#010203'); // still open when the next colour is chosen: it belongs to this one
+    edit(LIST);
+    store.save(true);
+    expect(value()).toBe('#010203');
+    expect(value(LIST)).toBe(LIGHT.tokens[LIST]);
+  });
+
+  it('a wrong text goes with its colour, also if the next one has the same value', () => {
+    edit(TAB);
+    type(hex(), 'bluish');
+    edit(LIST);
+    expect(hex().value).toBe('#ffffff');
+  });
+
+  it('slides hue and lightness exactly, also for greys', () => {
+    edit(ACCENT);
+    type(hex(), '#ffffff');
+    button('HSL').click();
+    render();
+    key(slider('Hue'), 'Home');
+    const hue = el.querySelectorAll<HTMLElement>('[aria-label="Hue"][role=slider]')[1];
+    for (let i = 0; i < 20; i++) {
+      key(hue, 'ArrowRight');
+    }
+    expect(hue.getAttribute('aria-valuenow')).toBe('20');
+    type(el.querySelector<HTMLInputElement>('input[data-channel="0"]')!, '120');
+    expect(hue.getAttribute('aria-valuenow')).toBe('120');
+  });
+
+  it('a transparent colour becomes visible as soon as it is moved', () => {
+    edit(ACCENT);
+    type(hex(), 'rgb(10 20 30 / 0)');
+    pointer(slider('Hue'), 'pointerdown', 20);
+    pointer(slider('Hue'), 'pointerup', 20);
+    expect(value()).toMatch(/^#/);
+    key(slider('Opacity'), 'Home');
+    expect(value()).toMatch(/\/ 0\)$/);
   });
 
   it('shows what a colour follows; goes there, or unlinks it', () => {
@@ -224,10 +314,12 @@ describe('ColorEditor', () => {
     button('Unlink').click();
     render();
     expect(value(TAB)).toBe('#ffffff');
-    expect(el.textContent).not.toContain('follows “');
-    store.undo();
+    // the row stays: without it a drag would move the area away from the pointer
+    expect(el.textContent).toContain('followed “Background” (File list)');
+    button('Link again').click();
     render();
     expect(value(TAB)).toBe('var(--color-list-bg)');
+    expect(undoSteps()).toBe(2);
     button('Edit source').click();
     render();
     expect(store.editing()).toBe(LIST);

@@ -12,10 +12,16 @@
     </p>
     @if (link(); as l) {
       <p class="link">
-        <i class="fa fa-link" aria-hidden="true"></i>
-        <span class="source">{{ t.follows(l.label) }} ({{ l.group }})</span>
-        <button type="button" (click)="store.edit(l.source)">{{ t.editSource }}</button>
-        <button type="button" (click)="use(now())">{{ t.unlink }}</button>
+        <i class="fa" [class]="l.linked ? 'fa-link' : 'fa-chain-broken'" aria-hidden="true"></i>
+        <span class="source" [title]="l.label + ' (' + l.group + ')'">
+          {{ l.linked ? t.follows(l.label) : t.unlinkedFrom(l.label) }} ({{ l.group }})
+        </span>
+        @if (l.linked) {
+          <button type="button" (click)="store.edit(l.source)">{{ t.editSource }}</button>
+        }
+        <button type="button" (click)="switchLink(l.linked)">
+          {{ l.linked ? t.unlink : t.relink }}
+        </button>
       </p>
     }
   </header>
@@ -68,6 +74,7 @@
   </div>
 
   <app-color-fields
+    [token]="token"
     [name]="names().label"
     [color]="color()"
     [invalid]="invalid()"

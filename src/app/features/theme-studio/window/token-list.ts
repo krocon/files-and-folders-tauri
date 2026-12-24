@@ -58,7 +58,11 @@ import { Swatch } from '../shared/swatch';
           (focus)="focused.set('group:' + g.group)"
           (click)="toggle(g.group)"
         >
-          <i class="fa" [class]="isOpen(g.group) ? 'fa-angle-down' : 'fa-angle-right'"></i>
+          <i
+            class="fa"
+            [class]="isOpen(g.group) ? 'fa-angle-down' : 'fa-angle-right'"
+            aria-hidden="true"
+          ></i>
           {{ g.label }}
           <span class="count">{{ g.rows.length }}</span>
         </button>
@@ -141,7 +145,7 @@ export class TokenList {
   constructor() {
     // "3 contrast problems" in the tools: bring the list into view
     effect(() => {
-      if (this.store.filter() === 'contrast') {
+      if (this.store.problemsRequest() > 0) {
         this.host.nativeElement.scrollIntoView?.({ block: 'end' });
       }
     });

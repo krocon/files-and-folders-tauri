@@ -2,7 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } fr
 import { Rgba } from '../../../../core/theme/color';
 import { resolveColor } from '../../../../core/theme/theme-logic';
 import { tokenDef } from '../../../../core/theme/tokens';
-import { EditorColor, editorColor, formatColor, hsvToRgb } from '../../shared/color-math';
+import {
+  EditorColor,
+  editorColor,
+  formatColor,
+  fromHsv,
+  Hsv,
+  hsvToRgb,
+} from '../../shared/color-math';
 import { tokenName } from '../../shared/labels';
 import { followers, linkOf } from '../../shared/studio-logic';
 import { STUDIO_TEXTS } from '../../shared/studio-texts';
@@ -70,9 +77,14 @@ export class ColorEditor {
   );
   protected readonly changed = computed(() => this.store.changed().includes(this.token() ?? ''));
 
+  /**
+   * What it follows, or followed at the start: the row must not go away with the link –
+   * everything below would move up while the area is being dragged.
+   */
   protected readonly link = computed(() => {
-    const source = linkOf(this.token() ?? '', this.tokens());
-    return source && { source, ...tokenName(source) };
+    const now = linkOf(this.token() ?? '', this.tokens());
+    const source = now ?? linkOf(this.token() ?? '', this.store.start()?.tokens ?? {});
+    return source && { source, linked: now !== null, ...tokenName(source) };
   });
   protected readonly following = computed(() =>
     this.token() ? followers(this.token()!, this.tokens()) : [],
@@ -90,19 +102,25 @@ export class ColorEditor {
   });
 
   protected moveArea({ value, step }: Move<Sv>): void {
-    this.set({ ...this.color(), hsv: { ...this.color().hsv, ...value } }, step);
+    this.setHsv(value, step);
   }
 
   protected moveHue({ value, step }: Move<number>): void {
-    this.set({ ...this.color(), hsv: { ...this.color().hsv, h: value } }, step);
+    this.setHsv({ h: value }, step);
+  }
+
+  private setHsv(part: Partial<Hsv>, step: 'live' | 'commit'): void {
+    const { hsv, a } = this.color();
+    // moving an invisible colour would show nothing
+    this.set(fromHsv({ ...hsv, ...part }, a === 0 ? 1 : a, this.color()), step);
   }
 
   protected moveOpacity({ value, step }: Move<number>): void {
     this.set({ ...this.color(), a: Math.round(value) / 100 }, step);
   }
 
-  protected moveTo({ value, step }: Move<Rgba>): void {
-    this.set(editorColor(value, this.color()), step);
+  protected moveTo({ value, step }: Move<EditorColor>): void {
+    this.set(value, step);
   }
 
   private set(next: EditorColor, step: 'live' | 'commit'): void {
@@ -116,6 +134,14 @@ export class ColorEditor {
 
   protected use(value: string): void {
     this.store.setColor(this.token()!, value, 'commit');
+  }
+
+  protected switchLink(linked: boolean): void {
+    if (linked) {
+      this.use(this.now());
+    } else {
+      this.restore();
+    }
   }
 
   protected restore(): void {

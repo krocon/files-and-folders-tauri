@@ -96,30 +96,46 @@ export function parseUserColor(text: string): Rgba | null {
   );
 }
 
-/** A colour as the editor holds it: finer than what is stored. */
+/**
+ * A colour as the editor holds it: finer than what is stored, and in both spaces – each
+ * remembers what the colour itself loses (the hue of grey, the saturation of black).
+ */
 export interface EditorColor {
   readonly hsv: Hsv;
+  readonly hsl: Hsl;
   readonly a: number;
 }
 
+export function fromHsv(hsv: Hsv, a: number, previous?: EditorColor): EditorColor {
+  const l = hsv.v * (1 - hsv.s / 2);
+  const room = Math.min(l, 1 - l);
+  return {
+    hsv,
+    a,
+    hsl: { h: hsv.h, s: room > 0 ? (hsv.v - l) / room : (previous?.hsl.s ?? 0), l },
+  };
+}
+
+export function fromHsl(hsl: Hsl, a: number, previous?: EditorColor): EditorColor {
+  const v = hsl.l + hsl.s * Math.min(hsl.l, 1 - hsl.l);
+  const s = v > 0 ? 2 * (1 - hsl.l / v) : (previous?.hsv.s ?? 0);
+  return { hsl, a, hsv: { h: hsl.h, s, v } };
+}
+
 /**
- * The editor's state for a colour: grey keeps the hue, black hue and saturation of
- * `previous`, and as long as the colour is the same the sliders do not jump by rounding.
+ * The editor's state for a stored or typed colour: grey keeps the hue, black hue and
+ * saturation of `previous`, and as long as the colour is the same the sliders do not jump
+ * by rounding.
  */
 export function editorColor(c: Rgba, previous?: EditorColor): EditorColor {
   if (previous && formatColor(hsvToRgb(previous.hsv, previous.a)) === formatColor(c)) {
     return previous;
   }
   const hsv = rgbToHsv(c);
-  if (!previous) {
-    return { hsv, a: c.a };
-  }
-  return {
-    hsv: {
-      h: hsv.s === 0 ? previous.hsv.h : hsv.h,
-      s: hsv.v === 0 ? previous.hsv.s : hsv.s,
-      v: hsv.v,
-    },
-    a: c.a,
-  };
+  const known = previous?.hsv ?? hsv;
+  return fromHsv(
+    { h: hsv.s === 0 ? known.h : hsv.h, s: hsv.v === 0 ? known.s : hsv.s, v: hsv.v },
+    c.a,
+    previous,
+  );
 }

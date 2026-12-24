@@ -57,6 +57,17 @@ describe('TokenList', () => {
     expect(relay.sent.toMain.at(-1)).toEqual({ type: 'editing', token: '--color-cursor-bg' });
   });
 
+  it('the contrast count brings the list into view every time', () => {
+    let scrolled = 0;
+    el.scrollIntoView = () => scrolled++;
+    store.showProblems();
+    render();
+    store.showProblems();
+    render();
+    expect(store.filter()).toBe('contrast');
+    expect(scrolled).toBe(2);
+  });
+
   it('searches, filters and says when nothing matches', () => {
     type('terminal cursor');
     expect(names()).toEqual(['--color-terminal-cursor']);

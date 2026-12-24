@@ -284,6 +284,23 @@ describe('StudioStore', () => {
     });
   });
 
+  it('undoes the colour after Enter in its field, and the text while it is typed', () => {
+    init(NORTON);
+    const box = document.createElement('app-color-fields');
+    const field = box.appendChild(document.createElement('input'));
+    const undo = () => {
+      const e = new KeyboardEvent('keydown', { key: 'z', code: 'KeyZ', metaKey: true });
+      Object.defineProperty(e, 'target', { value: field });
+      return store.handleKey(e);
+    };
+    store.setColor(BG, '#010203', 'commit');
+    store.pending = () => undefined;
+    expect(undo()).toBe(false);
+    store.pending = null;
+    expect(undo()).toBe(true);
+    expect(store.canUndo()).toBe(false);
+  });
+
   describe('pointer (085)', () => {
     const items: PickItem[] = [
       { role: 'text', token: null, value: '#123456', mixed: false },
