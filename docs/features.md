@@ -218,6 +218,10 @@ built with **Tauri 2**, **Angular 22** (Signals, zoneless), **TypeScript**, **CS
 - **Drag & Drop** (012): dragging marked items (or a row) into the other panel or onto a folder row opens the Copy
   dialog (hold `Shift`, macOS `⌘`: Move); `Esc` cancels. Dropping files from Finder/Explorer/file manager onto a panel
   or folder row opens the Copy dialog. Dragging out of the app into the OS: not yet.
+- **Image from a browser** (088, macOS): drag a picture out of a web page onto a panel or a folder row – it is loaded
+  from its address and saved there as a task (progress, cancel, retry), without a dialog. Only what really is a picture
+  is kept, the extension follows the content, an existing file is never replaced (`name (1).jpg`). Pictures behind a
+  sign-in or with hotlink protection fail with a message.
 - **Context menu** (right-click, `Shift+F10`, ContextMenu key): tailored to file, folder, marks, empty area, or result
   tab, with shortcuts and submenus (**Open with tool** listing tools, **Copy to clipboard**); unavailable entries are
   dimmed. Right-click moves the cursor while keeping marks – when items are marked, the menu acts on the marked entries

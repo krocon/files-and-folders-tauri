@@ -471,6 +471,8 @@ Und die größeren Helfer:
 - **Prüfsummen** – SHA-256/SHA-512/SHA-1/MD5-Listen erstellen und prüfen (`sha256sum`-kompatibel)
 - **Drag & Drop** zwischen Panels sowie von und zu Finder/Explorer/deinem Dateimanager; mit `Strg+Shift` (`⌘⌥`)
   symbolische Links
+- **Bilder aus dem Browser** – ein Bild aus einer Webseite in ein Panel ziehen: es wird heruntergeladen und dort
+  gespeichert (macOS; überschreibt nie eine Datei)
 - **Automatisches Aktualisieren** – Änderungen durch andere Programme erscheinen in unter einer Sekunde
 - **Externe Tools** und _Terminal hier öffnen_ / _Im Finder/Explorer zeigen_ – ohne Shell gestartet
 - **Konfigurierbare** Button-Leiste, Dateitypen, Kürzel je Betriebssystem; Einstellungsdialog mit Suche, Export und Import

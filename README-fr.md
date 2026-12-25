@@ -477,6 +477,8 @@ Et les outils plus conséquents :
 - **Sommes de contrôle** – créer et vérifier des listes SHA-256/SHA-512/SHA-1/MD5 (compatibles `sha256sum`)
 - **Glisser-déposer** entre panneaux, depuis et vers Finder/Explorateur/votre gestionnaire de fichiers ; avec
   `Ctrl+Maj` (`⌘⌥`) pour créer des liens symboliques
+- **Images du navigateur** – faites glisser une image d'une page web dans un panneau : elle est téléchargée et
+  enregistrée à cet endroit (macOS ; ne remplace jamais un fichier)
 - **Actualisation automatique** – les modifications faites par d'autres programmes apparaissent en moins d'une seconde
 - **Outils externes** et _Ouvrir un terminal ici_ / _Afficher dans le Finder/l'Explorateur_ – lancés sans shell
 - **Personnalisable** – barre de boutons, types de fichiers, raccourcis par OS ; fenêtre de paramètres avec recherche,
