@@ -578,11 +578,13 @@ prompts/                     Feature-Prompts (s. o.)
   Update-Prüfung die einzige Stelle, an der die App selbst etwas aus dem Netz holt. Die Adresse kommt nur aus der
   Zieh-Ablage (Rust liest sie: `dragged_image`), geladen wird nur nach einem Drop auf ein Panel, als Job `fetchImage`:
   nur `http`/`https` ohne Nutzer/Passwort, ein `GET` ohne Cookie und Referer, höchstens 5 Weiterleitungen, 256 MiB,
-  Grenzen für Verbindungsaufbau und Stille. Die Antwort ist feindlich: gespeichert wird nur, was am Inhalt als Bild
+  Grenzen für Verbindungsaufbau, Stille und die ganze Ladezeit. Die Antwort ist feindlich: gespeichert wird nur, was am Inhalt als Bild
   erkannt wird (`web_image::ext_for` – nie nach `Content-Type` oder Endung der Adresse), der Name kommt aus
   `web_image::name` (nie ein Ordner, nie versteckt), nie überschreiben (`rename_noreplace`, freier Name wie beim
   Kopieren), Herkunftsmarke auf die Datei, nach Fehler oder Abbruch bleibt nichts liegen. Adresse und Antwort nie
-  loggen; nicht über MCP (`READ_KINDS`); Ziel nur ein lokaler Ordner.
+  loggen; nicht über MCP (`READ_KINDS`); Ziel nur ein lokaler Ordner. Der Drop hat keinen Dialog, also gilt die
+  MCP-Sperre direkt (`McpGuardService.locked()` → nichts wird gespeichert); eine relative Bild-Adresse wird nie gegen den
+  Link des Drags aufgelöst (der ist das `<a>` um das Bild, nicht die Seite).
 - **Ein Pfad öffnet nur nach Enter im Pfadfeld** (079): `EntryActivator.activate` hat genau einen Rufer
   (`FilePanel.submitPath`, Spec prüft das am Quelltext). Navigieren – Verlauf, Favoriten, Restore, `GOTO_FILE`,
   Palette, Drag & Drop, MCP `navigate` – öffnet nie eine Datei; es gibt keinen Command „Pfad öffnen“, `opener.rs`

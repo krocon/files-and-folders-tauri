@@ -67,8 +67,8 @@ pub fn ext_for(head: &[u8]) -> Option<&'static str> {
 ///
 /// - `html`: the HTML snippets of the drag, `url`: its link.
 /// - `image_marked`: the drag carries a picture (image data, or the browser's own
-///   picture type). Then the first `<img src>` wins – the link is often the page the
-///   picture sits in – and the link is the fallback.
+///   picture type). Then the first absolute `<img src>` wins – the link is often the page
+///   the picture sits in – and the link is the fallback.
 /// - Not marked: only a link whose path ends like a picture counts; the HTML of a
 ///   dragged link or selection is not looked at.
 pub fn pick(html: &[String], url: Option<&str>, image_marked: bool) -> Option<String> {
@@ -78,12 +78,13 @@ pub fn pick(html: &[String], url: Option<&str>, image_marked: bool) -> Option<St
     }
     for snippet in html {
         for src in html::img_sources(snippet) {
-            // relative and `//host/…` addresses resolve against the link
-            let absolute = match &link {
-                Some(base) => base.join(&src).ok().map(String::from),
-                None => Some(src),
+            // `//host/…` names its host; any other relative address has no base we know –
+            // the link is the `<a>` around the picture, not the page (review 088 #6)
+            let absolute = match src.strip_prefix("//") {
+                Some(rest) => format!("https://{rest}"),
+                None => src,
             };
-            if let Some(found) = absolute.and_then(|a| check(&a).ok()) {
+            if let Ok(found) = check(&absolute) {
                 return Some(found.into());
             }
         }
@@ -195,19 +196,30 @@ mod tests {
         );
     }
 
+    /// Review 088 #6: the link of a drag is the `<a>` around the picture, not the page the
+    /// picture is on – a relative address has no base we know, and must not be asked from
+    /// the host the link points to.
     #[test]
-    fn relative_addresses_resolve_against_the_link() {
-        let link = Some("https://news.example/a/page.html");
+    fn a_relative_address_is_not_resolved_against_the_link() {
+        let link = Some("https://other.example/article");
+        assert_eq!(
+            pick(&[s("<img src=\"img/t.jpg\">")], link, true).as_deref(),
+            Some("https://other.example/article")
+        );
         assert_eq!(
             pick(&[s("<img src=\"/img/b.png\">")], link, true).as_deref(),
-            Some("https://news.example/img/b.png")
+            Some("https://other.example/article")
         );
+        assert_eq!(pick(&[s("<img src=\"/img/b.png\">")], None, true), None);
+        // `//host/…` names its host itself
         assert_eq!(
             pick(&[s("<img src=\"//cdn.example/c.png\">")], link, true).as_deref(),
             Some("https://cdn.example/c.png")
         );
-        // nothing to resolve against: not usable
-        assert_eq!(pick(&[s("<img src=\"/img/b.png\">")], None, true), None);
+        assert_eq!(
+            pick(&[s("<img src=\"//cdn.example/c.png\">")], None, true).as_deref(),
+            Some("https://cdn.example/c.png")
+        );
     }
 
     #[test]

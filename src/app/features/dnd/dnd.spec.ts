@@ -5,6 +5,7 @@ import { DragImageApi } from '../../core/dnd/drag-image-api';
 import { FsApi } from '../../core/fs/fs-api';
 import { DirEntry, parentRow } from '../../core/fs/fs.models';
 import { JobsApi } from '../../core/jobs/jobs-api';
+import { McpGuardService } from '../../core/mcp/mcp-guard.service';
 import { JobsStore } from '../../core/jobs/jobs.store';
 import { SessionApi } from '../../core/session/session-api';
 import { Side } from '../../core/session/session.models';
@@ -585,6 +586,42 @@ describe('DragStore', () => {
     await tick();
     expect(jobsApi.started).toEqual([]);
     expect(jobs.messages().join(' ')).toContain('only be saved in a local folder');
+  });
+
+  it('an MCP client just changed the view: the drop saves nothing (review 088 #1)', async () => {
+    images.image = { url: PICTURE };
+    // a client navigated the panel while the picture was on its way
+    TestBed.inject(McpGuardService).changed('right', 'client');
+    osDrag.emit({ type: 'drop', paths: [], x: 150, y: -1 });
+    await tick();
+    expect(jobsApi.started).toEqual([]);
+    expect(jobs.messages().join(' ')).toContain('an MCP client just changed the view');
+    // text or a link dropped during the lock says nothing
+    jobs.messages.set([]);
+    images.image = null;
+    osDrag.emit({ type: 'drop', paths: [], x: 150, y: -1 });
+    await tick();
+    expect(jobs.messages()).toEqual([]);
+  });
+
+  it('the cursor is not taken from a user who went on working (review 088)', async () => {
+    await jobs.init();
+    images.image = { url: PICTURE };
+    right.setCursor(null);
+    osDrag.emit({ type: 'drop', paths: [], x: 150, y: -1 });
+    await tick();
+    const saved = entry('bild.jpg', { path: '/dst/bild.jpg' });
+    const archiv = dir('Archiv', { path: '/dst/Archiv' });
+    fs.handler = () => Promise.resolve(listing('/dst', [archiv, saved]));
+    // the load takes a while; the user moves the cursor meanwhile
+    right.setCursor(archiv.path);
+
+    finish(jobsApi.started[0].id, 'done', { fetched: saved.path });
+    await tick();
+
+    // the list shows the new file, the cursor stays where the user put it
+    expect(right.entries().map((e) => e.path)).toEqual([archiv.path, saved.path]);
+    expect(right.cursorPath()).toBe(archiv.path);
   });
 
   it('a refused start and a failed load are reported with their reason', async () => {

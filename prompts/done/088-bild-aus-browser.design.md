@@ -52,12 +52,12 @@ Gemessen an Marcs Drag (Chrome, NZZ): Die Zieh-Ablage (`NSPasteboardNameDrag`) i
 
 | | Entscheidung |
 |---|---|
-| E1 | Neues Modul `web_image/` (rein): `html.rs` (erstes `<img src>` aus einem HTML-Schnipsel, ohne Regex, begrenzt), `url.rs` (nur `http`/`https`, kein Nutzer/Passwort, ≤ 2048 Zeichen), `name.rs` (Dateiname aus der Adresse, gesäubert; Endung nach Inhalt), `pick` (welche Adresse gilt). |
+| E1 | Neues Modul `web_image/` (rein): `html.rs` (erstes `<img src>` aus einem HTML-Schnipsel, ohne Regex, begrenzt), `mod.rs::check` (nur `http`/`https`, kein Nutzer/Passwort, ≤ 2048 Zeichen), `name.rs` (Dateiname aus der Adresse, gesäubert; Endung nach Inhalt), `pick` (welche Adresse gilt). |
 | E2 | `platform/drag_board.rs`: liest unter macOS aus der Zieh-Ablage HTML (`public.html`, `org.chromium.image-html`), `public.url` und ob ein Bild-Typ dabei ist; andere Systeme `None`. Command **`dragged_image`** (Main-Thread, nur lesen) → `{ url } \| null`. |
 | E3 | Als Bild-Drag gilt ein Drag, der ein Bild trägt (Bilddaten in der Ablage oder Chromes `org.chromium.image-html`): dann gilt das erste brauchbare `<img src>` (relativ → gegen den Link aufgelöst), sonst der Link. Ohne Bild zählt nur ein Link, dessen Pfad wie ein Bild endet – das HTML eines gezogenen Links oder einer Textauswahl wird nicht angesehen. |
 | E4 | Neue Job-Art **`fetchImage { url, targetDir }`**, parallel (hält kein Kopieren auf), keine Pause (wie `download`), Retry als Ganzes (beim Bauen ergänzt: von einem gescheiterten Laden bleibt nichts liegen), nicht in `READ_KINDS` (nie über MCP). |
 | E5 | Der Job: ein `GET`, höchstens 5 Weiterleitungen (nur http/https), Verbindungsaufbau ≤ 10 s, Stille ≤ 30 s, höchstens **256 MiB**. Status ≠ 2xx → Fehler. Die ersten Bytes entscheiden: nur was `sniff` als Bild erkennt (oder SVG) wird gespeichert – `Content-Type` und Endung der Adresse zählen nicht. Kein Cookie, kein Referer, nichts wird geloggt. |
-| E6 | Geschrieben wird in `.fnf-<job>-0.part` im Zielordner, danach `rename_noreplace` auf den freien Namen – wie beim Kopieren **`name (1).jpg`** (nicht `name_1.jpg` wie im Chat skizziert: eine Schreibweise im Programm). Abbruch und Fehler räumen die Teil-Datei weg. |
+| E6 | Geschrieben wird in `.fnf-<job>-p<pid>.part` im Zielordner (nach Review: mit Prozess-Id, Job-Ids zählen in jeder laufenden App von eins), danach `rename_noreplace` auf den freien Namen – wie beim Kopieren **`name (1).jpg`** (nicht `name_1.jpg` wie im Chat skizziert: eine Schreibweise im Programm). Abbruch und Fehler räumen die Teil-Datei weg. |
 | E7 | Die Datei bekommt die Herkunftsmarke „aus dem Internet“ (`origin_mark::downloaded`, nur Schema + Host). |
 | E8 | Ziel nur ein vorhandener, beschreibbarer lokaler Ordner (`download::check_target`): kein Server, kein Archiv. |
 | E9 | Frontend: `DragImageApi` (Fassade), `DragStore` fragt bei `enter` mit leerer Pfadliste nach und zeigt „Bild hier speichern“; bei `drop` liest es frisch, startet den Job und ruft nach dem Ende `OpsStore.refreshFolder(dir, side, datei)`. Fehler als Meldung in der Statuszeile (`jobs.report`) und in der Task-Liste. |
@@ -107,6 +107,30 @@ abstract class DragImageApi { abstract dragged(): Promise<DraggedImage | null>; 
 **Beim Bauen dazugekommen:** `Accept` nennt WebP/AVIF nicht – ein Bilddienst, der für Browser umwandelt (NZZ:
 `auto=webp`), liefert dann das Originalformat (JPEG statt WebP); `image/*` nimmt sie weiterhin.
 
+## Review (frischer Reviewer, 25.12.2026) – eingearbeitet
+
+| # | Befund | Lösung |
+|---|---|---|
+| 1 | Der Drop umging die MCP-Sperre: ein Client navigiert das Panel, der Nutzer lässt los, das Bild landet im Ordner des Clients – ohne Dialog, der es zeigt. | `DragStore.dropImage` prüft `McpGuardService.locked()` zum Zeitpunkt des Loslassens: Meldung, kein Job (wie 079). |
+| 2 | Keine Grenze für die ganze Ladezeit: ein Server, der alle 29 s ein Byte schickt, hält den Task ewig. | `Limits.total` = 15 min. |
+| 3 | `<img` in einem Attributwert (`alt`, `title` – oft von Dritten) wurde als Tag gelesen und konnte die Adresse bestimmen. | Jedes Tag wird einmal bis hinter sein `>` gelesen (`scan_tag`); Text in Attributen ist kein Markup. |
+| 4 | Quadratischer Scan bei Tags ohne `>` – gemessen: 53 s für 256 KiB. | derselbe Umbau; jetzt < 10 ms. |
+| 5 | Abbruch/Zeitgrenzen wirkten nicht bei hängender Namensauflösung (`drop(runtime)` wartet auf `getaddrinfo`). | `Runtime::shutdown_background()`. |
+| 6 | Relative `src` wurde gegen den Link des Drags aufgelöst – der ist das `<a>` um das Bild, also ggf. ein fremder Host. | Nur absolute Adressen und `//host/…`; sonst gilt der Link selbst. |
+| 7 | Eine Teil-Datei, die der Job nicht angelegt hat, wurde nach Fehler/Abbruch gelöscht; zwei laufende Apps hätten denselben Namen. | `PartFile`-Wächter (löscht nur Eigenes, auch bei Panik), Name mit Prozess-Id. |
+| – | Namen: unsichtbare Zeichen und Richtungswechsel (U+202E …) blieben im Dateinamen; 120 Zeichen konnten 480 Bytes sein. | herausgefiltert; Stamm ≤ 200 Bytes. |
+| – | Der Cursor sprang nach dem Laden auf die neue Datei, auch wenn der Nutzer inzwischen weitergearbeitet hatte. | nur noch, wenn der Cursor seit dem Drop nicht bewegt wurde. |
+
+**Bewusst nicht geändert (Fragen an Marc):**
+
+- **Adressen im eigenen Netz:** `http://192.168.1.1/…`, `localhost` und Weiterleitungen dorthin werden nicht gesperrt.
+  Eine präparierte Seite könnte über die Daten ihres Drags einen `GET` ohne Cookie an ein Gerät im lokalen Netz
+  auslösen (die Antwort bleibt nur, wenn sie ein Bild ist). Sperren hieße: keine Bilder mehr von NAS, Intranet oder
+  lokalem Entwicklungsserver ziehen – und es bräuchte eine Prüfung der aufgelösten Adresse, nicht nur des Namens.
+- **SVG** wird gespeichert (mit Herkunftsmarke). Ein Server kann dieser App ein SVG mit Skript liefern, während der
+  Browser ein PNG zeigte; ein Doppelklick öffnet es im Browser.
+- `start_job` nimmt die Adresse vom Frontend entgegen (wie beim URL-Download) – Rust erzwingt nicht, dass sie aus der
+  Zieh-Ablage stammt.
+
 **Offen:** Safari und Firefox nicht gemessen; Windows und Linux (kein Zugriff auf die Zieh-Daten nach dem Drop);
-Rückfallweg „Bilddaten aus der Zieh-Ablage“ für Bilder hinter Login/Hotlink-Schutz; Review des Branches durch einen
-frischen Reviewer läuft.
+Rückfallweg „Bilddaten aus der Zieh-Ablage“ für Bilder hinter Login/Hotlink-Schutz.

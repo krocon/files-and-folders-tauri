@@ -71,6 +71,7 @@ fn fast() -> Limits {
         max_bytes: 1024 * 1024,
         connect: Duration::from_secs(5),
         stall: Duration::from_secs(5),
+        total: Duration::from_secs(30),
     }
 }
 
@@ -322,6 +323,7 @@ fn a_silent_server_ends_the_job() {
         max_bytes: 1024 * 1024,
         connect: Duration::from_millis(300),
         stall: Duration::from_millis(300),
+        total: Duration::from_secs(30),
     };
     let (base, _) = serve(Arc::new(|path, stream| {
         if path == "/half.png" {
@@ -368,7 +370,7 @@ fn cancel_in_the_middle_leaves_nothing() {
     let job = thread::spawn(move || fetch_image::run("c1", &url, &target, &fast(), &c, &|_| {}));
 
     // the part file is there once the first bytes were judged
-    let part: PathBuf = d.path().join(".fnf-c1-0.part");
+    let part: PathBuf = d.path().join(fetch_image::part_name("c1"));
     let deadline = Instant::now() + Duration::from_secs(10);
     while !part.exists() {
         assert!(Instant::now() < deadline, "the load did not start");
@@ -386,7 +388,7 @@ fn cancel_in_the_middle_leaves_nothing() {
 #[test]
 fn a_leftover_part_file_of_an_earlier_run_does_not_stop_the_load() {
     let d = tempdir().unwrap();
-    fs::write(d.path().join(".fnf-t1-0.part"), "old").unwrap();
+    fs::write(d.path().join(fetch_image::part_name("t1")), "old").unwrap();
     let (base, _) = picture_server(png(9000));
     assert_eq!(
         fetch(&format!("{base}/a.png"), d.path(), &fast()).0,
@@ -394,6 +396,76 @@ fn a_leftover_part_file_of_an_earlier_run_does_not_stop_the_load() {
     );
     assert_eq!(names(d.path()), ["a.png"]);
     assert_eq!(fs::read(d.path().join("a.png")).unwrap(), png(9000));
+}
+
+/// Review 088 #7: a failed or cancelled load removes only what it wrote itself.
+#[test]
+fn a_part_file_the_job_did_not_write_stays() {
+    let d = tempdir().unwrap();
+    let foreign = d.path().join(fetch_image::part_name("t1"));
+    fs::write(&foreign, "half a picture of somebody else").unwrap();
+    let (base, _) = serve(Arc::new(|path, stream| match path {
+        "/gone.png" => answer(stream, "404 Not Found", "", b""),
+        _ => answer(stream, "200 OK", "", b"<html>no picture</html>"),
+    }));
+    for path in ["/gone.png", "/page.png"] {
+        assert_eq!(
+            fetch(&format!("{base}{path}"), d.path(), &fast()).0,
+            JobState::Failed
+        );
+        assert_eq!(
+            fs::read(&foreign).unwrap(),
+            b"half a picture of somebody else",
+            "{path}"
+        );
+    }
+    // two apps count their jobs alike: the process is part of the name
+    assert!(fetch_image::part_name("j1").contains(&std::process::id().to_string()));
+    assert_ne!(fetch_image::part_name("j1"), fetch_image::part_name("j2"));
+}
+
+/// Review 088 #2: a server that keeps the connection alive with a byte now and then.
+#[test]
+fn a_dripping_server_ends_at_the_limit_for_the_whole_load() {
+    let d = tempdir().unwrap();
+    let limits = Limits {
+        total: Duration::from_millis(600),
+        ..fast()
+    };
+    let (base, _) = serve(Arc::new(|_, stream| {
+        let _ = stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 1000000\r\n\r\n");
+        let _ = stream.write_all(&png(8000));
+        // never silent for long, never done
+        while stream.write_all(b"x").is_ok() {
+            thread::sleep(Duration::from_millis(50));
+        }
+    }));
+    let started = Instant::now();
+    let result = fetch(&format!("{base}/drip.png"), d.path(), &limits);
+    assert_eq!(code(&result), FsErrorCode::FetchFailed);
+    assert!(started.elapsed() < Duration::from_secs(5));
+    assert!(names(d.path()).is_empty());
+}
+
+#[test]
+fn cancel_before_the_server_answered() {
+    let d = tempdir().unwrap();
+    let (base, asked) = serve(Arc::new(|_, _stream| {
+        thread::sleep(Duration::from_secs(20))
+    }));
+    let control = Arc::new(Control::default());
+    let (c, target, url) = (control.clone(), s(d.path()), format!("{base}/slow.png"));
+    let job = thread::spawn(move || fetch_image::run("c2", &url, &target, &fast(), &c, &|_| {}));
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while asked.lock().unwrap().is_empty() {
+        assert!(Instant::now() < deadline, "the request did not arrive");
+        thread::sleep(Duration::from_millis(10));
+    }
+    let cancelled_at = Instant::now();
+    control.cancel();
+    assert_eq!(job.join().unwrap().0, JobState::Cancelled);
+    assert!(cancelled_at.elapsed() < Duration::from_secs(3));
+    assert!(names(d.path()).is_empty());
 }
 
 #[test]
@@ -436,6 +508,13 @@ fn the_job_runs_through_the_manager_beside_the_queue() {
         target_dir: s(d.path()),
     };
     assert_eq!(spec.kind(), "fetchImage");
+    // what the window sends (keep in sync with `jobs.models.ts`)
+    let sent = serde_json::json!({
+        "kind": "fetchImage",
+        "url": format!("{base}/bild.png"),
+        "targetDir": s(d.path()),
+    });
+    assert_eq!(serde_json::from_value::<JobSpec>(sent).unwrap(), spec);
     assert!(spec.is_parallel());
     assert_eq!(spec.target_dirs(), [d.path().to_path_buf()]);
 

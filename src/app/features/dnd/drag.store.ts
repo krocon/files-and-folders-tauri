@@ -8,11 +8,14 @@ import { errorText, toFsError } from '../../core/fs/fs-error';
 import { DirEntry } from '../../core/fs/fs.models';
 import { JobInfo } from '../../core/jobs/jobs.models';
 import { JobsStore } from '../../core/jobs/jobs.store';
+import { McpGuardService } from '../../core/mcp/mcp-guard.service';
 import { Side } from '../../core/session/session.models';
 import { WatchApi } from '../../core/watch/watch-api';
 import { DialogService } from '../../shared/dialog/dialog.service';
 import { ArchiveStore } from '../archive/archive.store';
+import { MCP_TEXTS } from '../mcp/mcp-texts';
 import { OpsStore } from '../ops/ops.store';
+import { WorkspaceStore } from '../workspace/workspace.store';
 import {
   DND_TEXTS,
   DragKind,
@@ -64,6 +67,8 @@ export class DragStore {
   private readonly osDragApi = inject(OsDragApi, { optional: true });
   private readonly imageApi = inject(DragImageApi, { optional: true });
   private readonly archive = inject(ArchiveStore);
+  private readonly ws = inject(WorkspaceStore);
+  private readonly mcpGuard = inject(McpGuardService);
   /** Bumped with every drag from the system: an older answer about a picture is dropped. */
   private imageSeq = 0;
   private readonly zones = new Set<DropZone>();
@@ -277,9 +282,18 @@ export class DragStore {
     if (!target || !this.imageApi) {
       return;
     }
+    // as it was when the user let go – not when Rust has answered
+    const locked = this.mcpGuard.locked();
+    const cursor = this.ws.panel(target.side)?.store.cursorPath() ?? null;
     try {
       const image = await this.imageApi.dragged();
       if (!image) {
+        return;
+      }
+      if (locked) {
+        // an MCP client just changed the view: the folder under the pointer may not be the
+        // one the user aimed at, and no dialog would show it (review 088 #1, as 079)
+        this.jobs.report(`${DND_TEXTS.saveImageHere}: ${MCP_TEXTS.viewLocked}`);
         return;
       }
       if (isRemotePath(target.dir) || this.archive.isArchivePath(target.dir)) {
@@ -291,16 +305,20 @@ export class DragStore {
         url: image.url,
         targetDir: target.dir,
       });
-      void this.jobs.whenFinished(id).then((job) => this.afterImage(job, target));
+      void this.jobs.whenFinished(id).then((job) => this.afterImage(job, target, cursor));
     } catch (err) {
       this.jobs.report(DND_TEXTS.imageFailed(errorText(toFsError(err))));
     }
   }
 
-  private afterImage(job: JobInfo, target: DropTarget): void {
+  /** `cursorAtDrop`: where the panel's cursor was when the picture was dropped. */
+  private afterImage(job: JobInfo, target: DropTarget, cursorAtDrop: string | null): void {
     if (job.state === 'done') {
-      // the engine reported the folder already; this puts the cursor on the new file
-      this.ops.refreshFolder(target.dir, target.side, job.summary?.fetched ?? null);
+      // the engine reported the folder already; this puts the cursor on the new file –
+      // unless the user moved it meanwhile (a load can take a while)
+      const untouched = this.ws.panel(target.side)?.store.cursorPath() === cursorAtDrop;
+      const saved = job.summary?.fetched ?? null;
+      this.ops.refreshFolder(target.dir, target.side, untouched ? saved : null);
     } else if (job.state === 'failed' && job.summary?.error) {
       this.jobs.report(DND_TEXTS.imageFailed(errorText(job.summary.error)));
     }

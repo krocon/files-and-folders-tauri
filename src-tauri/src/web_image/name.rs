@@ -6,6 +6,8 @@ use url::Url;
 
 /// Characters of the name before the extension.
 pub const MAX_STEM: usize = 120;
+/// Bytes of the name before the extension (file systems allow 255 for the whole name).
+pub const MAX_STEM_BYTES: usize = 200;
 /// The name when the address has none that can be used.
 pub const FALLBACK: &str = "image";
 
@@ -27,6 +29,22 @@ fn percent_decode(text: &str) -> String {
         i += 1;
     }
     String::from_utf8_lossy(&out).into_owned()
+}
+
+/// Characters nobody sees that change how a name reads: direction marks and overrides
+/// (a name could show another ending than it has), zero width space, BOM. The joiners
+/// U+200C/U+200D stay – emoji and several scripts need them.
+fn hidden(c: char) -> bool {
+    matches!(
+        c,
+        '\u{200B}'
+            | '\u{200E}'
+            | '\u{200F}'
+            | '\u{061C}'
+            | '\u{202A}'..='\u{202E}'
+            | '\u{2060}'..='\u{2069}'
+            | '\u{FEFF}'
+    )
 }
 
 /// Without a short alphanumeric extension (`a.jpg` → `a`, `v1.2 final` stays).
@@ -57,9 +75,18 @@ pub fn file_name(url: &Url, ext: &str) -> String {
             c if c.is_control() => '_',
             c => c,
         })
+        .filter(|c| !hidden(*c))
         .collect();
     let trimmed = cleaned.trim_matches(|c: char| c.is_whitespace() || c == '.');
-    let stem: String = trimmed.chars().take(MAX_STEM).collect();
+    let mut bytes = 0;
+    let stem: String = trimmed
+        .chars()
+        .take(MAX_STEM)
+        .take_while(|c| {
+            bytes += c.len_utf8();
+            bytes <= MAX_STEM_BYTES
+        })
+        .collect();
     let stem = stem.trim_end_matches(|c: char| c.is_whitespace() || c == '.');
     let name = format!("{stem}.{ext}");
     // the Windows rules everywhere: the file may be copied to such a volume later
@@ -139,10 +166,43 @@ mod tests {
     }
 
     #[test]
-    fn a_long_name_is_cut_at_a_character() {
-        let long = "ä".repeat(300);
-        let n = name(&format!("https://h/{long}.png"), "png");
+    fn a_long_name_is_cut_at_a_character_and_fits_a_file_system() {
+        let n = name(&format!("https://h/{}.png", "a".repeat(300)), "png");
         assert_eq!(n.chars().count(), MAX_STEM + 4);
-        assert!(n.ends_with(".png"));
+        // 255 bytes is the limit of most file systems (review 088): 2, 3 and 4 byte characters
+        for c in ["ä", "界", "🎉"] {
+            let n = name(&format!("https://h/{}.png", c.repeat(300)), "png");
+            assert!(n.ends_with(".png"));
+            assert!(n.len() <= MAX_STEM_BYTES + 4, "{c}: {} bytes", n.len());
+            assert!(n.chars().count() > 40, "{c}");
+            assert!(
+                n.chars()
+                    .all(|x| x == c.chars().next().unwrap() || ".png".contains(x))
+            );
+        }
+    }
+
+    /// Review 088: characters that turn the reading direction or cannot be seen would let
+    /// a name show another ending than it has.
+    #[test]
+    fn invisible_and_direction_characters_do_not_reach_the_name() {
+        // "photo" + RIGHT-TO-LEFT OVERRIDE + "gnp.exe"
+        assert_eq!(
+            name("https://h/photo%E2%80%AEgnp.exe", "png"),
+            "photognp.png"
+        );
+        // zero width space, BOM, left-to-right mark, isolates
+        assert_eq!(
+            name(
+                "https://h/a%E2%80%8Bb%EF%BB%BFc%E2%80%8Ed%E2%81%A6e.png",
+                "png"
+            ),
+            "abcde.png"
+        );
+        // joiners stay: emoji and scripts need them
+        assert_eq!(
+            name("https://h/%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9.png", "png"),
+            "👨\u{200D}👩.png"
+        );
     }
 }

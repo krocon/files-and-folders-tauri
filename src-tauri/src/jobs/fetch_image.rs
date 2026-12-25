@@ -6,10 +6,14 @@
 //! - The answer is hostile: its first bytes decide whether it is a picture and which
 //!   extension the file gets (`web_image::ext_for`) – neither the content type nor the
 //!   address. Anything else (a sign-in page, an error page) is refused and nothing stays.
-//! - Bounded: [`MAX_BYTES`], a connect limit and a limit for silence; cancel is noticed
-//!   within [`POLL`].
-//! - Written to `.fnf-<job>-0.part` in the target folder, then renamed without replacing
-//!   to a free name (`name (1).jpg` as for copies). The file gets the "downloaded" mark.
+//! - Bounded: [`MAX_BYTES`], a connect limit, a limit for silence and one for the whole
+//!   load (a server that sends a byte now and then would never end otherwise); cancel is
+//!   noticed within [`POLL`] – a name lookup that hangs in the system is left behind, not
+//!   waited for.
+//! - Written to a part file in the target folder ([`part_name`]: job and process, so two
+//!   running apps never share one), then renamed without replacing to a free name
+//!   (`name (1).jpg` as for copies). The file gets the "downloaded" mark. Only a part file
+//!   this job created is ever removed – on every way out, a panic included.
 
 use super::report::Reporter;
 use super::{Control, JobEvent, JobState, Summary, copy};
@@ -42,6 +46,8 @@ pub struct Limits {
     pub connect: Duration,
     /// Without a byte from the server (before the answer and inside it).
     pub stall: Duration,
+    /// The whole load, from the request to the last byte (review 088 #2).
+    pub total: Duration,
 }
 
 impl Default for Limits {
@@ -50,6 +56,7 @@ impl Default for Limits {
             max_bytes: MAX_BYTES,
             connect: Duration::from_secs(10),
             stall: Duration::from_secs(30),
+            total: Duration::from_secs(15 * 60),
         }
     }
 }
@@ -79,6 +86,13 @@ fn silent() -> FsError {
     err(FsErrorCode::FetchFailed, "The server does not answer")
 }
 
+fn too_slow() -> FsError {
+    err(
+        FsErrorCode::FetchFailed,
+        "Loading the picture took too long",
+    )
+}
+
 fn too_large() -> FsError {
     err(FsErrorCode::FetchTooLarge, "The picture is too large")
 }
@@ -105,7 +119,28 @@ fn client(limits: &Limits) -> Result<reqwest::Client, FsError> {
         .map_err(|e| err(FsErrorCode::FetchFailed, format!("HTTP client: {e}")))
 }
 
-/// The part file, new: a leftover of an earlier run with the same job id is ours and goes.
+/// The name of the part file of job `id`: hidden, and with the process in it – job ids
+/// count from one in every running app (review 088 #7).
+pub fn part_name(id: &str) -> String {
+    format!(".fnf-{id}-p{}.part", std::process::id())
+}
+
+/// The part file of one load. Removed when it goes out of scope – but only if this job
+/// created it and has not moved it to its final name.
+struct PartFile {
+    path: PathBuf,
+    ours: std::cell::Cell<bool>,
+}
+
+impl Drop for PartFile {
+    fn drop(&mut self) {
+        if self.ours.get() {
+            let _ = fs::remove_file(&self.path);
+        }
+    }
+}
+
+/// The part file, new: a leftover under this name is of a process that is gone, and goes.
 fn create_part(part: &Path) -> io::Result<File> {
     let open = || OpenOptions::new().write(true).create_new(true).open(part);
     match open() {
@@ -119,7 +154,7 @@ fn create_part(part: &Path) -> io::Result<File> {
 
 /// What is being written: nothing until the first bytes said "a picture".
 struct Sink<'a> {
-    part: &'a Path,
+    part: &'a PartFile,
     head: Vec<u8>,
     file: Option<(File, &'static str)>,
 }
@@ -129,7 +164,7 @@ impl Sink<'_> {
         if let Some((file, _)) = &mut self.file {
             return file
                 .write_all(chunk)
-                .map_err(|e| FsError::from_io(&e, self.part));
+                .map_err(|e| FsError::from_io(&e, &self.part.path));
         }
         self.head.extend_from_slice(chunk);
         if self.head.len() >= HEAD {
@@ -146,9 +181,11 @@ impl Sink<'_> {
                 "The address did not return a picture",
             )
         })?;
-        let mut file = create_part(self.part).map_err(|e| FsError::from_io(&e, self.part))?;
+        let mut file =
+            create_part(&self.part.path).map_err(|e| FsError::from_io(&e, &self.part.path))?;
+        self.part.ours.set(true);
         file.write_all(&self.head)
-            .map_err(|e| FsError::from_io(&e, self.part))?;
+            .map_err(|e| FsError::from_io(&e, &self.part.path))?;
         self.head = Vec::new();
         self.file = Some((file, ext));
         Ok(())
@@ -160,18 +197,22 @@ impl Sink<'_> {
             self.open()?;
         }
         let (mut file, ext) = self.file.take().expect("opened above");
-        file.flush().map_err(|e| FsError::from_io(&e, self.part))?;
+        file.flush()
+            .map_err(|e| FsError::from_io(&e, &self.part.path))?;
         Ok((file, ext))
     }
 }
 
 /// Moves the part file to a free name in `target`, never replacing anything.
-fn place(part: &Path, target: &Path, name: &str) -> Result<PathBuf, FsError> {
+fn place(part: &PartFile, target: &Path, name: &str) -> Result<PathBuf, FsError> {
     let wanted = target.join(name);
     let mut dst = wanted.clone();
     for _ in 0..NAME_TRIES {
-        match crate::platform::rename_noreplace(part, &dst) {
-            Ok(()) => return Ok(dst),
+        match crate::platform::rename_noreplace(&part.path, &dst) {
+            Ok(()) => {
+                part.ours.set(false);
+                return Ok(dst);
+            }
             Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
                 dst = wanted.with_file_name(copy::suggest_name(&wanted));
             }
@@ -189,7 +230,7 @@ fn place(part: &Path, target: &Path, name: &str) -> Result<PathBuf, FsError> {
 async fn load(
     url: &url::Url,
     target: &Path,
-    part: &Path,
+    part: &PartFile,
     limits: &Limits,
     control: &Control,
     rep: &mut Reporter<'_>,
@@ -206,6 +247,7 @@ async fn load(
             Ok(answer) => break answer.map_err(|e| net_error(&e))?,
             Err(_) if control.is_cancelled() => return Ok(None),
             Err(_) if asked.elapsed() >= limits.connect + limits.stall => return Err(silent()),
+            Err(_) if asked.elapsed() >= limits.total => return Err(too_slow()),
             Err(_) => {}
         }
     };
@@ -233,6 +275,9 @@ async fn load(
         if control.is_cancelled() {
             return Ok(None);
         }
+        if asked.elapsed() >= limits.total {
+            return Err(too_slow());
+        }
         // dropping a waiting `chunk()` loses nothing: it only polls the body
         let chunk = match tokio::time::timeout(POLL, resp.chunk()).await {
             Ok(chunk) => chunk.map_err(|e| net_error(&e))?,
@@ -253,7 +298,7 @@ async fn load(
     let (file, ext) = sink.finish()?;
     origin_mark::apply_open(
         &file,
-        part,
+        &part.path,
         &origin_mark::downloaded(&web_image::origin(url)),
     );
     drop(file);
@@ -302,18 +347,19 @@ pub fn run(
     let mut rep = Reporter::new(id, emit);
     rep.progress.items_total = 1;
     rep.tick(true);
-    let part = target.join(format!(".fnf-{id}-0.part"));
+    // removes what this job wrote unless it reached its final name
+    let part = PartFile {
+        path: target.join(part_name(id)),
+        ours: std::cell::Cell::new(false),
+    };
     let outcome = runtime.block_on(load(&url, &target, &part, limits, control, &mut rep));
-    drop(runtime);
+    // not `drop`: that would wait for a name lookup that hangs in the system, long after
+    // the job was cancelled or timed out (review 088 #5)
+    runtime.shutdown_background();
     let saved = match outcome {
         Ok(Some(path)) => path,
-        other => {
-            let _ = fs::remove_file(&part);
-            return match other {
-                Err(e) => failed(e),
-                _ => (JobState::Cancelled, Summary::default()),
-            };
-        }
+        Ok(None) => return (JobState::Cancelled, Summary::default()),
+        Err(e) => return failed(e),
     };
     rep.progress.items_done = 1;
     rep.dir_changed(target.to_string_lossy().into_owned());
