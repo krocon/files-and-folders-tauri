@@ -250,6 +250,8 @@ fn partial(spec: &JobSpec, summary: &Summary, noted: Noted) -> Option<RetryPlan>
         | JobSpec::ArchiveMkdir { .. }
         | JobSpec::VerifyChecksums { .. }
         | JobSpec::ViewEntry { .. }
+        // one picture, nothing of a failed load stays (design 088)
+        | JobSpec::FetchImage { .. }
         | JobSpec::Checksum {
             output: checksum::ChecksumOutput::List { .. },
             ..

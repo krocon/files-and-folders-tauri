@@ -24,6 +24,7 @@ pub mod theme_studio;
 pub mod update;
 pub mod url_download;
 pub mod watch;
+pub mod web_image;
 
 use crate::error::{FsError, FsErrorCode};
 use crate::fileops;
@@ -1848,7 +1849,11 @@ pub fn close_main_window<R: Runtime>(app: AppHandle<R>) -> Result<(), FsError> {
 /// slow call there freezes the whole window. Only the menu/window commands may.
 #[cfg(test)]
 mod command_rules {
-    const SOURCES: [(&str, &str); 24] = [
+    const SOURCES: [(&str, &str); 25] = [
+        (
+            "commands/web_image.rs",
+            include_str!("commands/web_image.rs"),
+        ),
         (
             "commands/theme_studio.rs",
             include_str!("commands/theme_studio.rs"),

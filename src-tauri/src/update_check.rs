@@ -281,7 +281,8 @@ pub fn status_error(status: u16, rate_limit_exhausted: bool) -> FsError {
 // Fetching (E2/E3)
 // ---------------------------------------------------------------------------------------
 
-fn tls_config() -> Result<rustls::ClientConfig, FsError> {
+/// The TLS setup of every request the app makes itself (also the job `fetchImage`, design 088).
+pub(crate) fn tls_config() -> Result<rustls::ClientConfig, FsError> {
     let provider = crate::remote::trust::provider();
     let verifier = rustls_platform_verifier::Verifier::new(provider.clone())
         .map_err(|e| err(FsErrorCode::UpdateOffline, format!("TLS: {e}")))?;
