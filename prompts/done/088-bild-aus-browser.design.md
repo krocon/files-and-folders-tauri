@@ -121,9 +121,10 @@ abstract class DragImageApi { abstract dragged(): Promise<DraggedImage | null>; 
 | – | Namen: unsichtbare Zeichen und Richtungswechsel (U+202E …) blieben im Dateinamen; 120 Zeichen konnten 480 Bytes sein. | herausgefiltert; Stamm ≤ 200 Bytes. |
 | – | Der Cursor sprang nach dem Laden auf die neue Datei, auch wenn der Nutzer inzwischen weitergearbeitet hatte. | nur noch, wenn der Cursor seit dem Drop nicht bewegt wurde. |
 
-**Bewusst nicht geändert (Fragen an Marc):**
+**Bewusst nicht geändert:**
 
-- **Adressen im eigenen Netz:** `http://192.168.1.1/…`, `localhost` und Weiterleitungen dorthin werden nicht gesperrt.
+- **Adressen im eigenen Netz – von Marc entschieden (25.12.2026): nicht sperren**, NAS, Intranet und `localhost`
+  funktionieren weiter. `http://192.168.1.1/…`, `localhost` und Weiterleitungen dorthin werden nicht gesperrt.
   Eine präparierte Seite könnte über die Daten ihres Drags einen `GET` ohne Cookie an ein Gerät im lokalen Netz
   auslösen (die Antwort bleibt nur, wenn sie ein Bild ist). Sperren hieße: keine Bilder mehr von NAS, Intranet oder
   lokalem Entwicklungsserver ziehen – und es bräuchte eine Prüfung der aufgelösten Adresse, nicht nur des Namens.

@@ -584,7 +584,8 @@ prompts/                     Feature-Prompts (s. o.)
   Kopieren), Herkunftsmarke auf die Datei, nach Fehler oder Abbruch bleibt nichts liegen. Adresse und Antwort nie
   loggen; nicht über MCP (`READ_KINDS`); Ziel nur ein lokaler Ordner. Der Drop hat keinen Dialog, also gilt die
   MCP-Sperre direkt (`McpGuardService.locked()` → nichts wird gespeichert); eine relative Bild-Adresse wird nie gegen den
-  Link des Drags aufgelöst (der ist das `<a>` um das Bild, nicht die Seite).
+  Link des Drags aufgelöst (der ist das `<a>` um das Bild, nicht die Seite). Adressen im eigenen Netz (NAS,
+  Intranet, `localhost`) sind erlaubt – Marcs Entscheidung, kein Versehen.
 - **Ein Pfad öffnet nur nach Enter im Pfadfeld** (079): `EntryActivator.activate` hat genau einen Rufer
   (`FilePanel.submitPath`, Spec prüft das am Quelltext). Navigieren – Verlauf, Favoriten, Restore, `GOTO_FILE`,
   Palette, Drag & Drop, MCP `navigate` – öffnet nie eine Datei; es gibt keinen Command „Pfad öffnen“, `opener.rs`
