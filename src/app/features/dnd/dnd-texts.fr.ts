@@ -22,4 +22,8 @@ export const DND_FR: Translation<typeof DND_EN> = {
     n === 1
       ? '1 élément déposé n’existe pas et a été ignoré.'
       : `${n} éléments déposés n’existent pas et ont été ignorés.`,
+  saveImageHere: 'Enregistrer l’image ici',
+  imageLocalOnly:
+    'Une image provenant d’un navigateur ne peut être enregistrée que dans un dossier local.',
+  imageFailed: (reason) => `L’image n’a pas été enregistrée : ${reason}`,
 };

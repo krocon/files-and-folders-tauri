@@ -252,6 +252,11 @@ export type JobSpec =
       readonly options: DownloadOptions;
     }
   /**
+   * Save a picture dragged from a browser (design 088): `url` as `dragged_image` returned
+   * it. Rust loads it, keeps only what begins like a picture and never replaces a file.
+   */
+  | { readonly kind: 'fetchImage'; readonly url: string; readonly targetDir: string }
+  /**
    * Mole (design 082): preview `mo clean --dry-run`, the real `mo clean`, and
    * `brew install mole`. No parameters – program, arguments and environment are Rust's.
    */
@@ -384,6 +389,8 @@ export interface Summary {
   readonly compare?: CompareStats | null;
   /** Job `download` (design 078): the files that arrived. */
   readonly download?: DownloadSummary | null;
+  /** Job `fetchImage` (design 088): the file the picture was saved as. */
+  readonly fetched?: string | null;
 }
 
 /** What "Start now" did (Rust `jobs::manager::StartNow`). */

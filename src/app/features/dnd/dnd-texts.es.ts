@@ -21,4 +21,7 @@ export const DND_ES: Translation<typeof DND_EN> = {
     n === 1
       ? '1 elemento soltado no existe y se omitió.'
       : `${n} elementos soltados no existen y se omitieron.`,
+  saveImageHere: 'Guardar la imagen aquí',
+  imageLocalOnly: 'Una imagen de un navegador solo se puede guardar en una carpeta local.',
+  imageFailed: (reason) => `La imagen no se guardó: ${reason}`,
 };

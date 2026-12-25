@@ -83,6 +83,11 @@ export const FS_ERROR_PL: Translation<typeof FS_ERROR_EN> = {
   download_failed: 'yt-dlp zgłosił błąd.',
   download_sign_in_required:
     'Strona wymaga zalogowania. Wybierz przeglądarkę, w której jesteś zalogowany, w polu „Pliki cookie z przeglądarki” w oknie pobierania i spróbuj ponownie.',
+  fetch_failed: 'Nie udało się wczytać obrazu: brak połączenia albo serwer nie odpowiada.',
+  fetch_http: 'Serwer nie udostępnia obrazu.',
+  fetch_not_image:
+    'Adres nie zwrócił obrazu – strona może wymagać zalogowania albo nie pozwala wczytywać swoich obrazów z zewnątrz.',
+  fetch_too_large: 'Obraz jest za duży (ponad 256 MB).',
   terminal_disabled: 'Terminal jest wyłączony w ustawieniach.',
   terminal_profile: 'Ta powłoka nie jest zainstalowana.',
   terminal_too_many: 'Otwarto zbyt wiele terminali – zamknij najpierw jeden z nich.',

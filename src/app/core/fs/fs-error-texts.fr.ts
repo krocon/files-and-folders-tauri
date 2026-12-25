@@ -86,6 +86,11 @@ export const FS_ERROR_FR: Translation<typeof FS_ERROR_EN> = {
   download_failed: 'yt-dlp a signalé une erreur.',
   download_sign_in_required:
     'Le site demande une connexion. Choisissez le navigateur dans lequel vous êtes connecté sous « Cookies du navigateur » dans la boîte de dialogue de téléchargement, puis réessayez.',
+  fetch_failed: 'L’image n’a pas pu être chargée : pas de connexion, ou le serveur ne répond pas.',
+  fetch_http: 'Le serveur refuse de fournir l’image.',
+  fetch_not_image:
+    'L’adresse n’a pas renvoyé d’image – le site demande peut-être une connexion ou n’autorise pas le chargement de ses images depuis l’extérieur.',
+  fetch_too_large: 'L’image est trop volumineuse (plus de 256 Mo).',
   terminal_disabled: 'Le terminal est désactivé dans les paramètres.',
   terminal_profile: 'Ce shell n’est pas installé.',
   terminal_too_many: 'Trop de terminaux sont ouverts – fermez-en d’abord un.',

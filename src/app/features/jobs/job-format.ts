@@ -168,6 +168,7 @@ export const JOB_EN = {
       `Change attributes of ${what}${recursive ? ' and their contents' : ''}`,
     download: (n: number, target: string) =>
       `Download ${n === 1 ? '1 URL' : `${n} URLs`} → ${target}`,
+    fetchImage: (target: string) => `Save image from the browser → ${target}`,
     metadata: (what: string) => `Read metadata of ${what}`,
     molePreview: 'Mole: preview',
     moleClean: 'Mole: clean up',
@@ -287,6 +288,9 @@ export function jobTitle(job: JobInfo): string {
     // the URLs are not part of the title (design 078 E-k): they show in the details
     case 'download':
       return t.download(spec.urls.length, spec.targetDir);
+    // the address is not part of the title (as for a download): only where it goes
+    case 'fetchImage':
+      return t.fetchImage(spec.targetDir);
     case 'metadata': {
       const n = spec.paths.length;
       return t.metadata(n === 1 ? spec.paths[0] : t.entries(n));

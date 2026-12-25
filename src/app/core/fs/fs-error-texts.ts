@@ -85,6 +85,11 @@ export const FS_ERROR_EN: Readonly<Record<FsErrorCode, string>> = {
   download_failed: 'yt-dlp reported an error.',
   download_sign_in_required:
     'The site asks for a sign-in. Choose the browser you are signed in with under “Cookies from browser” in the download dialog and try again.',
+  fetch_failed: 'The picture could not be loaded: no connection, or the server does not answer.',
+  fetch_http: 'The server refused to hand out the picture.',
+  fetch_not_image:
+    'The address did not return a picture – the site may want a sign-in or does not allow loading its pictures from outside.',
+  fetch_too_large: 'The picture is too large (more than 256 MB).',
   terminal_disabled: 'The terminal is switched off in the settings.',
   terminal_profile: 'This shell is not installed.',
   terminal_too_many: 'Too many terminals are open – close one first.',
@@ -195,6 +200,12 @@ const FS_ERROR_DE: Translation<typeof FS_ERROR_EN> = {
   download_failed: 'yt-dlp hat einen Fehler gemeldet.',
   download_sign_in_required:
     'Die Seite verlangt eine Anmeldung. Wähle im Download-Dialog unter „Cookies aus Browser“ den Browser, in dem du angemeldet bist, und versuche es erneut.',
+  fetch_failed:
+    'Das Bild konnte nicht geladen werden: keine Verbindung, oder der Server antwortet nicht.',
+  fetch_http: 'Der Server gibt das Bild nicht heraus.',
+  fetch_not_image:
+    'Die Adresse hat kein Bild geliefert – die Seite verlangt vielleicht eine Anmeldung oder lässt ihre Bilder nicht von außen laden.',
+  fetch_too_large: 'Das Bild ist zu groß (mehr als 256 MB).',
   terminal_disabled: 'Das Terminal ist in den Einstellungen ausgeschaltet.',
   terminal_profile: 'Diese Shell ist nicht installiert.',
   terminal_too_many: 'Zu viele Terminals sind offen – zuerst eines schließen.',
