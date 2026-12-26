@@ -36,4 +36,7 @@ export const DND_PL: Translation<typeof DND_EN> = {
       'upuszczone elementy nie istnieją i zostały pominięte',
       'upuszczonych elementów nie istnieje i zostało pominiętych',
     )}.`,
+  saveImageHere: 'Zapisz obraz tutaj',
+  imageLocalOnly: 'Obraz z przeglądarki można zapisać tylko w folderze lokalnym.',
+  imageFailed: (reason) => `Obraz nie został zapisany: ${reason}`,
 };

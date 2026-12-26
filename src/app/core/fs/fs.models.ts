@@ -111,6 +111,11 @@ export type FsErrorCode =
   | 'download_invalid_options'
   | 'download_failed'
   | 'download_sign_in_required'
+  /** Picture from a browser (design 088). */
+  | 'fetch_failed'
+  | 'fetch_http'
+  | 'fetch_not_image'
+  | 'fetch_too_large'
   /** Metadata through ExifTool (design 083). */
   | 'metadata_tool_missing'
   | 'metadata_tool_too_old'

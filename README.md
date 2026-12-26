@@ -456,6 +456,8 @@ And the bigger helpers:
 - **Checksums** – create and verify SHA-256/SHA-512/SHA-1/MD5 lists (`sha256sum`-compatible)
 - **Drag & drop** between panels, from and to Finder/Explorer/your file manager; with `Ctrl+Shift` (`⌘⌥`)
   symbolic links
+- **Images from the browser** – drag a picture out of a web page into a panel and it is downloaded and saved
+  there (macOS; never replaces a file)
 - **Auto refresh** – changes by other programs appear in under a second
 - **External tools** and _Open terminal here_ / _Show in Finder/Explorer_ – started without a shell
 - **Configurable** button bar, file types, shortcuts per OS; settings dialog with search, export and import

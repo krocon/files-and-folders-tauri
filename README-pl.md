@@ -464,6 +464,8 @@ Oraz większe narzędzia:
 - **Sumy kontrolne** – tworzenie i weryfikacja list SHA-256/SHA-512/SHA-1/MD5 (zgodnych z `sha256sum`)
 - **Przeciągnij i upuść** między panelami oraz z/do Findera/Eksploratora/Twojego menedżera plików; z `Ctrl+Shift`
   (`⌘⌥`) tworzy dowiązania symboliczne
+- **Obrazy z przeglądarki** – przeciągnij obraz ze strony internetowej do panelu: zostanie pobrany i tam zapisany
+  (macOS; nigdy nie zastępuje pliku)
 - **Automatyczne odświeżanie** – zmiany wprowadzone przez inne programy pojawiają się w mniej niż sekundę
 - **Zewnętrzne narzędzia** oraz _Otwórz terminal tutaj_ / _Pokaż w Finderze/Eksploratorze_ – uruchamiane bez powłoki
 - **Konfigurowalne** – pasek przycisków, typy plików, skróty dla każdego systemu; okno ustawień z wyszukiwaniem,

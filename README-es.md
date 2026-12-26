@@ -470,6 +470,8 @@ Y las herramientas mayores:
 - **Sumas de verificación** – crear y comprobar listas SHA-256/SHA-512/SHA-1/MD5 (compatibles con `sha256sum`)
 - **Arrastrar y soltar** entre paneles, desde y hacia Finder/Explorador/tu gestor de archivos; con `Ctrl+Mayús` (`⌘⌥`)
   crea enlaces simbólicos
+- **Imágenes del navegador** – arrastra una imagen de una página web a un panel: se descarga y se guarda allí
+  (macOS; nunca reemplaza un archivo)
 - **Actualización automática** – los cambios hechos por otros programas aparecen en menos de un segundo
 - **Herramientas externas** y _Abrir terminal aquí_ / _Mostrar en Finder/Explorador_ – lanzadas sin shell
 - **Configurable** – barra de botones, tipos de archivo, atajos por SO; diálogo de configuración con búsqueda,

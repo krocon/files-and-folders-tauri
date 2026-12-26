@@ -145,6 +145,14 @@ pub enum FsErrorCode {
     /// yt-dlp ended with an error that asks for a sign-in (bot check, age limit, private
     /// video): the dialog has "Cookies from browser" for that. Message as for `DownloadFailed`.
     DownloadSignInRequired,
+    /// Picture from a browser (design 088): no connection, a timeout, too many redirects.
+    FetchFailed,
+    /// The server answered with a status other than 2xx.
+    FetchHttp,
+    /// The answer is no picture (a page, a video, a document).
+    FetchNotImage,
+    /// The picture is larger than the limit.
+    FetchTooLarge,
     /// Terminal (design 080): switched off in the settings, or not the main window.
     TerminalDisabled,
     /// The shell profile is unknown or its shell is not installed.

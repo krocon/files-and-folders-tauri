@@ -8,6 +8,7 @@ pub mod clock;
 pub mod color_sampler;
 pub mod desktop;
 pub mod disk_usage;
+pub mod drag_board;
 pub mod io_hints;
 pub mod origin_mark;
 pub mod os_drag;

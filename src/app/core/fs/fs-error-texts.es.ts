@@ -87,6 +87,11 @@ export const FS_ERROR_ES: Translation<typeof FS_ERROR_EN> = {
   download_failed: 'yt-dlp informó de un error.',
   download_sign_in_required:
     'El sitio solicita iniciar sesión. Elige el navegador en el que hayas iniciado sesión en «Cookies del navegador» en el diálogo de descarga e inténtalo de nuevo.',
+  fetch_failed: 'No se pudo cargar la imagen: no hay conexión o el servidor no responde.',
+  fetch_http: 'El servidor no entrega la imagen.',
+  fetch_not_image:
+    'La dirección no devolvió una imagen: puede que el sitio pida iniciar sesión o no permita cargar sus imágenes desde fuera.',
+  fetch_too_large: 'La imagen es demasiado grande (más de 256 MB).',
   terminal_disabled: 'El terminal está desactivado en los ajustes.',
   terminal_profile: 'Este shell no está instalado.',
   terminal_too_many: 'Hay demasiados terminales abiertos; cierra uno primero.',

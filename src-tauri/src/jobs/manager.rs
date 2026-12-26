@@ -698,6 +698,14 @@ impl JobManager {
                         let env = provider.map(|p| p()).unwrap_or_default();
                         super::download::run(id, urls, target_dir, options, &env, &control, &emit)
                     }
+                    JobSpec::FetchImage { url, target_dir } => super::fetch_image::run(
+                        id,
+                        url,
+                        target_dir,
+                        &super::fetch_image::Limits::default(),
+                        &control,
+                        &emit,
+                    ),
                     JobSpec::MolePreview {} | JobSpec::MoleClean {} | JobSpec::MoleInstall {} => {
                         match (spec.mole_op(), self.mole_hub()) {
                             (Some(op), Ok(hub)) => {
@@ -1296,10 +1304,13 @@ impl JobManager {
             // a paused download keeps its connections open until the server drops them
             // (design 078 E-e): no pause for this kind – none for Mole (design 082 E9) and
             // none for reading metadata or installing ExifTool (design 083): a stopped brew
-            // would keep its own locks
+            // would keep its own locks. A picture from a browser (design 088) is a download too
             if matches!(
                 e.info.spec,
-                JobSpec::Download { .. } | JobSpec::Metadata { .. } | JobSpec::MetadataInstall {}
+                JobSpec::Download { .. }
+                    | JobSpec::FetchImage { .. }
+                    | JobSpec::Metadata { .. }
+                    | JobSpec::MetadataInstall {}
             ) || e.info.spec.mole_op().is_some()
             {
                 return;
@@ -1615,7 +1626,7 @@ fn normalize(spec: &mut JobSpec) -> Result<(), FsError> {
         JobSpec::DiskUsage { roots, .. } => all(roots.iter_mut()),
         JobSpec::DirSize { path } | JobSpec::ViewEntry { path } => any(path),
         // a server path is refused in `validate` with its own message
-        JobSpec::Download { target_dir, .. } => {
+        JobSpec::Download { target_dir, .. } | JobSpec::FetchImage { target_dir, .. } => {
             if crate::remote::is_remote(target_dir) {
                 Ok(())
             } else {
@@ -2086,6 +2097,17 @@ fn validate(spec: &JobSpec, home: Option<&Path>) -> Result<(), FsError> {
                 }
             }
             options.validate()?;
+            super::download::check_target(target_dir)?;
+        }
+        JobSpec::FetchImage { url, target_dir } => {
+            // only the form `check` hands out: nothing is rewritten between check and load
+            if crate::web_image::check(url)?.as_str() != url {
+                return Err(FsError::new(
+                    FsErrorCode::DownloadInvalidUrl,
+                    "Not a plain http(s) address",
+                    None,
+                ));
+            }
             super::download::check_target(target_dir)?;
         }
         JobSpec::Metadata { paths, keys, tests } => super::metadata::check(paths, keys, tests)?,

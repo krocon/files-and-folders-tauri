@@ -105,6 +105,17 @@ describe('job format', () => {
     expect(jobTooltip(job('j', spec))).toBe('Download 2 URLs → /z');
   });
 
+  it('a picture from a browser: the title names the folder, never the address (design 088)', () => {
+    const picture = job('j', {
+      kind: 'fetchImage',
+      url: 'https://img.example/a.jpg?token=1',
+      targetDir: '/z',
+    });
+    expect(jobTitle(picture)).toBe('Save image from the browser → /z');
+    expect(jobTooltip(picture)).toBe('Save image from the browser → /z');
+    expect(jobPaths(picture)).toEqual([]);
+  });
+
   it('titles a metadata job (design 083)', () => {
     expect(jobTitle(job('j', { kind: 'metadata', paths: ['/a'] }))).toBe('Read metadata of /a');
     expect(jobTitle(job('j', { kind: 'metadata', paths: ['/a', '/b'] }))).toBe(

@@ -41,6 +41,8 @@
 //!   lines, finding the programs (design 078)
 //! - [`mcp`]          MCP interface: local socket, tools in three tiers, proposals (design 071)
 //! - [`theme_studio`] live colour editor in a second window: bounded messages, relay (design 084)
+//! - [`web_image`]    a picture dragged from a browser: its address, extension by content, file name
+//!   (design 088)
 //! - [`window_gate`]  which window may call which command (design 084 E2)
 //! - [`commands`]     thin Tauri command layer
 
@@ -108,6 +110,7 @@ pub mod tools;
 pub mod update_check;
 pub mod url_download;
 pub mod watch;
+pub mod web_image;
 pub mod window_gate;
 pub mod window_state;
 
@@ -240,6 +243,7 @@ pub fn run() {
         commands::watch::describe_paths,
         commands::os_drag::start_os_drag,
         commands::clipboard::clipboard_files,
+        commands::web_image::dragged_image,
         commands::set_archive_password,
         commands::config::load_buttons,
         commands::config::save_buttons,

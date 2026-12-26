@@ -19,6 +19,7 @@ pub mod download;
 pub mod duplicates;
 pub mod expect;
 pub mod extract;
+pub mod fetch_image;
 pub mod group;
 pub mod link;
 pub mod manager;
@@ -48,6 +49,8 @@ mod tests_disk_usage;
 mod tests_download;
 #[cfg(test)]
 mod tests_engine;
+#[cfg(test)]
+mod tests_fetch_image;
 #[cfg(test)]
 mod tests_formats;
 #[cfg(test)]
@@ -332,6 +335,9 @@ pub enum JobSpec {
         #[serde(default)]
         options: crate::url_download::DownloadOptions,
     },
+    /// Save a picture dragged from a browser (design 088): one `GET` to `url`, the file goes
+    /// into `target_dir` under a free name. Only what begins like a picture is kept.
+    FetchImage { url: String, target_dir: String },
     /// Mole (design 082): the preview `mo clean --dry-run`. No parameters – program,
     /// arguments and environment are Rust's (`jobs/mole.rs`).
     MolePreview {},
@@ -400,6 +406,8 @@ impl JobSpec {
             | JobSpec::Shell { .. }
             // hours of download must not hold up copying – and it touches no file of ours
             | JobSpec::Download { .. }
+            // a picture is small and waits for a server, not for the disk
+            | JobSpec::FetchImage { .. }
             // Mole works on caches, not on the folders the panels show (design 082 E9)
             | JobSpec::MolePreview {}
             | JobSpec::MoleClean {}
@@ -454,6 +462,7 @@ impl JobSpec {
             | JobSpec::Extract { target_dir, .. }
             | JobSpec::Pack { target_dir, .. }
             | JobSpec::Download { target_dir, .. }
+            | JobSpec::FetchImage { target_dir, .. }
             | JobSpec::Link { target_dir, .. } => target_dir,
             JobSpec::Group { root, .. } => root,
             // the folder that holds the archive (the archive file is replaced there)
@@ -615,7 +624,9 @@ impl JobSpec {
             JobSpec::ArchiveDelete { paths } => out.extend(paths.iter().cloned()),
             JobSpec::ArchiveMkdir { parent, .. } => out.push(parent.clone()),
             JobSpec::DirSize { path } | JobSpec::ViewEntry { path } => out.push(path.clone()),
-            JobSpec::Download { target_dir, .. } => out.push(target_dir.clone()),
+            JobSpec::Download { target_dir, .. } | JobSpec::FetchImage { target_dir, .. } => {
+                out.push(target_dir.clone());
+            }
             JobSpec::DiskUsage { roots, .. } => out.extend(roots.iter().cloned()),
             JobSpec::Search { .. }
             | JobSpec::Duplicates { .. }
@@ -659,6 +670,7 @@ impl JobSpec {
             JobSpec::Simulate { .. } => "simulate",
             JobSpec::Shell { .. } => "shell",
             JobSpec::Download { .. } => "download",
+            JobSpec::FetchImage { .. } => "fetchImage",
             JobSpec::Metadata { .. } => "metadata",
             JobSpec::MolePreview {} => "molePreview",
             JobSpec::MoleClean {} => "moleClean",
@@ -880,6 +892,9 @@ pub struct Summary {
     /// Job `download` (design 078): the files that arrived.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub download: Option<download::DownloadSummary>,
+    /// Job `fetchImage` (design 088): the file the picture was saved as.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fetched: Option<String>,
 }
 
 pub const MAX_REPORTED_ERRORS: usize = 1000;

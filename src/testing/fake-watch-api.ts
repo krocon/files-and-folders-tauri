@@ -2,6 +2,7 @@ import { WatchApi } from '../app/core/watch/watch-api';
 import { DescribedPaths, WatchEvent, WatchStatus, WatchMode } from '../app/core/watch/watch.models';
 import { DirEntry } from '../app/core/fs/fs.models';
 import { DragDropApi, OsDragEvent } from '../app/core/dnd/drag-drop-api';
+import { DragImageApi, DraggedImage } from '../app/core/dnd/drag-image-api';
 import { OsDragApi } from '../app/core/dnd/os-drag-api';
 import { FsError } from '../app/core/fs/fs.models';
 
@@ -79,5 +80,22 @@ export class FakeOsDragApi extends OsDragApi {
     }
     this.started.push([...paths]);
     return Promise.resolve();
+  }
+}
+
+/** DragImageApi: `image` is what the drag carries; `fail` makes the next question fail. */
+export class FakeDragImageApi extends DragImageApi {
+  image: DraggedImage | null = null;
+  fail: FsError | null = null;
+  asked = 0;
+
+  dragged(): Promise<DraggedImage | null> {
+    this.asked++;
+    if (this.fail) {
+      const err = this.fail;
+      this.fail = null;
+      return Promise.reject(err);
+    }
+    return Promise.resolve(this.image);
   }
 }

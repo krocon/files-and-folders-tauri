@@ -1,9 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { KeymapApi } from '../../core/actions/keymap-api';
 import { DragDropApi } from '../../core/dnd/drag-drop-api';
+import { DragImageApi } from '../../core/dnd/drag-image-api';
 import { FsApi } from '../../core/fs/fs-api';
 import { DirEntry, parentRow } from '../../core/fs/fs.models';
 import { JobsApi } from '../../core/jobs/jobs-api';
+import { McpGuardService } from '../../core/mcp/mcp-guard.service';
 import { JobsStore } from '../../core/jobs/jobs.store';
 import { SessionApi } from '../../core/session/session-api';
 import { Side } from '../../core/session/session.models';
@@ -13,7 +15,12 @@ import { FakeJobsApi } from '../../../testing/fake-jobs-api';
 import { FakeKeymapApi } from '../../../testing/fake-keymap-api';
 import { FakeSessionApi } from '../../../testing/fake-session-api';
 import { OsDragApi } from '../../core/dnd/os-drag-api';
-import { FakeDragDropApi, FakeOsDragApi, FakeWatchApi } from '../../../testing/fake-watch-api';
+import {
+  FakeDragDropApi,
+  FakeDragImageApi,
+  FakeOsDragApi,
+  FakeWatchApi,
+} from '../../../testing/fake-watch-api';
 import { dir, entry, FakeFsApi, listing } from '../../../testing/fs-fixtures';
 import { FileBrowserStore } from '../browser/file-browser.store';
 import { OpsStore } from '../ops/ops.store';
@@ -209,6 +216,8 @@ describe('DragStore', () => {
   let watch: FakeWatchApi;
   let osDrag: FakeDragDropApi;
   let toSystem: FakeOsDragApi;
+  let images: FakeDragImageApi;
+  let jobsApi: FakeJobsApi;
   let store: DragStore;
   let ops: OpsStore;
   let dialogs: DialogService;
@@ -233,15 +242,18 @@ describe('DragStore', () => {
     watch = new FakeWatchApi();
     osDrag = new FakeDragDropApi();
     toSystem = new FakeOsDragApi();
+    images = new FakeDragImageApi();
+    jobsApi = new FakeJobsApi();
     TestBed.configureTestingModule({
       providers: [
         { provide: FsApi, useValue: fs },
-        { provide: JobsApi, useValue: new FakeJobsApi() },
+        { provide: JobsApi, useValue: jobsApi },
         { provide: SessionApi, useValue: new FakeSessionApi() },
         { provide: KeymapApi, useValue: new FakeKeymapApi() },
         { provide: WatchApi, useValue: watch },
         { provide: DragDropApi, useValue: osDrag },
         { provide: OsDragApi, useValue: toSystem },
+        { provide: DragImageApi, useValue: images },
       ],
     });
     ops = TestBed.inject(OpsStore);
@@ -445,5 +457,217 @@ describe('DragStore', () => {
     await store.handOff();
     expect(toSystem.started).toEqual([]);
     expect(store.drag()).toBeNull();
+  });
+  // --- a picture dragged out of a browser (design 088) ---------------------------------
+
+  const PICTURE = 'https://img.example/2026/bild.jpg?w=760';
+  const tick = () => new Promise((r) => setTimeout(r));
+  const finish = (id: string, state: 'done' | 'failed' | 'cancelled', extra: object = {}) =>
+    jobsApi.emit({
+      type: 'finished',
+      id,
+      state,
+      summary: {
+        itemsDone: state === 'done' ? 1 : 0,
+        itemsSkipped: 0,
+        itemsFailed: 0,
+        bytesDone: 0,
+        errors: [],
+        error: null,
+        dirSize: null,
+        ...extra,
+      },
+    });
+
+  it('a picture from a browser: the hint says so, the drop starts one job for that folder', async () => {
+    await jobs.init();
+    images.image = { url: PICTURE };
+    osDrag.emit({ type: 'enter', paths: [], x: 150, y: -1 });
+    // until Rust has looked at the drag there is nothing to say
+    expect(store.label(store.drag()!)).toBe('');
+    await tick();
+    expect(store.drag()).toMatchObject({ fromSystem: true, image: true, target: { dir: '/dst' } });
+    expect(store.label(store.drag()!)).toBe('Save image here → /dst');
+
+    osDrag.emit({ type: 'drop', paths: [], x: 150, y: -1 });
+    await tick();
+    expect(store.drag()).toBeNull();
+    expect(jobsApi.started.map((j) => j.spec)).toEqual([
+      { kind: 'fetchImage', url: PICTURE, targetDir: '/dst' },
+    ]);
+    // no dialog: the job never replaces a file
+    expect(dialogs.open()).toBeNull();
+    expect(ops.copyMove()).toBeNull();
+  });
+
+  it('after the job the panel is reloaded and the cursor is on the new file', async () => {
+    await jobs.init();
+    images.image = { url: PICTURE };
+    osDrag.emit({ type: 'drop', paths: [], x: 150, y: -1 });
+    await tick();
+    const saved = entry('bild.jpg', { path: '/dst/bild.jpg' });
+    fs.handler = () => Promise.resolve(listing('/dst', [saved]));
+    const before = fs.calls.length;
+
+    finish(jobsApi.started[0].id, 'done', { fetched: saved.path });
+    await tick();
+
+    expect(fs.calls.length).toBeGreaterThan(before);
+    expect(right.entries().map((e) => e.path)).toEqual([saved.path]);
+    expect(right.cursorPath()).toBe(saved.path);
+    // the other panel shows another folder: its cursor stays
+    expect(left.cursorPath()).not.toBe(saved.path);
+    expect(jobs.messages()).toEqual([]);
+  });
+
+  it('dropped on a folder row the picture goes into that folder', async () => {
+    images.image = { url: PICTURE };
+    osDrag.emit({ type: 'drop', paths: [], x: 20, y: 0 });
+    await tick();
+    expect(jobsApi.started.map((j) => j.spec)).toEqual([
+      { kind: 'fetchImage', url: PICTURE, targetDir: '/src/Ordner äö' },
+    ]);
+  });
+
+  it('the drop asks again: what the hint knew is not what gets loaded', async () => {
+    images.image = { url: PICTURE };
+    osDrag.emit({ type: 'enter', paths: [], x: 150, y: -1 });
+    await tick();
+    images.image = { url: 'https://img.example/other.png' };
+    osDrag.emit({ type: 'drop', paths: [], x: 150, y: -1 });
+    await tick();
+    expect(jobsApi.started.map((j) => j.spec)).toMatchObject([
+      { url: 'https://img.example/other.png' },
+    ]);
+  });
+
+  it('no picture, no target or an open dialog: nothing starts', async () => {
+    // text or a link dragged from a browser: no hint, no job
+    osDrag.emit({ type: 'enter', paths: [], x: 150, y: -1 });
+    await tick();
+    expect(store.drag()).toMatchObject({ image: false });
+    expect(store.label(store.drag()!)).toBe('');
+    osDrag.emit({ type: 'drop', paths: [], x: 150, y: -1 });
+    await tick();
+
+    images.image = { url: PICTURE };
+    // beside every panel
+    osDrag.emit({ type: 'drop', paths: [], x: -5, y: -1 });
+    await tick();
+    // a dialog is open
+    dialogs.show('copy-move');
+    osDrag.emit({ type: 'enter', paths: [], x: 150, y: -1 });
+    osDrag.emit({ type: 'drop', paths: [], x: 150, y: -1 });
+    await tick();
+    expect(store.drag()).toBeNull();
+    dialogs.close();
+
+    expect(jobsApi.started).toEqual([]);
+    expect(jobs.messages()).toEqual([]);
+  });
+
+  it('an answer about an earlier drag does not mark the next one', async () => {
+    images.image = { url: PICTURE };
+    osDrag.emit({ type: 'enter', paths: [], x: 150, y: -1 });
+    osDrag.emit({ type: 'leave' });
+    // files this time – the answer for the first drag arrives now
+    osDrag.emit({ type: 'enter', paths: ['/ext/x'], x: 150, y: -1 });
+    await tick();
+    expect(store.drag()).toMatchObject({ image: false, paths: ['/ext/x'] });
+    expect(store.label(store.drag()!)).toBe('Copy 1 item here → /dst');
+  });
+
+  it('a server or an archive is no place for the picture – a note instead', async () => {
+    images.image = { url: PICTURE };
+    fs.handler = (p) => Promise.resolve(listing(p ?? '/', []));
+    await right.load('remote://profil/bilder');
+    expect(right.path()).toBe('remote://profil/bilder');
+    osDrag.emit({ type: 'drop', paths: [], x: 150, y: -1 });
+    await tick();
+    expect(jobsApi.started).toEqual([]);
+    expect(jobs.messages().join(' ')).toContain('only be saved in a local folder');
+  });
+
+  it('an MCP client just changed the view: the drop saves nothing (review 088 #1)', async () => {
+    images.image = { url: PICTURE };
+    // a client navigated the panel while the picture was on its way
+    TestBed.inject(McpGuardService).changed('right', 'client');
+    osDrag.emit({ type: 'drop', paths: [], x: 150, y: -1 });
+    await tick();
+    expect(jobsApi.started).toEqual([]);
+    expect(jobs.messages().join(' ')).toContain('an MCP client just changed the view');
+    // text or a link dropped during the lock says nothing
+    jobs.messages.set([]);
+    images.image = null;
+    osDrag.emit({ type: 'drop', paths: [], x: 150, y: -1 });
+    await tick();
+    expect(jobs.messages()).toEqual([]);
+  });
+
+  it('the cursor is not taken from a user who went on working (review 088)', async () => {
+    await jobs.init();
+    images.image = { url: PICTURE };
+    right.setCursor(null);
+    osDrag.emit({ type: 'drop', paths: [], x: 150, y: -1 });
+    await tick();
+    const saved = entry('bild.jpg', { path: '/dst/bild.jpg' });
+    const archiv = dir('Archiv', { path: '/dst/Archiv' });
+    fs.handler = () => Promise.resolve(listing('/dst', [archiv, saved]));
+    // the load takes a while; the user moves the cursor meanwhile
+    right.setCursor(archiv.path);
+
+    finish(jobsApi.started[0].id, 'done', { fetched: saved.path });
+    await tick();
+
+    // the list shows the new file, the cursor stays where the user put it
+    expect(right.entries().map((e) => e.path)).toEqual([archiv.path, saved.path]);
+    expect(right.cursorPath()).toBe(archiv.path);
+  });
+
+  it('a refused start and a failed load are reported with their reason', async () => {
+    await jobs.init();
+    images.image = { url: PICTURE };
+    jobsApi.refuse = { code: 'not_found', message: 'gone', path: '/dst' };
+    osDrag.emit({ type: 'drop', paths: [], x: 150, y: -1 });
+    await tick();
+    expect(jobs.messages().join(' ')).toContain('The picture was not saved:');
+
+    jobsApi.refuse = null;
+    jobs.messages.set([]);
+    osDrag.emit({ type: 'drop', paths: [], x: 150, y: -1 });
+    await tick();
+    finish(jobsApi.started[0].id, 'failed', {
+      error: { code: 'fetch_not_image', message: 'no picture', path: null },
+    });
+    await tick();
+    expect(jobs.messages().join(' ')).toContain('did not return a picture');
+    // a cancelled load says nothing
+    jobs.messages.set([]);
+    osDrag.emit({ type: 'drop', paths: [], x: 150, y: -1 });
+    await tick();
+    finish(jobsApi.started[1].id, 'cancelled');
+    await tick();
+    expect(jobs.messages()).toEqual([]);
+  });
+
+  it('reading the drag fails: no hint, the drop reports it', async () => {
+    images.fail = { code: 'io', message: 'x', path: null };
+    osDrag.emit({ type: 'enter', paths: [], x: 150, y: -1 });
+    await tick();
+    expect(store.drag()).toMatchObject({ image: false });
+    expect(jobs.messages()).toEqual([]);
+    images.fail = { code: 'io', message: 'x', path: null };
+    osDrag.emit({ type: 'drop', paths: [], x: 150, y: -1 });
+    await tick();
+    expect(jobsApi.started).toEqual([]);
+    expect(jobs.messages().join(' ')).toContain('The picture was not saved:');
+  });
+
+  it('files from the system never ask for a picture', async () => {
+    osDrag.emit({ type: 'enter', paths: ['/ext/x'], x: 150, y: -1 });
+    osDrag.emit({ type: 'drop', paths: ['/ext/x'], x: 150, y: -1 });
+    await tick();
+    expect(images.asked).toBe(0);
+    expect(jobsApi.started).toEqual([]);
   });
 });

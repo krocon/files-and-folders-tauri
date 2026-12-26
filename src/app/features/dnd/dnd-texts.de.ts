@@ -16,4 +16,7 @@ export const DND_DE: Translation<typeof DND_EN> = {
   dropFromSystem: (count) => `${count === 1 ? '1 Element' : `${count} Elemente`} hierher kopieren`,
   nothingDropped: 'Die abgelegten Elemente existieren nicht (mehr).',
   missingDropped: (n) => `${n} abgelegte(s) Element(e) existieren nicht und wurden ausgelassen.`,
+  saveImageHere: 'Bild hier speichern',
+  imageLocalOnly: 'Ein Bild aus dem Browser lässt sich nur in einem lokalen Ordner speichern.',
+  imageFailed: (reason) => `Das Bild wurde nicht gespeichert: ${reason}`,
 };

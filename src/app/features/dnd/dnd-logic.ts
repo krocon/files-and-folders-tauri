@@ -216,6 +216,10 @@ export const DND_EN = {
   dropFromSystem: (count: number) => `Copy ${count === 1 ? '1 item' : `${count} items`} here`,
   nothingDropped: 'The dropped items do not exist (any more).',
   missingDropped: (n: number) => `${n} dropped item(s) do not exist and were left out.`,
+  /** A picture dragged out of a browser (design 088). */
+  saveImageHere: 'Save image here',
+  imageLocalOnly: 'A picture from a browser can only be saved in a local folder.',
+  imageFailed: (reason: string) => `The picture was not saved: ${reason}`,
 };
 
 export const DND_TEXTS = translatable('dnd', DND_EN, {
