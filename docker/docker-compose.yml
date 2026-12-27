@@ -1,0 +1,26 @@
+# Files and Folders with Docker Compose (design 089). Settings: docs/server.md.
+#
+#   docker compose -f docker/docker-compose.yml up -d      →  http://<server>:8090
+services:
+  files-and-folders:
+    image: ghcr.io/krocon/files-and-folders:latest
+    container_name: files-and-folders
+    restart: unless-stopped
+    ports:
+      - '8090:8080'
+    environment:
+      # required: whoever knows it can change and delete everything in the shares
+      FNF_PASSWORD: '${FNF_PASSWORD:?set a long password in the environment or in .env}'
+      # new files belong to this user (Unraid: 99 / 100)
+      PUID: '99'
+      PGID: '100'
+      UMASK: '000'
+      # further locked folders:
+      # FNF_EXCLUDE: '/mnt/user/Backup, /mnt/user/Private'
+      # the name a reverse proxy calls the server by:
+      # FNF_ALLOWED_HOSTS: 'files.example.com'
+    volumes:
+      # the shares; "slave" = disks plugged in later show up as well
+      - /mnt:/data/mnt:rw,slave
+      # settings and cache
+      - /mnt/user/appdata/files-and-folders:/config

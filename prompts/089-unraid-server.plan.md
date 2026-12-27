@@ -94,17 +94,17 @@
 
 **Produces:** Token `HOST: InjectionToken<'desktop' | 'web'>`; `WEB_OFF: ReadonlySet<ActionId>`; `invoke`, `Channel`, `convertFileSrc`, `isTauri` mit den Signaturen von `@tauri-apps/api/core`.
 
-- [ ] Rote Specs für Transport (Fehler → `FsError`, Kanal, Wiederverbinden, `reset`), Speicher, ausgeblendete Aktionen; Implementieren; Prüfsumme des Desktop-Bundles; Commit.
+- [x] Rote Specs für Transport (Fehler → `FsError`, Kanal, Wiederverbinden, `reset`), Speicher, ausgeblendete Aktionen; Implementieren; Prüfsumme des Desktop-Bundles; Commit.
 
 ### Task 8: Ende-zu-Ende auf dem Mac
 
-- [ ] Server-Binary gegen einen nachgebauten Unraid-Baum im Scratchpad, Bedienung im Browser: Anmelden, Kopieren, Konflikt mit zwei Browsern, Papierkorb, gesperrte Pfade, Vorschau, Bilder-Übersicht, Suche, Neustart. Befunde mit rotem Test beheben.
+- [x] Server-Binary gegen einen nachgebauten Unraid-Baum (`pnpm server:e2e`, Chrome und Firefox), Bedienung im Browser: Anmelden, Kopieren, Konflikt mit zwei Browsern, Papierkorb, gesperrte Pfade, Vorschau, Bilder-Übersicht, Suche, Neustart. Befunde mit rotem Test beheben.
 
 ### Task 9: Container, Vorlage, Doku (Etappe 4)
 
 **Files:** Create `Dockerfile`, `.dockerignore`, `docker/{entrypoint.sh,smoke-test.sh,docker-compose.yml}`, `.github/workflows/docker.yml`, `docs/server.md`, `docs/unraid.md`, `docs/unraid-de.md`; `../unraid-templates/templates/files-and-folders.xml`, `images/files-and-folders/`, README. Modify `docs/{architecture,roadmap,release}.md`, `README*.md`, `CLAUDE.md`, `prompts/README.md`.
 
-- [ ] Smoke-Test im echten Container: Rechte (fremde Datei änderbar, neue Datei `99:100`), exklusiver Share, gesperrte Ordner, Papierkorb, Passwort, Neustart, Stopp ≤ 5 s.
+- [x] Smoke-Test im echten Container (`docker/smoke-test.sh`): Rechte (fremde Datei änderbar, neue Datei `99:100`), exklusiver Share, gesperrte Ordner, Papierkorb, Passwort, Neustart, Stopp ≤ 5 s.
 - [ ] Commit je Repo; Push im App-Repo, in `unraid-templates` nur Commit.
 
 ### Task 10: Review und Abschluss

@@ -7,10 +7,18 @@
 // HTTP and event stream together, two browsers at once, a restart under an open page.
 //
 // Options: --chrome (installed Google Chrome)  --firefox  --headed  --out <dir>  (pictures)
+//          --executable <path>  (another Firefox than the one Playwright expects)
 //          --only <start of a step's title>  --url <address> --password <p> --data <dir>
 //          (a server that runs already, e.g. the container; then without the restart)
 import { spawn } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+} from 'node:fs';
 import { realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -21,6 +29,7 @@ import { parseArgs } from './screenshots/lib.mjs';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = parseArgs(process.argv.slice(2));
 const PASSWORD = typeof args.password === 'string' ? args.password : 'nur für den test: äöü';
+const BASIC = `Basic ${Buffer.from(`marc:${PASSWORD}`).toString('base64')}`;
 const out = typeof args.out === 'string' ? resolve(ROOT, args.out) : null;
 if (out) mkdirSync(out, { recursive: true });
 
@@ -126,7 +135,10 @@ async function until(probe, ms = 6000) {
 
 const playwright = await import('playwright');
 const browser = args.firefox
-  ? await playwright.firefox.launch({ headless: !args.headed })
+  ? await playwright.firefox.launch({
+      headless: !args.headed,
+      ...(typeof args.executable === 'string' ? { executablePath: args.executable } : {}),
+    })
   : await playwright.chromium.launch({
       headless: !args.headed,
       ...(args.chrome ? { channel: 'chrome' } : {}),
@@ -138,7 +150,10 @@ const errors = [];
 
 async function open() {
   const context = await browser.newContext({
-    httpCredentials: { username: 'marc', password: PASSWORD },
+    // another Firefox than Playwright's own does not take the credentials: send them ourselves
+    ...(args.executable
+      ? { extraHTTPHeaders: { authorization: BASIC } }
+      : { httpCredentials: { username: 'marc', password: PASSWORD } }),
     viewport: { width: 1280, height: 760 },
     locale: 'en-US',
     acceptDownloads: true,
@@ -202,7 +217,7 @@ step('password: nothing without it, not even the page', async () => {
   const foreign = await fetch(`${base}/api/list_directory`, {
     method: 'POST',
     headers: {
-      authorization: `Basic ${Buffer.from(`x:${PASSWORD}`).toString('base64')}`,
+      authorization: BASIC,
       'content-type': 'text/plain',
       origin: 'http://evil.example',
     },
@@ -219,7 +234,11 @@ step('start: the shares, without the locked ones', async () => {
   check(!/Backup/.test(names), 'FNF_EXCLUDE is not');
   check(await a.page.getByRole('menubar').isVisible(), 'the app shows its own menu bar');
   await a.shot('start');
-  check(refused.length === 0, 'the server knows every command of the start', refused.join('\n    '));
+  check(
+    refused.length === 0,
+    'the server knows every command of the start',
+    refused.join('\n    '),
+  );
 });
 
 step('locked: a typed path does not get around it', async () => {
@@ -246,10 +265,7 @@ step('copy: file, progress over the event stream, both panels', async () => {
   await a.shot('copy');
   await a.page.getByTestId('copy-confirm').click();
   check(await until(() => has('isos/Film A.mkv')), 'the file is there');
-  check(
-    text('isos/Film A.mkv') === text('Filme/Film A.mkv'),
-    'its content is the same as before',
-  );
+  check(text('isos/Film A.mkv') === text('Filme/Film A.mkv'), 'its content is the same as before');
   await a.row('right', 'Film A.mkv').waitFor();
   check(true, 'the other panel shows it by itself');
 });
@@ -267,7 +283,10 @@ step('two browsers: the question of a task can be answered in either', async () 
   check(true, 'both show the question');
   await b.shot('conflict');
   check(text('Dokumente/Film B.mkv') === 'already here', 'nothing is overwritten meanwhile');
-  await question(b).getByRole('button', { name: /^Overwrite/ }).first().click();
+  await question(b)
+    .getByRole('button', { name: /^Overwrite/ })
+    .first()
+    .click();
   await question(b).waitFor({ state: 'hidden' });
   await question(a).waitFor({ state: 'hidden' });
   check(true, 'answered in the second, gone in the first');
@@ -308,14 +327,20 @@ step('look: text, image and the image overview', async () => {
   await a.cursor('left', 'archives.png');
   await a.page.keyboard.press('F3');
   const wide = (scope) => () =>
-    scope.locator('img').first().evaluate((i) => i.naturalWidth, null, { timeout: 5000 });
+    scope
+      .locator('img')
+      .first()
+      .evaluate((i) => i.naturalWidth, null, { timeout: 5000 });
   check(await until(wide(a.dialog)), 'image');
   await a.shot('viewer');
   await a.page.keyboard.press('Escape');
   await a.page.keyboard.press('ControlOrMeta+Shift+I');
   const tiles = () =>
     a.page.evaluate(
-      () => [...document.querySelectorAll('img')].filter((i) => /\/thumb\//.test(i.src) && i.naturalWidth).length,
+      () =>
+        [...document.querySelectorAll('img')].filter(
+          (i) => /\/thumb\//.test(i.src) && i.naturalWidth,
+        ).length,
     );
   check(await until(async () => (await tiles()) === 3), 'thumbnails', String(await tiles()));
   await a.shot('image-overview');
@@ -328,7 +353,9 @@ step('search and palette: found without an index', async () => {
   await a.dialog.waitFor();
   await a.page.keyboard.type('Notiz');
   check(
-    await until(async () => /Notiz Ä/.test(await a.page.locator('app-command-palette').innerText())),
+    await until(async () =>
+      /Notiz Ä/.test(await a.page.locator('app-command-palette').innerText()),
+    ),
     'the palette finds a file',
   );
   await a.shot('palette');
@@ -408,8 +435,19 @@ try {
     try {
       await run();
     } catch (err) {
-      check(false, 'runs through', String(err.message ?? err).split('\n').slice(0, 14).join('\n    '));
-      for (const [name, x] of [['a', a], ['b', b]]) await x?.shot(`failed-${name}`);
+      check(
+        false,
+        'runs through',
+        String(err.message ?? err)
+          .split('\n')
+          .slice(0, 14)
+          .join('\n    '),
+      );
+      for (const [name, x] of [
+        ['a', a],
+        ['b', b],
+      ])
+        await x?.shot(`failed-${name}`);
       break;
     }
   }
