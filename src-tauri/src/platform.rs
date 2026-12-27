@@ -32,7 +32,7 @@ use std::path::Path;
 /// fall back to check + rename. Errors with `AlreadyExists` if `to` exists.
 pub fn rename_noreplace(from: &Path, to: &Path) -> io::Result<()> {
     // the last step of everything that writes: never under a locked name (design 089 E4)
-    crate::access::check_name(to)?;
+    crate::access::check_put(to)?;
     match native_noreplace(from, to) {
         Some(Ok(())) => return Ok(()),
         Some(Err(e)) if !unsupported(&e) => return Err(e),

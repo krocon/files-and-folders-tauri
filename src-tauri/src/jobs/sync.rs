@@ -226,15 +226,17 @@ fn ensure_dir(root: &Path, dir: &Path, created: &mut Vec<PathBuf>) -> Result<(),
                     Some(&cur),
                 ));
             }
-            Err(e) if e.kind() == io::ErrorKind::NotFound => match fs::create_dir(&cur) {
-                Ok(()) => created.push(cur.clone()),
-                Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
-                    if !fs::symlink_metadata(&cur).is_ok_and(|m| m.is_dir()) {
-                        return Err(FsError::from_io(&e, &cur));
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                match crate::access::create_dir(&cur) {
+                    Ok(()) => created.push(cur.clone()),
+                    Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
+                        if !fs::symlink_metadata(&cur).is_ok_and(|m| m.is_dir()) {
+                            return Err(FsError::from_io(&e, &cur));
+                        }
                     }
+                    Err(e) => return Err(FsError::from_io(&e, &cur)),
                 }
-                Err(e) => return Err(FsError::from_io(&e, &cur)),
-            },
+            }
             Err(e) => return Err(FsError::from_io(&e, &cur)),
         }
     }

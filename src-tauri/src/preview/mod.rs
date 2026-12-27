@@ -332,6 +332,7 @@ pub fn random_token(counter: u64) -> String {
 /// file, within the limit, still an image by content).
 pub fn serve_image(tokens: &ImageTokens, token: &str) -> Option<(Vec<u8>, &'static str)> {
     let path = tokens.resolve(token)?;
+    crate::access::check_again(&path).ok()?;
     let meta = fs::metadata(&path).ok()?;
     if !meta.is_file() || meta.len() > MAX_IMAGE_BYTES {
         return None;

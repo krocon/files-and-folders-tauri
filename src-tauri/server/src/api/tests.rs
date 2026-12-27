@@ -521,6 +521,68 @@ async fn previews_images_and_downloads() {
     );
 }
 
+/// An address for a download lives for two minutes, one for a preview as long as its window:
+/// meanwhile a folder on the way can become a link into a locked one.
+#[tokio::test(flavor = "multi_thread")]
+async fn files_are_checked_again_when_they_are_fetched() {
+    let t = server();
+    let png: &[u8] = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x01\0\0\0\x01\x08\x06\0\0\0\x1f\x15\xc4\x89\0\0\0\rIDATx\x9cc\xf8\xcf\xc0\xf0\x1f\0\x05\0\x01\xff\x89\x99=\x1d\0\0\0\0IEND\xaeB`\x82";
+    let dir = t.at("mnt/user/Filme/bilder");
+    let image = format!("{dir}/a.png");
+    std::fs::create_dir(&dir).unwrap();
+    std::fs::write(&image, png).unwrap();
+    let locked = t.at("mnt/user/system");
+    std::fs::create_dir_all(&locked).unwrap();
+    std::fs::write(format!("{locked}/a.png"), png).unwrap();
+    let options = json!({ "imageSlot": "viewer" });
+    let preview = t
+        .ok("read_preview", json!({ "path": image, "options": options }))
+        .await;
+    let token = t.ok("issue_download", json!({ "path": image })).await;
+    let addresses = [
+        format!("/preview/{}", preview["token"].as_str().unwrap()),
+        format!("/download/{}", token.as_str().unwrap()),
+    ];
+    for a in &addresses {
+        assert_eq!(t.fetch(get(a)).await.0, StatusCode::OK, "{a}");
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+    std::os::unix::fs::symlink(&locked, &dir).unwrap();
+    for a in &addresses {
+        assert_eq!(t.fetch(get(a)).await.0, StatusCode::NOT_FOUND, "{a}");
+    }
+}
+
+/// A picture of our own origin that can hold scripts: its own, stricter policy arrives.
+#[tokio::test(flavor = "multi_thread")]
+async fn an_svg_keeps_its_strict_policy() {
+    let t = server();
+    let svg = t.at("mnt/user/Filme/x.svg");
+    std::fs::write(
+        &svg,
+        "<svg xmlns=\"http://www.w3.org/2000/svg\"><script>1</script></svg>",
+    )
+    .unwrap();
+    let options = json!({ "imageSlot": "viewer" });
+    let preview = t
+        .ok("read_preview", json!({ "path": svg, "options": options }))
+        .await;
+    let token = preview["token"]
+        .as_str()
+        .unwrap_or_else(|| panic!("{preview}"));
+    let answer = t.send(get(&format!("/preview/{token}"))).await;
+    let policies: Vec<_> = answer
+        .headers()
+        .get_all("content-security-policy")
+        .iter()
+        .collect();
+    assert_eq!(
+        policies,
+        ["default-src 'none'; style-src 'unsafe-inline'"],
+        "one policy, the image's"
+    );
+}
+
 /// Names go into a header: nothing in them ends it.
 #[test]
 fn download_names() {

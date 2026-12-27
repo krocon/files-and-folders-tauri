@@ -40,7 +40,7 @@ folder that holds your shares to `/data/mnt/user`; every folder in it then count
 |---|---|---|
 | **locked for good** | everything outside `/mnt`, the server's own config folder | cannot be unlocked |
 | **locked** | `/mnt/user/system` (`docker.img`, `libvirt.img`) | unlocked with `FNF_SHOW` |
-| **locked by you** | every folder in `FNF_EXCLUDE`, also its copies on the disks and pools | |
+| **locked by you** | every folder (or file) in `FNF_EXCLUDE`. A share and the folder of the same name on a disk or pool are the same files: naming one locks all | |
 | **hidden** | single disks and pools (`/mnt/disk1`, `/mnt/cache`, `/mnt/user0`) | shown with `FNF_SHOW_DISKS=yes` |
 | **fixed** | `/mnt` and what lies directly in it (`/mnt/user`, `/mnt/disks`) | never renamed, moved or deleted, nothing new is created there |
 | **protected** | every share, every disk below `/mnt/disks` and `/mnt/remotes`, the first level in `appdata` and `domains` | renaming, moving and deleting ask a second time |
@@ -48,6 +48,10 @@ folder that holds your shares to `/data/mnt/user`; every folder in it then count
 *Locked* means: not in any list, not reachable by typing the path or through a symbolic link, neither source nor target
 of a job; searches, disk usage and recursive copies leave it out. A folder that contains a locked one cannot be renamed,
 moved or deleted.
+
+What the server cannot know: `/mnt/disks`, `/mnt/remotes` and `/mnt/addons` are drives of their own to it. If one of them
+shows this server's own shares again (an SMB mount of the server on itself), locks do not hold there. Lock that mount
+as well.
 
 **Disks and user shares are never mixed.** With `FNF_SHOW_DISKS=yes` the server still refuses every job that touches a
 disk or pool *and* `/mnt/user`: on Unraid, copying between the two can destroy the file.
@@ -62,7 +66,7 @@ let the plug-in do it.
 | Variable | Default in the image | Meaning |
 |---|---|---|
 | `FNF_PASSWORD` | – | **required**; HTTP Basic, any user name |
-| `FNF_EXCLUDE` | – | further locked folders, separated by commas: `/mnt/user/Backup, /mnt/user/Private` |
+| `FNF_EXCLUDE` | – | further locked folders, separated by commas: `/mnt/user/Backup, /mnt/user/Private`. An entry that does not exist is named in the log; one that differs only in upper and lower case ends the start |
 | `FNF_SHOW` | – | unlocks a folder that is locked by default: `/mnt/user/system` |
 | `FNF_SHOW_DISKS` | `no` | `yes` = show single disks and pools |
 | `FNF_ALLOWED_HOSTS` | – | further host names the server answers to, e.g. the domain of a reverse proxy; `*` = any |

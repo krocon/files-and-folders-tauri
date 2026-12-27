@@ -53,7 +53,7 @@ wait_for_server() {
 start() {
   docker run -d --name "$NAME" -p "127.0.0.1:$PORT:8080" \
     -v "$NAME-mnt:/data/mnt" -v "$NAME-pool:/data/mnt/cache" -v "$NAME-config:/config" \
-    -e FNF_PASSWORD="$PASSWORD" -e FNF_EXCLUDE=/mnt/user/Backup "$@" "$IMAGE" >/dev/null
+    -e FNF_PASSWORD="$PASSWORD" -e FNF_EXCLUDE="/mnt/user/Backup, /mnt/user/Filme/Neu/tresor.kdbx" "$@" "$IMAGE" >/dev/null
   wait_for_server
 }
 # Runs a job and waits for its end; prints its state. $1 = the spec
@@ -65,7 +65,7 @@ job() {
     state="$(api list_jobs '{}' | python3 -c '
 import json, sys
 print(next(j["state"] for j in json.load(sys.stdin) if j["id"] == json.loads(sys.argv[1])))' "$id")"
-    case "$state" in done | failed | canceled | completedWithErrors) echo "$state"; return ;; esac
+    case "$state" in done | failed | cancelled | doneWithErrors) echo "$state"; return ;; esac
     i=$((i + 1))
     sleep 0.1
   done
@@ -81,6 +81,9 @@ docker run --rm "$IMAGE" --version | grep -q "Files and Folders server" || fail 
 if docker run --rm "$IMAGE" 2>/dev/null; then fail "it started without a password"; fi
 if docker run --rm -e FNF_PASSWORD=x "$IMAGE" 2>/dev/null; then fail "it started without /data/mnt"; fi
 if docker run --rm -e FNF_PASSWORD=x -e PUID=nobody "$IMAGE" 2>/dev/null; then fail "PUID=nobody"; fi
+if docker run --rm -v "$NAME-mnt:/data/mnt" -e FNF_PASSWORD=x -e "FNF_EXCLUDE=/mnt/user/a /mnt/user/b" "$IMAGE" 2>/dev/null; then
+  fail "it started with two locked folders in one entry"
+fi
 
 step "a server like Unraid: shares, a disk, a pool on its own drive, an exclusive share"
 docker run --rm --entrypoint sh -v "$NAME-mnt:/data/mnt" -v "$NAME-pool:/data/mnt/cache" "$IMAGE" -c '
@@ -98,6 +101,15 @@ docker run --rm --entrypoint sh -v "$NAME-mnt:/data/mnt" -v "$NAME-pool:/data/mn
   ln -s /mnt/cache/Fotos user/Fotos
   ln -s /mnt/user/system user/Dokumente/abkuerzung
   ln -s /etc user/Dokumente/etc
+  # a locked file in the way of a folder that is merged, and links as another container could put them
+  mkdir -p user/Filme/Neu user/Dokumente/Merge/Neu
+  echo tresor > user/Filme/Neu/tresor.kdbx
+  echo falsch > user/Dokumente/Merge/Neu/tresor.kdbx
+  echo neu > user/Dokumente/Merge/Neu/neu.txt
+  ln -s /mnt/user user/Filme/hoch
+  for j in 1 2 3 4 5 6 7 8 9; do for n in 1 2 3; do
+    ln -s /mnt/user/system/docker/docker.img "user/Filme/.fnf-j$j-$n.part"
+  done; done
   # somebody else, and closed to everyone but them
   chown -R 1000:1000 user/Dokumente
   chmod 700 user/Dokumente
@@ -150,6 +162,20 @@ done
 [ "$(job '{"kind":"copy","sources":["/mnt/user/Filme"],"targetDir":"/mnt/user/Backup"}')" = "path_excluded" ] || fail "copy in"
 [ "$(job '{"kind":"delete","paths":["/mnt/user"],"mode":"permanent","allowDangerous":true}')" = "path_excluded" ] || fail "delete /mnt/user"
 [ "$(job '{"kind":"shell","command":"id","cwd":"/mnt/user"}')" != "done" ] || fail "a shell job ran"
+
+step "locked files and planted links: merging, temporary names, new shares"
+[ "$(job '{"kind":"copy","sources":["/mnt/user/Dokumente/Merge/Neu"],"targetDir":"/mnt/user/Filme","options":{"conflictDefault":"overwrite"}}')" = "doneWithErrors" ] ||
+  fail "merging over a locked file"
+in_server '[ "$(cat /data/mnt/user/Filme/Neu/tresor.kdbx)" = tresor ] && [ -f /data/mnt/user/Filme/Neu/neu.txt ]' ||
+  fail "a locked file was replaced, or the rest did not arrive"
+[ "$(api make_dir '{"parent":"/mnt/user/Filme","name":"hoch/NeuerShare"}' | code)" = "path_excluded" ] || fail "a share through a link"
+
+step "an entry of an archive: unpacked in the folder of the server"
+[ "$(job '{"kind":"pack","sources":["/mnt/user/Filme/Neu"],"targetDir":"/mnt/user/Filme","name":"a.zip","format":"zip"}')" != "failed" ] || fail "pack"
+token="$(api issue_download '{"path":"/mnt/user/Filme/a.zip/Neu/neu.txt"}')"
+[ "$(curl -s -u "any:$PASSWORD" "$BASE/download/$(echo "$token" | tr -d '"')")" = "neu" ] || fail "download from an archive: $token"
+packed="$(api list_directory '{"path":"/mnt/user/Filme/a.zip/Neu"}' | python3 -c 'import json,sys; print(*(e["name"] for e in json.load(sys.stdin)["entries"]))')"
+[ "$packed" = "neu.txt" ] || fail "a locked file was packed: $packed"
 
 step "files of others: read, copy, rename – and what is new belongs to nobody:users"
 [ "$(job '{"kind":"copy","sources":["/mnt/user/Dokumente/privat.txt"],"targetDir":"/mnt/user/Filme"}')" = "done" ] || fail "copy a private file"

@@ -407,7 +407,7 @@ pub fn run(
             }
             Some(Decision::Rename { new_name }) => {
                 let n = new_name.unwrap_or_else(|| copy::suggest_name(&target));
-                if let Err(e) = validate_name(&n) {
+                if let Err(e) = copy::valid_new_name(&target, &n) {
                     return failed(summary, e);
                 }
                 target = target.with_file_name(n);
@@ -432,7 +432,7 @@ pub fn run(
     );
     rep.tick(true);
 
-    let tmp = target_dir.join(format!(".fnf-{id}.part"));
+    let tmp = target_dir.join(super::temp_name(id, 0));
     let file = match OpenOptions::new().write(true).create_new(true).open(&tmp) {
         Ok(f) => f,
         Err(e) => return failed(summary, FsError::from_io(&e, &target)),
@@ -588,7 +588,7 @@ pub fn run(
         Ok(()) => {}
     }
     let placed = if overwrite {
-        fs::rename(&tmp, &target)
+        crate::access::replace(&tmp, &target)
     } else {
         rename_noreplace(&tmp, &target)
     };

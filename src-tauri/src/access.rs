@@ -13,9 +13,10 @@
 //! – needs the second confirmation (`paths::Danger`).
 //!
 //! Behind this module there is no second fence: the server runs with the file rights of root.
-//! That is why it is asked in three places that do not rely on each other – when a path comes
-//! in (`paths::validate_input_path` and the server's API), when a job starts ([`check_job`])
-//! and whenever a folder is read ([`read_dir`]).
+//! That is why it is asked in four places that do not rely on each other – when a path comes
+//! in (`paths::validate_input_path` and the server's API), when a job is queued and again when
+//! it runs ([`check_job`]), whenever a folder is read ([`read_dir`]) and right before anything
+//! is created, replaced, renamed or deleted ([`check_put`], [`check_remove`]).
 
 use crate::error::{FsError, FsErrorCode};
 use crate::jobs::JobSpec;
@@ -49,6 +50,9 @@ pub struct Settings {
     pub show_disks: bool,
     /// Host paths of the server's own folder – locked for good.
     pub own: Vec<PathBuf>,
+    /// The same folder by its name in the container (`/config`): the server's own code writes
+    /// settings and caches there; a path from outside is refused all the same.
+    pub private: Vec<PathBuf>,
 }
 
 /// Where a path lies. The same file can be reached through two of the first three – mixing
@@ -81,6 +85,7 @@ pub struct Policy {
     /// Locked folders as components below `/`.
     locked: Vec<Vec<OsString>>,
     show_disks: bool,
+    private: Vec<PathBuf>,
 }
 
 /// The payload of an `io::Error` for a locked folder – [`FsError::from_io`] turns it into
@@ -133,6 +138,7 @@ impl Policy {
             view: normalize_lexically(&settings.view),
             locked: Vec::new(),
             show_disks: settings.show_disks,
+            private: settings.private.clone(),
         };
         let mut defaults: Vec<Vec<OsString>> = LOCKED.iter().map(|p| parts(Path::new(p))).collect();
         for (i, raw) in settings.show.iter().enumerate() {
@@ -150,6 +156,10 @@ impl Policy {
         policy.locked = defaults;
         for (i, raw) in settings.exclude.iter().enumerate() {
             let entry = policy.setting("FNF_EXCLUDE", i, raw)?;
+            let found = policy
+                .as_spelled(&entry)
+                .map_err(|why| format!("FNF_EXCLUDE: entry {} {why}", i + 1))?;
+            policy.locked.extend(found);
             policy.locked.push(entry);
         }
         for own in &settings.own {
@@ -172,9 +182,47 @@ impl Policy {
             .collect()
     }
 
+    /// `entry` as the disk spells it, if that differs: a name typed in one piece (`ü`) and
+    /// written by a Mac in two (`u` + dots) look the same. Upper and lower case are two names
+    /// on a server – there the entry would lock nothing, so the server does not start.
+    fn as_spelled(&self, entry: &[OsString]) -> Result<Option<Vec<OsString>>, &'static str> {
+        use crate::compare::key;
+        let mut found: Vec<OsString> = Vec::new();
+        let mut dir = self.root.clone();
+        for name in entry {
+            let mut real = name.clone();
+            if fs::symlink_metadata(dir.join(name)).is_err() {
+                let same = |ignore_case: bool| {
+                    let wanted = key(&name.to_string_lossy(), ignore_case);
+                    fs::read_dir(&dir)
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|e| e.ok().map(|e| e.file_name()))
+                        .find(|n| key(&n.to_string_lossy(), ignore_case) == wanted)
+                };
+                match same(false) {
+                    Some(n) => real = n,
+                    None if same(true).is_some() => {
+                        return Err(
+                            "differs from the folder on the server in upper and lower case",
+                        );
+                    }
+                    // not there (yet)
+                    None => return Ok(None),
+                }
+            }
+            dir.push(&real);
+            found.push(real);
+        }
+        Ok((found != entry).then_some(found))
+    }
+
     /// One entry of `FNF_EXCLUDE`/`FNF_SHOW`: a folder below a folder of `/mnt`.
     fn setting(&self, name: &str, index: usize, raw: &str) -> Result<Vec<OsString>, String> {
         let bad = |why: &str| Err(format!("{name}: entry {} {why}", index + 1));
+        if raw.trim().contains(" /mnt/") {
+            return bad("holds two folders – a comma goes between them");
+        }
         let path = Path::new(raw.trim());
         if path.components().any(|c| c == Component::ParentDir) {
             return bad("must not contain \"..\"");
@@ -210,6 +258,12 @@ impl Policy {
 
     fn holds(&self, path: &Path) -> bool {
         path.starts_with(&self.root) || path.starts_with(&self.view)
+    }
+
+    /// Not the server's own folder – that one is no business of [`check_put`] and its like.
+    fn guards(&self, path: &Path) -> bool {
+        let path = normalize_lexically(path);
+        !self.private.iter().any(|own| path.starts_with(own))
     }
 
     /// Is `host` one of the locked folders or below one? By name only.
@@ -310,10 +364,7 @@ impl Policy {
     fn check_fixed(&self, path: &Path, follow: Follow) -> Result<(), FsError> {
         let (host, real) = self.both(path, follow)?;
         if host.len() < 3 || real.len() < 3 {
-            return Err(refused(
-                path,
-                "Shares, disks and their folders are managed by the server's own web interface",
-            ));
+            return Err(refused(path, MANAGED_ELSEWHERE));
         }
         Ok(())
     }
@@ -324,6 +375,17 @@ impl Policy {
         let (host, real) = self.both(path, Follow::No)?;
         if self.locked_below(path, &host) || self.locked_below(path, &real) {
             return Err(refused(path, "This folder contains a locked folder"));
+        }
+        Ok(())
+    }
+
+    /// May something be created or replaced at `path`? Its folder is one that things may be put
+    /// into, and neither its name nor the place it really has is locked.
+    fn check_put(&self, path: &Path) -> Result<(), FsError> {
+        self.check(path, Follow::No)?;
+        let (host, real) = self.both(path, Follow::No)?;
+        if host.len() < 4 || real.len() < 4 {
+            return Err(refused(path, MANAGED_ELSEWHERE));
         }
         Ok(())
     }
@@ -358,6 +420,9 @@ impl Policy {
     }
 }
 
+const MANAGED_ELSEWHERE: &str =
+    "Shares, disks and their folders are managed by the server's own web interface";
+
 fn is_missing(e: &io::Error) -> bool {
     matches!(
         e.kind(),
@@ -366,14 +431,11 @@ fn is_missing(e: &io::Error) -> bool {
 }
 
 /// `lock` seen from `host`: `Some([])` = `host` is the locked folder or below it,
-/// `Some(rest)` = the locked folder is `rest` below `host`. A lock on a share holds for the
-/// same folder on every disk and pool.
+/// `Some(rest)` = the locked folder is `rest` below `host`. A share and the folder of the same
+/// name on a disk or pool show the same files: a lock on one of them holds for all.
 fn lock_rest<'a>(lock: &'a [OsString], host: &[OsString]) -> Option<&'a [OsString]> {
-    let same_place = |a: &OsString, b: &OsString| {
-        a == b
-            || (class_of_name(a) == Class::User
-                && matches!(class_of_name(b), Class::Disk | Class::Array))
-    };
+    let same_files = |n: &OsString| class_of_name(n) != Class::Other;
+    let same_place = |a: &OsString, b: &OsString| a == b || (same_files(a) && same_files(b));
     let n = lock.len().min(host.len());
     let fits = (0..n).all(|i| {
         if i == 1 {
@@ -653,15 +715,59 @@ pub fn locked_in(dir: &Path) -> io::Result<Vec<PathBuf>> {
     Ok(out)
 }
 
-/// Is the name itself locked? Without looking at the disk.
-pub fn check_name(path: &Path) -> io::Result<()> {
-    let Ruling::Held(p) = ruling(path) else {
-        return Ok(());
-    };
-    match p.host(path) {
-        Some(host) if !p.is_locked(&parts(&host)) => Ok(()),
-        _ => Err(as_io(excluded(path))),
+/// `names` in `dir` without the locked ones – for a watcher, which is told every name.
+pub fn visible(dir: &Path, names: Vec<OsString>) -> Vec<OsString> {
+    match ruling(dir) {
+        Ruling::Free => names,
+        Ruling::Outside => Vec::new(),
+        Ruling::Held(p) => match hide_in(&p, dir) {
+            Ok(None) => names,
+            Ok(Some(hide)) => names.into_iter().filter(|n| !hide.hides(n)).collect(),
+            Err(_) => Vec::new(),
+        },
     }
+}
+
+// ---- the last step before something changes ----
+//
+// The checks of a job are from its start. These are asked right before one entry changes. The
+// server's own code uses them too: its folder (settings, caches) passes.
+
+/// For everything that creates, replaces or renames: may something be put at `path`?
+pub fn check_put(path: &Path) -> io::Result<()> {
+    match ruling(path) {
+        Ruling::Held(p) if p.guards(path) => p.check_put(path).map_err(as_io),
+        _ => Ok(()),
+    }
+}
+
+/// For everything that deletes one entry.
+pub fn check_remove(path: &Path) -> io::Result<()> {
+    match ruling(path) {
+        Ruling::Held(p) if p.guards(path) => p.check(path, Follow::No).map_err(as_io),
+        _ => Ok(()),
+    }
+}
+
+/// For a file that was allowed a while ago and is read only now.
+pub fn check_again(path: &Path) -> io::Result<()> {
+    match ruling(path) {
+        Ruling::Held(p) if p.guards(path) => p.check(path, Follow::Yes).map_err(as_io),
+        _ => Ok(()),
+    }
+}
+
+/// [`fs::create_dir`], never under a locked name and never a new share.
+pub fn create_dir(path: &Path) -> io::Result<()> {
+    check_put(path)?;
+    fs::create_dir(path)
+}
+
+/// [`fs::rename`] over what is at `to` – if that is not locked. Not replacing anything:
+/// `platform::rename_noreplace`.
+pub fn replace(from: &Path, to: &Path) -> io::Result<()> {
+    check_put(to)?;
+    fs::rename(from, to)
 }
 
 /// The report for a locked folder a task left out.
@@ -709,6 +815,17 @@ impl Policy {
         let mut dir = share.iter().fold(self.view.clone(), |p, n| p.join(n));
         for part in [OsString::from(TRASH_DIR)].iter().chain(folders) {
             dir.push(part);
+            // the name of a file that was deleted earlier (or of a link): the next free one
+            if part != TRASH_DIR {
+                let taken = |p: &Path| fs::symlink_metadata(p).is_ok_and(|m| !m.is_dir());
+                let mut n = 0;
+                while taken(&dir) && n < 1000 {
+                    n += 1;
+                    let mut other = part.clone();
+                    other.push(format!(" ({n})"));
+                    dir.set_file_name(other);
+                }
+            }
             // a link here would lead the entry out of the share
             crate::jobs::extract::check_or_create_dir(&dir).map_err(|e| FsError {
                 code: match e.code {

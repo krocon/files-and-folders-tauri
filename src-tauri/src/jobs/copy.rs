@@ -557,7 +557,7 @@ impl Run<'_> {
     /// the 255-byte limit of the file system.
     fn temp_name(&mut self, dst: &Path) -> PathBuf {
         self.temp_seq += 1;
-        dst.with_file_name(format!(".fnf-{}-{}.part", self.id, self.temp_seq))
+        dst.with_file_name(super::temp_name(self.id, self.temp_seq))
     }
 
     fn copy_file(
@@ -573,7 +573,8 @@ impl Run<'_> {
         let result = (|| -> Result<(), CopyError> {
             let mut input = File::open(src)?;
             let src_meta = input.metadata()?;
-            let mut out = File::create(&tmp)?;
+            // `create_new`: never through a link that was planted under the name
+            let mut out = File::create_new(&tmp)?;
             io_hints::prepare_read(&input);
             io_hints::prepare_write(&out);
             let mut dropped = 0u64;
@@ -608,11 +609,12 @@ impl Run<'_> {
             if let Ok(t) = src_meta.modified() {
                 let _ = out.set_modified(t);
             }
-            drop(out);
             if self.moving {
                 crate::access::keep_owner(&src_meta, &tmp);
             }
-            let _ = fs::set_permissions(&tmp, src_meta.permissions());
+            // on the open file, not by name: never through a link put there meanwhile
+            let _ = out.set_permissions(src_meta.permissions());
+            drop(out);
             place(&tmp, dst, overwrite)?;
             Ok(())
         })();
@@ -631,6 +633,7 @@ impl Run<'_> {
 
 /// Removes a file or link (a directory link on Windows needs `remove_dir`).
 fn remove_entry(path: &Path) -> io::Result<()> {
+    crate::access::check_remove(path)?;
     match fs::remove_file(path) {
         Err(e) if cfg!(windows) && fs::symlink_metadata(path).is_ok_and(|m| m.is_symlink()) => {
             fs::remove_dir(path).map_err(|_| e)
@@ -643,7 +646,7 @@ fn remove_entry(path: &Path) -> io::Result<()> {
 /// `overwrite`. `CrossesDevices` tells the caller to copy instead.
 fn rename_no_clobber(item: &Item, dst: &Path, overwrite: bool) -> io::Result<()> {
     if overwrite {
-        fs::rename(&item.src, dst)
+        crate::access::replace(&item.src, dst)
     } else {
         rename_noreplace(&item.src, dst)
     }
@@ -676,7 +679,7 @@ fn changed_error(path: &Path) -> FsError {
 /// fall back to check + rename, which leaves a tiny window.
 fn place(tmp: &Path, dst: &Path, overwrite: bool) -> io::Result<()> {
     if overwrite {
-        return fs::rename(tmp, dst);
+        return crate::access::replace(tmp, dst);
     }
     rename_noreplace(tmp, dst).map_err(|e| {
         if e.kind() == io::ErrorKind::AlreadyExists {
@@ -709,7 +712,7 @@ fn copy_symlink(src: &Path, dst: &Path, tmp: &Path, overwrite: bool) -> io::Resu
     };
     made?;
     let placed = if overwrite {
-        fs::rename(tmp, dst)
+        crate::access::replace(tmp, dst)
     } else {
         rename_noreplace(tmp, dst)
     };
@@ -717,6 +720,12 @@ fn copy_symlink(src: &Path, dst: &Path, tmp: &Path, overwrite: bool) -> io::Resu
         let _ = fs::remove_file(tmp);
     }
     placed
+}
+
+/// A name typed as the answer to a conflict about `dst` – on a server never a locked one.
+pub(super) fn valid_new_name(dst: &Path, name: &str) -> Result<(), FsError> {
+    validate_name(name)?;
+    crate::access::check(&dst.with_file_name(name), crate::access::Follow::No)
 }
 
 /// Runs a copy or move job to its end. Emits progress, conflicts and state changes.
@@ -856,18 +865,20 @@ pub(crate) fn ensure_dir_below(root: &Path, dir: &Path) -> Result<(), FsError> {
                     Some(&cur),
                 ));
             }
-            Err(e) if e.kind() == io::ErrorKind::NotFound => match fs::create_dir(&cur) {
-                Ok(()) => {}
-                // created meanwhile: fine if it is a real folder
-                Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
-                    let ok = fs::symlink_metadata(&cur)
-                        .is_ok_and(|m| m.is_dir() && !m.file_type().is_symlink());
-                    if !ok {
-                        return Err(FsError::from_io(&e, &cur));
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                match crate::access::create_dir(&cur) {
+                    Ok(()) => {}
+                    // created meanwhile: fine if it is a real folder
+                    Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
+                        let ok = fs::symlink_metadata(&cur)
+                            .is_ok_and(|m| m.is_dir() && !m.file_type().is_symlink());
+                        if !ok {
+                            return Err(FsError::from_io(&e, &cur));
+                        }
                     }
+                    Err(e) => return Err(FsError::from_io(&e, &cur)),
                 }
-                Err(e) => return Err(FsError::from_io(&e, &cur)),
-            },
+            }
             Err(e) => return Err(FsError::from_io(&e, &cur)),
         }
     }
@@ -1138,12 +1149,14 @@ fn execute(
         {
             run.rep.dir_changed(path_string(parent));
         }
-        if item.kind == ItemKind::Dir
-            && let Err(e) = crate::access::check(&item.dst, crate::access::Follow::No)
-        {
+        // a locked name at the target: no question about it, nothing written (design 089 E4)
+        if let Err(e) = crate::access::check(&item.dst, crate::access::Follow::No) {
             run.fail(&item.src, e);
-            failed_dirs.push(item.dst.clone());
+            if item.kind == ItemKind::Dir {
+                failed_dirs.push(item.dst.clone());
+            }
             run.rep.progress.items_done += 1;
+            run.rep.progress.bytes_done += size;
             continue;
         }
         if item.kind == ItemKind::Dir {
@@ -1177,7 +1190,7 @@ fn execute(
                         run.summary.items_done += 1;
                         moved_dirs.push(item.src.clone());
                     } else {
-                        match fs::create_dir(&item.dst) {
+                        match crate::access::create_dir(&item.dst) {
                             Ok(()) => {
                                 if run.moving
                                     && let Ok(m) = fs::symlink_metadata(&item.src)
@@ -1260,7 +1273,7 @@ fn execute(
                 }
                 Decision::Rename { new_name } => {
                     let name = new_name.unwrap_or_else(|| suggest_name(&dst));
-                    if let Err(e) = validate_name(&name) {
+                    if let Err(e) = valid_new_name(&dst, &name) {
                         run.fail(
                             &item.src,
                             FsError {

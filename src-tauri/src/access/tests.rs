@@ -57,6 +57,7 @@ impl Nas {
             show: Vec::new(),
             show_disks: false,
             own: vec![PathBuf::from("/mnt/user/appdata/files-and-folders")],
+            private: Vec::new(),
         };
         configure(&mut settings);
         install(Policy::new(settings).unwrap());
@@ -186,6 +187,7 @@ fn settings_unlock_lock_and_show_disks() {
             show: vec![show.into()],
             show_disks: false,
             own: Vec::new(),
+            private: Vec::new(),
         })
         .unwrap_err()
     };
@@ -213,6 +215,7 @@ fn the_container_has_two_names_for_a_folder() {
         show: Vec::new(),
         show_disks: false,
         own: Vec::new(),
+        private: Vec::new(),
     })
     .unwrap();
     assert_eq!(
@@ -680,6 +683,384 @@ fn a_move_to_another_drive_keeps_the_owner() {
     assert!(!nas.at("mnt/user/Filme/Alt").exists());
 }
 
+// ---- what an independent review found (design 089, "Review") ----
+
+/// `FNF_EXCLUDE` may name a file. Merging a folder, answering "overwrite" or "rename",
+/// unpacking: none of them may replace it – not even through a link.
+#[test]
+fn a_locked_file_is_never_replaced() {
+    use serde_json::json;
+    let nas = Nas::new(|s| s.exclude = vec!["/mnt/user/Backup/2025/tresor.kdbx".into()]);
+    let safe = nas.at("mnt/user/Backup/2025/tresor.kdbx");
+    fs::write(&safe, "original").unwrap();
+    let source = nas.at("mnt/user/Quelle/2025");
+    fs::create_dir_all(&source).unwrap();
+    symlink(nas.at("mnt/user/Backup/2025"), nas.at("mnt/user/Filme/weg")).unwrap();
+    let fill = || {
+        fs::write(source.join("tresor.kdbx"), "böse").unwrap();
+        fs::write(source.join("b.txt"), "b").unwrap();
+    };
+    fill();
+    let (from, file) = (
+        nas.text("mnt/user/Quelle/2025"),
+        nas.text("mnt/user/Quelle/2025/tresor.kdbx"),
+    );
+    let (backup, year) = (
+        nas.text("mnt/user/Backup"),
+        nas.text("mnt/user/Backup/2025"),
+    );
+    let over = json!({ "conflictDefault": "overwrite" });
+    let zip = nas.text("mnt/user/Quelle/a.zip");
+    run(json!({ "kind": "pack", "sources": [from], "targetDir": nas.text("mnt/user/Quelle"), "name": "a.zip", "format": "zip" })).unwrap();
+    for spec in [
+        json!({ "kind": "copy", "sources": [from], "targetDir": backup, "options": over }),
+        json!({ "kind": "copy", "sources": [file], "targetDir": year, "options": over }),
+        json!({ "kind": "copy", "sources": [file], "targetDir": nas.text("mnt/user/Filme/weg"), "options": over }),
+        json!({ "kind": "extract", "archive": zip, "targetDir": backup, "options": over }),
+        json!({ "kind": "move", "sources": [from], "targetDir": backup, "options": over }),
+    ] {
+        fill();
+        let errors = match run(spec.clone()) {
+            Ok(job) => job.summary.unwrap().errors,
+            Err(e) => panic!("{spec}: {e:?}"),
+        };
+        assert_eq!(errors.len(), 1, "{spec}: {errors:?}");
+        assert_eq!(errors[0].error.code, FsErrorCode::PathExcluded, "{spec}");
+        assert_eq!(fs::read(&safe).unwrap(), "original".as_bytes(), "{spec}");
+    }
+    assert!(
+        nas.at("mnt/user/Backup/2025/b.txt").exists(),
+        "the rest arrives"
+    );
+    assert!(
+        source.join("tresor.kdbx").exists(),
+        "what did not arrive stays"
+    );
+
+    // a new name typed as the answer to a conflict
+    use crate::jobs::{Decision, JobEvent};
+    fs::write(nas.at("mnt/user/Backup/2025/frei.txt"), "alt").unwrap();
+    fs::write(nas.at("mnt/user/Quelle/frei.txt"), "böse").unwrap();
+    let control = Arc::new(crate::jobs::Control::default());
+    let answer = control.clone();
+    let (_, summary) = crate::jobs::copy::run(
+        "t",
+        &[nas.at("mnt/user/Quelle/frei.txt")],
+        Path::new(&year),
+        &Default::default(),
+        crate::jobs::copy::Mode::Copy,
+        &control,
+        &move |e| {
+            if let JobEvent::Conflict { conflict, .. } = e {
+                assert!(
+                    conflict.target.ends_with("frei.txt"),
+                    "nothing is told about a locked file"
+                );
+                let new_name = Some("tresor.kdbx".to_owned());
+                answer.answer(conflict.conflict_id, Decision::Rename { new_name }, false);
+            }
+        },
+    );
+    assert_eq!(summary.errors[0].error.code, FsErrorCode::PathExcluded);
+    assert_eq!(fs::read(&safe).unwrap(), b"original");
+}
+
+/// The server writes with the rights of root. Another container can put links into a share:
+/// a temporary file must not be opened through one.
+#[test]
+fn planted_links_are_not_written_through() {
+    let nas = Nas::new(|_| {});
+    let victim = nas.at("mnt/user/system/docker/docker.img");
+    let before = fs::read(&victim).unwrap();
+    let dir = nas.at("mnt/user/Backup");
+    for n in 0..5 {
+        symlink(&victim, dir.join(format!(".fnf-t-{n}.part"))).unwrap();
+    }
+    let (state, _) = crate::jobs::copy::run(
+        "t",
+        &[nas.at("mnt/user/Filme/a.mkv")],
+        &dir,
+        &Default::default(),
+        crate::jobs::copy::Mode::Copy,
+        &Default::default(),
+        &|_| {},
+    );
+    assert_eq!(state, crate::jobs::JobState::Done);
+    let sums = dir.join("liste.sha256");
+    symlink(
+        &victim,
+        dir.join(format!("liste.sha256.tmp-{}", std::process::id())),
+    )
+    .unwrap();
+    crate::fs_atomic::write_atomic(&sums, b"x").unwrap();
+    assert_eq!(fs::read(&sums).unwrap(), b"x");
+    assert_eq!(fs::read(&victim).unwrap(), before);
+}
+
+/// A job may wait for hours behind another one; meanwhile a folder on the way can become a
+/// link into a locked one.
+#[test]
+fn a_waiting_job_is_checked_again_when_it_runs() {
+    use serde_json::json;
+    let nas = Nas::new(|_| {});
+    let manager = JobManager::new(Arc::new(|_| {}));
+    let start = |spec: serde_json::Value| manager.start(serde_json::from_value(spec).unwrap());
+    // the same names behind the link
+    fs::write(nas.at("mnt/user/system/docker/b.mkv"), "x").unwrap();
+    fs::write(nas.at("mnt/user/Filme/warten.txt"), "neu").unwrap();
+    fs::write(nas.at("mnt/user/Backup/warten.txt"), "alt").unwrap();
+    // asks because the target exists – and waits
+    let first = start(json!({ "kind": "copy", "sources": [nas.text("mnt/user/Filme/warten.txt")], "targetDir": nas.text("mnt/user/Backup") })).unwrap();
+    let second = start(json!({ "kind": "delete", "paths": [nas.text("mnt/user/Filme/Alt/b.mkv")], "mode": "permanent" })).unwrap();
+    fs::rename(nas.at("mnt/user/Filme/Alt"), nas.at("mnt/user/Filme/Weg")).unwrap();
+    symlink(
+        nas.at("mnt/user/system/docker"),
+        nas.at("mnt/user/Filme/Alt"),
+    )
+    .unwrap();
+    manager.cancel(&first);
+    let until = Instant::now() + Duration::from_secs(20);
+    let job = loop {
+        let job = manager.list().into_iter().find(|j| j.id == second).unwrap();
+        if job.state.is_finished() {
+            break job;
+        }
+        assert!(Instant::now() < until, "the job hangs");
+        std::thread::sleep(Duration::from_millis(5));
+    };
+    assert!(nas.at("mnt/user/system/docker/b.mkv").exists());
+    assert_eq!(job.summary.unwrap().error.map(|e| e.code), LOCKED_CODE);
+}
+
+/// Whoever locks a folder on a pool means the folder – not one of its two names.
+#[test]
+fn a_lock_on_a_pool_holds_for_the_share() {
+    let nas = Nas::new(|s| {
+        s.exclude = vec!["/mnt/cache/appdata/plex".into(), "/mnt/disk1/Filme".into()];
+        s.show_disks = true;
+    });
+    for locked in [
+        "mnt/cache/appdata/plex/db",
+        "mnt/user/appdata/plex/db",
+        "mnt/disk1/Filme/a.mkv",
+        "mnt/user/Filme/a.mkv",
+        "mnt/user0/Filme",
+    ] {
+        assert_eq!(
+            code(check(&nas.at(locked), Follow::Yes)),
+            LOCKED_CODE,
+            "{locked}"
+        );
+    }
+    assert_eq!(nas.names("mnt/user"), ["Backup", "appdata"]);
+}
+
+/// Mistakes in `FNF_EXCLUDE` would leave open what was meant to be locked.
+#[test]
+fn mistakes_in_the_list_of_locked_folders_are_found() {
+    let nas = Nas::new(|_| {});
+    let policy = |exclude: &str| {
+        Policy::new(Settings {
+            root: nas.root.clone(),
+            view: nas.root.clone(),
+            exclude: vec![exclude.into()],
+            show: Vec::new(),
+            show_disks: false,
+            own: Vec::new(),
+            private: Vec::new(),
+        })
+    };
+    let two = policy("/mnt/user/Backup /mnt/user/Filme").unwrap_err();
+    assert!(
+        two.starts_with("FNF_EXCLUDE: entry 1") && two.contains("comma"),
+        "{two}"
+    );
+    assert_eq!(
+        policy("/mnt/user/Bakup")
+            .unwrap()
+            .missing(&["/mnt/user/Bakup".into()]),
+        [0]
+    );
+    // Linux only: macOS finds a folder under every spelling
+    // a folder a Mac created may be spelled with combining characters
+    fs::create_dir(nas.at("mnt/user/Bu\u{308}ro")).unwrap();
+    if fs::symlink_metadata(nas.at("mnt/user/B\u{fc}ro")).is_err() {
+        let lock = policy("/mnt/user/B\u{fc}ro").unwrap();
+        for spelled in ["mnt/user/Bu\u{308}ro/x", "mnt/user/B\u{fc}ro"] {
+            let found = lock.check(&nas.at(spelled), Follow::Yes);
+            assert_eq!(code(found), LOCKED_CODE, "{spelled}");
+        }
+    }
+    // where `Backup` and `backup` are two names (Linux), the wrong one locks nothing
+    if fs::symlink_metadata(nas.at("mnt/user/backup")).is_err() {
+        let case = policy("/mnt/user/backup/2025").unwrap_err();
+        assert!(
+            case.starts_with("FNF_EXCLUDE: entry 1") && case.contains("lower case"),
+            "{case}"
+        );
+    }
+}
+
+/// In the container the app's paths begin at `/` – so do `/config`, `/etc` and `/app`. Only the
+/// server's own folder is free for its settings and caches.
+#[test]
+fn the_server_writes_its_own_folder_and_nothing_else_outside() {
+    let nas = Nas::new(|_| {});
+    let container = Policy::new(Settings {
+        root: nas.root.clone(),
+        view: "/".into(),
+        exclude: Vec::new(),
+        show: Vec::new(),
+        show_disks: false,
+        own: Vec::new(),
+        private: vec!["/config".into()],
+    })
+    .unwrap();
+    for own in [
+        "/config/settings.json",
+        "/config/cache/archive-view/1/a.txt",
+    ] {
+        assert!(!container.guards(Path::new(own)), "{own}");
+        // nobody gets there with a path of their own
+        assert!(container.check(Path::new(own), Follow::Yes).is_err());
+    }
+    for guarded in [
+        "/etc/passwd",
+        "/config2/x",
+        "/config/../etc/x",
+        "/mnt/user/x",
+        "/",
+    ] {
+        assert!(container.guards(Path::new(guarded)), "{guarded}");
+    }
+}
+
+/// What the watcher reports about `/mnt` and `/mnt/user` names no locked folder.
+#[test]
+fn the_watcher_is_silent_about_locked_folders() {
+    let nas = Nas::new(|_| {});
+    let names = |dir: &str, names: &[&str]| {
+        let event = crate::watch::changes(&nas.at(dir), names.iter().map(OsString::from).collect());
+        serde_json::to_string(&event).unwrap()
+    };
+    let user = names("mnt/user", &["system", "Filme", "Weg"]);
+    assert!(user.contains("Filme") && user.contains("Weg"), "{user}");
+    assert!(!user.contains("system"), "{user}");
+    assert_eq!(names("mnt", &["disk1", "cache", "disk9"]), "null");
+    assert_eq!(names("mnt/user/appdata", &["files-and-folders"]), "null");
+}
+
+/// `weg/NeuerShare` with a link `weg -> /mnt/user` would be a new share.
+#[test]
+fn no_share_is_created_through_a_link() {
+    let nas = Nas::new(|_| {});
+    symlink(nas.at("mnt/user"), nas.at("mnt/user/Filme/weg")).unwrap();
+    symlink(nas.at("mnt/user/system"), nas.at("mnt/user/Filme/sys")).unwrap();
+    for name in ["weg/NeuerShare", "weg/NeuerShare/x", "sys/x", "sys/x/y"] {
+        let made = crate::fileops::make_dir(&nas.at("mnt/user/Filme"), name);
+        assert_eq!(made.err().map(|e| e.code), LOCKED_CODE, "{name}");
+    }
+    assert!(!nas.at("mnt/user/NeuerShare").exists());
+    assert!(!nas.at("mnt/user/system/x").exists());
+    crate::fileops::make_dir(&nas.at("mnt/user/Filme"), "a/b/c").unwrap();
+    crate::fileops::make_dir(&nas.at("mnt/user/Filme"), "a/b/d").unwrap();
+    assert!(nas.at("mnt/user/Filme/a/b/d").is_dir());
+}
+
+/// A deleted file `Alt` in the trash is in the way of the folder `Alt` a later one needs.
+#[test]
+fn a_file_in_the_trash_does_not_block_a_folder() {
+    let nas = Nas::new(|_| {});
+    let trash = |path: &str| super::trash(&nas.at(path)).expect("a policy").unwrap();
+    fs::rename(nas.at("mnt/user/Filme/Alt"), nas.at("mnt/user/Filme/Neu")).unwrap();
+    fs::write(nas.at("mnt/user/Filme/Alt"), "eine Datei").unwrap();
+    trash("mnt/user/Filme/Alt");
+    fs::rename(nas.at("mnt/user/Filme/Neu"), nas.at("mnt/user/Filme/Alt")).unwrap();
+    fs::write(nas.at("mnt/user/Filme/Alt/c.mkv"), "c").unwrap();
+    trash("mnt/user/Filme/Alt/b.mkv");
+    trash("mnt/user/Filme/Alt/c.mkv");
+    let kept = nas.at("mnt/user/Filme/.Recycle.Bin");
+    assert_eq!(fs::read(kept.join("Alt")).unwrap(), b"eine Datei");
+    assert!(kept.join("Alt (1)/b.mkv").exists() && kept.join("Alt (1)/c.mkv").exists());
+}
+
+/// Whatever creates, replaces or renames something goes through this module (or
+/// `platform::rename_noreplace`, which asks it): a direct call would write under a locked name
+/// or through a planted link. Files that write only into folders of the app are named here, a
+/// single line says why (`// direct: …`).
+#[test]
+fn nothing_writes_on_its_own() {
+    const DIRECT: [&str; 7] = [
+        "fs::rename(",
+        "fs::copy(",
+        "fs::write(",
+        "fs::hard_link(",
+        "fs::create_dir(",
+        "fs::create_dir_all(",
+        "File::create(",
+    ];
+    const OWN: [&str; 10] = [
+        "archive/view.rs",
+        "commands/update.rs",
+        "access.rs",
+        "commands/url_download.rs",
+        "fs_atomic.rs",
+        "image_overview/thumbs.rs",
+        // server connections: not in the server version
+        "jobs/transfer.rs",
+        "mcp/server.rs",
+        "platform.rs",
+        "platform/origin_mark.rs",
+    ];
+    for (rel, code) in sources() {
+        if OWN.contains(&rel.as_str()) {
+            continue;
+        }
+        for (i, line) in code.lines().enumerate() {
+            let direct = DIRECT.iter().any(|d| line.contains(d));
+            let explained = i > 0
+                && code
+                    .lines()
+                    .nth(i - 1)
+                    .is_some_and(|l| l.contains("// direct: "));
+            assert!(
+                !direct || explained || line.trim_start().starts_with("//"),
+                "{rel}:{}",
+                i + 1
+            );
+        }
+    }
+}
+
+/// The sources of this library without their tests.
+fn sources() -> Vec<(String, String)> {
+    let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut stack = vec![src.clone()];
+    let mut out = Vec::new();
+    while let Some(dir) = stack.pop() {
+        for e in fs::read_dir(&dir).unwrap() {
+            let path = e.unwrap().path();
+            if path.is_dir() {
+                stack.push(path);
+                continue;
+            }
+            let rel = path
+                .strip_prefix(&src)
+                .unwrap()
+                .to_string_lossy()
+                .into_owned();
+            if !rel.ends_with(".rs") || rel.contains("tests") {
+                continue;
+            }
+            let text = fs::read_to_string(&path).unwrap();
+            let code = text.split("mod tests {").next().unwrap().to_owned();
+            out.push((rel, code));
+        }
+    }
+    assert!(out.len() > 100, "the sources were found");
+    out
+}
+
 /// Every walk goes through [`read_dir`]: a direct call would enter a locked folder. Files
 /// that read only folders of the app itself are named here.
 #[test]
@@ -700,36 +1081,17 @@ fn no_walk_reads_folders_on_its_own() {
         "terminal/pty.rs",
         "tools.rs",
     ];
-    let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
-    let mut stack = vec![src.clone()];
-    let mut seen = 0;
-    while let Some(dir) = stack.pop() {
-        for e in fs::read_dir(&dir).unwrap() {
-            let path = e.unwrap().path();
-            if path.is_dir() {
-                stack.push(path);
-                continue;
-            }
-            let rel = path
-                .strip_prefix(&src)
-                .unwrap()
-                .to_string_lossy()
-                .into_owned();
-            if !rel.ends_with(".rs") || rel.contains("tests") || OWN.contains(&rel.as_str()) {
-                continue;
-            }
-            seen += 1;
-            let text = fs::read_to_string(&path).unwrap();
-            let code = text.split("mod tests {").next().unwrap();
-            for (i, line) in code.lines().enumerate() {
-                let direct = line.contains("read_dir(") && !line.contains("access::read_dir(");
-                assert!(
-                    !direct || line.trim_start().starts_with("//"),
-                    "{rel}:{}",
-                    i + 1
-                );
-            }
+    for (rel, code) in sources() {
+        if OWN.contains(&rel.as_str()) {
+            continue;
+        }
+        for (i, line) in code.lines().enumerate() {
+            let direct = line.contains("read_dir(") && !line.contains("access::read_dir(");
+            assert!(
+                !direct || line.trim_start().starts_with("//"),
+                "{rel}:{}",
+                i + 1
+            );
         }
     }
-    assert!(seen > 100, "the sources were found");
 }

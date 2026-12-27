@@ -30,7 +30,7 @@ The template lies in [`krocon/unraid-templates`](https://github.com/krocon/unrai
 | Password | `FNF_PASSWORD` | – | required |
 | Shares (path) | `/data/mnt` | `/mnt` | keep it, with the access mode **Read/Write - Slave** |
 | Appdata (path) | `/config` | `/mnt/user/appdata/files-and-folders` | settings and cache |
-| Excluded folders | `FNF_EXCLUDE` | – | further folders the app never shows or touches: `/mnt/user/Backup, /mnt/user/Private` |
+| Excluded folders | `FNF_EXCLUDE` | – | further folders the app never shows or touches, separated by commas: `/mnt/user/Backup, /mnt/user/Private`. Check afterwards that they are gone from the app – a typo is only named in the log |
 | Unlock folders (advanced) | `FNF_SHOW` | – | `/mnt/user/system` |
 | Show disks and pools (advanced) | `FNF_SHOW_DISKS` | `no` | `yes` = also `/mnt/disk1`, `/mnt/cache` … |
 | Allowed host names (advanced) | `FNF_ALLOWED_HOSTS` | – | names with a dot and domains of a proxy: `tower.fritz.box` |

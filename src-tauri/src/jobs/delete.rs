@@ -145,6 +145,7 @@ fn read_only(meta: &Metadata) -> bool {
 }
 
 fn remove_entry(path: &Path) -> std::io::Result<()> {
+    crate::access::check_remove(path)?;
     match fs::remove_file(path) {
         Err(e) if cfg!(windows) && fs::symlink_metadata(path).is_ok_and(|m| m.is_symlink()) => {
             fs::remove_dir(path).map_err(|_| e)

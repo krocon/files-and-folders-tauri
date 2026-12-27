@@ -68,7 +68,7 @@ fn group_dir(root: &Path, group: &str) -> Result<PathBuf, FsError> {
             "An entry with the group's name exists and is not a folder",
             Some(&dir),
         )),
-        Err(e) if e.kind() == io::ErrorKind::NotFound => match fs::create_dir(&dir) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => match crate::access::create_dir(&dir) {
             Ok(()) => Ok(dir),
             // created meanwhile: only a real folder is fine
             Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {

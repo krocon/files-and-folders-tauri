@@ -63,8 +63,10 @@ pub async fn thumb(UrlPath(name): UrlPath<String>) -> Response {
 
 struct Issued {
     token: String,
-    /// What to read, and the name the browser saves it under.
+    /// What to read: the file itself, or for an entry of an archive its unpacked copy in our
+    /// own folder.
     file: PathBuf,
+    /// The name the browser saves it under.
     name: String,
     at: Instant,
 }
@@ -174,6 +176,8 @@ pub async fn download(State(s): State<Arc<Server>>, UrlPath(token): UrlPath<Stri
         return StatusCode::SERVICE_UNAVAILABLE.into_response();
     };
     let opened = tokio::task::spawn_blocking(move || {
+        // the address was made up to two minutes ago
+        access::check_again(&path)?;
         let file = std::fs::File::open(&path)?;
         let meta = file.metadata()?;
         if !meta.is_file() {
@@ -184,7 +188,12 @@ pub async fn download(State(s): State<Arc<Server>>, UrlPath(token): UrlPath<Stri
     .await;
     let (file, len) = match opened {
         Ok(Ok(found)) => found,
-        Ok(Err(e)) if e.kind() == std::io::ErrorKind::NotFound => {
+        Ok(Err(e))
+            if matches!(
+                e.kind(),
+                std::io::ErrorKind::NotFound | std::io::ErrorKind::PermissionDenied
+            ) =>
+        {
             return StatusCode::NOT_FOUND.into_response();
         }
         _ => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),

@@ -168,6 +168,10 @@ fn make(cache: Option<&Cache>, (id, index, step): &Key) -> Result<Vec<u8>, u16> 
     if src.kind == ImageKind::Unsupported {
         return Err(415);
     }
+    // the list is from when the overview was opened (a server, design 089 E4)
+    if crate::access::check_again(&src.path).is_err() {
+        return Err(404);
+    }
     let made = match cache {
         Some(c) => c.get(&src, usize::from(*step)),
         None => thumbs::make(&src, usize::from(*step)),

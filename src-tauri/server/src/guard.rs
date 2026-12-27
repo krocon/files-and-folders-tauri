@@ -373,7 +373,10 @@ pub async fn security_headers(
 ) -> Response {
     let mut response = next.run(req).await;
     let headers = response.headers_mut();
-    headers.insert("content-security-policy", server.csp.clone());
+    // an SVG image brings a stricter one
+    headers
+        .entry("content-security-policy")
+        .or_insert_with(|| server.csp.clone());
     for (name, value) in [
         ("x-content-type-options", "nosniff"),
         ("referrer-policy", "no-referrer"),

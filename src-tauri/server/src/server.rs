@@ -105,6 +105,7 @@ impl Server {
             show: config.show.clone(),
             show_disks: config.show_disks,
             own,
+            private: vec![config.config_dir.clone()],
         })?;
         let missing_excludes = policy.missing(&config.exclude);
         access::install(policy);
@@ -183,9 +184,13 @@ impl Server {
     }
 
     /// The page `id`; one that had to go for it is cleaned up.
-    pub fn enter(&self, id: &str) -> Arc<Client> {
+    pub fn enter(self: &Arc<Self>, id: &str) -> Arc<Client> {
         let (client, gone) = self.clients.enter(id);
-        self.forget(&gone);
+        if !gone.is_empty() {
+            // watching fewer folders touches the disk: not on the thread that serves everybody
+            let server = self.clone();
+            tokio::task::spawn_blocking(move || server.forget(&gone));
+        }
         client
     }
 

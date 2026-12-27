@@ -158,7 +158,7 @@ impl Run<'_> {
 
     fn temp_name(&mut self, parent: &Path) -> PathBuf {
         self.temp_seq += 1;
-        parent.join(format!(".fnf-{}-{}.part", self.id, self.temp_seq))
+        parent.join(super::temp_name(self.id, self.temp_seq))
     }
 
     /// Writes one file from `fill` (at most `entry.size` bytes) via a temporary name.
@@ -234,7 +234,7 @@ impl Run<'_> {
             }
             drop(out);
             let placed = if overwrite {
-                fs::rename(&tmp, dst)
+                crate::access::replace(&tmp, dst)
             } else {
                 rename_noreplace(&tmp, dst)
             };
@@ -260,6 +260,11 @@ impl Run<'_> {
         mut dst: PathBuf,
     ) -> Result<Option<(PathBuf, bool)>, ()> {
         let label = self.label(item);
+        // (the folder for viewing an entry belongs to the app and is in no policy)
+        if let Err(e) = crate::access::check_put(&dst) {
+            self.fail(&label, FsError::from_io(&e, &dst));
+            return Ok(None);
+        }
         while let Ok(dm) = fs::symlink_metadata(&dst) {
             if dm.is_dir() {
                 self.fail(
@@ -305,7 +310,7 @@ impl Run<'_> {
                 }
                 Decision::Rename { new_name } => {
                     let name = new_name.unwrap_or_else(|| super::copy::suggest_name(&dst));
-                    if let Err(e) = validate_name(&name) {
+                    if let Err(e) = super::copy::valid_new_name(&dst, &name) {
                         self.fail(
                             &label,
                             FsError {
@@ -496,7 +501,7 @@ pub(crate) fn check_or_create_dir(dir: &Path) -> Result<(), FsError> {
     };
     match fs::symlink_metadata(dir) {
         Ok(m) => check(&m),
-        Err(e) if e.kind() == io::ErrorKind::NotFound => match fs::create_dir(dir) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => match crate::access::create_dir(dir) {
             Ok(()) => Ok(()),
             Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
                 let m = fs::symlink_metadata(dir).map_err(|e| FsError::from_io(&e, dir))?;

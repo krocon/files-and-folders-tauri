@@ -764,10 +764,11 @@ fn flush_dir_of(flush: &Flush) -> &Path {
     }
 }
 
-fn changes(dir: &Path, names: Vec<std::ffi::OsString>) -> Option<WatchEvent> {
+pub(crate) fn changes(dir: &Path, names: Vec<std::ffi::OsString>) -> Option<WatchEvent> {
     let mut upserted = Vec::new();
     let mut removed = Vec::new();
-    for name in names {
+    // the system reports every name, also of locked folders on a server
+    for name in crate::access::visible(dir, names) {
         let path = dir.join(&name);
         match stat_entry(&path) {
             Some(entry) => upserted.push(entry),
