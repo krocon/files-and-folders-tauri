@@ -26,6 +26,8 @@ pub mod url_download;
 pub mod watch;
 pub mod web_image;
 
+pub use crate::app::{CleanScanState, Location, PathCheck};
+use crate::app::{ImageReply, list_dir, location_of};
 use crate::error::{FsError, FsErrorCode};
 use crate::fileops;
 use crate::jobs::rename::{self, RenameItem, RenamePlan};
@@ -78,15 +80,6 @@ pub async fn list_directory<R: Runtime>(
     crate::listing_gate::global().list(dir, list_dir).await
 }
 
-fn list_dir(dir: &std::path::Path) -> Result<DirectoryListing, FsError> {
-    crate::test_slow::listing(dir);
-    let mut listing = crate::archive::list_directory_or_archive(dir)?;
-    // the frontend caches listings of network drives (design 030 E6); one statfs
-    listing.network = listing.archive.is_none()
-        && (crate::watch::netfs::is_network(dir) || crate::test_slow::is_network(dir));
-    Ok(listing)
-}
-
 pub(crate) fn home_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, FsError> {
     app.path().home_dir().map_err(|e| {
         FsError::new(
@@ -111,14 +104,6 @@ fn resolve_dir<R: Runtime>(app: &AppHandle<R>, path: Option<String>) -> Result<P
         Some(p) => resolve_input(app, &p),
         None => home_dir(app),
     }
-}
-
-/// Where a typed location leads: a folder, or a file's folder with the file selected.
-#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Location {
-    pub dir: String,
-    pub select: Option<String>,
 }
 
 /// Resolves a path typed by the user (`~` allowed): folder → itself, file → its folder.
@@ -148,79 +133,6 @@ pub async fn diagnose_missing_path(path: String) -> Result<crate::missing::Missi
     tauri::async_runtime::spawn_blocking(move || crate::missing::diagnose(&path))
         .await
         .map_err(|e| FsError::new(FsErrorCode::Io, format!("Checking failed: {e}"), None))
-}
-
-/// A typed path → folder (+ file to select). A folder inside an archive is
-/// refused with a clear message: it is no target (archives are read-only) and
-/// typed virtual paths are not navigated (review 016 #7).
-fn location_of(path: &std::path::Path) -> Result<Location, FsError> {
-    let meta = match std::fs::metadata(path) {
-        Ok(m) => m,
-        Err(e) => {
-            if crate::archive::resolve(path).is_some() {
-                return Err(FsError::new(
-                    FsErrorCode::ArchiveError,
-                    "A folder inside an archive cannot be typed or used as a target (archives are read-only) – open the archive in the panel",
-                    Some(path),
-                ));
-            }
-            return Err(FsError::from_io(&e, path));
-        }
-    };
-    if meta.is_dir() {
-        return Ok(Location {
-            dir: path.to_string_lossy().into_owned(),
-            select: None,
-        });
-    }
-    let parent = crate::paths::parent_of(path)
-        .ok_or_else(|| FsError::new(FsErrorCode::NotADirectory, "No parent folder", Some(path)))?;
-    Ok(Location {
-        dir: parent.to_string_lossy().into_owned(),
-        select: Some(listed_path(&parent, path).to_string_lossy().into_owned()),
-    })
-}
-
-/// Entries of the folder looked at to find the listed name of a typed file.
-const LISTED_NAME_SCAN: usize = 100_000;
-
-/// The file at `path` under the name its folder `parent` lists it with (review 079 #1).
-/// On a case-insensitive volume `README.TXT` finds `ReadMe.txt`, and a name typed in NFC
-/// finds the one stored in NFD – but the listing knows only the stored name, and the
-/// panel looks the entry up by its path. The entry is found by its identity (device and
-/// inode / volume and file index, links not followed), never by folding names here. The
-/// typed name wins if the folder lists it; whatever cannot be read leaves the typed path.
-fn listed_path(parent: &std::path::Path, path: &std::path::Path) -> PathBuf {
-    let typed_path = || path.to_path_buf();
-    let (Some(typed), Some(id)) = (path.file_name(), crate::platform::entry_id(path)) else {
-        return typed_path();
-    };
-    let Ok(entries) = std::fs::read_dir(parent) else {
-        return typed_path();
-    };
-    let typed_lower = typed.to_string_lossy().to_lowercase();
-    // another name of the same file; one that differs only in case is preferred (hard links)
-    let mut found: Option<(std::ffi::OsString, bool)> = None;
-    for entry in entries.take(LISTED_NAME_SCAN).flatten() {
-        let name = entry.file_name();
-        if name == typed {
-            return typed_path();
-        }
-        let same_case = name.to_string_lossy().to_lowercase() == typed_lower;
-        // cheap first: the inode from the folder itself; elsewhere only names that differ in case
-        #[cfg(unix)]
-        let candidate = std::os::unix::fs::DirEntryExt::ino(&entry) == id.1;
-        #[cfg(not(unix))]
-        let candidate = same_case;
-        if !candidate
-            || found.as_ref().is_some_and(|(_, best)| *best || !same_case)
-            || crate::platform::entry_id(&entry.path()) != Some(id)
-        {
-            continue;
-        }
-        found = Some((name, same_case));
-    }
-    found.map_or_else(typed_path, |(name, _)| parent.join(name))
 }
 
 /// Opens a file with the default application; executables only with `allow_executable`.
@@ -344,12 +256,7 @@ pub async fn get_properties<R: Runtime>(
 
 /// Answer of the `fnfpreview` scheme when all serve slots are taken (review 2).
 pub fn preview_busy_response() -> tauri::http::Response<Vec<u8>> {
-    tauri::http::Response::builder()
-        .status(503)
-        .header("Cache-Control", "no-store")
-        .header("Retry-After", "1")
-        .body(Vec::new())
-        .unwrap_or_else(|_| tauri::http::Response::new(Vec::new()))
+    into_response(ImageReply::busy())
 }
 
 /// Answer of the `fnfpreview` scheme: the image of a token or 404 (design 010 E3).
@@ -357,41 +264,18 @@ pub fn preview_response(
     tokens: &crate::preview::ImageTokens,
     uri_path: &str,
 ) -> tauri::http::Response<Vec<u8>> {
-    let token = uri_path.trim_start_matches('/');
-    let builder = tauri::http::Response::builder()
-        .header("X-Content-Type-Options", "nosniff")
-        .header("Cache-Control", "no-store");
-    // thumbnails of the duplicate search (design 042 E6.5): `t` + 32 hex, made in memory
-    if crate::duplicates::thumbs::is_token(token) {
-        return match crate::duplicates::thumbs::serve(token) {
-            Some(bytes) => builder
-                .status(200)
-                .header("Content-Type", "image/jpeg")
-                .body(bytes),
-            None => builder.status(404).body(Vec::new()),
-        }
-        .unwrap_or_else(|_| tauri::http::Response::new(Vec::new()));
+    into_response(crate::app::preview_reply(tokens, uri_path))
+}
+
+/// An [`ImageReply`] as the answer of a URI scheme.
+pub(crate) fn into_response(reply: ImageReply) -> tauri::http::Response<Vec<u8>> {
+    let mut builder = tauri::http::Response::builder().status(reply.status);
+    for (name, value) in reply.headers {
+        builder = builder.header(name, value);
     }
-    let valid = token.len() == 32 && token.bytes().all(|b| b.is_ascii_hexdigit());
-    match valid
-        .then(|| crate::preview::serve_image(tokens, token))
-        .flatten()
-    {
-        Some((bytes, mime)) => {
-            let builder = builder.status(200).header("Content-Type", mime);
-            let builder = if mime == "image/svg+xml" {
-                builder.header(
-                    "Content-Security-Policy",
-                    "default-src 'none'; style-src 'unsafe-inline'",
-                )
-            } else {
-                builder
-            };
-            builder.body(bytes)
-        }
-        None => builder.status(404).body(Vec::new()),
-    }
-    .unwrap_or_else(|_| tauri::http::Response::new(Vec::new()))
+    builder
+        .body(reply.body)
+        .unwrap_or_else(|_| tauri::http::Response::new(Vec::new()))
 }
 
 // ---- quick operations (design 006 E8) ----
@@ -437,42 +321,6 @@ pub async fn create_folders<R: Runtime>(
         fileops::create_folders(&parent, &names)
     })
     .await
-}
-
-/// Cancel tokens of running clean-folders searches, by the frontend's scan id
-/// (review 008 #2). A cancel that arrives before its search leaves a set token.
-#[derive(Default)]
-pub struct CleanScanState {
-    tokens: Mutex<HashMap<String, Arc<AtomicBool>>>,
-}
-
-/// Most search ids kept; a cancel without its search is the only way to grow.
-const MAX_SCAN_TOKENS: usize = 64;
-
-impl CleanScanState {
-    fn lock(&self) -> std::sync::MutexGuard<'_, HashMap<String, Arc<AtomicBool>>> {
-        self.tokens.lock().unwrap_or_else(|e| e.into_inner())
-    }
-
-    /// The token of `id` (a cancel may have come first).
-    pub fn begin(&self, id: &str) -> Arc<AtomicBool> {
-        self.lock().entry(id.to_string()).or_default().clone()
-    }
-
-    pub fn end(&self, id: &str) {
-        self.lock().remove(id);
-    }
-
-    pub fn cancel(&self, id: &str) {
-        let mut tokens = self.lock();
-        if !tokens.contains_key(id) && tokens.len() >= MAX_SCAN_TOKENS {
-            tokens.retain(|_, t| !t.load(Ordering::SeqCst));
-        }
-        tokens
-            .entry(id.to_string())
-            .or_default()
-            .store(true, Ordering::SeqCst);
-    }
 }
 
 /// Lists empty folders (and pattern files) below the start folders; writes nothing
@@ -565,13 +413,6 @@ pub async fn rename_entry<R: Runtime>(
             .map(|p| p.to_string_lossy().into_owned())
     })
     .await
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct PathCheck {
-    pub path: String,
-    pub danger: Option<Danger>,
 }
 
 /// Which of the paths are a root, the home folder or a system folder (second confirmation).
@@ -1705,24 +1546,6 @@ mod tests {
         let r = preview_response(&tokens, &format!("/{}", tokens.issue(&svg)));
         assert_eq!(r.headers()["content-type"], "image/svg+xml");
         assert!(r.headers().contains_key("content-security-policy"));
-    }
-
-    /// Review 008 #2: a cancel reaches a running search and one not started yet.
-    #[test]
-    fn clean_scan_tokens() {
-        let st = CleanScanState::default();
-        let a = st.begin("a");
-        assert!(!a.load(Ordering::SeqCst));
-        st.cancel("a");
-        assert!(a.load(Ordering::SeqCst));
-        st.end("a");
-        st.cancel("b"); // before its search
-        assert!(st.begin("b").load(Ordering::SeqCst));
-        st.end("b");
-        for i in 0..200 {
-            st.cancel(&format!("late {i}")); // after the search ended: bounded
-        }
-        assert!(st.lock().len() <= MAX_SCAN_TOKENS);
     }
 }
 

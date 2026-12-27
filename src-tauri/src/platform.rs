@@ -3,14 +3,18 @@
 //! [`attributes`] (permissions, attributes and times without following links, design 024).
 
 pub mod attributes;
+#[cfg(feature = "desktop")]
 pub mod clipboard;
 pub mod clock;
+#[cfg(feature = "desktop")]
 pub mod color_sampler;
 pub mod desktop;
 pub mod disk_usage;
+#[cfg(feature = "desktop")]
 pub mod drag_board;
 pub mod io_hints;
 pub mod origin_mark;
+#[cfg(feature = "desktop")]
 pub mod os_drag;
 pub mod process;
 pub mod terminal_run;

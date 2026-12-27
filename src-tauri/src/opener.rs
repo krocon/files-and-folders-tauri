@@ -104,9 +104,23 @@ fn is_executable(path: &Path, _meta: &fs::Metadata) -> bool {
     has_exec_extension(path)
 }
 
+/// Hands `target` (a file, folder or URL) to the desktop, detached from this process.
+/// Without a desktop (the server, design 089) there is nothing to hand it to.
+pub(crate) fn hand_over(target: impl AsRef<std::ffi::OsStr>) -> std::io::Result<()> {
+    #[cfg(feature = "desktop")]
+    {
+        open::that_detached(target)
+    }
+    #[cfg(not(feature = "desktop"))]
+    {
+        let _ = target;
+        Err(std::io::ErrorKind::Unsupported.into())
+    }
+}
+
 /// Opens with the system's default application, detached from this process.
 pub fn open_with_default_app(path: &Path) -> Result<(), FsError> {
-    open::that_detached(path).map_err(|e| FsError::from_io(&e, path))
+    hand_over(path).map_err(|e| FsError::from_io(&e, path))
 }
 
 #[cfg(test)]

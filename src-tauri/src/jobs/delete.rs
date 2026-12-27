@@ -222,7 +222,13 @@ pub(crate) fn trash_one(path: &Path) -> Result<(), FsError> {
 }
 
 fn trash_any(path: &Path) -> Result<(), String> {
-    #[cfg(target_os = "macos")]
+    // the server has its own trash per share (`access::trash`, design 089 E8)
+    #[cfg(not(feature = "desktop"))]
+    {
+        let _ = path;
+        Err("there is no trash here".into())
+    }
+    #[cfg(all(feature = "desktop", target_os = "macos"))]
     {
         // Finder keeps "Put Back"; if the user refused to let us control the
         // Finder, NSFileManager still moves it to the trash (without "Put Back").
@@ -239,7 +245,7 @@ fn trash_any(path: &Path) -> Result<(), String> {
             }
         }
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(all(feature = "desktop", not(target_os = "macos")))]
     {
         trash::delete(path).map_err(|e| e.to_string())
     }

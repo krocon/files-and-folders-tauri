@@ -80,6 +80,8 @@ impl MetaRow {
 }
 
 /// All tags of one file (`read_metadata`).
+// built by a command of the desktop app
+#[cfg_attr(not(feature = "desktop"), allow(dead_code))]
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MetaRecord {

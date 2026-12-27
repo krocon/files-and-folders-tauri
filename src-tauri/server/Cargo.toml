@@ -1,0 +1,36 @@
+[package]
+name = "files-and-folders-server"
+version = "1.18.0"
+description = "Files and Folders without a window: the file manager as an HTTP server for a NAS (Docker, Unraid)"
+authors = ["krocon"]
+license = "MIT"
+repository = "https://github.com/krocon/files-and-folders-tauri"
+edition = "2024"
+rust-version = "1.93"
+publish = false
+
+[dependencies]
+# the app core without Tauri (design 089 E1)
+fnf_lib = { package = "files-and-folders-tauri", path = "..", default-features = false, features = ["rar"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+# design 089 E2: the HTTP stack, the same as in Comic Commander (hyper, tokio and tower are in the lock file already)
+axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "query", "tokio"] }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "signal", "sync", "time", "macros", "fs", "io-util"] }
+# our own accept loop instead of `axum::serve`: connections with a timer and a limit
+hyper = { version = "1", features = ["http1", "server"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+tower = { version = "0.5", features = ["util"] }
+futures-core = "0.3"
+# a download is the file as a stream
+tokio-util = { version = "0.7", features = ["io"] }
+# `Authorization: Basic …` (design 089 E7)
+base64 = "0.22"
+# file names in `Content-Disposition` (RFC 5987)
+percent-encoding = "2"
+# hashes of the inline scripts of `index.html` for the CSP
+sha2 = "0.10"
+
+[dev-dependencies]
+tempfile = "3"
+http-body-util = "0.1"

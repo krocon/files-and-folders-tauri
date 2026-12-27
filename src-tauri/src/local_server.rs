@@ -264,7 +264,7 @@ pub fn open_loopback_url(url: &str) -> Result<(), FsError> {
             None,
         ));
     }
-    open::that_detached(url).map_err(|e| {
+    crate::opener::hand_over(url).map_err(|e| {
         FsError::new(
             FsErrorCode::ProgramNotFound,
             format!("No browser: {e}"),

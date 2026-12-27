@@ -310,7 +310,7 @@ fn reveal_impl(path: &Path) -> Result<(), FsError> {
     } else {
         path.parent().unwrap_or(path)
     };
-    open::that_detached(folder).map_err(|e| spawn_error(&e, "xdg-open"))
+    crate::opener::hand_over(folder).map_err(|e| spawn_error(&e, "xdg-open"))
 }
 
 #[cfg(all(unix, not(target_os = "macos")))]

@@ -51,18 +51,5 @@ pub async fn image_overview_close(id: String) -> Result<(), FsError> {
 
 /// Answer of the `fnfthumb` scheme for one thumbnail.
 pub fn thumb_response(answer: &Answer) -> tauri::http::Response<Vec<u8>> {
-    let builder = tauri::http::Response::builder().header("X-Content-Type-Options", "nosniff");
-    match answer.as_ref() {
-        Ok(bytes) => builder
-            .status(200)
-            .header("Content-Type", "image/jpeg")
-            // the URL carries `?v=<mtime>`: a changed image has another URL
-            .header("Cache-Control", "max-age=31536000, immutable")
-            .body(bytes.clone()),
-        Err(status) => builder
-            .status(*status)
-            .header("Cache-Control", "no-store")
-            .body(Vec::new()),
-    }
-    .unwrap_or_else(|_| tauri::http::Response::new(Vec::new()))
+    crate::commands::into_response(crate::app::thumb_reply(answer))
 }

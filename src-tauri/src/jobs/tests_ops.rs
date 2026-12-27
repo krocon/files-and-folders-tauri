@@ -413,6 +413,8 @@ fn delete_cancelled_while_asking_keeps_the_rest() {
 
 /// freedesktop trash in a private XDG_DATA_HOME on the same file system.
 #[cfg(target_os = "linux")]
+// the server has its own trash (`access::trash`, design 089 E8)
+#[cfg(feature = "desktop")]
 #[test]
 fn delete_to_the_trash() {
     let h = Harness::new();

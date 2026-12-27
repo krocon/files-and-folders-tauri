@@ -183,7 +183,9 @@ fn from_wide(buf: &[ffi::WCHAR]) -> String {
     String::from_utf16_lossy(&buf[..end])
 }
 
+// `wchar_t` is unsigned on some systems (Linux on ARM), signed on others
 #[cfg(not(windows))]
+#[allow(clippy::unnecessary_cast)]
 fn from_wide(buf: &[ffi::WCHAR]) -> String {
     buf.iter()
         .take_while(|c| **c != 0)

@@ -65,6 +65,27 @@ jobs:
         with:
           workspaces: src-tauri
       # Debug builds compile in Tauri's dev mode (devUrl), so no frontend build is needed here.
-      - run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
-      - run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --locked -- -D warnings
-      - run: cargo test --manifest-path src-tauri/Cargo.toml --locked
+      # the workspace: the desktop app and the server crate (design 089)
+      - run: cargo fmt --manifest-path src-tauri/Cargo.toml --all --check
+      - run: cargo clippy --manifest-path src-tauri/Cargo.toml --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --workspace --locked
+
+  server:
+    name: Server without Tauri (design 089)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # no libwebkit2gtk, no GTK: the server and the core it uses need none of the desktop's libraries
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: server
+      # with `-p` the core is built without its feature `desktop`; in the workspace build above
+      # the desktop app switches it on for both
+      - run: cargo clippy --manifest-path src-tauri/Cargo.toml -p files-and-folders-server --all-targets --locked -- -D warnings
+      - run: cargo test --manifest-path src-tauri/Cargo.toml -p files-and-folders-server --locked
+      # the tests of the core itself, without Tauri
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --lib --no-default-features --features rar --locked
