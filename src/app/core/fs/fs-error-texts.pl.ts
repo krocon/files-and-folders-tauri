@@ -69,6 +69,7 @@ export const FS_ERROR_PL: Translation<typeof FS_ERROR_EN> = {
     'Backend aplikacji desktopowej jest niedostępny. Uruchom aplikację za pomocą „pnpm tauri dev”.',
   timed_out: 'Upłynął limit czasu operacji (dysk sieciowy lub serwer jest zbyt wolny).',
   retry_unavailable: 'Tego zadania nie można (już) ponowić.',
+  server_unreachable: 'Serwer nie odpowiada. Połączenie jest ponawiane.',
   update_offline: 'GitHub jest nieosiągalny. Sprawdź połączenie z internetem.',
   update_rate_limited: 'GitHub tymczasowo odrzuca kolejne żądania. Spróbuj ponownie za godzinę.',
   update_no_release: 'Nie znaleziono opublikowanego wydania.',

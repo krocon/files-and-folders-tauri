@@ -125,9 +125,11 @@ interface Section {
         <button type="button" class="btn link" appDialogKey="secondary:E" (click)="edit()">
           {{ t.menuEdit }}
         </button>
-        <button type="button" class="btn link" appDialogKey="secondary:L" (click)="editLive()">
-          {{ t.menuEditLive }}
-        </button>
+        @if (hasLive) {
+          <button type="button" class="btn link" appDialogKey="secondary:L" (click)="editLive()">
+            {{ t.menuEditLive }}
+          </button>
+        }
         <span class="spacer"></span>
         <button type="button" class="btn" appDialogKey="cancel" (click)="cancel()">
           {{ t.cancel }}
@@ -151,6 +153,7 @@ export class ThemePicker {
   private readonly theme = inject(ThemeService);
   private readonly dialogs = inject(DialogService);
   private readonly actions = inject(ActionService);
+  protected readonly hasLive = this.actions.offered('OPEN_THEME_STUDIO');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** The scheme on screen before the picker opened (Esc goes back to it). */

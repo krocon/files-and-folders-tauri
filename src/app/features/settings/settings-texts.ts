@@ -384,6 +384,8 @@ export const SETTINGS_EN = {
   indexFull: 'Memory limit reached: not every entry is in the index.',
   indexProblems: (list: readonly string[]) =>
     `Left out (not a usable folder or pattern): ${list.join(', ')}`,
+  indexWakesDisks:
+    'Building the index reads every folder and wakes sleeping disks. Without it the palette searches live and finds less.',
   indexNotWatching: 'Changes are not watched (too many folders) – the index is renewed every hour.',
   rebuildIndex: 'Build again',
   clearIndex: 'Remove from memory',
@@ -857,6 +859,8 @@ const SETTINGS_DE: Translation<typeof SETTINGS_EN> = {
   indexFull: 'Speichergrenze erreicht: Nicht jeder Eintrag ist im Index.',
   indexProblems: (list) =>
     `Ausgelassen (kein nutzbarer Ordner oder kein Muster): ${list.join(', ')}`,
+  indexWakesDisks:
+    'Der Aufbau des Index liest jeden Ordner und weckt schlafende Platten. Ohne ihn sucht die Palette live und findet weniger.',
   indexNotWatching:
     'Änderungen werden nicht überwacht (zu viele Ordner) – der Index wird stündlich erneuert.',
   rebuildIndex: 'Neu aufbauen',

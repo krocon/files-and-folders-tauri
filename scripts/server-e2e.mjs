@@ -1,0 +1,422 @@
+#!/usr/bin/env node
+// The server version (design 089) from outside: the real program, the real pages, a small
+// Unraid tree in a temporary folder – `pnpm server:e2e --chrome`.
+//
+// Needs `pnpm build:web` and `cargo build -p files-and-folders-server` (debug or release); starts
+// the server itself on a free port and stops it again. Covers what unit tests cannot: password,
+// HTTP and event stream together, two browsers at once, a restart under an open page.
+//
+// Options: --chrome (installed Google Chrome)  --firefox  --headed  --out <dir>  (pictures)
+//          --only <start of a step's title>  --url <address> --password <p> --data <dir>
+//          (a server that runs already, e.g. the container; then without the restart)
+import { spawn } from 'node:child_process';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import { realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from './screenshots/lib.mjs';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const args = parseArgs(process.argv.slice(2));
+const PASSWORD = typeof args.password === 'string' ? args.password : 'nur für den test: äöü';
+const out = typeof args.out === 'string' ? resolve(ROOT, args.out) : null;
+if (out) mkdirSync(out, { recursive: true });
+
+// ---- the server's files ------------------------------------------------------------------
+
+const work = realpathSync(mkdtempSync(join(tmpdir(), 'fnf-server-e2e-')));
+const data = typeof args.data === 'string' ? resolve(args.data) : join(work, 'data');
+const user = join(data, 'mnt/user');
+const put = (path, content) => {
+  mkdirSync(dirname(join(user, path)), { recursive: true });
+  writeFileSync(join(user, path), content);
+};
+const has = (path) => existsSync(join(user, path));
+const text = (path) => readFileSync(join(user, path), 'utf8');
+
+for (const d of ['disk1/Filme', 'cache', 'user0', 'disks', 'remotes', 'addons']) {
+  mkdirSync(join(data, 'mnt', d), { recursive: true });
+}
+mkdirSync(join(user, 'isos'), { recursive: true });
+put('Filme/Film A.mkv', 'Film A '.repeat(5000));
+put('Filme/Film B.mkv', 'Film B '.repeat(5000));
+put('Dokumente/Notiz Ä.txt', 'Hallo Größe äöü\n');
+put('Dokumente/Film B.mkv', 'already here');
+put('Dokumente/weg.txt', 'to the trash');
+put('system/docker/docker.img', 'locked by default');
+put('Backup/geheim.txt', 'locked by the user');
+put('appdata/plex/db.sqlite', 'x');
+mkdirSync(join(user, 'Fotos'), { recursive: true });
+for (const f of ['archives.png', 'jobs.png', 'keyboard.png']) {
+  copyFileSync(join(ROOT, 'docs/screenshots/readme', f), join(user, 'Fotos', f));
+}
+
+// ---- the server --------------------------------------------------------------------------
+
+let base = typeof args.url === 'string' ? args.url.replace(/\/$/, '') : null;
+const own = base === null;
+let child = null;
+let log = '';
+const port = own
+  ? await new Promise((done) => {
+      const s = createServer().listen(0, '127.0.0.1', () => {
+        const { port: p } = s.address();
+        s.close(() => done(p));
+      });
+    })
+  : null;
+base ??= `http://127.0.0.1:${port}`;
+
+const program = ['release', 'debug']
+  .map((p) => join(ROOT, 'src-tauri/target', p, 'files-and-folders-server'))
+  .filter((p) => existsSync(p))
+  .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0];
+
+async function startServer() {
+  if (!program) throw new Error('no server program – cargo build -p files-and-folders-server');
+  child = spawn(program, {
+    env: {
+      FNF_CONFIG_DIR: join(work, 'config'),
+      FNF_DATA_DIR: data,
+      FNF_PASSWORD: PASSWORD,
+      FNF_EXCLUDE: '/mnt/user/Backup',
+      FNF_PORT: String(port),
+      FNF_WEB_DIR: join(ROOT, 'dist/web/browser'),
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  for (const s of [child.stdout, child.stderr]) s.on('data', (d) => (log += d));
+  const up = await until(() =>
+    fetch(`${base}/api/health`).then(
+      (r) => r.ok,
+      () => false,
+    ),
+  );
+  if (!up) throw new Error(`the server does not start:\n${log}`);
+}
+async function stopServer() {
+  if (!child) return 0;
+  const at = Date.now();
+  const gone = new Promise((done) => child.once('exit', done));
+  child.kill('SIGTERM');
+  await gone;
+  child = null;
+  return Date.now() - at;
+}
+
+// ---- checks ------------------------------------------------------------------------------
+
+let failed = 0;
+function check(ok, what, detail = '') {
+  if (!ok) failed += 1;
+  console.log(`  ${ok ? '✓' : '✖'} ${what}${ok || detail === '' ? '' : ` – ${detail}`}`);
+}
+/** Waits until `probe` gives something truthy; its last value. */
+async function until(probe, ms = 6000) {
+  const end = Date.now() + ms;
+  let value = await probe();
+  while (!value && Date.now() < end) {
+    await new Promise((r) => setTimeout(r, 40));
+    value = await probe();
+  }
+  return value;
+}
+
+const playwright = await import('playwright');
+const browser = args.firefox
+  ? await playwright.firefox.launch({ headless: !args.headed })
+  : await playwright.chromium.launch({
+      headless: !args.headed,
+      ...(args.chrome ? { channel: 'chrome' } : {}),
+    });
+
+/** Answers the page should never get, with the text of the server. */
+const refused = [];
+const errors = [];
+
+async function open() {
+  const context = await browser.newContext({
+    httpCredentials: { username: 'marc', password: PASSWORD },
+    viewport: { width: 1280, height: 760 },
+    locale: 'en-US',
+    acceptDownloads: true,
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(6000);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('response', async (r) => {
+    if (r.status() >= 400 && r.status() !== 401) {
+      refused.push(`${r.status()} ${new URL(r.url()).pathname} ${await r.text().catch(() => '')}`);
+    }
+  });
+  await page.goto(`${base}/`);
+  const panel = (side) => page.locator(`app-file-panel[side="${side}"]`);
+  const row = (side, name) => panel(side).getByText(name, { exact: true }).first();
+  const app = {
+    context,
+    page,
+    panel,
+    row,
+    dialog: page.locator('[role=dialog], [role=alertdialog]'),
+    /** Shows a folder by its typed path (`~` = the shares). */
+    async go(side, path, expected) {
+      await page.keyboard.press(side === 'left' ? 'Alt+1' : 'Alt+2');
+      await page.keyboard.press('ControlOrMeta+l');
+      const field = panel(side).locator('input.path-input');
+      await field.fill(path);
+      await field.press('Enter');
+      if (expected === null) return; // refused: the field stays open
+      await field.waitFor({ state: 'detached' });
+      if (expected) await row(side, expected).waitFor();
+    },
+    async cursor(side, name) {
+      await row(side, name).click();
+    },
+    async shot(name) {
+      if (out) await page.screenshot({ path: join(out, `${name}.png`) });
+    },
+  };
+  await row('left', 'Filme').waitFor();
+  return app;
+}
+
+// a rejection while another wait is running must not end the script before the clean-up
+process.on('unhandledRejection', (err) => check(false, 'waited for', String(err?.message ?? err)));
+
+const steps = [];
+const step = (title, run) => steps.push({ title, run });
+let a;
+let b;
+
+step('password: nothing without it, not even the page', async () => {
+  const plain = await fetch(`${base}/`);
+  check(plain.status === 401, 'the page asks for it', String(plain.status));
+  const api = await fetch(`${base}/api/list_directory`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-fnf-request': '1' },
+    body: '{}',
+  });
+  check(api.status === 401, 'the commands ask for it', String(api.status));
+  const foreign = await fetch(`${base}/api/list_directory`, {
+    method: 'POST',
+    headers: {
+      authorization: `Basic ${Buffer.from(`x:${PASSWORD}`).toString('base64')}`,
+      'content-type': 'text/plain',
+      origin: 'http://evil.example',
+    },
+    body: '{}',
+  });
+  check(foreign.status === 403, 'another page may not send, also with it', String(foreign.status));
+});
+
+step('start: the shares, without the locked ones', async () => {
+  a = await open();
+  const names = await a.panel('left').innerText();
+  check(/Filme/.test(names) && /appdata/.test(names), 'the shares are listed');
+  check(!/system/.test(names), 'the system share is not');
+  check(!/Backup/.test(names), 'FNF_EXCLUDE is not');
+  check(await a.page.getByRole('menubar').isVisible(), 'the app shows its own menu bar');
+  await a.shot('start');
+  check(refused.length === 0, 'the server knows every command of the start', refused.join('\n    '));
+});
+
+step('locked: a typed path does not get around it', async () => {
+  const before = refused.length;
+  await a.go('left', '~/system/docker', null);
+  const told = await until(async () => /locked/i.test(await a.panel('left').innerText()));
+  check(told, 'the panel tells that the folder is locked', await a.panel('left').innerText());
+  check(
+    refused.slice(before).some((r) => r.includes('path_excluded')),
+    'the server refused it',
+  );
+  await a.shot('locked');
+  await a.page.keyboard.press('Escape');
+  await a.panel('left').locator('input.path-input').waitFor({ state: 'detached' });
+  refused.length = 0;
+});
+
+step('copy: file, progress over the event stream, both panels', async () => {
+  await a.go('left', '~/Filme', 'Film A.mkv');
+  await a.go('right', '~/isos');
+  await a.cursor('left', 'Film A.mkv');
+  await a.page.keyboard.press('F5');
+  await a.dialog.waitFor();
+  await a.shot('copy');
+  await a.page.getByTestId('copy-confirm').click();
+  check(await until(() => has('isos/Film A.mkv')), 'the file is there');
+  check(
+    text('isos/Film A.mkv') === text('Filme/Film A.mkv'),
+    'its content is the same as before',
+  );
+  await a.row('right', 'Film A.mkv').waitFor();
+  check(true, 'the other panel shows it by itself');
+});
+
+step('two browsers: the question of a task can be answered in either', async () => {
+  b = await open();
+  await a.go('right', '~/Dokumente', 'Notiz Ä.txt');
+  await a.cursor('left', 'Film B.mkv');
+  await a.page.keyboard.press('F5');
+  await a.dialog.waitFor();
+  await a.page.getByTestId('copy-confirm').click();
+  const question = (x) => x.dialog.filter({ hasText: 'Film B.mkv' });
+  await question(a).waitFor();
+  await question(b).waitFor();
+  check(true, 'both show the question');
+  await b.shot('conflict');
+  check(text('Dokumente/Film B.mkv') === 'already here', 'nothing is overwritten meanwhile');
+  await question(b).getByRole('button', { name: /^Overwrite/ }).first().click();
+  await question(b).waitFor({ state: 'hidden' });
+  await question(a).waitFor({ state: 'hidden' });
+  check(true, 'answered in the second, gone in the first');
+  check(
+    await until(() => text('Dokumente/Film B.mkv') === text('Filme/Film B.mkv')),
+    'and the answer counts',
+  );
+});
+
+step('delete: into the trash of the share', async () => {
+  await a.go('left', '~/Dokumente', 'weg.txt');
+  await a.cursor('left', 'weg.txt');
+  await a.page.keyboard.press('F8');
+  await a.dialog.waitFor();
+  await a.shot('delete');
+  await a.page.getByTestId('delete-confirm').click();
+  check(await until(() => !has('Dokumente/weg.txt')), 'gone from the folder');
+  check(has('Dokumente/.Recycle.Bin/weg.txt'), 'kept in .Recycle.Bin of the share');
+});
+
+step('open: Enter downloads', async () => {
+  const load = a.page.waitForEvent('download');
+  await a.row('left', 'Notiz Ä.txt').click();
+  await a.page.keyboard.press('Enter');
+  const file = await load;
+  check(file.suggestedFilename() === 'Notiz Ä.txt', 'with its name', file.suggestedFilename());
+  check(readFileSync(await file.path(), 'utf8') === text('Dokumente/Notiz Ä.txt'), 'and content');
+  check(await a.row('left', 'Notiz Ä.txt').isVisible(), 'the page stays');
+});
+
+step('look: text, image and the image overview', async () => {
+  await a.row('left', 'Notiz Ä.txt').click();
+  await a.page.keyboard.press('F3');
+  await a.dialog.getByText('Hallo Größe äöü').waitFor();
+  check(true, 'text');
+  await a.page.keyboard.press('Escape');
+  await a.go('left', '~/Fotos', 'archives.png');
+  await a.cursor('left', 'archives.png');
+  await a.page.keyboard.press('F3');
+  const wide = (scope) => () =>
+    scope.locator('img').first().evaluate((i) => i.naturalWidth, null, { timeout: 5000 });
+  check(await until(wide(a.dialog)), 'image');
+  await a.shot('viewer');
+  await a.page.keyboard.press('Escape');
+  await a.page.keyboard.press('ControlOrMeta+Shift+I');
+  const tiles = () =>
+    a.page.evaluate(
+      () => [...document.querySelectorAll('img')].filter((i) => /\/thumb\//.test(i.src) && i.naturalWidth).length,
+    );
+  check(await until(async () => (await tiles()) === 3), 'thumbnails', String(await tiles()));
+  await a.shot('image-overview');
+  await a.page.keyboard.press('Escape');
+});
+
+step('search and palette: found without an index', async () => {
+  await a.go('left', '~', 'Filme');
+  await a.page.keyboard.press('Alt+p');
+  await a.dialog.waitFor();
+  await a.page.keyboard.type('Notiz');
+  check(
+    await until(async () => /Notiz Ä/.test(await a.page.locator('app-command-palette').innerText())),
+    'the palette finds a file',
+  );
+  await a.shot('palette');
+  await a.page.keyboard.press('Escape');
+  await a.dialog.waitFor({ state: 'hidden' });
+});
+
+step('changes from elsewhere: the list follows', async () => {
+  await a.go('left', '~/isos', 'Film A.mkv');
+  put('isos/von aussen.iso', 'x');
+  await a.row('left', 'von aussen.iso').waitFor({ timeout: 8000 });
+  check(true, 'a file written on the server appears');
+  await b.go('left', '~/isos', 'von aussen.iso');
+  await b.page.keyboard.press('F7');
+  await b.dialog.waitFor();
+  await b.page.keyboard.type('Neu');
+  await b.page.keyboard.press('Enter');
+  await a.row('left', 'Neu').waitFor({ timeout: 8000 });
+  check(statSync(join(user, 'isos/Neu')).isDirectory(), 'so does a folder of the other browser');
+});
+
+step('keys: tabs without the keys of the browser', async () => {
+  const tabs = () => a.panel('left').getByRole('tab').count();
+  const before = await tabs();
+  await a.row('left', 'Film A.mkv').click();
+  await a.page.keyboard.press('Alt+t');
+  check(await until(async () => (await tabs()) === before + 1), 'Alt+T: a new tab');
+  await a.page.keyboard.press('Alt+w');
+  check(await until(async () => (await tabs()) === before), 'Alt+W closes it');
+});
+
+step('restart: the page comes back by itself, where it was', async () => {
+  if (!own) return console.log('  – skipped: not our server');
+  await new Promise((r) => setTimeout(r, 600)); // the session is stored with a delay
+  // a page with an open dialog is not reloaded under the user's hands
+  await b.page.keyboard.press('F7');
+  await b.dialog.waitFor();
+  const ms = await stopServer();
+  check(ms < 5000, 'the server stops in time', `${ms} ms`);
+  const bar = (x) => x.page.locator('app-connection-bar');
+  await a.page.waitForTimeout(3500);
+  check(/No connection/.test(await bar(a).innerText()), 'the page tells that the server is away');
+  await a.shot('offline');
+  const again = a.page.waitForEvent('load', { timeout: 12000 });
+  await startServer();
+  await again;
+  await a.row('left', 'von aussen.iso').waitFor();
+  check(true, 'it loads itself and shows the folder it had');
+  await until(async () => /restarted/.test(await bar(b).innerText()), 12000);
+  check(await b.dialog.isVisible(), 'the page with a dialog waits');
+  await b.shot('restarted');
+  await bar(b).getByRole('button').click();
+  await b.dialog.waitFor({ state: 'hidden' });
+  await b.row('left', 'Neu').waitFor();
+  check(true, 'and comes back with its button');
+  refused.length = 0;
+});
+
+step('afterwards', async () => {
+  check(refused.length === 0, 'no request was refused', refused.join('\n    '));
+  check(errors.length === 0, 'no error in the pages', errors.join('\n    '));
+  check(
+    readdirSync(join(user, 'Backup')).join() === 'geheim.txt' &&
+      text('system/docker/docker.img') === 'locked by default',
+    'the locked folders are as they were',
+  );
+  check(!/Film|Notiz|geheim|test: /.test(log), 'the log names no file and no password', log);
+});
+
+try {
+  if (own) await startServer();
+  for (const { title, run } of steps) {
+    if (typeof args.only === 'string' && !/^start/.test(title) && !title.startsWith(args.only)) {
+      continue;
+    }
+    console.log(`▸ ${title}`);
+    try {
+      await run();
+    } catch (err) {
+      check(false, 'runs through', String(err.message ?? err).split('\n').slice(0, 14).join('\n    '));
+      for (const [name, x] of [['a', a], ['b', b]]) await x?.shot(`failed-${name}`);
+      break;
+    }
+  }
+} finally {
+  await browser.close();
+  await stopServer();
+  rmSync(work, { recursive: true, force: true });
+}
+console.log(failed === 0 ? '✔ all checks passed' : `✖ ${failed} checks failed`);
+process.exit(failed === 0 ? 0 : 1);

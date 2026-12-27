@@ -8,6 +8,7 @@ import { QuickViewStore } from './quick-view.store';
 import { WorkspaceStore } from '../workspace/workspace.store';
 import { isViewableFile } from './viewer.store';
 import { MetadataView } from './views/metadata-view';
+import { HOST } from '../../core/host/host';
 
 /** Quick view in the target panel (design 010 E4); shown by `FilePanel`. */
 @Component({
@@ -20,14 +21,16 @@ import { MetadataView } from './views/metadata-view';
         <span class="name" [attr.title]="e.path">{{ e.name }}</span>
         <span class="meta">{{ meta() }}</span>
       }
-      <button
-        type="button"
-        class="pane-toggle"
-        [attr.aria-pressed]="q.pane() === 'metadata'"
-        (click)="q.togglePane()"
-      >
-        {{ t.metaPane }}
-      </button>
+      @if (hasMetadata) {
+        <button
+          type="button"
+          class="pane-toggle"
+          [attr.aria-pressed]="q.pane() === 'metadata'"
+          (click)="q.togglePane()"
+        >
+          {{ t.metaPane }}
+        </button>
+      }
       <button
         type="button"
         class="close"
@@ -147,6 +150,7 @@ import { MetadataView } from './views/metadata-view';
 })
 export class QuickView {
   protected readonly q = inject(QuickViewStore);
+  protected readonly hasMetadata = inject(HOST).metadata;
   private readonly ws = inject(WorkspaceStore);
   protected readonly t = PV_TEXTS;
   protected readonly describe = describeFsError;

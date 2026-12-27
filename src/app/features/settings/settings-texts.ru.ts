@@ -395,6 +395,8 @@ export const SETTINGS_RU: Translation<typeof SETTINGS_EN> = {
     `${entries.toLocaleString('ru-RU')} ${ru(entries, 'запись', 'записи', 'записей')}, ${mb} из ${max} МБ, построен за ${(ms / 1000).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} с`,
   indexFull: 'Достигнут предел памяти: в индекс попали не все элементы.',
   indexProblems: (list) => `Пропущены (недопустимая папка или шаблон): ${list.join(', ')}`,
+  indexWakesDisks:
+    'Построение индекса читает все папки и пробуждает спящие диски. Без него палитра ищет на лету и находит меньше.',
   indexNotWatching:
     'Изменения не отслеживаются (слишком много папок) – индекс обновляется каждый час.',
   rebuildIndex: 'Перестроить',

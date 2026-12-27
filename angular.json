@@ -48,6 +48,24 @@
               ],
               "outputHashing": "all"
             },
+            "web": {
+              "browser": "src/web/main.web.ts",
+              "tsConfig": "tsconfig.web.json",
+              "outputPath": "dist/web",
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "4.5MB",
+                  "maximumError": "5MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "8kB",
+                  "maximumError": "12kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,

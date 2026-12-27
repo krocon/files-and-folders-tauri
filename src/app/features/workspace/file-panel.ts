@@ -709,7 +709,7 @@ export class FilePanel implements OnInit {
     // another tab became active or a newer input is on its way: this one does nothing more
     const stale = () => submit !== this.pathSubmitSeq || this.tab().id !== tabId;
     // a server address opens the connection dialog with it (design 034 E8)
-    if (isServerUrl(value)) {
+    if (isServerUrl(value) && this.actions.offered('OPEN_CONNECTIONS_DLG')) {
       this.editingPath.set(false);
       this.pathError.set(null);
       void this.remote.openUrl(value.trim());

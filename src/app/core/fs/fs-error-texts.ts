@@ -71,6 +71,7 @@ export const FS_ERROR_EN: Readonly<Record<FsErrorCode, string>> = {
   no_backend: 'The desktop backend is not available. Start the app with "pnpm tauri dev".',
   timed_out: 'The operation timed out (network drive or server too slow).',
   retry_unavailable: 'This task cannot be retried (any more).',
+  server_unreachable: 'The server does not answer. The connection is tried again.',
   update_offline: 'GitHub cannot be reached. Check the internet connection.',
   update_rate_limited: 'GitHub refuses further requests for now. Try again in an hour.',
   update_no_release: 'No published release was found.',
@@ -188,6 +189,7 @@ const FS_ERROR_DE: Translation<typeof FS_ERROR_EN> = {
   no_backend: 'Das Desktop-Backend ist nicht verfügbar. Die App mit „pnpm tauri dev“ starten.',
   timed_out: 'Zeitüberschreitung beim Dateizugriff (Netzlaufwerk oder Server zu langsam).',
   retry_unavailable: 'Dieser Task kann (nicht mehr) wiederholt werden.',
+  server_unreachable: 'Der Server antwortet nicht. Die Verbindung wird weiter versucht.',
   update_offline: 'GitHub ist nicht erreichbar. Bitte die Internetverbindung prüfen.',
   update_rate_limited:
     'GitHub lehnt weitere Anfragen vorerst ab. In einer Stunde erneut versuchen.',

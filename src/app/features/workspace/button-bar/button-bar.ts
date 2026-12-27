@@ -107,32 +107,36 @@ interface ToolButton {
           <span class="mcp-name">{{ m.label }}</span>
         </button>
       }
-      <button
-        type="button"
-        class="fbtn terminal-toggle"
-        [attr.aria-disabled]="terminalToggle().ready ? null : 'true'"
-        [attr.aria-pressed]="terminal.visible()"
-        [attr.aria-label]="terminalToggle().label"
-        [attr.aria-keyshortcuts]="terminalToggle().shortcut || null"
-        [attr.title]="terminalToggle().title"
-        (click)="run('TOGGLE_TERMINAL', terminalToggle().ready)"
-      >
-        <i class="fa fa-terminal" aria-hidden="true"></i>
-      </button>
-      <button
-        type="button"
-        class="fbtn start-toggle"
-        aria-haspopup="menu"
-        [attr.aria-expanded]="startMenu() !== null"
-        [attr.aria-keyshortcuts]="startShortcut() || null"
-        [attr.title]="startTitle()"
-        (click)="toggleStartMenu($event)"
-      >
-        @if (startShortcut(); as k) {
-          <kbd class="badge">{{ k }}</kbd>
-        }
-        <span>{{ t.start }}</span> <i class="fa fa-caret-up" aria-hidden="true"></i>
-      </button>
+      @if (hasTerminal) {
+        <button
+          type="button"
+          class="fbtn terminal-toggle"
+          [attr.aria-disabled]="terminalToggle().ready ? null : 'true'"
+          [attr.aria-pressed]="terminal.visible()"
+          [attr.aria-label]="terminalToggle().label"
+          [attr.aria-keyshortcuts]="terminalToggle().shortcut || null"
+          [attr.title]="terminalToggle().title"
+          (click)="run('TOGGLE_TERMINAL', terminalToggle().ready)"
+        >
+          <i class="fa fa-terminal" aria-hidden="true"></i>
+        </button>
+      }
+      @if (hasStarter) {
+        <button
+          type="button"
+          class="fbtn start-toggle"
+          aria-haspopup="menu"
+          [attr.aria-expanded]="startMenu() !== null"
+          [attr.aria-keyshortcuts]="startShortcut() || null"
+          [attr.title]="startTitle()"
+          (click)="toggleStartMenu($event)"
+        >
+          @if (startShortcut(); as k) {
+            <kbd class="badge">{{ k }}</kbd>
+          }
+          <span>{{ t.start }}</span> <i class="fa fa-caret-up" aria-hidden="true"></i>
+        </button>
+      }
       <button
         type="button"
         class="fbtn actions-toggle"
@@ -213,6 +217,9 @@ export class ButtonBar {
   private readonly config = inject(ButtonConfigStore);
   protected readonly menuOpen = signal(false);
   protected readonly terminal = inject(TerminalStore);
+  /** Not in every host (design 089 E9). */
+  protected readonly hasTerminal = this.actions.offered('TOGGLE_TERMINAL');
+  protected readonly hasStarter = this.actions.offered('OPEN_STARTER_MENU');
   private readonly localServer = inject(LocalServerStore);
   protected readonly localServerTexts = LOCAL_SERVER_TEXTS;
   private readonly mcp = inject(McpStatusService);
@@ -329,17 +336,20 @@ export class ButtonBar {
     const held = this.keys.held();
     const platform = this.actions.platform();
     this.actions.keymap();
-    return this.config.sets()[modifierSet(held, platform)].map((id) => {
-      const state = this.actions.state(id);
-      const shortcut = this.actions.shortcutLabel(id);
-      return {
-        id,
-        label: shortLabel(id),
-        badge: badgeFor(this.actions.shortcuts(id), held, platform),
-        ready: state === 'ready',
-        title: this.title(id, state, shortcut),
-      };
-    });
+    const ids = this.config.sets()[modifierSet(held, platform)];
+    return ids
+      .filter((id) => this.actions.offered(id))
+      .map((id) => {
+        const state = this.actions.state(id);
+        const shortcut = this.actions.shortcutLabel(id);
+        return {
+          id,
+          label: shortLabel(id),
+          badge: badgeFor(this.actions.shortcuts(id), held, platform),
+          ready: state === 'ready',
+          title: this.title(id, state, shortcut),
+        };
+      });
   });
 
   /**

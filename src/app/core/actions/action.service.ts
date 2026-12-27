@@ -4,7 +4,8 @@ import { errorText, toFsError } from '../fs/fs-error';
 import { ACTIONS, ActionId, isActionId } from './action-catalog';
 import { ACTION_TEXTS } from './action-texts';
 import { KeymapApi } from './keymap-api';
-import { DEFAULT_KEYMAPS, RawBindings, resolveKeymap } from './keymap';
+import { HOST } from '../host/host';
+import { DEFAULT_KEYMAPS, hostBindings, RawBindings, resolveKeymap } from './keymap';
 import { detectPlatform, Platform } from './platform';
 import { canonicalShortcut, formatShortcut } from './shortcut';
 
@@ -57,19 +58,32 @@ export type ExtraMenuNode =
 @Injectable({ providedIn: 'root' })
 export class ActionService {
   private readonly api = inject(KeymapApi);
+  private readonly host = inject(HOST);
   private readonly handlers = new Map<ActionId, ActionHandler>();
   private readonly registered = signal(0);
 
+  /** The keyboard's platform: whose modifier keys and notation apply. */
   readonly platform = signal<Platform>(detectPlatform());
+  /** Where the files are: in a browser that is the server, whatever the computer in front of it. */
+  readonly filePlatform = computed<Platform>(() => (this.host.web ? 'linux' : this.platform()));
   readonly override = signal<RawBindings>({});
   /** Messages for the user (problems in keymaps, failed actions). */
   readonly messages = signal<readonly string[]>([]);
   // messages go by themselves after some seconds (or are dismissed before)
   private readonly expiring = expireNotices(this.messages);
 
-  readonly keymap = computed(() =>
-    resolveKeymap(this.platform(), this.override(), DEFAULT_KEYMAPS[this.platform()]),
-  );
+  readonly keymap = computed(() => {
+    const defaults = DEFAULT_KEYMAPS[this.platform()];
+    if (!this.host.web) {
+      return resolveKeymap(this.platform(), this.override(), defaults);
+    }
+    const { offActions } = this.host;
+    return resolveKeymap(
+      this.platform(),
+      hostBindings(this.override(), { keys: {}, offActions }),
+      hostBindings(defaults, this.host),
+    );
+  });
 
   /** Extra actions per source (`tools` = tools.json, `starter` = starter.json). */
   private readonly extraSources = signal<ReadonlyMap<string, readonly ExtraAction[]>>(new Map());
@@ -201,7 +215,7 @@ export class ActionService {
 
   /** Registers handlers; returns a function that removes them again. */
   register(handlers: Partial<Record<ActionId, ActionHandler>>): () => void {
-    const ids = Object.keys(handlers) as ActionId[];
+    const ids = (Object.keys(handlers) as ActionId[]).filter((id) => this.offered(id));
     for (const id of ids) {
       this.handlers.set(id, handlers[id]!);
     }
@@ -214,6 +228,11 @@ export class ActionService {
       }
       this.registered.update((n) => n + 1);
     };
+  }
+
+  /** This host has the action (design 089 E9); the others are listed nowhere. */
+  offered(id: ActionId): boolean {
+    return !this.host.offActions.has(id);
   }
 
   state(id: ActionId): ActionState {
@@ -230,6 +249,9 @@ export class ActionService {
 
   /** Runs an action; unavailable/disabled ones only explain why. Returns true if it ran. */
   async run(id: ActionId): Promise<boolean> {
+    if (!this.offered(id)) {
+      return false;
+    }
     const h = this.handlers.get(id);
     if (!h) {
       this.report(

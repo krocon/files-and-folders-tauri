@@ -71,6 +71,7 @@ export const FS_ERROR_FR: Translation<typeof FS_ERROR_EN> = {
     'Le backend de bureau n’est pas disponible. Démarrez l’application avec « pnpm tauri dev ».',
   timed_out: 'L’opération a expiré (lecteur réseau ou serveur trop lent).',
   retry_unavailable: 'Cette tâche ne peut pas (ou plus) être relancée.',
+  server_unreachable: 'Le serveur ne répond pas. Nouvelle tentative de connexion.',
   update_offline: 'GitHub est inaccessible. Vérifiez votre connexion Internet.',
   update_rate_limited: 'GitHub refuse d’autres requêtes pour le moment. Réessayez dans une heure.',
   update_no_release: 'Aucune version publiée n’a été trouvée.',

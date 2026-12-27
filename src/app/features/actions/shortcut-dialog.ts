@@ -137,7 +137,9 @@ export class ShortcutDialog {
     const platform = this.actions.platform();
     const override = this.actions.override();
     this.actions.keymap();
-    return ACTION_IDS.filter((id) => fuzzyMatch(q, ACTIONS[id].label) !== null).map((id) => ({
+    return ACTION_IDS.filter(
+      (id) => this.actions.offered(id) && fuzzyMatch(q, ACTIONS[id].label) !== null,
+    ).map((id) => ({
       id,
       label: ACTIONS[id].label,
       category: CATEGORY_LABELS[ACTIONS[id].category],

@@ -25,6 +25,7 @@ import { ImageOverviewStore } from '../imageoverview/image-overview.store';
 import { MultiMkdirStore } from '../multimkdir/multimkdir.store';
 import { MultiRenameStore } from '../multirename/multirename.store';
 import { OpsStore } from '../ops/ops.store';
+import { HOST } from '../../core/host/host';
 import { QuickViewStore } from '../preview/quick-view.store';
 import { SearchStore } from '../search/search.store';
 import { MAX_TABS, TabState, WorkspaceStore } from '../workspace/workspace.store';
@@ -74,6 +75,7 @@ export interface PairingRequest {
  */
 @Injectable({ providedIn: 'root' })
 export class McpStore {
+  private readonly host = inject(HOST);
   private readonly api = inject(McpApi);
   private readonly ws = inject(WorkspaceStore);
   private readonly settings = inject(SettingsStore);
@@ -211,7 +213,7 @@ export class McpStore {
   }
 
   private async syncSettings(key: string): Promise<void> {
-    if (key === this.lastSync) {
+    if (key === this.lastSync || this.host.web) {
       return;
     }
     this.lastSync = key;

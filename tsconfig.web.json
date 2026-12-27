@@ -1,0 +1,10 @@
+/* The browser version (design 089): the same app, with HTTP in place of Tauri's IPC. */
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "paths": {
+      "@tauri-apps/api/core": ["./src/web/tauri-core.ts"],
+      "@tauri-apps/api/webview": ["./src/web/tauri-webview.ts"]
+    }
+  }
+}

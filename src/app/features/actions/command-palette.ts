@@ -390,7 +390,8 @@ export class CommandPalette implements OnInit, OnDestroy {
         id === 'OPEN_GOTO_ANYTHING_DLG' ||
         id === 'OPEN_DO_ANYTHING_DLG' ||
         id === 'OPEN_CALL_ACTION_DLG' ||
-        HIT_ACTION_IDS.has(id)
+        HIT_ACTION_IDS.has(id) ||
+        !this.actions.offered(id)
       ) {
         continue;
       }

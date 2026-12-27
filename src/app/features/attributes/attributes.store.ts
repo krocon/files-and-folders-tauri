@@ -48,7 +48,7 @@ export class AttributesStore {
   private seq = 0;
 
   /** Fields of the OS the app runs on (the keymap's platform, settable in tests). */
-  readonly fields = computed(() => fieldsFor(this.actions.platform()));
+  readonly fields = computed(() => fieldsFor(this.actions.filePlatform()));
   readonly change = computed(() => {
     const f = this.form();
     return f ? buildChange(f, this.fields()) : {};

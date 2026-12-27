@@ -115,6 +115,13 @@ export const SECTIONS: readonly Section[] = [
   { id: 'data', keys: [] },
 ];
 
+/** Sections about programs of this computer – a browser page has none (design 089 E9). */
+const DESKTOP_SECTIONS: ReadonlySet<SectionId> = new Set<SectionId>(['shell', 'mcp', 'tools']);
+
+export function sectionsFor(web: boolean): readonly Section[] {
+  return web ? SECTIONS.filter((s) => !DESKTOP_SECTIONS.has(s.id)) : SECTIONS;
+}
+
 /** A note under the control: when the setting applies, if not at once. */
 export const NOTES: Partial<Record<SettingKey, 'restart' | 'newTabs'>> = {
   'general.startFolder': 'restart',
@@ -176,12 +183,13 @@ export interface SearchHitSection {
 export function searchSettings(
   query: string,
   hidden: ReadonlySet<SettingKey> = new Set(),
+  sections: readonly Section[] = SECTIONS,
 ): SearchHitSection[] {
   if (!query.trim()) {
     return [];
   }
   const out: SearchHitSection[] = [];
-  for (const s of SECTIONS) {
+  for (const s of sections) {
     const keys = s.keys.filter((k) => !hidden.has(k) && matches(query, settingText(k)));
     const content = s.keys.length === 0 && matches(query, sectionText(s.id));
     if (keys.length > 0 || content) {

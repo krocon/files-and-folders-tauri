@@ -98,6 +98,7 @@ export type FsErrorCode =
   /** The task cannot be retried (any more, design 048). */
   | 'retry_unavailable'
   /** Update check (design 075 E6). */
+  | 'server_unreachable'
   | 'update_offline'
   | 'update_rate_limited'
   | 'update_no_release'

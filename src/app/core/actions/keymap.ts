@@ -37,6 +37,18 @@ export const TABLE_NAVIGATION_KEYS: readonly string[] = [
  */
 export const RESERVED_MACOS: readonly string[] = ['Mod+Q', 'Mod+W', 'Mod+H', 'Mod+M', 'Mod+Alt+H'];
 
+/**
+ * The keymap of a host (design 089 E9): its own shortcuts replace the defaults of those
+ * actions, and actions it does not have lose theirs – the keys stay with the browser.
+ */
+export function hostBindings(
+  raw: RawBindings,
+  host: { readonly keys: RawBindings; readonly offActions: ReadonlySet<string> },
+): RawBindings {
+  const entries = Object.entries({ ...raw, ...host.keys });
+  return Object.fromEntries(entries.filter(([id]) => !host.offActions.has(id)));
+}
+
 export interface ResolvedKeymap {
   readonly bindings: Bindings;
   /** Canonical shortcut → action. */

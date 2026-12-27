@@ -381,6 +381,8 @@ export const SETTINGS_ES: Translation<typeof SETTINGS_EN> = {
     `${entries.toLocaleString('es-ES')} ${entries === 1 ? 'entrada' : 'entradas'}, ${mb} de ${max} MB, creado en ${(ms / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 })} s`,
   indexFull: 'Límite de memoria alcanzado: no todas las entradas están en el índice.',
   indexProblems: (list) => `Omitidos (carpeta o patrón no válido): ${list.join(', ')}`,
+  indexWakesDisks:
+    'Crear el índice lee todas las carpetas y despierta los discos en reposo. Sin él, la paleta busca en directo y encuentra menos.',
   indexNotWatching:
     'Los cambios no se vigilan (demasiadas carpetas) – el índice se renueva cada hora.',
   rebuildIndex: 'Reconstruir',

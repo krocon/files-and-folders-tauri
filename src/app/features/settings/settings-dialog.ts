@@ -36,12 +36,20 @@ import { ButtonConfigStore } from '../config/button-config.store';
 import { ColumnsStore } from '../columns/columns.store';
 import { COLUMNS_TEXTS } from '../columns/columns-texts';
 import { FileTypesStore } from '../config/file-types.store';
-import { hitCount, NOTES, searchSettings, SectionId, SECTIONS } from './settings-logic';
+import {
+  hitCount,
+  NOTES,
+  searchSettings,
+  SectionId,
+  SECTIONS,
+  sectionsFor,
+} from './settings-logic';
 import { describeSettingsWarning } from './settings-warnings';
 import { SETTINGS_TEXTS } from './settings-texts';
 import { PaletteStore } from '../palette/palette.store';
 import { McpStatusService } from '../../core/mcp/mcp-status.service';
 import { MCP_TEXTS } from '../mcp/mcp-texts';
+import { HOST } from '../../core/host/host';
 
 /** JSON lists of strings edited as text (design 043 E6). */
 /** The index state is read this often while the settings are open. */
@@ -300,6 +308,9 @@ const LINE_LISTS: ReadonlySet<SettingKey> = new Set<SettingKey>([
           }
           @case ('palette') {
             <p>{{ t.paletteIntro }}</p>
+            @if (web) {
+              <p class="warn" role="note">{{ t.indexWakesDisks }}</p>
+            }
             <p role="status">
               {{ t.indexState[palette.status().state] }}
               @if (palette.status().state === 'ready') {
@@ -427,74 +438,76 @@ const LINE_LISTS: ReadonlySet<SettingKey> = new Set<SettingKey>([
             </div>
           }
           @case ('data') {
-            <p>{{ t.dataIntro }}</p>
-            <p class="hint">{{ t.fileHint }}</p>
-            <div class="row">
-              <label class="field grow">
-                <span>{{ t.exportTo }}</span>
-                <input
-                  type="text"
-                  spellcheck="false"
-                  [value]="exportDir()"
-                  (input)="exportDir.set($any($event.target).value)"
-                />
-              </label>
-              <button
-                appDialogKey="secondary:E"
-                type="button"
-                class="btn"
-                [disabled]="!exportDir().trim() || busy()"
-                (click)="exportAll()"
-              >
-                {{ t.export }}
-              </button>
-            </div>
-            <div class="row">
-              <label class="field grow">
-                <span>{{ t.importFrom }}</span>
-                <input
-                  type="text"
-                  spellcheck="false"
-                  [value]="importPath()"
-                  (input)="importPath.set($any($event.target).value)"
-                />
-              </label>
-              <button
-                appDialogKey="secondary:P"
-                type="button"
-                class="btn"
-                [disabled]="!importPath().trim() || parts().size === 0 || busy()"
-                (click)="importAll()"
-              >
-                {{ t.import }}
-              </button>
-            </div>
-            <fieldset class="parts">
-              <legend>{{ t.importParts }}</legend>
-              @for (p of allParts; track p) {
-                <label class="check">
+            @if (!web) {
+              <p>{{ t.dataIntro }}</p>
+              <p class="hint">{{ t.fileHint }}</p>
+              <div class="row">
+                <label class="field grow">
+                  <span>{{ t.exportTo }}</span>
                   <input
-                    type="checkbox"
-                    [checked]="parts().has(p)"
-                    (change)="togglePart(p, $event)"
+                    type="text"
+                    spellcheck="false"
+                    [value]="exportDir()"
+                    (input)="exportDir.set($any($event.target).value)"
                   />
-                  <span>{{ t.parts[p] }}</span>
                 </label>
+                <button
+                  appDialogKey="secondary:E"
+                  type="button"
+                  class="btn"
+                  [disabled]="!exportDir().trim() || busy()"
+                  (click)="exportAll()"
+                >
+                  {{ t.export }}
+                </button>
+              </div>
+              <div class="row">
+                <label class="field grow">
+                  <span>{{ t.importFrom }}</span>
+                  <input
+                    type="text"
+                    spellcheck="false"
+                    [value]="importPath()"
+                    (input)="importPath.set($any($event.target).value)"
+                  />
+                </label>
+                <button
+                  appDialogKey="secondary:P"
+                  type="button"
+                  class="btn"
+                  [disabled]="!importPath().trim() || parts().size === 0 || busy()"
+                  (click)="importAll()"
+                >
+                  {{ t.import }}
+                </button>
+              </div>
+              <fieldset class="parts">
+                <legend>{{ t.importParts }}</legend>
+                @for (p of allParts; track p) {
+                  <label class="check">
+                    <input
+                      type="checkbox"
+                      [checked]="parts().has(p)"
+                      (change)="togglePart(p, $event)"
+                    />
+                    <span>{{ t.parts[p] }}</span>
+                  </label>
+                }
+              </fieldset>
+              @if (parts().has('tools') || parts().has('starter') || parts().has('fileActions')) {
+                <p class="warn" role="note">{{ t.toolsWarning }}</p>
               }
-            </fieldset>
-            @if (parts().has('tools') || parts().has('starter') || parts().has('fileActions')) {
-              <p class="warn" role="note">{{ t.toolsWarning }}</p>
+              <div class="row">
+                <button
+                  appDialogKey="secondary:D"
+                  type="button"
+                  class="btn"
+                  (click)="actions.run('OPEN_IMPORT_OLD_CONFIG_DLG')"
+                >
+                  {{ importOldLabel }}
+                </button>
+              </div>
             }
-            <div class="row">
-              <button
-                appDialogKey="secondary:D"
-                type="button"
-                class="btn"
-                (click)="actions.run('OPEN_IMPORT_OLD_CONFIG_DLG')"
-              >
-                {{ importOldLabel }}
-              </button>
-            </div>
             <div class="row">
               <button
                 appDialogKey="destructive:R"
@@ -562,7 +575,8 @@ export class SettingsDialog {
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 
-  protected readonly sections = SECTIONS;
+  protected readonly web = inject(HOST).web;
+  protected readonly sections = sectionsFor(this.web);
   protected readonly allParts = SETTINGS_PARTS;
   /** Design 026: the import assistant of the old version. */
   protected get importOldLabel(): string {
@@ -573,11 +587,12 @@ export class SettingsDialog {
   protected readonly message = signal<string | null>(null);
   protected readonly busy = signal(false);
 
+  private readonly offSettings = inject(HOST).offSettings;
   /** Settings that do not exist on this platform (the HTML menu bar on macOS). */
   private readonly hidden = computed<ReadonlySet<SettingKey>>(() => {
     const platform = this.actions.platform();
-    const hidden = new Set<SettingKey>();
-    if (platform === 'macos') {
+    const hidden = new Set<SettingKey>(this.offSettings);
+    if (platform === 'macos' && !this.web) {
       hidden.add('view.menuBar');
     }
     // the shell choice exists on Windows only, the login PATH on macOS/Linux only (design 021)
@@ -585,7 +600,9 @@ export class SettingsDialog {
     return hidden;
   });
   protected readonly searching = computed(() => this.query().trim() !== '');
-  protected readonly hits = computed(() => searchSettings(this.query(), this.hidden()));
+  protected readonly hits = computed(() =>
+    searchSettings(this.query(), this.hidden(), this.sections),
+  );
   protected readonly liveText = computed(() =>
     this.searching() ? this.t.results(hitCount(this.hits())) : '',
   );
@@ -738,7 +755,7 @@ export class SettingsDialog {
 
   /** APG tabs (vertical): ↑/↓ move and select, Home/End the first/last. */
   protected onTabKey(evt: KeyboardEvent, i: number): void {
-    const n = SECTIONS.length;
+    const n = this.sections.length;
     const next =
       evt.key === 'ArrowDown'
         ? (i + 1) % n
@@ -753,7 +770,7 @@ export class SettingsDialog {
       return;
     }
     evt.preventDefault();
-    const id = SECTIONS[next].id;
+    const id = this.sections[next].id;
     this.select(id);
     setTimeout(() =>
       this.host.nativeElement.querySelector<HTMLElement>(`[data-section="${id}"]`)?.focus(),

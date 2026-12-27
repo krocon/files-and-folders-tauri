@@ -3,6 +3,7 @@ import { computed, effect, inject, Injectable, OnDestroy, signal, untracked } fr
 import type { TableStateIf } from '@guiexpert/table';
 import { FsApi } from '../../core/fs/fs-api';
 import { ListingCache } from '../../core/fs/listing-cache';
+import { HOST } from '../../core/host/host';
 import { toFsError } from '../../core/fs/fs-error';
 import { isPackageJsonEntry } from '../../core/packagescripts/package-scripts.models';
 import { isRemotePath } from '../../core/remote/remote-path';
@@ -169,6 +170,7 @@ export interface ResultNavigator {
 @Injectable()
 export class FileBrowserStore implements OnDestroy {
   private readonly api = inject(FsApi);
+  private readonly host = inject(HOST);
   /** Listings of slow folders, shared by both panels (design 030 E1). */
   private readonly cache = inject(ListingCache);
   /** Monotonic id to drop responses of superseded requests. */
@@ -772,6 +774,18 @@ export class FileBrowserStore implements OnDestroy {
    */
   async openInArchive(entry: DirEntry): Promise<void> {
     const archive = this.archive()?.path ?? null;
+    if (this.host.web) {
+      // the browser downloads the entry itself: no copy to open (design 089 E9)
+      try {
+        await this.api.openFile(entry.path, false);
+      } catch (err) {
+        const e = toFsError(err);
+        if (!this.passwordPrompt.askFor(e, archive, () => this.openInArchive(entry))) {
+          this.error.set(e);
+        }
+      }
+      return;
+    }
     let id: string;
     try {
       id = await this.jobs.start({ kind: 'viewEntry', path: entry.path });
@@ -1245,6 +1259,7 @@ export class FileBrowserStore implements OnDestroy {
       return;
     }
     if (
+      !this.host.web &&
       this.archive() === null &&
       this.remote() === null &&
       !isRemotePath(entry.path) &&

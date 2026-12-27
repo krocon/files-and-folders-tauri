@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, Injector, signal } from '@angular/core';
 import { ActionService } from '../../core/actions/action.service';
 import { errorText, toFsError } from '../../core/fs/fs-error';
+import { HOST } from '../../core/host/host';
 import { FsError } from '../../core/fs/fs.models';
 import { RemoteApi } from '../../core/remote/remote-api';
 import { RemoteConnectPrompt } from '../../core/remote/remote-connect-prompt';
@@ -57,6 +58,7 @@ interface Flow {
  */
 @Injectable({ providedIn: 'root' })
 export class RemoteStore {
+  private readonly host = inject(HOST);
   private readonly api = inject(RemoteApi);
   private readonly dialogs = inject(DialogService);
   private readonly ws = inject(WorkspaceStore);
@@ -98,6 +100,9 @@ export class RemoteStore {
   }
 
   init(): Promise<void> {
+    if (this.host.web) {
+      return Promise.resolve(); // no connections to other servers (design 089)
+    }
     if (!this.initDone) {
       this.initDone = (async () => {
         this.bridge.setHandler((id, retry) => void this.connect(id, { then: retry }));

@@ -11,6 +11,7 @@ import {
   MetaTool,
   ReadSlot,
 } from '../../core/metadata/metadata.models';
+import { HOST } from '../../core/host/host';
 
 export interface MetaLoad {
   /** No rows are handed over after this; the job is cancelled. */
@@ -38,6 +39,7 @@ const INSTALL_LINES = 20;
 export class MetadataStore {
   private readonly api = inject(MetadataApi);
   private readonly jobs = inject(JobsStore);
+  private readonly host = inject(HOST);
   private toolSeq = 0;
 
   /** The last answer; `null` only until the first one. A rescan keeps it. */
@@ -66,6 +68,10 @@ export class MetadataStore {
   }
 
   async rescan(): Promise<void> {
+    if (!this.host.metadata) {
+      this.tool.set(UNAVAILABLE);
+      return;
+    }
     const seq = ++this.toolSeq;
     this.searching.set(true);
     let tool: MetaTool;

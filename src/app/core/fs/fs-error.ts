@@ -60,6 +60,7 @@ const KNOWN_CODES: ReadonlySet<string> = new Set<FsErrorCode>([
   'no_home_directory',
   'timed_out',
   'retry_unavailable',
+  'server_unreachable',
   'update_offline',
   'update_rate_limited',
   'update_no_release',

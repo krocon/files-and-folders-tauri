@@ -92,46 +92,48 @@
                 {{ tok }}
               </button>
             }
-            <select
-              class="meta-menu"
-              data-testid="mr-meta"
-              [attr.aria-label]="t.metaMenuLabel"
-              (focus)="mr.loadFileTags()"
-              (change)="chooseMeta($event)"
-            >
-              <option value="">{{ t.metaMenu }}</option>
-              <optgroup [label]="t.metaPhoto">
-                @for (tok of photoTags; track tok) {
-                  <option [value]="tok">
-                    {{ tok }}{{ tok === '[=@taken]' ? ' – ' + t.metaTaken : '' }}
-                  </option>
-                }
-              </optgroup>
-              <optgroup [label]="t.metaMusic">
-                @for (tok of musicTags; track tok) {
-                  <option [value]="tok">
-                    {{ tok }}{{ tok === '[=@track]' ? ' – ' + t.metaTrack : '' }}
-                  </option>
-                }
-              </optgroup>
-              <optgroup [label]="t.metaDocument">
-                @for (tok of documentTags; track tok) {
-                  <option [value]="tok">{{ tok }}</option>
-                }
-              </optgroup>
-              @if (fileTagOptions().length) {
-                <optgroup [label]="t.metaFromFile" data-testid="mr-meta-file">
-                  @for (o of fileTagOptions(); track $index) {
-                    <option [value]="o.value">{{ o.label }}</option>
+            @if (hasMetadata) {
+              <select
+                class="meta-menu"
+                data-testid="mr-meta"
+                [attr.aria-label]="t.metaMenuLabel"
+                (focus)="mr.loadFileTags()"
+                (change)="chooseMeta($event)"
+              >
+                <option value="">{{ t.metaMenu }}</option>
+                <optgroup [label]="t.metaPhoto">
+                  @for (tok of photoTags; track tok) {
+                    <option [value]="tok">
+                      {{ tok }}{{ tok === '[=@taken]' ? ' – ' + t.metaTaken : '' }}
+                    </option>
                   }
                 </optgroup>
-              }
-              <optgroup [label]="t.metaTemplates">
-                @for (p of templates; track p.id) {
-                  <option [value]="'preset:' + p.id">{{ t.templates[p.id] }}</option>
+                <optgroup [label]="t.metaMusic">
+                  @for (tok of musicTags; track tok) {
+                    <option [value]="tok">
+                      {{ tok }}{{ tok === '[=@track]' ? ' – ' + t.metaTrack : '' }}
+                    </option>
+                  }
+                </optgroup>
+                <optgroup [label]="t.metaDocument">
+                  @for (tok of documentTags; track tok) {
+                    <option [value]="tok">{{ tok }}</option>
+                  }
+                </optgroup>
+                @if (fileTagOptions().length) {
+                  <optgroup [label]="t.metaFromFile" data-testid="mr-meta-file">
+                    @for (o of fileTagOptions(); track $index) {
+                      <option [value]="o.value">{{ o.label }}</option>
+                    }
+                  </optgroup>
                 }
-              </optgroup>
-            </select>
+                <optgroup [label]="t.metaTemplates">
+                  @for (p of templates; track p.id) {
+                    <option [value]="'preset:' + p.id">{{ t.templates[p.id] }}</option>
+                  }
+                </optgroup>
+              </select>
+            }
           </div>
         </div>
         <p id="fnf-mr-pattern-help" class="help">{{ t.patternHelp }}</p>

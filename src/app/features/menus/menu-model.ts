@@ -50,6 +50,8 @@ export interface TopMenu {
 /** What the menus need from the {@link ActionService} (keeps the model testable). */
 export interface MenuSource {
   state(id: ActionId): ActionState;
+  /** This host has the action (design 089 E9); absent = it has all. */
+  offered?(id: ActionId): boolean;
   shortcutLabel(id: ActionId): string;
   shortcuts(id: ActionId): readonly string[];
   extras(): readonly ExtraAction[];
@@ -723,13 +725,18 @@ export function resolveMenu(
     } else if (d === '@localServer') {
       items.push(...(src.localServerItems?.() ?? []));
     } else if (d === '@starter') {
-      items.push(...starterItems(src.starterTree?.() ?? [], src));
+      if (src.offered?.('OPEN_STARTER_MENU') ?? true) {
+        items.push(...starterItems(src.starterTree?.() ?? [], src));
+      }
     } else if (d === '@themes' || d === '@columns') {
       const choices = d === '@themes' ? src.themeChoices?.() : src.columnChoices?.();
       for (const c of choices ?? []) {
         items.push({ id: c.id, label: c.label, checked: c.checked });
       }
     } else if (typeof d === 'string') {
+      if (!(src.offered?.(d) ?? true)) {
+        continue;
+      }
       const state = src.state(d);
       items.push({
         id: d,
@@ -740,6 +747,9 @@ export function resolveMenu(
       });
     } else if ('sub' in d) {
       const children = resolveMenu(d.items, src, platform, labels);
+      if (children.length === 0) {
+        continue; // nothing of it on this host
+      }
       items.push({
         id: `sub:${d.sub}`,
         label: d.sub,
@@ -804,11 +814,13 @@ export function resolveMenuBar(
   src: MenuSource,
   platform: Platform,
 ): { id: string; label: string; items: MenuItem[] }[] {
-  return MENU_BAR.filter((m) => !m.macosOnly || platform === 'macos').map((m) => ({
-    id: m.id,
-    label: m.label,
-    items: resolveMenu(m.items, src, platform, menuBarLabels()),
-  }));
+  return MENU_BAR.filter((m) => !m.macosOnly || platform === 'macos')
+    .map((m) => ({
+      id: m.id,
+      label: m.label,
+      items: resolveMenu(m.items, src, platform, menuBarLabels()),
+    }))
+    .filter((m) => m.items.length > 0);
 }
 
 /**

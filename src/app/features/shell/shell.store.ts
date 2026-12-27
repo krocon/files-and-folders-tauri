@@ -5,6 +5,7 @@ import { JobInfo } from '../../core/jobs/jobs.models';
 import { JobsStore } from '../../core/jobs/jobs.store';
 import { ClipboardApi } from '../../core/os/clipboard';
 import { ShellSession } from '../../core/session/session.models';
+import { HOST } from '../../core/host/host';
 import { SettingsStore } from '../../core/settings/settings.store';
 import { ShellSupportApi } from '../../core/shell/shell-support-api';
 import { ShellChunk, ShellRunResult } from '../../core/shell/shell.models';
@@ -38,7 +39,8 @@ export class ShellStore {
   private readonly clipboard = inject(ClipboardApi);
   private readonly os = inject(OsStore);
 
-  readonly enabled = computed(() => this.settings.get('shell.enabled'));
+  private readonly host = inject(HOST);
+  readonly enabled = computed(() => !this.host.web && this.settings.get('shell.enabled'));
   readonly visible = computed(() => this.ws.shell().visible);
   readonly outputOpen = computed(() => this.ws.shell().outputOpen);
   readonly outputHeight = computed(() => this.ws.shell().outputHeight);

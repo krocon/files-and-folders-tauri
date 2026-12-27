@@ -66,6 +66,7 @@ import '../../features/diskaccess/disk-access-texts';
 import '../../features/urldownload/urldownload-texts';
 import '../../features/workspace/texts';
 import '../../shared/dialog/dialog-key-texts';
+import '../../../web/web-texts';
 
 /** Same in English and German on purpose (names, symbols, technical terms). */
 const SAME = new Set([
