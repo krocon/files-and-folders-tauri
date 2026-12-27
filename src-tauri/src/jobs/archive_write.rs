@@ -665,7 +665,7 @@ pub fn run(
     ctx.state(JobState::Running);
     ctx.rep.tick(true);
     let dir = archive_path.parent().unwrap_or(Path::new("."));
-    let tmp = dir.join(format!(".fnf-{id}.part"));
+    let tmp = dir.join(super::temp_name(id, 0));
     let result = {
         let rep = &mut ctx.rep;
         let mut tick = |n: u64| {
@@ -755,7 +755,7 @@ pub fn run(
     if let Ok(m) = fs::metadata(&archive_path) {
         let _ = fs::set_permissions(&tmp, m.permissions());
     }
-    if let Err(e) = fs::rename(&tmp, &archive_path) {
+    if let Err(e) = crate::access::replace(&tmp, &archive_path) {
         return fail_tmp(FsError::from_io(&e, &archive_path), ctx.summary);
     }
     archive::forget_index(&archive_path);

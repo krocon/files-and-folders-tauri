@@ -4,7 +4,7 @@
 use crate::commands::blocking;
 use crate::duplicates::thumbs;
 use crate::error::{FsError, FsErrorCode};
-use crate::paths::{normalize_lexically, validate_input_path};
+use crate::paths::validate_input_path;
 use crate::rename_presets::{self, LoadedPresets, RenamePresets};
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -12,10 +12,6 @@ use tauri::{AppHandle, Manager, Runtime};
 
 /// File of the rule sets (same shape as `rename-presets.json`: `last` + named sets).
 pub const RULES_FILE: &str = "duplicate-rules.json";
-/// Paths and folders of one `classify_paths` call.
-pub const MAX_CLASSIFY_PATHS: usize = 2_000_000;
-pub const MAX_CLASSIFY_FOLDERS: usize = 32;
-
 fn too_many(what: &str) -> FsError {
     FsError::new(FsErrorCode::TooMany, format!("Too many {what}"), None)
 }
@@ -29,36 +25,10 @@ pub async fn classify_paths(
     paths: Vec<String>,
     folders: Vec<String>,
 ) -> Result<Vec<Vec<bool>>, FsError> {
-    if paths.len() > MAX_CLASSIFY_PATHS {
-        return Err(too_many("paths"));
-    }
-    if folders.len() > MAX_CLASSIFY_FOLDERS {
-        return Err(too_many("folders"));
-    }
-    let folders: Vec<PathBuf> = folders
-        .iter()
-        .map(|f| validate_input_path(f).map(|p| fold(&normalize_lexically(&p))))
-        .collect::<Result<_, _>>()?;
-    blocking("Classifying paths", move || Ok(classify(&paths, &folders))).await
-}
-
-/// Case folding of the platforms whose file systems ignore case.
-fn fold(p: &std::path::Path) -> PathBuf {
-    if cfg!(any(target_os = "macos", windows)) {
-        PathBuf::from(p.to_string_lossy().to_lowercase())
-    } else {
-        p.to_path_buf()
-    }
-}
-
-fn classify(paths: &[String], folders: &[PathBuf]) -> Vec<Vec<bool>> {
-    paths
-        .iter()
-        .map(|p| {
-            let p = fold(&normalize_lexically(std::path::Path::new(p)));
-            folders.iter().map(|f| p.starts_with(f)).collect()
-        })
-        .collect()
+    blocking("Classifying paths", move || {
+        crate::app::classify_paths(&paths, &folders)
+    })
+    .await
 }
 
 /// Thumbnail tokens (`fnfpreview` scheme) for images or comics; `None` where none can
@@ -139,36 +109,4 @@ pub async fn save_duplicate_rules<R: Runtime>(
         rename_presets::save(&file, rules).map_err(|e| FsError::from_io(&e, &file))
     })
     .await
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use std::path::Path;
-
-    #[test]
-    fn classify_by_folder() {
-        let folders = vec![
-            fold(Path::new("/h/Archiv")),
-            fold(Path::new("/h/Fotos/2024")),
-        ];
-        let r = classify(
-            &[
-                "/h/Archiv/a.jpg".into(),
-                "/h/Archiv2/a.jpg".into(),
-                "/h/Fotos/2024/x/y.jpg".into(),
-                "/h/archiv/b.jpg".into(),
-            ],
-            &folders,
-        );
-        assert_eq!(r[0], vec![true, false]);
-        assert_eq!(
-            r[1],
-            vec![false, false],
-            "a name that only starts like the folder"
-        );
-        assert_eq!(r[2], vec![false, true]);
-        // macOS/Windows: without case
-        assert_eq!(r[3][0], cfg!(any(target_os = "macos", windows)));
-    }
 }

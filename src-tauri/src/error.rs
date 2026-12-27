@@ -61,6 +61,8 @@ pub enum FsErrorCode {
     ShellDisabled,
     /// A shell command still runs – one at a time (design 021 E3).
     ShellBusy,
+    /// Server version (design 089): another page stored this configuration file meanwhile.
+    ChangedElsewhere,
     /// The entry is no longer what the panel showed (design 030 E5): left alone.
     ChangedSinceListing,
     /// The shell command is empty, too long or contains a line break / NUL.
@@ -196,6 +198,10 @@ pub enum FsErrorCode {
     MetadataUnsupported,
     /// ExifTool could not be started or did not answer.
     MetadataFailed,
+    /// The folder is locked on the server (design 089 E4, `access`).
+    PathExcluded,
+    /// A single disk and a user share in one task (design 089 E5).
+    MixedDiskAndShare,
     /// This window may not call that command (design 084 E2, `window_gate`).
     WindowNotAllowed,
     /// A message between the windows is out of bounds (design 084 §3).
@@ -233,6 +239,14 @@ impl FsError {
     pub fn from_io(err: &io::Error, path: &Path) -> Self {
         let code = match err.kind() {
             io::ErrorKind::NotFound => FsErrorCode::NotFound,
+            // a locked folder of the server (design 089 E4)
+            io::ErrorKind::PermissionDenied
+                if err
+                    .get_ref()
+                    .is_some_and(|e| e.is::<crate::access::Excluded>()) =>
+            {
+                FsErrorCode::PathExcluded
+            }
             io::ErrorKind::PermissionDenied => FsErrorCode::PermissionDenied,
             io::ErrorKind::NotADirectory => FsErrorCode::NotADirectory,
             io::ErrorKind::StorageFull | io::ErrorKind::QuotaExceeded => FsErrorCode::DiskFull,

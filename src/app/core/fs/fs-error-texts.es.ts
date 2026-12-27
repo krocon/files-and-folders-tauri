@@ -72,6 +72,7 @@ export const FS_ERROR_ES: Translation<typeof FS_ERROR_EN> = {
   timed_out:
     'Se agotó el tiempo de espera de la operación (unidad de red o servidor demasiado lento).',
   retry_unavailable: 'Esta tarea ya no se puede reintentar.',
+  server_unreachable: 'El servidor no responde. Se vuelve a intentar la conexión.',
   update_offline: 'No se puede acceder a GitHub. Comprueba la conexión a Internet.',
   update_rate_limited:
     'GitHub rechaza más solicitudes por ahora. Inténtalo de nuevo dentro de una hora.',
@@ -115,6 +116,11 @@ export const FS_ERROR_ES: Translation<typeof FS_ERROR_EN> = {
     'Esta versión de ExifTool es demasiado antigua (se necesita 12.38 o posterior).',
   metadata_unsupported: 'Los metadatos no están disponibles aquí.',
   metadata_failed: 'No se pudo ejecutar ExifTool.',
+  changed_elsewhere:
+    'Esto se ha cambiado mientras tanto en otra ventana del navegador. Vuelve a cargar la página y repite el cambio.',
+  path_excluded: 'Esta carpeta está bloqueada en el servidor o la gestiona el propio servidor.',
+  mixed_disk_and_share:
+    'Un disco individual y los recursos compartidos muestran los mismos archivos. Mezclarlos puede destruir archivos: abre ambos lados desde /mnt/user.',
   window_not_allowed: 'Esta ventana no puede hacer eso.',
   invalid_message:
     'Las dos ventanas del editor de colores no se entienden: ciérrelo y vuelva a abrirlo.',

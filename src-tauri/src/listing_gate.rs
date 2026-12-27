@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
-use tauri::async_runtime::{Sender, channel};
+use tokio::sync::mpsc::{Receiver, Sender, channel};
 
 pub const JOIN_AFTER: Duration = Duration::from_secs(1);
 
@@ -33,7 +33,7 @@ pub struct ListingGate {
 }
 
 enum Plan {
-    Join(tauri::async_runtime::Receiver<ListingResult>),
+    Join(Receiver<ListingResult>),
     Own(u64),
     Alone,
 }
@@ -82,14 +82,14 @@ impl ListingGate {
                 .recv()
                 .await
                 .unwrap_or_else(|| Err(failed("no result".into()))),
-            Plan::Alone => tauri::async_runtime::spawn_blocking(move || list(&dir))
+            Plan::Alone => tokio::task::spawn_blocking(move || list(&dir))
                 .await
                 .map_err(|e| failed(e.to_string()))?,
             Plan::Own(id) => {
                 let dir_key = dir.clone();
                 // the waiters are served from the blocking thread itself: they get the
                 // result even if this future were dropped
-                tauri::async_runtime::spawn_blocking(move || {
+                tokio::task::spawn_blocking(move || {
                     let result = std::panic::catch_unwind(|| list(&dir))
                         .unwrap_or_else(|_| Err(failed("panic".into())));
                     let flight = {
@@ -143,14 +143,15 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         std::fs::write(tmp.path().join("a.txt"), b"x").unwrap();
         let dir = tmp.path().to_path_buf();
-        tauri::async_runtime::block_on(async move {
-            let first = tauri::async_runtime::spawn(gate.list(dir.clone(), slow));
+        let runtime = tokio::runtime::Runtime::new().unwrap();
+        runtime.block_on(async move {
+            let first = tokio::spawn(gate.list(dir.clone(), slow));
             // young: an own listing
             std::thread::sleep(Duration::from_millis(100));
-            let young = tauri::async_runtime::spawn(gate.list(dir.clone(), slow));
+            let young = tokio::spawn(gate.list(dir.clone(), slow));
             // hanging: joins the first
             std::thread::sleep(JOIN_AFTER);
-            let joined = tauri::async_runtime::spawn(gate.list(dir.clone(), slow));
+            let joined = tokio::spawn(gate.list(dir.clone(), slow));
             let a = first.await.unwrap().unwrap();
             let b = young.await.unwrap().unwrap();
             let c = joined.await.unwrap().unwrap();

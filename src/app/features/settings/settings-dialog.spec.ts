@@ -20,12 +20,15 @@ import { FakeSessionApi } from '../../../testing/fake-session-api';
 import { FakeSettingsApi } from '../../../testing/fake-settings-api';
 import { FakeThemeApi } from '../../../testing/fake-theme-api';
 import { FakeFsApi } from '../../../testing/fs-fixtures';
+import { DESKTOP, HOST } from '../../core/host/host';
+import { WEB } from '../../../web/web-host';
+import { sectionsFor } from './settings-logic';
 import { SettingsDialog } from './settings-dialog';
 
 describe('SettingsDialog', () => {
   let api: FakeSettingsApi;
 
-  async function render() {
+  async function render(host = DESKTOP) {
     api = new FakeSettingsApi();
     TestBed.configureTestingModule({
       imports: [SettingsDialog],
@@ -38,6 +41,7 @@ describe('SettingsDialog', () => {
         { provide: JobsApi, useValue: new FakeJobsApi() },
         { provide: RenameApi, useValue: new FakeRenameApi() },
         { provide: SessionApi, useValue: new FakeSessionApi() },
+        { provide: HOST, useValue: host },
       ],
     });
     await TestBed.inject(SettingsStore).init();
@@ -68,6 +72,29 @@ describe('SettingsDialog', () => {
     expect(el.querySelector('[role="tabpanel"]')?.getAttribute('aria-labelledby')).toBe(
       selected.id,
     );
+  });
+
+  it('shows in a browser only what applies there (design 089 E9)', async () => {
+    const { fixture, el } = await render(WEB);
+    const sections = [...el.querySelectorAll<HTMLElement>('[role="tab"]')].map(
+      (t) => t.dataset['section'],
+    );
+    expect(sections).toEqual(sectionsFor(true).map((s) => s.id));
+    el.querySelector<HTMLElement>('[data-section="general"]')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('[data-key="general.language"]')).not.toBeNull();
+    expect(el.querySelector('[data-key="general.checkForUpdates"]')).toBeNull();
+    // End moves to the last section shown, not to a hidden one
+    el.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'End', bubbles: true }),
+    );
+    fixture.detectChanges();
+    expect(
+      el.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')!.dataset['section'],
+    ).toBe(sections.at(-1));
+    el.querySelector<HTMLElement>('[data-section="palette"]')!.click();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('wakes sleeping disks');
   });
 
   it('applies a change at once and resets the section', async () => {

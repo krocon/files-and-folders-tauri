@@ -71,6 +71,7 @@ export const FS_ERROR_EN: Readonly<Record<FsErrorCode, string>> = {
   no_backend: 'The desktop backend is not available. Start the app with "pnpm tauri dev".',
   timed_out: 'The operation timed out (network drive or server too slow).',
   retry_unavailable: 'This task cannot be retried (any more).',
+  server_unreachable: 'The server does not answer. The connection is tried again.',
   update_offline: 'GitHub cannot be reached. Check the internet connection.',
   update_rate_limited: 'GitHub refuses further requests for now. Try again in an hour.',
   update_no_release: 'No published release was found.',
@@ -112,6 +113,11 @@ export const FS_ERROR_EN: Readonly<Record<FsErrorCode, string>> = {
   metadata_tool_too_old: 'This version of ExifTool is too old (12.38 or newer is needed).',
   metadata_unsupported: 'Metadata is not available here.',
   metadata_failed: 'ExifTool could not be run.',
+  changed_elsewhere:
+    'This was changed in another browser window meanwhile. Reload the page, then make the change again.',
+  path_excluded: 'This folder is locked on the server, or it is managed by the server itself.',
+  mixed_disk_and_share:
+    'A single disk and the user shares show the same files. Mixing them can destroy files – open both sides through /mnt/user.',
   window_not_allowed: 'This window may not do that.',
   invalid_message:
     'The two windows of the colour editor do not understand each other – please close and reopen it.',
@@ -185,6 +191,7 @@ const FS_ERROR_DE: Translation<typeof FS_ERROR_EN> = {
   no_backend: 'Das Desktop-Backend ist nicht verfügbar. Die App mit „pnpm tauri dev“ starten.',
   timed_out: 'Zeitüberschreitung beim Dateizugriff (Netzlaufwerk oder Server zu langsam).',
   retry_unavailable: 'Dieser Task kann (nicht mehr) wiederholt werden.',
+  server_unreachable: 'Der Server antwortet nicht. Die Verbindung wird weiter versucht.',
   update_offline: 'GitHub ist nicht erreichbar. Bitte die Internetverbindung prüfen.',
   update_rate_limited:
     'GitHub lehnt weitere Anfragen vorerst ab. In einer Stunde erneut versuchen.',
@@ -228,6 +235,11 @@ const FS_ERROR_DE: Translation<typeof FS_ERROR_EN> = {
   metadata_tool_too_old: 'Diese Version von ExifTool ist zu alt (nötig ist 12.38 oder neuer).',
   metadata_unsupported: 'Metadaten sind hier nicht verfügbar.',
   metadata_failed: 'ExifTool konnte nicht ausgeführt werden.',
+  changed_elsewhere:
+    'Das wurde inzwischen in einem anderen Browserfenster geändert. Bitte die Seite neu laden und die Änderung wiederholen.',
+  path_excluded: 'Dieser Ordner ist auf dem Server gesperrt oder wird vom Server selbst verwaltet.',
+  mixed_disk_and_share:
+    'Eine einzelne Platte und die User-Shares zeigen dieselben Dateien. Beides zu mischen kann Dateien zerstören – beide Seiten über /mnt/user öffnen.',
   window_not_allowed: 'Dieses Fenster darf das nicht.',
   invalid_message:
     'Die beiden Fenster des Farbeditors verstehen sich nicht – bitte schließen und neu öffnen.',

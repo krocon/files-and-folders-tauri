@@ -193,7 +193,7 @@ export class SyncStore {
     if (!l || !r || l.path() === null || r.path() === null) {
       throw err(SYNC_TEXTS.noFolders);
     }
-    const ignoreCase = this.actionService.platform() !== 'linux';
+    const ignoreCase = this.actionService.filePlatform() !== 'linux';
     // what the panels show: hidden or filtered entries are neither compared nor marked
     const res = quickCompare(l.visibleEntries(), r.visibleEntries(), ignoreCase);
     l.clearMarks();
@@ -213,7 +213,7 @@ export class SyncStore {
       throw err(SYNC_TEXTS.notHere);
     }
     const fallback = defaultSyncForm(
-      this.actionService.platform() !== 'linux',
+      this.actionService.filePlatform() !== 'linux',
       this.ws.panel()?.store.hiddenVisible() ?? false,
     );
     if (!this.recalled) {

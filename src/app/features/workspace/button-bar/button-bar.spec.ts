@@ -17,13 +17,15 @@ import { FakeSettingsApi } from '../../../../testing/fake-settings-api';
 import { FakeThemeApi } from '../../../../testing/fake-theme-api';
 import { registerTerminalActions } from '../../terminal/terminal-actions';
 import { TerminalStore } from '../../terminal/terminal.store';
+import { DESKTOP, HOST } from '../../../core/host/host';
+import { WEB } from '../../../../web/web-host';
 import { ButtonBar } from './button-bar';
 
 describe('ButtonBar', () => {
   let jobsApi: FakeJobsApi;
   beforeEach(() => (jobsApi = new FakeJobsApi()));
 
-  async function render() {
+  async function render(host = DESKTOP) {
     TestBed.configureTestingModule({
       imports: [ButtonBar],
       providers: [
@@ -32,6 +34,7 @@ describe('ButtonBar', () => {
         { provide: JobsApi, useValue: jobsApi },
         { provide: SessionApi, useValue: new FakeSessionApi() },
         { provide: SettingsApi, useValue: new FakeSettingsApi() },
+        { provide: HOST, useValue: host },
       ],
     });
     const actions = TestBed.inject(ActionService);
@@ -53,6 +56,13 @@ describe('ButtonBar', () => {
     const copy = el.querySelectorAll<HTMLButtonElement>('.functions .fbtn')[1];
     expect(copy.getAttribute('aria-disabled')).toBe('true');
     expect(copy.title).toBe('Copy – Coming in prompt 006');
+  });
+
+  it('has no buttons for what a browser page cannot do (design 089 E9)', async () => {
+    const { el, labels } = await render(WEB);
+    expect(labels()).toEqual(['F5 Copy', 'F6 Move', 'F7 Create folder', 'F8 Delete']);
+    expect(el.querySelector('.terminal-toggle')).toBeNull();
+    expect(el.querySelector('.start-toggle')).toBeNull();
   });
 
   it('switches the set while Shift is held and shows the badge without Shift', async () => {

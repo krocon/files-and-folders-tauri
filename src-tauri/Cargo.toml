@@ -12,8 +12,17 @@ rust-version = "1.93"
 name = "fnf_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
+# design 089 E1: the server for a NAS (Docker, Unraid) – the same core without a window
+[workspace]
+members = ["server"]
+
+[[bin]]
+name = "files-and-folders-tauri"
+path = "src/main.rs"
+required-features = ["desktop"]
+
 [build-dependencies]
-tauri-build = { version = "2.7.3", features = [] }
+tauri-build = { version = "2.7.3", features = [], optional = true }
 
 [dependencies]
 flate2 = "1"
@@ -22,7 +31,7 @@ icu_normalizer = { version = "2.3", default-features = false, features = ["compi
 # design 043: combining marks (Unicode M) like JavaScript's \p{M} – already in the tree (url → idna)
 icu_properties = { version = "2.3", default-features = false, features = ["compiled_data"] }
 notify = "8.2"
-open = "5"
+open = { version = "5", optional = true }
 regex = "1.13"
 serde = { version = "1.0", features = ["derive"] }
 # design 083: raw_value keeps a number as ExifTool wrote it ("1.10" must not become 1.1)
@@ -48,8 +57,8 @@ sha1 = "0.10"
 sha2 = "0.10"
 similar = { version = "2", default-features = false }
 tar = { version = "0.4.46", default-features = false }
-tauri = { version = "2.12.4", features = [] }
-trash = { version = "5.2.9", default-features = false, features = ["coinit_apartmentthreaded"] }
+tauri = { version = "2.12.4", features = [], optional = true }
+trash = { version = "5.2.9", default-features = false, features = ["coinit_apartmentthreaded"], optional = true }
 unrar-ng-sys = { version = "=0.7.7", optional = true }
 zeroize = "1.9"
 zip = { version = "9.0.5", default-features = false, features = ["aes-crypto", "deflate-flate2", "unreserved"] }
@@ -67,7 +76,23 @@ reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no
 tokio = { version = "1", features = ["rt-multi-thread", "time", "net", "sync", "io-util", "macros"] }
 
 [features]
-default = ["rar"]
+default = ["desktop", "rar"]
+# design 089 E1: the app with its window. The server crate (`server/`) uses this library without
+# it: no Tauri, no WebKit, no GTK, no keychain, no "open with the default app".
+desktop = [
+    "dep:tauri",
+    "dep:tauri-build",
+    "dep:open",
+    "dep:trash",
+    "dep:drag",
+    "dep:gtk",
+    "dep:objc2-app-kit",
+    "dep:objc2-foundation",
+    "dep:block2",
+    "dep:apple-native-keyring-store",
+    "dep:dbus-secret-service-keyring-store",
+    "dep:windows-native-keyring-store",
+]
 # design 025 E2: RAR (read + extract) through the vendored UnRAR source (C++, unRAR licence – docs/licenses.md)
 rar = ["dep:unrar-ng-sys"]
 
@@ -84,26 +109,26 @@ libc = "0.2"
 
 # design 028 E4: GTK drag source on Linux (already in the tree through Tauri)
 [target.'cfg(target_os = "linux")'.dependencies]
-gtk = "0.18"
+gtk = { version = "0.18", optional = true }
 
 # design 034 E3: keychain of the OS (Secret Service over the dbus crate that is already in the tree)
 [target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
-dbus-secret-service-keyring-store = { version = "1", features = ["crypto-rust"] }
+dbus-secret-service-keyring-store = { version = "1", features = ["crypto-rust"], optional = true }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-apple-native-keyring-store = { version = "1", features = ["keychain"] }
+apple-native-keyring-store = { version = "1", features = ["keychain"], optional = true }
 # paste files: NSPasteboard (both already in the tree through Tauri, same features)
-objc2-app-kit = "0.3"
+objc2-app-kit = { version = "0.3", optional = true }
 # design 084 E15: the handler of NSColorSampler (in the tree through objc2-app-kit)
-block2 = "0.6"
-objc2-foundation = "0.3"
+block2 = { version = "0.6", optional = true }
+objc2-foundation = { version = "0.3", optional = true }
 
 # design 028 E4: native drag source on macOS/Windows
 [target.'cfg(any(target_os = "macos", windows))'.dependencies]
-drag = "2.1.1"
+drag = { version = "2.1.1", optional = true }
 
 [target.'cfg(windows)'.dependencies]
-windows-native-keyring-store = { version = "1.1", default-features = false }
+windows-native-keyring-store = { version = "1.1", default-features = false, optional = true }
 windows-sys = { version = "0.61", features = [
   "Win32_Foundation",
   "Win32_Globalization",

@@ -145,6 +145,7 @@ fn read_only(meta: &Metadata) -> bool {
 }
 
 fn remove_entry(path: &Path) -> std::io::Result<()> {
+    crate::access::check_remove(path)?;
     match fs::remove_file(path) {
         Err(e) if cfg!(windows) && fs::symlink_metadata(path).is_ok_and(|m| m.is_symlink()) => {
             fs::remove_dir(path).map_err(|_| e)
@@ -186,7 +187,7 @@ fn plan(paths: &[PathBuf], control: &Control) -> Option<(Vec<Step>, u64)> {
                     }
                     steps.push(Step::Enter(p.clone(), id));
                     stack.push(Todo::Leave(p.clone(), id));
-                    if let Ok(read) = fs::read_dir(&p) {
+                    if let Ok(read) = crate::access::read_dir(&p) {
                         let mut children: Vec<PathBuf> =
                             read.filter_map(|e| e.ok().map(|e| e.path())).collect();
                         children.sort();
@@ -205,6 +206,10 @@ fn plan(paths: &[PathBuf], control: &Control) -> Option<(Vec<Step>, u64)> {
 /// Moves `path` to the trash – or fails with `no_trash` (nothing deleted) where the
 /// drive has none, before Windows could ask on its own or delete for good.
 pub(crate) fn trash_one(path: &Path) -> Result<(), FsError> {
+    // a server keeps deleted entries in their share (design 089 E8)
+    if let Some(done) = crate::access::trash(path) {
+        return done;
+    }
     if !crate::platform::has_trash(path) {
         return Err(FsError::new(
             FsErrorCode::NoTrash,
@@ -222,7 +227,13 @@ pub(crate) fn trash_one(path: &Path) -> Result<(), FsError> {
 }
 
 fn trash_any(path: &Path) -> Result<(), String> {
-    #[cfg(target_os = "macos")]
+    // the server has its own trash per share (`access::trash`, design 089 E8)
+    #[cfg(not(feature = "desktop"))]
+    {
+        let _ = path;
+        Err("there is no trash here".into())
+    }
+    #[cfg(all(feature = "desktop", target_os = "macos"))]
     {
         // Finder keeps "Put Back"; if the user refused to let us control the
         // Finder, NSFileManager still moves it to the trash (without "Put Back").
@@ -239,7 +250,7 @@ fn trash_any(path: &Path) -> Result<(), String> {
             }
         }
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(all(feature = "desktop", not(target_os = "macos")))]
     {
         trash::delete(path).map_err(|e| e.to_string())
     }

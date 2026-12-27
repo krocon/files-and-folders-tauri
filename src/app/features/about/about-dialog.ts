@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { AboutApi } from '../../core/about/about-api';
 import { AppInfo } from '../../core/about/about.models';
+import { HOST } from '../../core/host/host';
 import { ClipboardApi } from '../../core/os/clipboard';
 import { DialogService } from '../../shared/dialog/dialog.service';
 import { Modal } from '../../shared/dialog/modal';
@@ -75,15 +76,17 @@ export function aboutText(info: AppInfo): string {
       <p class="sr-only" aria-live="polite">{{ status() }}</p>
       <div class="buttons">
         @if (info()) {
-          <button
-            appDialogKey="secondary:U"
-            type="button"
-            class="btn"
-            data-testid="about-check-updates"
-            (click)="checkForUpdates()"
-          >
-            {{ ut.aboutCheck }}
-          </button>
+          @if (updates) {
+            <button
+              appDialogKey="secondary:U"
+              type="button"
+              class="btn"
+              data-testid="about-check-updates"
+              (click)="checkForUpdates()"
+            >
+              {{ ut.aboutCheck }}
+            </button>
+          }
           <button appDialogKey="secondary:O" type="button" class="btn" (click)="copy()">
             {{ t.copy }}
           </button>
@@ -147,6 +150,8 @@ export class AboutDialog implements OnInit {
   protected readonly t = ABOUT_TEXTS;
   protected readonly ut = UPDATE_TEXTS;
   private readonly update = inject(UpdateStore);
+  /** On a server the image is updated, not the app (design 089 E9). */
+  protected readonly updates = !inject(HOST).offActions.has('CHECK_FOR_UPDATES');
   private readonly api = inject(AboutApi);
   private readonly clipboard = inject(ClipboardApi);
   private readonly dialogs = inject(DialogService);

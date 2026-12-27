@@ -17,6 +17,7 @@ import { insertAt } from '../multirename/multirename-logic';
 import { GROUP_MODES, GroupMode, META_PATTERN_MAX, MIN_SIZES } from './group-engine';
 import { GF_TEXTS } from './groupfiles-texts';
 import { GroupFilesStore, GroupRow } from './groupfiles.store';
+import { HOST } from '../../core/host/host';
 
 const LABEL_ID = 'fnf-gf-preview-label';
 const PATTERN_ERROR_ID = 'fnf-gf-pattern-error';
@@ -232,7 +233,9 @@ export class GroupFilesDialog {
   protected readonly t = GF_TEXTS;
   protected readonly gf = inject(GroupFilesStore);
   protected readonly o = this.gf.options;
-  protected readonly modes = GROUP_MODES;
+  protected readonly modes = inject(HOST).metadata
+    ? GROUP_MODES
+    : GROUP_MODES.filter((m) => m !== 'metadata');
   protected readonly minSizes = MIN_SIZES;
   protected readonly columns = COLUMNS;
   protected readonly rowClass = rowClass;

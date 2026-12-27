@@ -63,7 +63,9 @@ pub struct Probe {
 
 /// The volumes of this computer; never blocks longer than about `timeout`.
 pub fn list_volumes(timeout: Duration) -> Vec<Volume> {
-    probe_all(candidates(), timeout, probe)
+    // a server offers its shares, not the mounts of its container (design 089 E4)
+    let found = crate::access::places().unwrap_or_else(candidates);
+    probe_all(found, timeout, probe)
 }
 
 fn pending() -> MutexGuard<'static, HashSet<PathBuf>> {

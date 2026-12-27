@@ -504,6 +504,14 @@ vous pouvez aussi compiler l'application vous-même (voir [Développement](#dév
 L'application macOS est signée avec un Apple Developer ID et notarisée par Apple. Les installeurs Windows ne sont
 **pas encore signés** : dans SmartScreen, choisissez _Informations complémentaires_ → _Exécuter quand même_.
 
+### Sur un serveur (Unraid, Docker)
+
+Le même gestionnaire de fichiers pour les partages d'un NAS, utilisé dans le navigateur :
+`ghcr.io/krocon/files-and-folders` (amd64, arm64), publié avec la prochaine version. Le partage système est verrouillé,
+les disques individuels sont masqués, d'autres dossiers peuvent être verrouillés, les fichiers supprimés vont dans un
+`.Recycle.Bin` de leur partage et un mot de passe est obligatoire. Guide : [docs/unraid.md](docs/unraid.md), tous les
+réglages : [docs/server.md](docs/server.md) (en anglais).
+
 ## Raccourcis clavier (sélection)
 
 Tous les raccourcis sont modifiables dans **Raccourcis clavier…** (`Ctrl+Maj+K` / `⌘⇧K`) ; la palette de commandes

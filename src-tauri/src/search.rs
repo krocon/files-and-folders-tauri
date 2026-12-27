@@ -698,7 +698,7 @@ pub fn walk_checked(
         if cancel.load(Ordering::Relaxed) {
             break;
         }
-        let rd = match fs::read_dir(&dir) {
+        let rd = match crate::access::read_dir(&dir) {
             Ok(rd) => rd,
             Err(e) => {
                 note_unreadable(&mut stats, FsError::from_io(&e, &dir));
@@ -714,6 +714,12 @@ pub fn walk_checked(
             .unwrap_or_default();
         let mut children: Vec<PathBuf> = Vec::new();
         let enter = depth + 1 < c.max_depth;
+        // locked folders of a server are left out – and named (design 089 E4)
+        for locked in crate::access::missed_in(&dir) {
+            if enter && !c.excluded(&locked.file_name().unwrap_or_default().to_string_lossy()) {
+                note_unreadable(&mut stats, crate::access::left_out(&locked));
+            }
+        }
         // in name order: hits and the folder finder come in a stable, readable order
         let mut entries: Vec<fs::DirEntry> = Vec::new();
         for e in rd {

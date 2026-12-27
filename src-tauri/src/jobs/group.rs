@@ -60,6 +60,7 @@ fn fail(
 fn group_dir(root: &Path, group: &str) -> Result<PathBuf, FsError> {
     validate_name(group)?;
     let dir = root.join(group);
+    crate::access::check(&dir, crate::access::Follow::No)?;
     match fs::symlink_metadata(&dir) {
         Ok(m) if m.is_dir() => Ok(dir),
         Ok(_) => Err(FsError::new(
@@ -67,7 +68,7 @@ fn group_dir(root: &Path, group: &str) -> Result<PathBuf, FsError> {
             "An entry with the group's name exists and is not a folder",
             Some(&dir),
         )),
-        Err(e) if e.kind() == io::ErrorKind::NotFound => match fs::create_dir(&dir) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => match crate::access::create_dir(&dir) {
             Ok(()) => Ok(dir),
             // created meanwhile: only a real folder is fine
             Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {

@@ -25,6 +25,7 @@ import { Modal } from '../../shared/dialog/modal';
 import { DialogKey } from '../../shared/dialog/dialog-key';
 import { WorkspaceStore } from '../workspace/workspace.store';
 import { THEME_TEXTS } from './theme-texts';
+import { HOST } from '../../core/host/host';
 
 interface Row {
   readonly def: TokenDef;
@@ -213,16 +214,18 @@ const GROUP_ORDER = Object.keys(GROUP_LABELS) as TokenGroup[];
 
         <p class="msg" role="status">{{ message() }}</p>
         <div class="buttons">
-          <span class="help">{{ t.importHelp }}</span>
-          <button appDialogKey="secondary:I" type="button" class="btn" (click)="importFile()">
-            {{ t.import }}
-          </button>
-          <button appDialogKey="secondary:E" type="button" class="btn" (click)="exportFile()">
-            {{ t.export }}
-          </button>
-          <button appDialogKey="secondary:L" type="button" class="btn" (click)="exportFile(true)">
-            {{ t.exportLegacy }}
-          </button>
+          @if (hasFiles) {
+            <span class="help">{{ t.importHelp }}</span>
+            <button appDialogKey="secondary:I" type="button" class="btn" (click)="importFile()">
+              {{ t.import }}
+            </button>
+            <button appDialogKey="secondary:E" type="button" class="btn" (click)="exportFile()">
+              {{ t.export }}
+            </button>
+            <button appDialogKey="secondary:L" type="button" class="btn" (click)="exportFile(true)">
+              {{ t.exportLegacy }}
+            </button>
+          }
           <span class="spacer"></span>
           <button
             appDialogKey="destructive:D"
@@ -273,6 +276,8 @@ const GROUP_ORDER = Object.keys(GROUP_LABELS) as TokenGroup[];
 })
 export class ThemeDialog {
   protected readonly theme = inject(ThemeService);
+  /** Import and export read and write files next to the app. */
+  protected readonly hasFiles = !inject(HOST).web;
   private readonly dialogs = inject(DialogService);
   private readonly ws = inject(WorkspaceStore);
   protected readonly t = THEME_TEXTS;

@@ -25,7 +25,7 @@ pub fn list_directory(dir: &Path) -> Result<DirectoryListing, FsError> {
         ));
     }
 
-    let read = fs::read_dir(dir).map_err(|e| FsError::from_io(&e, dir))?;
+    let read = crate::access::read_dir(dir).map_err(|e| FsError::from_io(&e, dir))?;
     let mut entries = Vec::new();
     let mut unreadable = 0usize;
 

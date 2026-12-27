@@ -295,7 +295,7 @@ export class ButtonConfigDialog {
     for (const id of ACTION_IDS) {
       const label = ACTIONS[id].label;
       const m = fuzzyMatch(q, `${label} ${id}`);
-      if (m) {
+      if (m && this.actions.offered(id)) {
         rows.push({ id, label, score: m.score });
       }
     }

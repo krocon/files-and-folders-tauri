@@ -141,6 +141,7 @@ import { TEXTS } from './texts';
 import { ACT_TEXTS } from '../actions/actions-texts';
 import { SettingsDialog } from '../settings/settings-dialog';
 import { registerSettingsActions } from '../settings/settings-actions';
+import { HOST } from '../../core/host/host';
 import { SettingsStore } from '../../core/settings/settings.store';
 import { SETTINGS_TEXTS } from '../settings/settings-texts';
 import { describeSettingsWarning } from '../settings/settings-warnings';
@@ -299,7 +300,8 @@ export class Workspace implements OnInit {
   protected readonly menus = inject(MenuService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly texts = TEXTS;
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly host = inject(HOST);
 
   protected readonly dragging = signal(false);
   protected readonly modalOpen = computed(() => this.dialogs.open() !== null);
@@ -482,11 +484,9 @@ export class Workspace implements OnInit {
     this.destroyRef.onDestroy(registerUpdateActions(this.actions, this.update, this.dialogs));
     this.destroyRef.onDestroy(registerUrlDownloadActions(this.actions, this.urlDownload));
     this.destroyRef.onDestroy(registerMoleActions(this.actions, this.mole));
-    this.destroyRef.onDestroy(this.update.startAuto());
     this.destroyRef.onDestroy(
       registerDiskAccessActions(this.actions, this.diskAccess, this.dialogs),
     );
-    void this.diskAccess.refresh();
     this.destroyRef.onDestroy(registerConfigActions(this.actions, this.dialogs, this.menuApi));
     this.destroyRef.onDestroy(registerMrImportActions(this.actions, this.mrImport));
     this.destroyRef.onDestroy(registerStarterActions(this.actions, this.starter, this.menus));
@@ -498,11 +498,21 @@ export class Workspace implements OnInit {
     this.menus.init();
     void this.jobs.init();
     void this.ws.init();
-    void this.actions.init().then(() => Promise.all([this.os.init(), this.starter.init()]));
+    const actions = this.actions.init();
     void this.theme.init();
     void this.buttonConfig.init();
-    void this.fileActions.init();
     void this.fileTypes.init();
+    if (!this.host.web) {
+      this.initDesktop(actions);
+    }
+  }
+
+  /** What only the app on this computer has (design 089 E9): programs, updates, MCP. */
+  private initDesktop(actions: Promise<void>): void {
+    this.destroyRef.onDestroy(this.update.startAuto());
+    void this.diskAccess.refresh();
+    void actions.then(() => Promise.all([this.os.init(), this.starter.init()]));
+    void this.fileActions.init();
     void this.mcp.init();
     void this.localServer.init();
   }
@@ -524,7 +534,7 @@ export class Workspace implements OnInit {
     if (!this.dragging()) {
       return;
     }
-    const rect = this.host.nativeElement.getBoundingClientRect();
+    const rect = this.element.nativeElement.getBoundingClientRect();
     this.ws.setSplitter(splitterFromPointer(evt.clientX, rect.left, rect.width));
   }
 

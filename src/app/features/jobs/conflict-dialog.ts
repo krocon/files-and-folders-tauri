@@ -7,6 +7,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { errorText } from '../../core/fs/fs-error';
 import { Decision } from '../../core/jobs/jobs.models';
 import { JobsStore } from '../../core/jobs/jobs.store';
 import { DialogService } from '../../shared/dialog/dialog.service';
@@ -110,6 +111,9 @@ import { cancelKind, JOB_TEXTS } from './job-format';
               </button>
             }
           </div>
+          @if (error()) {
+            <p class="error" role="alert">{{ error() }}</p>
+          }
           <p class="hint">{{ t.conflictHint }} {{ t.later }}</p>
         </app-modal>
       }
@@ -164,6 +168,11 @@ export class ConflictDialog {
     ];
   });
   protected readonly renaming = signal(false);
+  /** The answer before this one did not arrive; the question is asked again. */
+  protected readonly error = computed(() => {
+    const e = this.jobs.answerError();
+    return e ? errorText(e) : '';
+  });
 
   protected size(bytes: number | null): string {
     return bytes === null ? '–' : formatSize(bytes);
@@ -179,7 +188,9 @@ export class ConflictDialog {
     if (!job || !conflict) {
       return;
     }
-    void this.jobs.resolveConflict(job.id, conflict.conflictId, decision, this.applyToAll());
+    this.jobs
+      .resolveConflict(job.id, conflict.conflictId, decision, this.applyToAll())
+      .catch(() => undefined); // asked again, with `answerError`
     this.renaming.set(false);
     this.applyToAll.set(false);
     this.dialogs.close();

@@ -395,6 +395,13 @@ There is **no published release** yet. Packages are produced by the release work
 
 The version is shown in the **About** dialog (Help menu, macOS "About Files and Folders", or Command Palette).
 
+### Server version (Unraid, Docker)
+
+The file manager as a container for the shares of a NAS, used in the browser (089): [unraid.md](unraid.md),
+[server.md](server.md). It has everything above except what needs a program on the server or the computer in front of
+you: shell line, terminal, tools, starter menu, double-click actions, server connections, downloads from URLs, metadata
+with ExifTool, Mole, MCP, the live colour editor.
+
 ## Prerequisites (development)
 
 | Tool    | Version                                                                              |

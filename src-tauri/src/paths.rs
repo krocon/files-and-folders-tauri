@@ -34,7 +34,7 @@ pub fn validate_input_path(raw: &str) -> Result<PathBuf, FsError> {
             Some(&path),
         ));
     }
-    Ok(normalize_lexically(&path))
+    crate::access::admit(normalize_lexically(&path))
 }
 
 /// Validates a path of a job (design 024/031, external review #1): like
@@ -100,14 +100,21 @@ pub fn normalize_lexically(path: &Path) -> PathBuf {
     out
 }
 
+/// The parent folder; `None` for a root and for the topmost folder a server shows.
 pub fn parent_of(path: &Path) -> Option<PathBuf> {
+    if crate::access::is_top(path) {
+        return None;
+    }
     path.parent().map(Path::to_path_buf)
 }
 
 /// Builds breadcrumb segments from the root down to `path` itself.
 pub fn segments_of(path: &Path) -> Vec<PathSegment> {
+    let mut below_top = true;
     let mut segs: Vec<PathSegment> = path
         .ancestors()
+        // a server shows nothing above its topmost folder (design 089)
+        .take_while(|p| std::mem::replace(&mut below_top, !crate::access::is_top(p)))
         .map(|p| PathSegment {
             name: p
                 .file_name()
@@ -416,6 +423,10 @@ pub fn danger_of(path: &Path, home: Option<&Path>) -> Option<Danger> {
     let path = without_verbatim(&normalize_lexically(path));
     if path.parent().is_none() {
         return Some(Danger::Root);
+    }
+    // the server: shares, disks, folders of containers and VMs (design 089 E4)
+    if let Some(d) = crate::access::danger(&path) {
+        return Some(d);
     }
     // mounted volumes: /Volumes/X, /mnt/X, /media/X, /media/<user>/X
     if let Some(parent) = path.parent() {

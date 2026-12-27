@@ -19,6 +19,7 @@ import { PV_TEXTS } from './preview-texts';
 import { viewerStepFor } from './viewer-keys';
 import { ViewerStore, ViewMode } from './viewer.store';
 import { MetadataView } from './views/metadata-view';
+import { HOST } from '../../core/host/host';
 
 const MODES: readonly ViewMode[] = ['auto', 'text', 'hex'];
 
@@ -60,15 +61,17 @@ const MODES: readonly ViewMode[] = ['auto', 'text', 'hex'];
             >
               <i class="fa fa-chevron-right" aria-hidden="true"></i>
             </button>
-            <button
-              appDialogKey="hint:M"
-              type="button"
-              class="btn pane-toggle"
-              [attr.aria-pressed]="v.pane() === 'metadata'"
-              (click)="v.togglePane()"
-            >
-              {{ t.metaPane }}
-            </button>
+            @if (hasMetadata) {
+              <button
+                appDialogKey="hint:M"
+                type="button"
+                class="btn pane-toggle"
+                [attr.aria-pressed]="v.pane() === 'metadata'"
+                (click)="v.togglePane()"
+              >
+                {{ t.metaPane }}
+              </button>
+            }
             @if (v.pane() === 'content') {
               <label class="field">
                 <span>{{ t.mode }}</span>
@@ -209,6 +212,7 @@ export class ViewerDialog {
   protected readonly v = inject(ViewerStore);
   private readonly actions = inject(ActionService);
   protected readonly t = PV_TEXTS;
+  protected readonly hasMetadata = inject(HOST).metadata;
   protected readonly modes = MODES;
   protected readonly encodings: readonly EncodingId[] = ENCODINGS;
   private readonly findInput = viewChild<ElementRef<HTMLInputElement>>('find');
@@ -300,6 +304,9 @@ export class ViewerDialog {
     }
     switch (key) {
       case 'M':
+        if (!this.hasMetadata) {
+          return;
+        }
         // the focused control may belong to the pane that goes away
         this.content()?.nativeElement.focus();
         this.v.togglePane();

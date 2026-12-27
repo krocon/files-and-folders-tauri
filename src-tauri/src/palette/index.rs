@@ -733,7 +733,7 @@ pub fn root_bits(m: &mut Matcher<'_>, root: &Path, home: Option<&Path>) -> u32 {
 /// `lstat` metadata.
 pub fn read_items(dir: &Path, config: &IndexConfig) -> std::io::Result<Vec<(Item, Metadata)>> {
     let mut out = Vec::new();
-    for e in fs::read_dir(dir)? {
+    for e in crate::access::read_dir(dir)? {
         let Ok(e) = e else { break };
         let Ok(name) = e.file_name().into_string() else {
             continue;

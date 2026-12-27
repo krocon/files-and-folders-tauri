@@ -25,6 +25,7 @@ import { FakeKeymapApi } from '../../../testing/fake-keymap-api';
 import { FakeClipboardApi, FakeOsApi } from '../../../testing/fake-os-api';
 import { FakeSessionApi } from '../../../testing/fake-session-api';
 import { entry, FakeFsApi } from '../../../testing/fs-fixtures';
+import { DESKTOP } from '../../core/host/host';
 import { FileBrowserStore } from '../browser/file-browser.store';
 import { DuplicatesStore } from '../duplicates/duplicates.store';
 import { cancelKind, JOB_TEXTS } from '../jobs/job-format';
@@ -168,6 +169,28 @@ describe('archives, design 025: 7z/RAR, passwords, opening entries', () => {
     // the retry loaded the archive
     expect(left.path()).toBe('/data/geheim.7z');
     expect(left.archive()?.passwordKnown).toBe(true);
+  });
+
+  it('in a browser an entry is downloaded, not extracted: no job (design 089 E9)', async () => {
+    const web = TestBed.runInInjectionContext(() => new FileBrowserStore());
+    Object.defineProperty(web, 'host', { value: { ...DESKTOP, web: true } });
+    locked = false;
+    await web.load('/data/geheim.7z');
+    const jobs = jobsApi.started.length;
+    await web.open(web.entries()[0]);
+    expect(jobsApi.started).toHaveLength(jobs);
+    expect(fsApi.opened).toEqual([{ path: '/data/geheim.7z/brief.txt', allowExecutable: false }]);
+    // an encrypted entry asks for the password and goes on
+    fsApi.executables.clear();
+    const open = fsApi.openFile.bind(fsApi);
+    fsApi.openFile = () => Promise.reject({ ...REQUIRED, path: '/data/geheim.7z/brief.txt' });
+    await web.open(web.entries()[0]);
+    expect(dialogs.open()).toBe('archive-password');
+    fsApi.openFile = open;
+    await archive.submitPassword(archive.password()!, 'richtig');
+    await wait();
+    expect(fsApi.opened).toHaveLength(2);
+    expect(jobsApi.started).toHaveLength(jobs);
   });
 
   it('Enter on an encrypted entry asks and opens it afterwards', async () => {

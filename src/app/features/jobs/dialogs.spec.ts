@@ -116,6 +116,28 @@ describe('job dialogs', () => {
     expect(TestBed.inject(DialogService).open()).toBeNull();
   });
 
+  it('conflict: says when the answer did not arrive, and can be answered again', async () => {
+    const first = await withConflict();
+    const skip = (el: HTMLElement) =>
+      [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Skip')!.click();
+    api.failResolve = { code: 'server_unreachable', message: '', path: null };
+    skip(first.el);
+    await first.fixture.whenStable();
+    first.fixture.destroy();
+    // the workspace opens the dialog again, as a new one
+    TestBed.inject(DialogService).show('conflict');
+    const again = TestBed.createComponent(ConflictDialog);
+    again.detectChanges();
+    const el = again.nativeElement as HTMLElement;
+    expect(el.querySelector('[role="alert"]')!.textContent).toContain('server does not answer');
+    api.failResolve = null;
+    skip(el);
+    await again.whenStable();
+    expect(api.answers).toHaveLength(2);
+    expect(store.answerError()).toBeNull();
+    expect(TestBed.inject(DialogService).open()).toBeNull();
+  });
+
   it('conflict: rename with a typed name', async () => {
     const { el, fixture, id } = await withConflict();
     [...el.querySelectorAll('button')].find((b) => b.textContent?.includes('ename'))!.click();

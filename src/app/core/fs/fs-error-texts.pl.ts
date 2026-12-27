@@ -69,6 +69,7 @@ export const FS_ERROR_PL: Translation<typeof FS_ERROR_EN> = {
     'Backend aplikacji desktopowej jest niedostępny. Uruchom aplikację za pomocą „pnpm tauri dev”.',
   timed_out: 'Upłynął limit czasu operacji (dysk sieciowy lub serwer jest zbyt wolny).',
   retry_unavailable: 'Tego zadania nie można (już) ponowić.',
+  server_unreachable: 'Serwer nie odpowiada. Połączenie jest ponawiane.',
   update_offline: 'GitHub jest nieosiągalny. Sprawdź połączenie z internetem.',
   update_rate_limited: 'GitHub tymczasowo odrzuca kolejne żądania. Spróbuj ponownie za godzinę.',
   update_no_release: 'Nie znaleziono opublikowanego wydania.',
@@ -110,6 +111,11 @@ export const FS_ERROR_PL: Translation<typeof FS_ERROR_EN> = {
   metadata_tool_too_old: 'Ta wersja ExifTool jest zbyt stara (wymagana 12.38 lub nowsza).',
   metadata_unsupported: 'Metadane nie są tutaj dostępne.',
   metadata_failed: 'Nie udało się uruchomić ExifTool.',
+  changed_elsewhere:
+    'W międzyczasie zmieniono to w innym oknie przeglądarki. Wczytaj stronę ponownie i powtórz zmianę.',
+  path_excluded: 'Ten folder jest zablokowany na serwerze albo zarządza nim sam serwer.',
+  mixed_disk_and_share:
+    'Pojedynczy dysk i udziały użytkownika pokazują te same pliki. Mieszanie ich może zniszczyć pliki – otwórz obie strony przez /mnt/user.',
   window_not_allowed: 'To okno nie może tego zrobić.',
   invalid_message:
     'Oba okna edytora kolorów nie mogą się porozumieć – zamknij go i otwórz ponownie.',

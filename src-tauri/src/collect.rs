@@ -122,7 +122,7 @@ impl Walk<'_> {
 
     /// Walks `dir`; `dirs` = its names below the start folder.
     fn dir(&mut self, dir: &Path, dirs: &mut Vec<String>) {
-        let rd = match fs::read_dir(dir) {
+        let rd = match crate::access::read_dir(dir) {
             Ok(rd) => rd,
             Err(e) => {
                 self.unreadable(dir, &e);

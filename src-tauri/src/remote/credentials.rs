@@ -49,25 +49,31 @@ pub struct KeyringStore {
     ready: Result<(), StoreError>,
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(all(feature = "desktop", target_os = "macos"))]
 fn native_store() -> Result<std::sync::Arc<keyring_core::CredentialStore>, String> {
     apple_native_keyring_store::keychain::Store::new()
         .map(|s| s as std::sync::Arc<keyring_core::CredentialStore>)
         .map_err(|e| e.to_string())
 }
 
-#[cfg(windows)]
+#[cfg(all(feature = "desktop", windows))]
 fn native_store() -> Result<std::sync::Arc<keyring_core::CredentialStore>, String> {
     windows_native_keyring_store::Store::new()
         .map(|s| s as std::sync::Arc<keyring_core::CredentialStore>)
         .map_err(|e| e.to_string())
 }
 
-#[cfg(all(unix, not(target_os = "macos")))]
+#[cfg(all(feature = "desktop", unix, not(target_os = "macos")))]
 fn native_store() -> Result<std::sync::Arc<keyring_core::CredentialStore>, String> {
     dbus_secret_service_keyring_store::Store::new()
         .map(|s| s as std::sync::Arc<keyring_core::CredentialStore>)
         .map_err(|e| e.to_string())
+}
+
+/// The server has no keychain (design 089): secrets would live for the session only.
+#[cfg(not(feature = "desktop"))]
+fn native_store() -> Result<std::sync::Arc<keyring_core::CredentialStore>, String> {
+    Err("there is no keychain here".into())
 }
 
 impl KeyringStore {

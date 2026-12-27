@@ -105,6 +105,7 @@ fn move_into(src: &Path, dir: &Path) -> Result<PathBuf, FsError> {
     let name = src
         .file_name()
         .ok_or_else(|| FsError::new(FsErrorCode::InvalidPath, "No file name", Some(src)))?;
+    crate::access::check_remove(src).map_err(|e| FsError::from_io(&e, src))?;
     let mut dst = dir.join(name);
     if fs::symlink_metadata(&dst).is_ok() {
         dst = dir.join(super::copy::suggest_name(&dst));
@@ -116,6 +117,7 @@ fn move_into(src: &Path, dir: &Path) -> Result<PathBuf, FsError> {
     }
     let tmp = crate::fileops::unique_temp(dir);
     let copied = (|| -> io::Result<()> {
+        // direct: the name is random, nobody can have put a link there
         let len = fs::copy(src, &tmp)?;
         if len != fs::metadata(src)?.len() {
             return Err(io::Error::other("the copy is incomplete"));
@@ -124,6 +126,9 @@ fn move_into(src: &Path, dir: &Path) -> Result<PathBuf, FsError> {
             let f = fs::File::options().write(true).open(&tmp)?;
             if let Ok(t) = fs::metadata(src).and_then(|m| m.modified()) {
                 let _ = f.set_modified(t);
+            }
+            if let Ok(m) = fs::metadata(src) {
+                crate::access::keep_owner(&m, &tmp);
             }
             // on disk before the source goes (two volumes, two journals – review 042 #7)
             f.sync_all()?;
@@ -270,9 +275,9 @@ pub fn run(
                 }
                 let done = match action {
                     DedupeAction::Trash => super::delete::trash_one(p),
-                    DedupeAction::Permanent => {
-                        fs::remove_file(p).map_err(|e| FsError::from_io(&e, p))
-                    }
+                    DedupeAction::Permanent => crate::access::check_remove(p)
+                        .and_then(|()| fs::remove_file(p))
+                        .map_err(|e| FsError::from_io(&e, p)),
                     DedupeAction::Move => {
                         let dir = target_dir.expect("checked above");
                         move_into(p, dir).map(|_| run.rep.dir_changed(path_string(dir)))

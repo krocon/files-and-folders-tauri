@@ -2,6 +2,7 @@ import { expireNotices } from '../../shared/expire-notices';
 import type { ShellChunk } from '../shell/shell.models';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { errorText, toFsError } from '../fs/fs-error';
+import type { FsError } from '../fs/fs.models';
 import { JobsApi } from './jobs-api';
 import { MetaRow } from '../metadata/metadata.models';
 import { SearchHit, SearchStats } from '../search/search.models';
@@ -186,6 +187,8 @@ export class JobsStore {
   readonly pendingConflict = computed(() => this.waitingForAnswer()[0] ?? null);
   /** Questions hidden with "Later" (`jobId:conflictId`) – not shown again automatically. */
   readonly postponed = signal<ReadonlySet<string>>(new Set());
+  /** Why the last answer did not arrive – the dialog that asks again shows it. */
+  readonly answerError = signal<FsError | null>(null);
   /** The question the dialog shows now: the first one that is not postponed. */
   readonly conflictToShow = computed(() => {
     const postponed = this.postponed();
@@ -434,15 +437,28 @@ export class JobsStore {
   }
 
   /** Answers a conflict; the job leaves `waitingForDecision` on its own. */
-  resolveConflict(
+  async resolveConflict(
     id: string,
     conflictId: number,
     decision: Decision,
     applyToAll: boolean,
   ): Promise<void> {
+    const conflict = this.find(id)?.conflict;
+    this.answerError.set(null);
     // hide the question at once (a second click must not answer again)
     this.patch(id, (j) => (j.conflict?.conflictId === conflictId ? { ...j, conflict: null } : j));
-    return this.api.resolveConflict(id, conflictId, decision, applyToAll);
+    try {
+      await this.api.resolveConflict(id, conflictId, decision, applyToAll);
+    } catch (err) {
+      // the answer did not arrive (server version: no network): the job still waits for it
+      if (conflict?.conflictId === conflictId) {
+        this.patch(id, (j) =>
+          j.state === 'waitingForDecision' && !j.conflict ? { ...j, conflict } : j,
+        );
+        this.answerError.set(toFsError(err));
+      }
+      throw err;
+    }
   }
 
   clearFinished(): Promise<void> {

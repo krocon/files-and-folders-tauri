@@ -497,6 +497,13 @@ también puedes compilar la aplicación tú mismo (véase [Desarrollo](#desarrol
 La aplicación de macOS está firmada con un Apple Developer ID y notarizada por Apple. Los instaladores de Windows
 **todavía no están firmados**: en SmartScreen elige _Más información_ → _Ejecutar de todas formas_.
 
+### En un servidor (Unraid, Docker)
+
+El mismo gestor de archivos para los recursos compartidos de un NAS, en el navegador: `ghcr.io/krocon/files-and-folders`
+(amd64, arm64), se publica con la próxima versión. El recurso del sistema está bloqueado, los discos individuales están
+ocultos, se pueden bloquear más carpetas, lo eliminado va a un `.Recycle.Bin` de su recurso y la contraseña es
+obligatoria. Guía: [docs/unraid.md](docs/unraid.md), todos los ajustes: [docs/server.md](docs/server.md) (en inglés).
+
 ## Atajos de teclado (selección)
 
 Todos los atajos se pueden cambiar en **Atajos de teclado…** (`Ctrl+Mayús+K` / `⌘⇧K`); la paleta de comandos

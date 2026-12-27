@@ -339,6 +339,7 @@ export const SETTINGS_FR: Translation<typeof SETTINGS_EN> = {
     normal: 'Normale',
     spacious: 'Espacée',
     open: 'Ouvrir avec l’application par défaut',
+    download: 'Télécharger',
     view: 'Afficher (F3)',
     cmd: 'cmd.exe',
     powershell: 'PowerShell',
@@ -381,6 +382,8 @@ export const SETTINGS_FR: Translation<typeof SETTINGS_EN> = {
     `${entries.toLocaleString('fr-FR')} ${entries === 0 || entries === 1 ? 'entrée' : 'entrées'}, ${mb} sur ${max} Mo, construit en ${(ms / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} s`,
   indexFull: 'Limite mémoire atteinte : toutes les entrées ne figurent pas dans l’index.',
   indexProblems: (list) => `Ignorés (dossier ou motif inutilisable) : ${list.join(', ')}`,
+  indexWakesDisks:
+    'La création de l’index lit chaque dossier et réveille les disques en veille. Sans index, la palette cherche en direct et trouve moins.',
   indexNotWatching:
     'Les modifications ne sont pas surveillées (trop de dossiers) – l’index est renouvelé chaque heure.',
   rebuildIndex: 'Reconstruire',

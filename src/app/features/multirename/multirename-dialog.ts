@@ -31,6 +31,7 @@ import {
   Replacement,
   RuleField,
 } from './rename-engine';
+import { HOST } from '../../core/host/host';
 
 const TOKENS = ['[N]', '[E]', '[C]', '[P]', '[Q]', '[R]', '[D]', '[T]', '[N0-3]'] as const;
 const STARTS = [0, 1, 10, 100, 1000, 10000, 100000, 1000000];
@@ -88,6 +89,7 @@ export class MultiRenameDialog {
   protected readonly templates = PATTERN_PRESETS;
   protected readonly missingModes = MISSING;
   protected readonly metadata = inject(MetadataStore);
+  protected readonly hasMetadata = inject(HOST).metadata;
   /** The first file's tags that a placeholder can stand for. */
   protected readonly fileTagOptions = computed(() => {
     const file = this.mr.fileTags();

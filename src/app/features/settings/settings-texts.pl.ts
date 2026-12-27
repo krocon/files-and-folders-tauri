@@ -352,6 +352,7 @@ export const SETTINGS_PL: Translation<typeof SETTINGS_EN> = {
     normal: 'Normalna',
     spacious: 'Luźna',
     open: 'Otwórz domyślną aplikacją',
+    download: 'Pobierz',
     view: 'Podgląd (F3)',
     cmd: 'cmd.exe',
     powershell: 'PowerShell',
@@ -394,6 +395,8 @@ export const SETTINGS_PL: Translation<typeof SETTINGS_EN> = {
     `${entries.toLocaleString('pl-PL')} ${pl(entries, 'wpis', 'wpisy', 'wpisów')}, ${mb} z ${max} MB, zbudowano w ${(ms / 1000).toLocaleString('pl-PL', { maximumFractionDigits: 1 })} s`,
   indexFull: 'Osiągnięto limit pamięci: nie wszystkie pozycje znajdują się w indeksie.',
   indexProblems: (list) => `Pominięto (nieprawidłowy folder lub wzorzec): ${list.join(', ')}`,
+  indexWakesDisks:
+    'Budowa indeksu czyta każdy folder i wybudza uśpione dyski. Bez niego paleta szuka na żywo i znajduje mniej.',
   indexNotWatching:
     'Zmiany nie są obserwowane (zbyt wiele folderów) – indeks odświeża się co godzinę.',
   rebuildIndex: 'Zbuduj ponownie',

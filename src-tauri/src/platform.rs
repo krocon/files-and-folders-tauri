@@ -3,14 +3,18 @@
 //! [`attributes`] (permissions, attributes and times without following links, design 024).
 
 pub mod attributes;
+#[cfg(feature = "desktop")]
 pub mod clipboard;
 pub mod clock;
+#[cfg(feature = "desktop")]
 pub mod color_sampler;
 pub mod desktop;
 pub mod disk_usage;
+#[cfg(feature = "desktop")]
 pub mod drag_board;
 pub mod io_hints;
 pub mod origin_mark;
+#[cfg(feature = "desktop")]
 pub mod os_drag;
 pub mod process;
 pub mod terminal_run;
@@ -27,6 +31,8 @@ use std::path::Path;
 /// (fails atomically if `to` exists) and its old name removed; folders and links
 /// fall back to check + rename. Errors with `AlreadyExists` if `to` exists.
 pub fn rename_noreplace(from: &Path, to: &Path) -> io::Result<()> {
+    // the last step of everything that writes: never under a locked name (design 089 E4)
+    crate::access::check_put(to)?;
     match native_noreplace(from, to) {
         Some(Ok(())) => return Ok(()),
         Some(Err(e)) if !unsupported(&e) => return Err(e),

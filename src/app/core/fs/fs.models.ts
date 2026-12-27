@@ -98,6 +98,7 @@ export type FsErrorCode =
   /** The task cannot be retried (any more, design 048). */
   | 'retry_unavailable'
   /** Update check (design 075 E6). */
+  | 'server_unreachable'
   | 'update_offline'
   | 'update_rate_limited'
   | 'update_no_release'
@@ -141,6 +142,10 @@ export type FsErrorCode =
   | 'brew_failed'
   | 'brew_busy'
   /** Live colour editor (design 084): what its window may call, what the windows may say. */
+  /** Server version (089): another page stored this file of the settings meanwhile. */
+  | 'changed_elsewhere'
+  | 'path_excluded'
+  | 'mixed_disk_and_share'
   | 'window_not_allowed'
   | 'invalid_message'
   /** An external program (tool, terminal, file manager) is not installed. */

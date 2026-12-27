@@ -621,6 +621,7 @@ fn mcp_cannot_start_a_mole_job() {
 /// deleted; Mole rewrites its list file and notes the run in its own log). Checks that
 /// the non-interactive mode and the formats are what the parser expects.
 /// `cargo test real_mole_preview -- --ignored --nocapture`
+#[cfg(feature = "desktop")]
 #[test]
 #[ignore = "runs the installed Mole (preview only)"]
 fn real_mole_preview() {

@@ -5,22 +5,31 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
+/// The part of a temporary name nobody can guess. With `create_new` it keeps a link that was
+/// planted under the name from being written through (a server writes into shares others use).
+pub fn random_part() -> String {
+    let mut token = crate::preview::random_token(0);
+    token.truncate(12);
+    token
+}
+
 /// Writes `bytes` atomically: temp file in the target directory, flush,
 /// rename. Creates the directory if needed. On error the old file is untouched.
 pub fn write_atomic(file: &Path, bytes: &[u8]) -> io::Result<()> {
     let dir = file
         .parent()
         .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "file has no directory"))?;
+    crate::access::check_put(file)?;
     fs::create_dir_all(dir)?;
     let mut tmp_name = file.file_name().unwrap_or_default().to_os_string();
-    tmp_name.push(format!(".tmp-{}", std::process::id()));
+    tmp_name.push(format!(".tmp-{}", random_part()));
     let tmp = file.with_file_name(tmp_name);
     let result = (|| {
-        let mut f = fs::File::create(&tmp)?;
+        let mut f = fs::File::create_new(&tmp)?;
         f.write_all(bytes)?;
         f.sync_all()?;
         drop(f);
-        fs::rename(&tmp, file)
+        crate::access::replace(&tmp, file)
     })();
     if result.is_err() {
         let _ = fs::remove_file(&tmp);

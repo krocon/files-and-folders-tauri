@@ -491,6 +491,13 @@ możesz też zbudować aplikację samodzielnie (zob. [Rozwój](#rozwój)):
 Aplikacja dla macOS jest podpisana certyfikatem Apple Developer ID i notaryzowana przez Apple. Instalatory dla Windows
 **nie są jeszcze podpisane**: w SmartScreen wybierz _Więcej informacji_ → _Uruchom mimo to_.
 
+### Na serwerze (Unraid, Docker)
+
+Ten sam menedżer plików dla udziałów serwera NAS, obsługiwany w przeglądarce: `ghcr.io/krocon/files-and-folders`
+(amd64, arm64), ukaże się z następnym wydaniem. Udział systemowy jest zablokowany, pojedyncze dyski są ukryte, można
+zablokować kolejne foldery, usunięte pliki trafiają do `.Recycle.Bin` w swoim udziale, a hasło jest wymagane.
+Instrukcja: [docs/unraid.md](docs/unraid.md), wszystkie ustawienia: [docs/server.md](docs/server.md) (po angielsku).
+
 ## Skróty klawiszowe (wybór)
 
 Wszystkie skróty można zmienić w **Skróty klawiszowe…** (`Ctrl+Shift+K` / `⌘⇧K`); paleta poleceń

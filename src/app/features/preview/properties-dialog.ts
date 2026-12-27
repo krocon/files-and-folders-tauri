@@ -12,6 +12,7 @@ import { isViewableFile } from './viewer.store';
 import { MetadataView } from './views/metadata-view';
 import { ActionService } from '../../core/actions/action.service';
 import { AttributesStore } from '../attributes/attributes.store';
+import { HOST } from '../../core/host/host';
 
 const TABS: readonly PropertiesTab[] = ['general', 'metadata'];
 
@@ -105,7 +106,12 @@ export function propertyRows(p: Properties): PropertyRow[] {
         width="min(40rem, 92vw)"
         (closed)="s.close()"
       >
-        <div class="tabs" role="tablist" [attr.aria-label]="t.propertiesTitle(entry.name)">
+        <div
+          class="tabs"
+          role="tablist"
+          [attr.aria-label]="t.propertiesTitle(entry.name)"
+          [hidden]="tabs.length < 2"
+        >
           @for (tab of tabs; track tab) {
             <button
               type="button"
@@ -317,7 +323,7 @@ export class PropertiesDialog {
     );
   });
 
-  protected readonly tabs = TABS;
+  protected readonly tabs = inject(HOST).metadata ? TABS : TABS.filter((t) => t !== 'metadata');
   /** Only files have metadata; a folder shows "not available". */
   protected readonly metaPath = computed(() => {
     const e = this.s.entry();

@@ -230,6 +230,7 @@ impl JobManager {
         }
         normalize(&mut spec)?;
         validate(&spec, home.as_deref())?;
+        crate::access::check_job(&spec)?;
         let parallel = spec.is_parallel();
         let (id, run_now, info) = {
             let mut inner = self.lock();
@@ -321,6 +322,9 @@ impl JobManager {
         let work = || -> (JobState, Summary) {
             if control.is_cancelled() {
                 (JobState::Cancelled, Summary::default())
+            } else if let Err(e) = crate::access::check_job(&spec) {
+                // it may have waited for hours: a folder on the way can be a link by now
+                failed_with(e)
             } else if let Some(done) =
                 self.run_retry(id, &spec, retry_extra.as_deref(), &control, &emit)
             {

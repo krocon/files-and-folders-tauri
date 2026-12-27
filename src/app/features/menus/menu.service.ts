@@ -1,5 +1,6 @@
 import { computed, effect, inject, Injectable, Injector, signal, untracked } from '@angular/core';
 import { ActionService } from '../../core/actions/action.service';
+import { HOST } from '../../core/host/host';
 import { isArchiveEntry } from '../../core/archive/archive-names';
 import { DirEntry, isParentRow } from '../../core/fs/fs.models';
 import { errorText, toFsError } from '../../core/fs/fs-error';
@@ -58,6 +59,7 @@ interface OpenContext {
 @Injectable({ providedIn: 'root' })
 export class MenuService {
   private readonly actions = inject(ActionService);
+  private readonly host = inject(HOST);
   private readonly ws = inject(WorkspaceStore);
   private readonly settings = inject(SettingsStore);
   private readonly dialogs = inject(DialogService);
@@ -81,6 +83,7 @@ export class MenuService {
     const src: MenuSource = open.localServer
       ? {
           state: (id) => this.actions.state(id),
+          offered: (id) => this.actions.offered(id),
           shortcutLabel: (id) => this.actions.shortcutLabel(id),
           shortcuts: (id) => this.actions.shortcuts(id),
           extras: () => this.actions.extras(),
@@ -101,7 +104,10 @@ export class MenuService {
   });
 
   /** Menus of the HTML menu bar (Windows/Linux). */
-  readonly menuBar = computed(() => resolveMenuBar(this.actions, this.actions.platform()));
+  readonly menuBar = computed(() =>
+    // a page has no application menu, also not on a Mac: the entries of the others
+    resolveMenuBar(this.actions, this.host.web ? 'linux' : this.actions.platform()),
+  );
 
   private started = false;
 

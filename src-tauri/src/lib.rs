@@ -44,9 +44,16 @@
 //! - [`web_image`]    a picture dragged from a browser: its address, extension by content, file name
 //!   (design 088)
 //! - [`window_gate`]  which window may call which command (design 084 E2)
+//! - [`app`]          what the command layers of the desktop app and the server share (design 089)
 //! - [`commands`]     thin Tauri command layer
+//!
+//! The feature `desktop` (default) is the app with its window; the crate `server/` uses this
+//! library without it – no Tauri, no WebKit, no GTK (design 089 E1).
 
 pub mod about;
+pub mod access;
+pub mod app;
+#[cfg(feature = "desktop")]
 pub mod app_menu;
 pub mod archive;
 pub mod attributes;
@@ -55,10 +62,11 @@ pub mod checksum;
 pub mod clean;
 pub mod clipboard_files;
 pub mod collect;
+#[cfg(feature = "desktop")]
 pub mod commands;
 pub mod compare;
 pub mod config_file;
-#[cfg(debug_assertions)]
+#[cfg(all(debug_assertions, feature = "desktop"))]
 mod debug_driver;
 pub mod diff;
 pub mod dirsize;
@@ -111,11 +119,15 @@ pub mod update_check;
 pub mod url_download;
 pub mod watch;
 pub mod web_image;
+#[cfg(feature = "desktop")]
 pub mod window_gate;
+#[cfg(feature = "desktop")]
 pub mod window_state;
 
+#[cfg(feature = "desktop")]
 use tauri::{Manager, RunEvent, WindowEvent};
 
+#[cfg(feature = "desktop")]
 /// Gives the closure of `generate_handler!` its type, so that it can be wrapped.
 fn typed<R: tauri::Runtime, F>(handler: F) -> F
 where
@@ -124,6 +136,7 @@ where
     handler
 }
 
+#[cfg(feature = "desktop")]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let commands = typed::<tauri::Wry, _>(tauri::generate_handler![

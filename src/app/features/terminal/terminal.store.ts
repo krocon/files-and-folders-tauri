@@ -2,6 +2,7 @@ import { computed, effect, inject, Injectable, signal, untracked } from '@angula
 import { McpGuardService } from '../../core/mcp/mcp-guard.service';
 import { isRemotePath } from '../../core/remote/remote-path';
 import { TerminalSession } from '../../core/session/session.models';
+import { HOST } from '../../core/host/host';
 import { SettingsStore } from '../../core/settings/settings.store';
 import { TerminalProfile } from '../../core/terminal/terminal.models';
 import { WorkspaceStore } from '../workspace/workspace.store';
@@ -50,7 +51,8 @@ export class TerminalStore {
   private readonly settings = inject(SettingsStore);
   private readonly mcpGuard = inject(McpGuardService);
 
-  readonly enabled = computed(() => this.settings.get('terminal.enabled'));
+  private readonly host = inject(HOST);
+  readonly enabled = computed(() => !this.host.web && this.settings.get('terminal.enabled'));
   readonly visible = computed(() => this.enabled() && this.ws.terminal().visible);
   readonly height = computed(() => this.ws.terminal().height);
   readonly fontSize = computed(() => this.settings.get('terminal.fontSize'));

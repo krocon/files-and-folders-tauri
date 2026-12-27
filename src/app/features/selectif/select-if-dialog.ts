@@ -58,6 +58,7 @@ import {
 import { SELECT_IF_PRESETS } from './select-if-presets';
 import { SI_TEXTS } from './select-if-texts';
 import { describeProblem, SelectIfGridRow, SelectIfStore } from './select-if.store';
+import { HOST } from '../../core/host/host';
 
 const PREVIEW_LABEL_ID = 'fnf-si-preview-label';
 const ERROR_ID = 'fnf-si-error';
@@ -819,11 +820,16 @@ export class SelectIfDialog {
   private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly r = this.store.rule;
-  protected readonly presets = SELECT_IF_PRESETS;
+  private readonly hasMetadata = inject(HOST).metadata;
+  protected readonly presets = SELECT_IF_PRESETS.filter(
+    (p) => this.hasMetadata || !p.rule.conditions.some((c) => c.kind === 'metadata'),
+  );
   protected readonly maxConditions = MAX_CONDITIONS;
   protected readonly entryKinds = ENTRY_KINDS;
   protected readonly matcherKinds = MATCHER_KINDS;
-  protected readonly conditionKinds = CONDITION_KINDS;
+  protected readonly conditionKinds = CONDITION_KINDS.filter(
+    (k) => this.hasMetadata || k !== 'metadata',
+  );
   protected readonly conditionJoins = CONDITION_JOINS;
   protected readonly combineModes = COMBINE_MODES;
   protected readonly stemMatchModes = STEM_MATCH_MODES;

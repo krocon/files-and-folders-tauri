@@ -71,6 +71,7 @@ export const FS_ERROR_FR: Translation<typeof FS_ERROR_EN> = {
     'Le backend de bureau n’est pas disponible. Démarrez l’application avec « pnpm tauri dev ».',
   timed_out: 'L’opération a expiré (lecteur réseau ou serveur trop lent).',
   retry_unavailable: 'Cette tâche ne peut pas (ou plus) être relancée.',
+  server_unreachable: 'Le serveur ne répond pas. Nouvelle tentative de connexion.',
   update_offline: 'GitHub est inaccessible. Vérifiez votre connexion Internet.',
   update_rate_limited: 'GitHub refuse d’autres requêtes pour le moment. Réessayez dans une heure.',
   update_no_release: 'Aucune version publiée n’a été trouvée.',
@@ -114,6 +115,11 @@ export const FS_ERROR_FR: Translation<typeof FS_ERROR_EN> = {
     'Cette version d’ExifTool est trop ancienne (12.38 ou plus récente requise).',
   metadata_unsupported: 'Les métadonnées ne sont pas disponibles ici.',
   metadata_failed: 'ExifTool n’a pas pu être exécuté.',
+  changed_elsewhere:
+    'Ceci a été modifié entre-temps dans une autre fenêtre du navigateur. Rechargez la page, puis refaites la modification.',
+  path_excluded: 'Ce dossier est verrouillé sur le serveur ou géré par le serveur lui-même.',
+  mixed_disk_and_share:
+    'Un disque seul et les partages utilisateur montrent les mêmes fichiers. Les mélanger peut détruire des fichiers – ouvrez les deux côtés via /mnt/user.',
   window_not_allowed: 'Cette fenêtre n’est pas autorisée à faire cela.',
   invalid_message:
     'Les deux fenêtres de l’éditeur de couleurs ne se comprennent pas – veuillez le fermer puis le rouvrir.',

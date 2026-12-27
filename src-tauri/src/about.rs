@@ -27,7 +27,11 @@ pub fn app_info(name: &str, version: &str) -> AppInfo {
         name: name.to_owned(),
         version: version.to_owned(),
         crate_version: env!("CARGO_PKG_VERSION").to_owned(),
+        #[cfg(feature = "desktop")]
         tauri_version: tauri::VERSION.to_owned(),
+        // the server has no Tauri inside (design 089)
+        #[cfg(not(feature = "desktop"))]
+        tauri_version: String::new(),
         os: std::env::consts::OS.to_owned(),
         arch: std::env::consts::ARCH.to_owned(),
         debug: cfg!(debug_assertions),
@@ -44,7 +48,10 @@ mod tests {
         assert_eq!(info.name, "Files and Folders");
         assert_eq!(info.version, "1.2.3");
         assert_eq!(info.crate_version, env!("CARGO_PKG_VERSION"));
-        assert!(!info.tauri_version.is_empty());
+        assert_eq!(
+            info.tauri_version.is_empty(),
+            cfg!(not(feature = "desktop"))
+        );
         assert_eq!(info.os, std::env::consts::OS);
         assert_eq!(info.arch, std::env::consts::ARCH);
     }

@@ -527,7 +527,7 @@ impl Compiled {
 
     fn read(&self, dir: &Path, stats: &mut CompareStats) -> Listing {
         let mut out = Listing::default();
-        let rd = match fs::read_dir(dir) {
+        let rd = match crate::access::read_dir(dir) {
             Ok(rd) => rd,
             Err(e) => {
                 error(stats, dir, FsError::from_io(&e, dir));

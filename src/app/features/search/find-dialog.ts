@@ -28,6 +28,7 @@ import {
 import { FindStore } from './find.store';
 import { SEARCH_TEXTS } from './search-texts';
 import { SearchStore } from './search.store';
+import { HOST } from '../../core/host/host';
 
 const MODES: readonly NameMode[] = ['glob', 'regex', 'text'];
 const UNITS: readonly SizeUnit[] = ['B', 'KB', 'MB', 'GB'];
@@ -300,92 +301,94 @@ const META_KEYS_ID = 'fnf-find-meta-keys';
               </label>
             </div>
 
-            <details class="meta" [open]="find.metaOpen()" (toggle)="toggleMeta($event)">
-              <summary>{{ t.metaSection }}</summary>
-              @for (row of metaRows; track row.nr) {
-                <div class="row">
-                  <label class="field">
-                    <span>{{ t.metaTag }}</span>
-                    <input
-                      type="text"
-                      class="meta-key"
-                      [attr.list]="metaKeysId"
-                      [attr.aria-label]="t.metaTag + ' ' + row.nr"
-                      autocorrect="off"
-                      autocapitalize="off"
-                      spellcheck="false"
-                      autocomplete="off"
-                      [value]="f()[row.key]"
-                      [disabled]="find.metaOff()"
-                      [attr.aria-invalid]="invalid(row.key)"
-                      [attr.aria-describedby]="invalid(row.key) ? errId : null"
-                      (input)="setField(row.key, text($event))"
-                    />
-                  </label>
-                  <label class="field">
-                    <span>{{ t.metaOperator }}</span>
-                    <select
-                      class="meta-op"
-                      [disabled]="find.metaOff()"
-                      (change)="setField(row.op, text($event))"
-                    >
-                      @for (op of metaOperators; track op) {
-                        <option [value]="op" [selected]="op === f()[row.op]">
-                          {{ t.metaOperators[op] }}
-                        </option>
-                      }
-                    </select>
-                  </label>
-                  @if (needsValue(f()[row.op])) {
-                    <label class="field grow">
-                      <span>{{ t.metaValue }}</span>
+            @if (hasMetadata) {
+              <details class="meta" [open]="find.metaOpen()" (toggle)="toggleMeta($event)">
+                <summary>{{ t.metaSection }}</summary>
+                @for (row of metaRows; track row.nr) {
+                  <div class="row">
+                    <label class="field">
+                      <span>{{ t.metaTag }}</span>
                       <input
                         type="text"
-                        class="meta-value"
+                        class="meta-key"
+                        [attr.list]="metaKeysId"
+                        [attr.aria-label]="t.metaTag + ' ' + row.nr"
                         autocorrect="off"
                         autocapitalize="off"
                         spellcheck="false"
                         autocomplete="off"
-                        [placeholder]="isDate(f()[row.op]) ? t.metaDatePlaceholder : ''"
-                        [value]="f()[row.value]"
+                        [value]="f()[row.key]"
                         [disabled]="find.metaOff()"
-                        [attr.aria-invalid]="invalid(row.value)"
-                        [attr.aria-describedby]="invalid(row.value) ? errId : null"
-                        (input)="setField(row.value, text($event))"
+                        [attr.aria-invalid]="invalid(row.key)"
+                        [attr.aria-describedby]="invalid(row.key) ? errId : null"
+                        (input)="setField(row.key, text($event))"
                       />
                     </label>
-                  }
-                </div>
-              }
-              <datalist [id]="metaKeysId">
-                @for (k of metaKeys; track k) {
-                  <option [value]="k"></option>
+                    <label class="field">
+                      <span>{{ t.metaOperator }}</span>
+                      <select
+                        class="meta-op"
+                        [disabled]="find.metaOff()"
+                        (change)="setField(row.op, text($event))"
+                      >
+                        @for (op of metaOperators; track op) {
+                          <option [value]="op" [selected]="op === f()[row.op]">
+                            {{ t.metaOperators[op] }}
+                          </option>
+                        }
+                      </select>
+                    </label>
+                    @if (needsValue(f()[row.op])) {
+                      <label class="field grow">
+                        <span>{{ t.metaValue }}</span>
+                        <input
+                          type="text"
+                          class="meta-value"
+                          autocorrect="off"
+                          autocapitalize="off"
+                          spellcheck="false"
+                          autocomplete="off"
+                          [placeholder]="isDate(f()[row.op]) ? t.metaDatePlaceholder : ''"
+                          [value]="f()[row.value]"
+                          [disabled]="find.metaOff()"
+                          [attr.aria-invalid]="invalid(row.value)"
+                          [attr.aria-describedby]="invalid(row.value) ? errId : null"
+                          (input)="setField(row.value, text($event))"
+                        />
+                      </label>
+                    }
+                  </div>
                 }
-              </datalist>
-              <p class="help">{{ t.metaHelp }}</p>
-              <p class="error meta-blocked" role="alert">{{ sectionError() }}</p>
-              @if (find.metaOff() && filled()) {
-                <button
-                  data-no-dialog-key
-                  type="button"
-                  class="btn meta-clear"
-                  (click)="clearMeta($event)"
-                >
-                  {{ t.metaClear }}
-                </button>
-              }
-              <app-metadata-missing
-                [tool]="metadata.tool()"
-                [searching]="metadata.searching()"
-                [canInstall]="metadata.canInstall()"
-                [installing]="metadata.installing()"
-                [installLines]="metadata.installLines()"
-                [installError]="metadata.installError()"
-                (rescan)="find.rescanTool()"
-                (install)="metadata.install()"
-                (homepage)="metadata.openHomepage()"
-              />
-            </details>
+                <datalist [id]="metaKeysId">
+                  @for (k of metaKeys; track k) {
+                    <option [value]="k"></option>
+                  }
+                </datalist>
+                <p class="help">{{ t.metaHelp }}</p>
+                <p class="error meta-blocked" role="alert">{{ sectionError() }}</p>
+                @if (find.metaOff() && filled()) {
+                  <button
+                    data-no-dialog-key
+                    type="button"
+                    class="btn meta-clear"
+                    (click)="clearMeta($event)"
+                  >
+                    {{ t.metaClear }}
+                  </button>
+                }
+                <app-metadata-missing
+                  [tool]="metadata.tool()"
+                  [searching]="metadata.searching()"
+                  [canInstall]="metadata.canInstall()"
+                  [installing]="metadata.installing()"
+                  [installLines]="metadata.installLines()"
+                  [installError]="metadata.installError()"
+                  (rescan)="find.rescanTool()"
+                  (install)="metadata.install()"
+                  (homepage)="metadata.openHomepage()"
+                />
+              </details>
+            }
 
             <div class="row options">
               <label class="check">
@@ -509,6 +512,7 @@ export class FindDialog {
   protected readonly presets: readonly Preset[] = PRESETS_BUILT_IN;
   protected readonly errId = ERR;
   protected readonly metadata = inject(MetadataStore);
+  protected readonly hasMetadata = inject(HOST).metadata;
   protected readonly metaRows = META_ROWS;
   protected readonly metaKeys = META_KEYS;
   protected readonly metaKeysId = META_KEYS_ID;

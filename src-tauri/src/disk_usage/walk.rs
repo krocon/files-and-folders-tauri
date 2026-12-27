@@ -193,7 +193,7 @@ fn read_one(
     path: &Path,
 ) -> Vec<(NodeId, PathBuf)> {
     *progress.current.lock().unwrap_or_else(|e| e.into_inner()) = Some(path.to_path_buf());
-    let read = match fs::read_dir(path) {
+    let read = match crate::access::read_dir(path) {
         Ok(r) => r,
         Err(_) => {
             write(tree).mark_unreadable(dir);
@@ -203,7 +203,8 @@ fn read_one(
     let mut entries: Vec<Scanned> = Vec::new();
     // (name, path, own size) of the subfolders – their own size is added when read
     let mut subdirs: Vec<(std::ffi::OsString, PathBuf, u64, Option<i64>)> = Vec::new();
-    let mut unreadable = 0u64;
+    // locked folders of a server are missing in the sum (design 089 E4)
+    let mut unreadable = crate::access::missed_in(path).len() as u64;
     let mut bytes = 0u64;
     for item in read {
         if cancel.load(Ordering::Relaxed) {
