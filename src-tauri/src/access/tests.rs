@@ -548,7 +548,84 @@ fn recursive_jobs_leave_locked_folders_out() {
     let never = std::sync::atomic::AtomicBool::new(false);
     let filme = nas.at("mnt/user/Filme");
     let size = crate::dirsize::dir_size(&filme, &never, Duration::from_secs(1), |_| {});
-    assert_eq!(size.files, 1);
+    assert_eq!((size.files, size.unreadable), (1, 1));
+}
+
+/// Searching and measuring all shares: what is locked is not in the result, and it says that
+/// something is missing.
+#[test]
+fn search_and_disk_usage_say_that_something_is_left_out() {
+    use serde_json::json;
+    let nas = Nas::new(|s| s.exclude = vec!["/mnt/user/Filme/Alt".into()]);
+    let user = nas.text("mnt/user");
+
+    // helper jobs leave the list when they end: the events have the result
+    let events = Arc::new(std::sync::Mutex::new(Vec::<serde_json::Value>::new()));
+    let sink = events.clone();
+    let manager = JobManager::new(Arc::new(move |event| {
+        sink.lock()
+            .unwrap()
+            .push(serde_json::to_value(event).unwrap());
+    }));
+    let finish = |spec: serde_json::Value| {
+        let id = manager
+            .start(serde_json::from_value(spec).unwrap())
+            .unwrap();
+        let until = Instant::now() + Duration::from_secs(20);
+        loop {
+            let done = events
+                .lock()
+                .unwrap()
+                .iter()
+                .find(|e| e["type"] == "finished" && e["id"] == id.as_str())
+                .cloned();
+            if let Some(job) = done {
+                return job;
+            }
+            assert!(Instant::now() < until, "the job hangs");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    };
+
+    let job = finish(json!({ "kind": "search", "criteria": { "roots": [user], "name": "*" } }));
+    let found = events
+        .lock()
+        .unwrap()
+        .iter()
+        .filter(|e| e["type"] == "searchHits")
+        .map(|e| e.to_string())
+        .collect::<String>();
+    assert!(found.contains("a.mkv"), "{found}");
+    for locked in ["b.mkv", "docker.img", "settings.json"] {
+        assert!(!found.contains(locked), "{locked}: {found}");
+    }
+    let errors = job["summary"]["errors"].as_array().unwrap();
+    let named = |p: &str| errors.iter().any(|e| e["path"] == nas.text(p));
+    assert!(named("mnt/user/Filme/Alt"), "{job:#}");
+
+    // the hidden disks are no gap: their files are in the shares
+    let all = nas.text("mnt");
+    let job = finish(json!({ "kind": "search", "criteria": { "roots": [all], "name": "*" } }));
+    let errors = job["summary"]["errors"].to_string();
+    assert!(
+        errors.contains("docker") || errors.contains("system"),
+        "{errors}"
+    );
+    assert!(
+        !errors.contains("disk1") && !errors.contains("user0"),
+        "{errors}"
+    );
+
+    let job = finish(json!({ "kind": "diskUsage", "roots": [user] }));
+    let text = job.to_string();
+    assert!(
+        !text.contains("docker.img") && !text.contains("b.mkv"),
+        "{job:#}"
+    );
+    assert!(
+        job["summary"]["diskUsage"]["unreadable"].as_u64().unwrap() >= 1,
+        "{job:#}"
+    );
 }
 
 /// A folder whose only content is a locked one is not empty.

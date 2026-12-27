@@ -274,6 +274,11 @@ impl Policy {
         if !self.show_disks && matches!(class_of(host), Class::Disk | Class::Array) {
             return true;
         }
+        self.on_list(host)
+    }
+
+    /// Like [`Self::is_locked`], but not for the hidden disks.
+    fn on_list(&self, host: &[OsString]) -> bool {
         self.locked
             .iter()
             .any(|lock| lock_rest(lock, host).is_some_and(|rest| rest.is_empty()))
@@ -629,10 +634,19 @@ struct Hide {
 
 impl Hide {
     fn hides(&self, name: &OsStr) -> bool {
+        self.any(name, |host| self.policy.is_locked(host))
+    }
+
+    /// Is it a locked folder, not only a hidden disk?
+    fn locks(&self, name: &OsStr) -> bool {
+        self.any(name, |host| self.policy.on_list(host))
+    }
+
+    fn any(&self, name: &OsStr, is: impl Fn(&[OsString]) -> bool) -> bool {
         self.dirs.iter().any(|dir| {
             let mut host = dir.clone();
             host.push(name.to_os_string());
-            self.policy.is_locked(&host)
+            is(&host)
         })
     }
 }
@@ -700,6 +714,16 @@ pub fn read_dir(dir: &Path) -> io::Result<ReadDir> {
 /// Names of locked folders in `dir` – for walks that read names on their own
 /// (`platform::attributes`), and to say what a task left out.
 pub fn locked_in(dir: &Path) -> io::Result<Vec<PathBuf>> {
+    entries_that(dir, Hide::hides)
+}
+
+/// What a search or a measurement of `dir` misses and has to say so. Without the hidden
+/// disks: their files are in the shares.
+pub fn missed_in(dir: &Path) -> Vec<PathBuf> {
+    entries_that(dir, Hide::locks).unwrap_or_default()
+}
+
+fn entries_that(dir: &Path, is: fn(&Hide, &OsStr) -> bool) -> io::Result<Vec<PathBuf>> {
     let Ruling::Held(p) = ruling(dir) else {
         return Ok(Vec::new());
     };
@@ -708,7 +732,7 @@ pub fn locked_in(dir: &Path) -> io::Result<Vec<PathBuf>> {
     };
     let mut out: Vec<PathBuf> = fs::read_dir(dir)?
         .filter_map(|e| e.ok())
-        .filter(|e| hide.hides(&e.file_name()))
+        .filter(|e| is(&hide, &e.file_name()))
         .map(|e| e.path())
         .collect();
     out.sort();

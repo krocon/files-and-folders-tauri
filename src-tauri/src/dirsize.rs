@@ -40,6 +40,8 @@ pub fn dir_size(
             total.unreadable += 1;
             continue;
         };
+        // locked folders of a server are missing in the sum (design 089 E4)
+        total.unreadable += crate::access::missed_in(&dir).len() as u64;
         for item in read {
             if cancel.load(Ordering::Relaxed) {
                 total.cancelled = true;
