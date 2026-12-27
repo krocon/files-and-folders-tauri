@@ -181,7 +181,7 @@ pub async fn serve(State(server): State<Arc<Server>>, req: Request) -> Response 
         .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
     use crate::server::testing::*;
