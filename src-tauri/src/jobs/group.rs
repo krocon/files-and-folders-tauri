@@ -60,6 +60,7 @@ fn fail(
 fn group_dir(root: &Path, group: &str) -> Result<PathBuf, FsError> {
     validate_name(group)?;
     let dir = root.join(group);
+    crate::access::check(&dir, crate::access::Follow::No)?;
     match fs::symlink_metadata(&dir) {
         Ok(m) if m.is_dir() => Ok(dir),
         Ok(_) => Err(FsError::new(

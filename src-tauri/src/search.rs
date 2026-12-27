@@ -698,7 +698,7 @@ pub fn walk_checked(
         if cancel.load(Ordering::Relaxed) {
             break;
         }
-        let rd = match fs::read_dir(&dir) {
+        let rd = match crate::access::read_dir(&dir) {
             Ok(rd) => rd,
             Err(e) => {
                 note_unreadable(&mut stats, FsError::from_io(&e, &dir));

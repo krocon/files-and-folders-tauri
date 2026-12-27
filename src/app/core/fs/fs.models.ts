@@ -141,6 +141,8 @@ export type FsErrorCode =
   | 'brew_failed'
   | 'brew_busy'
   /** Live colour editor (design 084): what its window may call, what the windows may say. */
+  | 'path_excluded'
+  | 'mixed_disk_and_share'
   | 'window_not_allowed'
   | 'invalid_message'
   /** An external program (tool, terminal, file manager) is not installed. */

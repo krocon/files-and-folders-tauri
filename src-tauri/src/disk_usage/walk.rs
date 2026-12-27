@@ -193,7 +193,7 @@ fn read_one(
     path: &Path,
 ) -> Vec<(NodeId, PathBuf)> {
     *progress.current.lock().unwrap_or_else(|e| e.into_inner()) = Some(path.to_path_buf());
-    let read = match fs::read_dir(path) {
+    let read = match crate::access::read_dir(path) {
         Ok(r) => r,
         Err(_) => {
             write(tree).mark_unreadable(dir);

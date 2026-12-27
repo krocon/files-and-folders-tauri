@@ -87,6 +87,8 @@ pub fn make_dir(parent: &Path, name: &str) -> Result<PathBuf, FsError> {
         ));
     }
     let full = parts.iter().fold(parent.to_path_buf(), |p, s| p.join(s));
+    crate::access::check_into(parent)?;
+    crate::access::check(&full, crate::access::Follow::No)?;
     if exists(&full) {
         return Err(already_exists(&full));
     }
@@ -132,10 +134,12 @@ pub fn create_folders(parent: &Path, names: &[String]) -> Result<CreatedFolders,
             Some(parent),
         ));
     }
+    crate::access::check_into(parent)?;
     let mut out = CreatedFolders::default();
     for name in names {
         let result = validate_name(name).and_then(|()| {
             let path = parent.join(name);
+            crate::access::check(&path, crate::access::Follow::No)?;
             fs::create_dir(&path)
                 .map(|()| path.clone())
                 .map_err(|e| FsError::from_io(&e, &path))
@@ -155,6 +159,8 @@ pub fn create_folders(parent: &Path, names: &[String]) -> Result<CreatedFolders,
 pub fn create_file(parent: &Path, name: &str) -> Result<PathBuf, FsError> {
     validate_name(name).map_err(|e| named(e, parent))?;
     let path = parent.join(name);
+    crate::access::check_into(parent)?;
+    crate::access::check(&path, crate::access::Follow::No)?;
     OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -166,7 +172,7 @@ pub fn create_file(parent: &Path, name: &str) -> Result<PathBuf, FsError> {
 /// True if the folder holds an entry spelled exactly `name` (not just
 /// case-insensitively equal).
 fn has_exact_entry(dir: &Path, name: &str) -> io::Result<bool> {
-    for entry in fs::read_dir(dir)? {
+    for entry in crate::access::read_dir(dir)? {
         if entry?.file_name() == name {
             return Ok(true);
         }
@@ -198,6 +204,9 @@ pub fn rename_entry(
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
     let target = parent.join(new_name);
+    crate::access::check_change(path)?;
+    crate::access::check_into(parent)?;
+    crate::access::check(&target, crate::access::Follow::No)?;
     if old_name == new_name {
         return Ok(target);
     }

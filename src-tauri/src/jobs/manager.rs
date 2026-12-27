@@ -230,6 +230,7 @@ impl JobManager {
         }
         normalize(&mut spec)?;
         validate(&spec, home.as_deref())?;
+        crate::access::check_job(&spec)?;
         let parallel = spec.is_parallel();
         let (id, run_now, info) = {
             let mut inner = self.lock();

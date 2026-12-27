@@ -114,6 +114,9 @@ export const FS_ERROR_FR: Translation<typeof FS_ERROR_EN> = {
     'Cette version d’ExifTool est trop ancienne (12.38 ou plus récente requise).',
   metadata_unsupported: 'Les métadonnées ne sont pas disponibles ici.',
   metadata_failed: 'ExifTool n’a pas pu être exécuté.',
+  path_excluded: 'Ce dossier est verrouillé sur le serveur ou géré par le serveur lui-même.',
+  mixed_disk_and_share:
+    'Un disque seul et les partages utilisateur montrent les mêmes fichiers. Les mélanger peut détruire des fichiers – ouvrez les deux côtés via /mnt/user.',
   window_not_allowed: 'Cette fenêtre n’est pas autorisée à faire cela.',
   invalid_message:
     'Les deux fenêtres de l’éditeur de couleurs ne se comprennent pas – veuillez le fermer puis le rouvrir.',

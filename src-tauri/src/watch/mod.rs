@@ -399,7 +399,7 @@ fn watch_dir(tx: &Sender<Msg>, w: &mut Watchers, dir: &Path, poll_network: bool)
 
 /// Why a folder is not polled: too many entries, or it cannot be read.
 pub fn poll_limit_reason(dir: &Path, limit: usize) -> Option<String> {
-    match std::fs::read_dir(dir) {
+    match crate::access::read_dir(dir) {
         Ok(entries) => (entries.take(limit + 1).count() > limit)
             .then(|| "too many entries to poll".to_string()),
         Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => {

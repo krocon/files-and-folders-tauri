@@ -140,7 +140,7 @@ fn collect(
                 return Some(files);
             }
         } else if ft.is_dir() {
-            match fs::read_dir(&p) {
+            match crate::access::read_dir(&p) {
                 Ok(read) => {
                     let mut children: Vec<PathBuf> =
                         read.filter_map(|e| e.ok().map(|e| e.path())).collect();
@@ -415,6 +415,11 @@ pub fn run_verify(
             }
             Ok(None) => {
                 problem(&mut cs, &line.name, None, ProblemKind::Missing);
+                continue;
+            }
+            // a locked folder of a server is not even said to exist (design 089 E4)
+            Ok(Some(p)) if crate::access::check(&p, crate::access::Follow::Yes).is_err() => {
+                problem(&mut cs, &line.name, None, ProblemKind::Refused);
                 continue;
             }
             Ok(Some(p)) => p,

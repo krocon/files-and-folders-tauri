@@ -118,6 +118,12 @@ Quelle eines Jobs. Rekursive Jobs lassen solche Ordner aus und nennen das im Ber
 enthält, lässt sich nicht verschieben, umbenennen oder löschen. Links dorthin gelten als gesperrt, weil am physischen Ort
 geprüft wird.
 
+**Feste Ebenen** (beim Umsetzen entschieden): `/mnt` und alles direkt darunter (`/mnt/user`, `/mnt/disk1`, `/mnt/disks`)
+wird nie verändert, auch nicht mit zweiter Bestätigung, und dort entsteht nichts Neues: Ein Ordner in `/mnt/user` wäre ein
+neuer Share, einer in `/mnt` läge im Arbeitsspeicher. Shares und Platten selbst (`/mnt/user/Filme`, `/mnt/disks/usb`)
+fragen zweimal nach, ebenso die erste Ebene von `appdata` und `domains`. Ein Eintrag in `FNF_EXCLUDE` braucht mindestens
+einen Share (`/mnt/user/Backup`); `FNF_SHOW` hebt nur eine Vorgabe-Sperre auf, die genau so heißt.
+
 **Umsetzung:** ein Modul `access.rs` mit `Policy`. Die Desktop-App setzt keine, dann ist jede Prüfung ein Durchreichen.
 
 1. Eingang: Jeder Pfad jedes Commands der Positivliste geht in `api.rs` durch `Policy::check`.
@@ -134,7 +140,8 @@ geprüft wird.
   beliebigem Namen), ist ab Werk ausgeblendet. `FNF_SHOW_DISKS=yes` zeigt es.
 - Auch dann lehnt der Server jede Aufgabe ab, die eine Platte oder einen Pool **und** `/mnt/user` berührt: Kopieren,
   Verschieben, Synchronisieren, Dubletten, Gruppieren, Packen, Entpacken und Links. Fehler `mixed_disk_and_share`, mit dem
-  Hinweis, beide Seiten über `/mnt/user` zu öffnen.
+  Hinweis, beide Seiten über `/mnt/user` zu öffnen. Vergleichen lehnt ebenso ab, `/mnt/user0` zählt als eigene Seite, und
+  `/mnt` als Startordner einer Aufgabe gilt als gemischt, sobald Platten eingeblendet sind.
 - Ein exklusiver Share wird nach dem Weg beurteilt, auf dem er geöffnet wurde (`/mnt/user/appdata` bleibt ein User-Share).
 
 ### E6 – Rechte: wie root, aber neue Dateien gehören `nobody:users`
@@ -161,7 +168,8 @@ als `nobody` laufen, auch nicht. Deshalb:
 Der Papierkorb liegt je Share in `<Share>/.Recycle.Bin/<bisheriger Pfad>` – derselbe Ordnername wie beim Unraid-Plugin
 „Recycle Bin“. Der Server benennt nur um, kopiert nie und überschreibt nie; ist der Name belegt, wird ein freier gewählt.
 Geht das nicht, meldet er wie heute `no_trash`, und endgültiges Löschen bleibt eine eigene Entscheidung. Ein Leeren aus der
-Oberfläche gehört nicht zu dieser Version: Den Ordner sieht man als versteckten Ordner und kann ihn löschen.
+Oberfläche gehört nicht zu dieser Version. Die Zugriffszeit wird auf „jetzt“ gesetzt, damit das Plugin einen alten Film
+nicht in der ersten Nacht entfernt: Den Ordner sieht man als versteckten Ordner und kann ihn löschen.
 
 ### E9 – Was im Browser anders ist
 
@@ -223,17 +231,17 @@ Geklärt wird: Nimmt Docker `slave` für `/mnt` an? Sind Shares exklusiv (Links)
 
 ### Etappe 1 – Kern ohne Fenster
 
-- [ ] Feature `desktop`, Workspace, GTK- und Schlüsselbund-Teile hinter dem Feature, `listing_gate` auf `tokio`
-- [ ] `app.rs` mit den gemeinsamen Abläufen; zuerst Tests, die das heutige Verhalten festhalten
-- [ ] CI: Kern unter Linux ohne WebKit-Pakete bauen und testen; `version.mjs` und `notices.mjs` kennen die zweite Crate
+- [x] Feature `desktop`, Workspace, GTK- und Schlüsselbund-Teile hinter dem Feature, `listing_gate` auf `tokio`
+- [x] `app.rs` mit den gemeinsamen Abläufen; zuerst Tests, die das heutige Verhalten festhalten
+- [x] CI: Kern unter Linux ohne WebKit-Pakete bauen und testen; `version.mjs` und `notices.mjs` kennen die zweite Crate
 
 **Fertig, wenn** die Desktop-Tests unverändert grün sind und der Kern unter Linux ohne GTK baut.
 
 ### Etappe 2 – Schutzregeln (vor dem ersten Schreibzugriff über das Netz)
 
-- [ ] `access.rs`: Sperrstufen, Host-Pfad ↔ `/data`, physischer Ort, Vorfahren, `FNF_EXCLUDE`/`FNF_SHOW`; Testkatalog
-- [ ] `access::read_dir` an allen Stellen, Quelltext-Test; `manager::validate` und `DangerCheck` mit Host-Pfaden
-- [ ] Mischverbot (E5) und Papierkorb je Share (E8), beide zuerst mit rotem Test
+- [x] `access.rs`: Sperrstufen, Host-Pfad ↔ `/data`, physischer Ort, Vorfahren, `FNF_EXCLUDE`/`FNF_SHOW`; Testkatalog
+- [x] `access::read_dir` an allen Stellen, Quelltext-Test; `manager::validate` und `DangerCheck` mit Host-Pfaden
+- [x] Mischverbot (E5) und Papierkorb je Share (E8), beide zuerst mit rotem Test
 
 **Fertig, wenn** ein nachgebauter Unraid-Baum im Temp-Ordner jeden Angriff übersteht: `..`, Links in gesperrte Ordner,
 exklusiver Share, Löschen und Verschieben eines Vorfahren, jede rekursive Job-Art über `/data`.
@@ -305,5 +313,6 @@ Neu, nur im Server: `issue_download`.
 
 ## Fortschritt
 
+- 27.12.2026: Etappen 1 und 2 fertig (Kern ohne Fenster, Schutzregeln, Papierkorb, Besitzer); macOS und Linux grün.
 - 27.12.2026: Freigabe mit F1–F4; Pfadmodell vereinfacht (E3), Rechte neu (E6).
 - 27.12.2026: Entwurf; Machbarkeit von Kern und Web-Build in einer Wegwerf-Kopie geprüft.

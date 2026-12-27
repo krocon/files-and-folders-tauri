@@ -36,7 +36,7 @@ pub fn dir_size(
             total.cancelled = true;
             return total;
         }
-        let Ok(read) = fs::read_dir(&dir) else {
+        let Ok(read) = crate::access::read_dir(&dir) else {
             total.unreadable += 1;
             continue;
         };

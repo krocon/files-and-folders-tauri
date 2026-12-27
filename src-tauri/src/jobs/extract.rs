@@ -476,6 +476,7 @@ enum Step {
 
 /// Checks that `dir` is a real folder (no link) or creates it.
 pub(crate) fn check_or_create_dir(dir: &Path) -> Result<(), FsError> {
+    crate::access::check(dir, crate::access::Follow::No)?;
     let check = |m: &fs::Metadata| -> Result<(), FsError> {
         let ft = m.file_type();
         if ft.is_symlink() {

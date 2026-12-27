@@ -203,7 +203,7 @@ pub fn walk(tops: Vec<Top>, plan: &mut Plan, control: &Control) -> bool {
                     id: file_id(&m),
                     top_idx,
                 });
-                let read = match fs::read_dir(&s) {
+                let read = match crate::access::read_dir(&s) {
                     Ok(r) => r,
                     Err(e) => {
                         plan.error(&s, FsError::from_io(&e, &s));
@@ -211,6 +211,10 @@ pub fn walk(tops: Vec<Top>, plan: &mut Plan, control: &Control) -> bool {
                         continue;
                     }
                 };
+                // locked folders of a server are left out – and named (design 089 E4)
+                for locked in crate::access::locked_in(&s).unwrap_or_default() {
+                    plan.error(&locked, crate::access::left_out(&locked));
+                }
                 let mut children: Vec<_> = Vec::new();
                 for entry in read {
                     let entry = match entry {
@@ -605,6 +609,9 @@ impl Run<'_> {
                 let _ = out.set_modified(t);
             }
             drop(out);
+            if self.moving {
+                crate::access::keep_owner(&src_meta, &tmp);
+            }
             let _ = fs::set_permissions(&tmp, src_meta.permissions());
             place(&tmp, dst, overwrite)?;
             Ok(())
@@ -1020,6 +1027,11 @@ fn execute(
     let mut fast_done = 0u64;
     let mut rest = Vec::new();
     for top in tops {
+        // the name at the target may be a locked one (a server, design 089 E4)
+        if let Err(e) = crate::access::check(&top.dst, crate::access::Follow::No) {
+            run.fail(&top.src, e);
+            continue;
+        }
         // cancelled while planning: nothing more is renamed (review 008 #5)
         if control.is_cancelled() {
             run.rep.flush_dirs();
@@ -1126,6 +1138,14 @@ fn execute(
         {
             run.rep.dir_changed(path_string(parent));
         }
+        if item.kind == ItemKind::Dir
+            && let Err(e) = crate::access::check(&item.dst, crate::access::Follow::No)
+        {
+            run.fail(&item.src, e);
+            failed_dirs.push(item.dst.clone());
+            run.rep.progress.items_done += 1;
+            continue;
+        }
         if item.kind == ItemKind::Dir {
             match fs::symlink_metadata(&item.dst) {
                 Ok(m) if m.is_dir() => {
@@ -1159,6 +1179,11 @@ fn execute(
                     } else {
                         match fs::create_dir(&item.dst) {
                             Ok(()) => {
+                                if run.moving
+                                    && let Ok(m) = fs::symlink_metadata(&item.src)
+                                {
+                                    crate::access::keep_owner(&m, &item.dst);
+                                }
                                 run.summary.items_done += 1;
                                 placed_dirs.push(item.src.clone());
                             }

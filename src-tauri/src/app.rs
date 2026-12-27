@@ -72,7 +72,7 @@ fn listed_path(parent: &std::path::Path, path: &std::path::Path) -> PathBuf {
     let (Some(typed), Some(id)) = (path.file_name(), crate::platform::entry_id(path)) else {
         return typed_path();
     };
-    let Ok(entries) = std::fs::read_dir(parent) else {
+    let Ok(entries) = crate::access::read_dir(parent) else {
         return typed_path();
     };
     let typed_lower = typed.to_string_lossy().to_lowercase();

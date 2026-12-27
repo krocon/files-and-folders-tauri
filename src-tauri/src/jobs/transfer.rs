@@ -154,7 +154,7 @@ fn list(hub: &Hub, loc: &Loc) -> Result<Vec<Child>, FsError> {
     match loc {
         Loc::Local(p) => {
             let mut out = Vec::new();
-            for e in fs::read_dir(p).map_err(|e| FsError::from_io(&e, p))? {
+            for e in crate::access::read_dir(p).map_err(|e| FsError::from_io(&e, p))? {
                 let e = e.map_err(|e| FsError::from_io(&e, p))?;
                 let name = e.file_name();
                 let Some(name) = name.to_str() else {

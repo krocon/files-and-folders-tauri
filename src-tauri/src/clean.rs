@@ -663,7 +663,7 @@ impl PlannedDir {
         };
         meta.is_dir()
             && meta.modified().ok() == self.modified
-            && fs::read_dir(&self.path).is_ok_and(|rd| rd.count() == self.entries)
+            && crate::access::read_dir(&self.path).is_ok_and(|rd| rd.count() == self.entries)
     }
 }
 
@@ -838,7 +838,7 @@ impl Ctx<'_> {
             Some(_) => fs::symlink_metadata(dir).and_then(|m| m.modified()).ok(),
             None => None,
         };
-        let rd = match fs::read_dir(dir) {
+        let rd = match crate::access::read_dir(dir) {
             Ok(rd) => rd,
             Err(e) => {
                 self.unreadable(dir, &e);
@@ -849,7 +849,8 @@ impl Ctx<'_> {
         // a name that is not Unicode names no place for a picture
         let folder = dir.file_name().and_then(|n| n.to_str());
         let mut entries = 0usize;
-        let mut removable = true;
+        // a folder the server hides (design 089 E4) is content: its parent never counts as empty
+        let mut removable = crate::access::locked_in(dir).is_ok_and(|l| l.is_empty());
         let mut soft = false;
         let mut junk = 0u32;
         let mut junk_bytes = 0u64;
@@ -1131,7 +1132,7 @@ fn child_roots(dirs: &[PathBuf], cancel: &AtomicBool) -> Result<Option<Vec<PathB
             ));
         }
         let dev = file_id(&meta).map(|f| f.0);
-        let Ok(rd) = fs::read_dir(dir) else {
+        let Ok(rd) = crate::access::read_dir(dir) else {
             return Ok(None); // the walk reports it
         };
         let mut found: Vec<(String, PathBuf)> = Vec::new();

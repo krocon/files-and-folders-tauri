@@ -450,6 +450,7 @@ fn delete_to_the_trash() {
 /// everything inside – not folder by folder as in design 008. Only called where
 /// the trash can be redirected (Linux); compiled everywhere.
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+#[cfg(feature = "desktop")]
 fn clean_residue_is_one_trash_entry(h: &Harness, base: &Path, trash_files: &Path) {
     let rest = base.join("Rest ä (2025)");
     fs::create_dir_all(rest.join("Rel/Sample")).unwrap();

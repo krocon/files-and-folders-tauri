@@ -184,6 +184,7 @@ fn no_link_on_the_way(root: &Path, path: &Path) -> Result<(), FsError> {
     let comps: Vec<_> = rel.components().collect();
     for c in &comps[..comps.len().saturating_sub(1)] {
         cur.push(c);
+        crate::access::check(&cur, crate::access::Follow::No)?;
         match fs::symlink_metadata(&cur) {
             Ok(m) if m.is_dir() => {}
             Ok(_) => {
@@ -271,7 +272,7 @@ fn all_seen_below(dir: &Path, seen: &HashMap<PathBuf, &Seen>) -> Result<(), FsEr
     let mut stack = vec![dir.to_path_buf()];
     let mut visited = 0usize;
     while let Some(d) = stack.pop() {
-        let rd = fs::read_dir(&d).map_err(|e| FsError::from_io(&e, &d))?;
+        let rd = crate::access::read_dir(&d).map_err(|e| FsError::from_io(&e, &d))?;
         for item in rd {
             let item = item.map_err(|e| FsError::from_io(&e, &d))?;
             let p = item.path();

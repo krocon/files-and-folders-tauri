@@ -125,6 +125,9 @@ fn move_into(src: &Path, dir: &Path) -> Result<PathBuf, FsError> {
             if let Ok(t) = fs::metadata(src).and_then(|m| m.modified()) {
                 let _ = f.set_modified(t);
             }
+            if let Ok(m) = fs::metadata(src) {
+                crate::access::keep_owner(&m, &tmp);
+            }
             // on disk before the source goes (two volumes, two journals – review 042 #7)
             f.sync_all()?;
         }

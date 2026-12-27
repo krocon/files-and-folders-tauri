@@ -186,7 +186,7 @@ fn plan(paths: &[PathBuf], control: &Control) -> Option<(Vec<Step>, u64)> {
                     }
                     steps.push(Step::Enter(p.clone(), id));
                     stack.push(Todo::Leave(p.clone(), id));
-                    if let Ok(read) = fs::read_dir(&p) {
+                    if let Ok(read) = crate::access::read_dir(&p) {
                         let mut children: Vec<PathBuf> =
                             read.filter_map(|e| e.ok().map(|e| e.path())).collect();
                         children.sort();
@@ -205,6 +205,10 @@ fn plan(paths: &[PathBuf], control: &Control) -> Option<(Vec<Step>, u64)> {
 /// Moves `path` to the trash – or fails with `no_trash` (nothing deleted) where the
 /// drive has none, before Windows could ask on its own or delete for good.
 pub(crate) fn trash_one(path: &Path) -> Result<(), FsError> {
+    // a server keeps deleted entries in their share (design 089 E8)
+    if let Some(done) = crate::access::trash(path) {
+        return done;
+    }
     if !crate::platform::has_trash(path) {
         return Err(FsError::new(
             FsErrorCode::NoTrash,

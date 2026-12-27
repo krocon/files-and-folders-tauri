@@ -51,6 +51,7 @@
 //! library without it – no Tauri, no WebKit, no GTK (design 089 E1).
 
 pub mod about;
+pub mod access;
 pub mod app;
 #[cfg(feature = "desktop")]
 pub mod app_menu;

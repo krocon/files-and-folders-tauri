@@ -1,6 +1,6 @@
 # Files and Folders auf Unraid – Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Files and Folders läuft als Docker-Container auf Unraid; im Browser bedient man dieselbe Oberfläche, gefährliche Ordner sind gesperrt.
 
@@ -38,9 +38,9 @@
 
 **Produces:** Feature `desktop` (default) mit `tauri`, `tauri-build`, `open`, `trash`, `drag`, `gtk`, Schlüsselbund-Crates; `fnf_lib::app::{Location, location_of, listed_path, PathCheck, CleanScanState, list_dir, classify, set_undecorated…}` – aus `commands.rs` umgezogen, dort re-exportiert.
 
-- [ ] `commands.rs`-Tests für die umziehenden Funktionen laufen vor und nach dem Umzug unverändert grün.
-- [ ] `cargo check -p files-and-folders-tauri --lib --no-default-features --features rar` und `cargo clippy --all-targets` grün; unter Linux im Container ohne GTK (Task 9 prüft das im Dockerfile).
-- [ ] Commit `refactor(core): build without tauri behind the feature desktop`.
+- [x] `commands.rs`-Tests für die umziehenden Funktionen laufen vor und nach dem Umzug unverändert grün.
+- [x] `cargo check -p files-and-folders-tauri --lib --no-default-features --features rar` und `cargo clippy --all-targets` grün; unter Linux im Container ohne GTK (Task 9 prüft das im Dockerfile).
+- [x] Commit `refactor(core): build without tauri behind the feature desktop`.
 
 ### Task 2: `access.rs` – Regeln (Etappe 2)
 
@@ -51,8 +51,8 @@
 - `Policy::check(&Path, Follow) -> Result<(), FsError>` (`Follow::Yes` = Ziel eines Links, `Follow::No` = der Eintrag selbst), `check_change(&Path)` (Vorfahr eines gesperrten Ordners), `class_of(&Path) -> Class { User, Disk, Other }`, `danger(&Path) -> Option<Danger>`, `trash_root(&Path) -> Option<PathBuf>`, `places() -> Vec<Volume>`.
 - `access::read_dir(&Path) -> io::Result<ReadDir>`; ohne Policy gleich `fs::read_dir`.
 
-- [ ] Rote Tests: Katalog mit nachgebautem Unraid-Baum (`user`, `user0`, `disk1`, `cache`, `disks/usb`, exklusiver Share als Link, `system`, `appdata`), Fälle aus Design E4/E5 und Review Focus 1–2.
-- [ ] Implementieren, grün, Commit `feat(access): folders a server never shows or touches`.
+- [x] Rote Tests: Katalog mit nachgebautem Unraid-Baum (`user`, `user0`, `disk1`, `cache`, `disks/usb`, exklusiver Share als Link, `system`, `appdata`), Fälle aus Design E4/E5 und Review Focus 1–2.
+- [x] Implementieren, grün, Commit `feat(access): folders a server never shows or touches`.
 
 ### Task 3: Regeln an allen Stellen
 
@@ -60,8 +60,8 @@
 
 **Produces:** `access::check_job(&JobSpec) -> Result<(), FsError>` – Positivliste der Arten, jeder Pfad, Vorfahren, Mischverbot.
 
-- [ ] Rote Tests: jede Job-Art mit gesperrtem Pfad; Mischverbot je Art; rekursive Kopie, Suche, Speicherbelegung, Prüfsummen, Aufräumen lassen gesperrte Ordner aus; Quelltext-Test „kein direktes `read_dir`“.
-- [ ] Implementieren, grün, Commit.
+- [x] Rote Tests: jede Job-Art mit gesperrtem Pfad; Mischverbot je Art; rekursive Kopie, Suche, Speicherbelegung, Prüfsummen, Aufräumen lassen gesperrte Ordner aus; Quelltext-Test „kein direktes `read_dir`“.
+- [x] Implementieren, grün, Commit.
 
 ### Task 4: Papierkorb je Share, Besitzer
 
@@ -69,7 +69,7 @@
 
 **Produces:** `access::trash(&Path) -> Option<Result<(), FsError>>` (`None` = keine Policy); Kopieren beim Verschieben über Datenträger behält den Besitzer.
 
-- [ ] Rote Tests (Review Focus 3), Implementieren, Commit.
+- [x] Rote Tests (Review Focus 3), Implementieren, Commit.
 
 ### Task 5: Server-Gerüst (Etappe 3)
 

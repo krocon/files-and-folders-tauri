@@ -113,7 +113,7 @@ fn list(
             .map(|l| virtual_listing(l.entries))
             .unwrap_or_default();
     }
-    let Ok(rd) = fs::read_dir(dir) else {
+    let Ok(rd) = crate::access::read_dir(Path::new(dir)) else {
         return Vec::new();
     };
     let dev = fs::metadata(dir).ok().as_ref().and_then(device);

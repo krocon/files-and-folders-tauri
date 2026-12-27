@@ -158,7 +158,10 @@ impl Run<'_, '_> {
             return Err(io::Error::from(io::ErrorKind::PermissionDenied));
         }
         let dir = e.parent.open_child(&e.name, &e.seen)?;
-        let names = dir.names()?;
+        let mut names = dir.names()?;
+        // the names come from the open folder, not from `access::read_dir` (design 089 E4)
+        let locked = crate::access::locked_in(&e.path)?;
+        names.retain(|n| !locked.iter().any(|l| l.file_name() == Some(n)));
         Ok((Rc::new(dir), names))
     }
 
