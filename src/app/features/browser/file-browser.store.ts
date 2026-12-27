@@ -66,7 +66,10 @@ export interface MissingFolder {
 }
 
 export interface LoadOptions {
-  /** Entry to put the cursor on; `undefined` = remembered cursor of that folder (or first row). */
+  /**
+   * Entry to put the cursor on, `null` = the first row; `undefined` = the remembered cursor
+   * of that folder (or first row) – for the folder already shown, where the cursor is now.
+   */
   readonly cursor?: string | null;
   /** How the visit enters the back/forward history (default: push). */
   readonly history?: HistoryMode;
@@ -596,12 +599,15 @@ export class FileBrowserStore implements OnDestroy {
     this.listing.set(listing);
     this.error.set(null);
     const wanted =
-      options.keepCursor && samePath
+      samePath && (options.keepCursor || options.cursor === undefined)
         ? this.cursorPath()
         : options.cursor !== undefined
           ? options.cursor
           : (remembered?.cursor ?? null);
-    this.cursorPath.set(wanted !== null && paths.has(wanted) ? wanted : null);
+    // the cursor may rest on ".." too, which is no entry of the listing
+    this.cursorPath.set(
+      wanted !== null && (paths.has(wanted) || wanted === listing.parent) ? wanted : null,
+    );
     if (samePath) {
       this.marked.set(intersect(this.marked(), paths));
     } else {

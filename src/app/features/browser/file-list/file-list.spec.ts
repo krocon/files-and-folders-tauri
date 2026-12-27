@@ -87,7 +87,7 @@ describe('FileList: columns and view modes (design 041)', () => {
       columns()
         .filter((c) => c.visible !== false)
         .map((c) => c.property);
-    return { fixture, store, settings, list, el, settle, columns, shown };
+    return { fixture, fs, store, settings, list, el, settle, columns, shown };
   }
 
   afterEach(() => {
@@ -183,6 +183,85 @@ describe('FileList: columns and view modes (design 041)', () => {
     await settle();
     expect(shown().map((r) => r.name)).toEqual(['..', 'Sub', 'a.jpg', 'b.jpg']);
     expect(store.cursorPath()).toBe('/fotos/b.jpg');
+  });
+
+  describe('the shown folder read again with the same entries (rows are replaced in place)', () => {
+    /** As after IPC: every answer has new objects – else the list takes the way of a new folder. */
+    async function reread(changes: Partial<Record<string, number>> = {}) {
+      const s = await setup();
+      const answer = (sizes: Partial<Record<string, number>>) => () =>
+        Promise.resolve(
+          listing(
+            '/fotos',
+            rows.map((r) => ({ ...r, size: sizes[r.name] ?? r.size })),
+            '/',
+          ),
+        );
+      s.fs.handler = answer({});
+      await s.store.load('/fotos');
+      await s.settle();
+      s.fs.handler = answer(changes);
+      const bridge = (s.list as unknown as { bridge: TableBridge }).bridge;
+      const controller = s.list.listController!;
+      /** What the row highlighted in the table stands for. */
+      const highlighted = () => bridge.displayedRows()[bridge.focusedRow()]?.path;
+      const setRows = vi.spyOn(bridge, 'setRows');
+      return { ...s, bridge, controller, highlighted, setRows };
+    }
+
+    it('entered once more in the path field: the cursor stays, for the store as in the table', async () => {
+      const { store, settle, controller, highlighted, setRows } = await reread();
+      controller.moveCursorTo('/fotos/a.jpg');
+      await store.load('/fotos');
+      await settle();
+      expect(setRows).not.toHaveBeenCalled(); // in place, the case this is about
+      expect(highlighted()).toBe('/fotos/a.jpg');
+      expect(store.cursorEntry()?.path).toBe('/fotos/a.jpg'); // F5, F6, F8 act on it
+      // the keys go on from there
+      controller.toggleMarkAndMove(1);
+      expect(store.cursorPath()).toBe('/fotos/b.jpg');
+    });
+
+    it('with another entry wanted (a file path + Shift+Enter): the table goes there too', async () => {
+      const { store, settle, controller, highlighted, setRows } = await reread();
+      controller.moveCursorTo('/fotos/a.jpg');
+      await store.load('/fotos', { cursor: '/fotos/b.jpg' });
+      await settle();
+      expect(setRows).not.toHaveBeenCalled();
+      expect(store.cursorPath()).toBe('/fotos/b.jpg');
+      expect(highlighted()).toBe('/fotos/b.jpg'); // else F8 deletes another file than highlighted
+      await store.load('/fotos', { cursor: null }); // "the first row"
+      await settle();
+      expect(highlighted()).toBe('/');
+      expect(store.cursorPath()).toBe('/');
+    });
+
+    it('sorted by size, a file grows past the cursor entry: the cursor stays on its entry', async () => {
+      const { store, settle, bridge, controller, highlighted } = await reread({ 'b.jpg': 99 });
+      bridge.applyTableState({ sort: [{ property: 'size', sortState: 'asc' }] }, ['sort']);
+      controller.moveCursorTo('/fotos/a.jpg');
+      const names = () => bridge.displayedRows().map((r) => r.name);
+      expect(names()).toEqual(['..', 'Sub', 'b.jpg', 'a.jpg']);
+      await store.refresh();
+      await settle();
+      expect(names()).toEqual(['..', 'Sub', 'a.jpg', 'b.jpg']);
+      expect(store.cursorPath()).toBe('/fotos/a.jpg');
+      expect(highlighted()).toBe('/fotos/a.jpg');
+    });
+
+    it('a refresh does not touch the cursor, on ".." neither: it would scroll the list to it', async () => {
+      const { store, settle, bridge, controller, highlighted } = await reread({ 'a.jpg': 7 });
+      const setFocusedRow = vi.spyOn(bridge, 'setFocusedRow');
+      for (const path of ['/fotos/a.jpg', '/']) {
+        controller.moveCursorTo(path);
+        setFocusedRow.mockClear();
+        await store.refresh();
+        await settle();
+        expect(setFocusedRow).not.toHaveBeenCalled();
+        expect(store.cursorPath()).toBe(path);
+        expect(highlighted()).toBe(path);
+      }
+    });
   });
 
   it('the focus goes into the table, in a tile view into the grid; cursor and marks stay', async () => {

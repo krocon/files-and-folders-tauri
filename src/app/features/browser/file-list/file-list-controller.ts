@@ -150,6 +150,20 @@ export class FileListController {
   }
 
   /**
+   * After rows were replaced in place: the table keeps its focused row index, but the store
+   * may want another entry (the shown folder loaded again with a cursor) or the entry may
+   * have moved (re-sorted). The table does not report a click on the row that has its focus
+   * already, so the two would stay apart: one file highlighted, F8 acting on another.
+   * Nothing happens while they agree – a refresh must not scroll the list to the cursor.
+   */
+  syncCursor(): void {
+    const focused = this.bridge.displayedRows()[this.bridge.focusedRow()];
+    if (focused?.path !== this.store.cursorPath()) {
+      this.restoreCursor();
+    }
+  }
+
+  /**
    * A press on a row (any button): the focus change that follows is the mouse's, not a
    * key's – on the row of an arriving file the cursor then stays where it is.
    */
