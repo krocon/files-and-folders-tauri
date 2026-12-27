@@ -61,6 +61,8 @@ pub enum FsErrorCode {
     ShellDisabled,
     /// A shell command still runs – one at a time (design 021 E3).
     ShellBusy,
+    /// Server version (design 089): another page stored this configuration file meanwhile.
+    ChangedElsewhere,
     /// The entry is no longer what the panel showed (design 030 E5): left alone.
     ChangedSinceListing,
     /// The shell command is empty, too long or contains a line break / NUL.

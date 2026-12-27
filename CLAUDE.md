@@ -602,13 +602,19 @@ prompts/                     Feature-Prompts (s. o.)
 - **Server-Version (089)**: Der Server hat die Datei-Rechte von root – hinter den Prüfungen im Code gibt es keine zweite
   Grenze. Deshalb: Ordner lesen nur über `access::read_dir` (nie `fs::read_dir`, ein Test liest den Quelltext); ein neuer
   Command ist auf dem Server erst da, wenn er mit seinen Pfadprüfungen in `server/src/api.rs` steht; eine neue Job-Art
-  erst, wenn `access::check_job` jeden ihrer Pfade nennt. Was ein Programm startet oder einen Befehl annimmt (Shell,
+  erst, wenn `access::check_job` jeden ihrer Pfade nennt. Wer anlegt, ersetzt, umbenennt oder löscht, geht über
+  `access::{create_dir,replace,check_put,check_remove}` oder `platform::rename_noreplace`, nie direkt über `fs::*` (Test
+  liest den Quelltext); temporäre Dateien heißen nach `jobs::temp_name`/`fs_atomic::random_part` und entstehen mit
+  `create_new` – im Share kann ein fremder Container Links unterschieben. Was ein Programm startet oder einen Befehl annimmt (Shell,
   Terminal, Tools, Starter, Doppelklick, yt-dlp, ExifTool, Mole, MCP), kommt nie auf den Server. Eine Aufgabe berührt
   nie Platte/Pool **und** `/mnt/user`. Gelöscht wird nach `<Share>/.Recycle.Bin` durch Umbenennen, nie durch Kopieren.
   Das Log nennt keine Dateinamen. `docker/entrypoint.sh` fasst unter `/data` nichts an. Kern-Code baut ohne Feature
   `desktop` (kein `tauri::` außerhalb von `commands*`, `lib.rs` und Modulen hinter `cfg(feature = "desktop")`). Eine neue
   Aktion oder Einstellung, die im Browser nicht geht, kommt in `src/web/web-host.ts`; neue Fassaden brauchen im Web eine
-  eigene Klasse **mit eigenem `@Injectable()`**, wenn sie dort anders arbeiten.
+  eigene Klasse **mit eigenem `@Injectable()`**, wenn sie dort anders arbeiten. Mehrere Seiten sind zugleich offen, auch
+  tagelang: Einstellungen gehen als Änderung an den Server (`change_settings`), jede andere Datei unter `/config` nur über
+  `Store::save` (prüft, ob die Seite den aktuellen Stand kennt); was die Platten weckt, richtet sich nach `settings.json`,
+  nie nach dem, was eine Seite schickt.
 - **Ein Pfad öffnet nur nach Enter im Pfadfeld** (079): `EntryActivator.activate` hat genau einen Rufer
   (`FilePanel.submitPath`, Spec prüft das am Quelltext). Navigieren – Verlauf, Favoriten, Restore, `GOTO_FILE`,
   Palette, Drag & Drop, MCP `navigate` – öffnet nie eine Datei; es gibt keinen Command „Pfad öffnen“, `opener.rs`

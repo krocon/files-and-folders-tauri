@@ -172,6 +172,30 @@ fn palette_hub() -> Result<&'static palette::Hub, FsError> {
     palette::hub().ok_or_else(|| FsError::new(FsErrorCode::Io, "The palette is not ready", None))
 }
 
+/// The settings of the palette in `settings.json`.
+const PALETTE: &str = "palette.";
+
+/// The palette as it is set up in `settings.json`. Off when that cannot be read: an index
+/// nobody asked for wakes every disk.
+fn palette_config(s: &Server, client: &Client) -> palette::PaletteConfig {
+    let (stored, read) = s.store.load(&client.files, settings::FILE_NAME, |f| {
+        let l = settings::load(f);
+        ((l.settings, l.persist), l.persist)
+    });
+    let own = stored
+        .into_iter()
+        .filter_map(|(key, value)| Some((key.strip_prefix(PALETTE)?.to_owned(), value)))
+        .collect();
+    let config: palette::PaletteConfig =
+        serde_json::from_value(Value::Object(own)).unwrap_or_default();
+    palette::PaletteConfig {
+        index: read && config.index,
+        // a program of the desktop (Spotlight, plocate) – and it knows nothing of locks
+        system_search: false,
+        ..config
+    }
+}
+
 /// The commands. Blocking; a new one belongs here and into `COMMANDS` of the tests.
 fn run(command: &str, mut c: Call) -> Answer {
     let s = c.server;
@@ -419,10 +443,9 @@ fn run(command: &str, mut c: Call) -> Answer {
 
         // ---- palette ----
         "palette_configure" => {
-            let mut config: palette::PaletteConfig = c.arg("config")?;
-            // a program of the desktop (Spotlight, plocate) – and it knows nothing of locks
-            config.system_search = false;
-            json(palette_hub()?.configure(config)?)
+            // what is stored counts: a page that is just loading still sends the defaults
+            let _: palette::PaletteConfig = c.arg("config")?;
+            json(palette_hub()?.configure(palette_config(s, client))?)
         }
         "palette_status" => json(palette_hub()?.status()),
         "palette_query" => {
@@ -473,12 +496,12 @@ fn run(command: &str, mut c: Call) -> Answer {
                 adjusted,
             })
         }
-        "load_settings" => json(s.store.load(settings::FILE_NAME, |f| {
+        "load_settings" => json(s.store.load(&client.files, settings::FILE_NAME, |f| {
             let l = settings::load(f);
             let persist = l.persist;
             (l, persist)
         })),
-        "save_settings" => {
+        "change_settings" => {
             if s.store.is_blocked(settings::FILE_NAME) {
                 return json([settings::SettingsWarning {
                     code: "not_saved".into(),
@@ -486,34 +509,45 @@ fn run(command: &str, mut c: Call) -> Answer {
                     path: Some(settings::FILE_NAME.into()),
                 }]);
             }
-            let values = c.arg("settings")?;
-            json(
-                s.store
-                    .save(settings::FILE_NAME, |f| settings::save(f, values))?,
-            )
+            let set: serde_json::Map<String, Value> = c.arg("set")?;
+            let remove: Vec<String> = c.arg("remove")?;
+            let index = |key: &String| key.starts_with(PALETTE);
+            let palette = set.keys().any(index) || remove.iter().any(index);
+            let warnings = s.store.change(settings::FILE_NAME, |f| {
+                let mut all = settings::load(f).settings;
+                remove.iter().for_each(|key| drop(all.remove(key)));
+                all.extend(set);
+                settings::save(f, all)
+            })?;
+            if palette {
+                palette_hub()?.configure(palette_config(s, client))?;
+            }
+            json(warnings)
         }
-        "load_keymap_override" => json(s.store.load(keymap::FILE_NAME, |f| {
+        "load_keymap_override" => json(s.store.load(&client.files, keymap::FILE_NAME, |f| {
             let l = keymap::load(f);
             let persist = l.persist;
             (l, persist)
         })),
         "save_keymap_override" => {
             let bindings = c.arg("bindings")?;
-            json(
-                s.store
-                    .save(keymap::FILE_NAME, |f| keymap::save(f, bindings))?,
-            )
+            json(s.store.save(&client.files, keymap::FILE_NAME, |f| {
+                keymap::save(f, bindings)
+            })?)
         }
-        "load_themes" => json(s.store.load(themes::FILE_NAME, |f| {
+        "load_themes" => json(s.store.load(&client.files, themes::FILE_NAME, |f| {
             let l = themes::load(f);
             let persist = l.persist;
             (l, persist)
         })),
         "save_themes" => {
             let file = c.arg("file")?;
-            json(s.store.save(themes::FILE_NAME, |f| themes::save(f, file))?)
+            json(
+                s.store
+                    .save(&client.files, themes::FILE_NAME, |f| themes::save(f, file))?,
+            )
         }
-        "load_buttons" => json(s.store.load(buttons::FILE_NAME, |f| {
+        "load_buttons" => json(s.store.load(&client.files, buttons::FILE_NAME, |f| {
             let l = buttons::load(f);
             let persist = l.persist;
             (l, persist)
@@ -523,12 +557,11 @@ fn run(command: &str, mut c: Call) -> Answer {
             if sets.len() > buttons::SETS.len() {
                 return Err(too_many(buttons::SETS.len()));
             }
-            json(
-                s.store
-                    .save(buttons::FILE_NAME, |f| buttons::save(f, sets))?,
-            )
+            json(s.store.save(&client.files, buttons::FILE_NAME, |f| {
+                buttons::save(f, sets)
+            })?)
         }
-        "load_file_types" => json(s.store.load(filetypes::FILE_NAME, |f| {
+        "load_file_types" => json(s.store.load(&client.files, filetypes::FILE_NAME, |f| {
             let l = filetypes::load(f);
             let persist = l.persist;
             (l, persist)
@@ -541,33 +574,36 @@ fn run(command: &str, mut c: Call) -> Answer {
             {
                 return Err(too_many(filetypes::MAX_CATEGORIES));
             }
-            json(
-                s.store
-                    .save(filetypes::FILE_NAME, |f| filetypes::save(f, types))?,
-            )
-        }
-        "load_rename_presets" => json(s.store.load(rename_presets::FILE_NAME, |f| {
-            let l = rename_presets::load(f);
-            let persist = l.persist;
-            (l, persist)
-        })),
-        "save_rename_presets" => {
-            let presets = c.arg("presets")?;
-            json(s.store.save(rename_presets::FILE_NAME, |f| {
-                rename_presets::save(f, presets)
+            json(s.store.save(&client.files, filetypes::FILE_NAME, |f| {
+                filetypes::save(f, types)
             })?)
         }
-        "load_duplicate_rules" => json(s.store.load(RULES_FILE, |f| {
+        "load_rename_presets" => {
+            json(s.store.load(&client.files, rename_presets::FILE_NAME, |f| {
+                let l = rename_presets::load(f);
+                let persist = l.persist;
+                (l, persist)
+            }))
+        }
+        "save_rename_presets" => {
+            let presets = c.arg("presets")?;
+            json(
+                s.store
+                    .save(&client.files, rename_presets::FILE_NAME, |f| {
+                        rename_presets::save(f, presets)
+                    })?,
+            )
+        }
+        "load_duplicate_rules" => json(s.store.load(&client.files, RULES_FILE, |f| {
             let l = rename_presets::load_named(f, "duplicate rules");
             let persist = l.persist;
             (l, persist)
         })),
         "save_duplicate_rules" => {
             let rules = c.arg("rules")?;
-            json(
-                s.store
-                    .save(RULES_FILE, |f| rename_presets::save(f, rules))?,
-            )
+            json(s.store.save(&client.files, RULES_FILE, |f| {
+                rename_presets::save(f, rules)
+            })?)
         }
 
         _ => Err(Failure::Request(

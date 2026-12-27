@@ -113,6 +113,8 @@ export const FS_ERROR_EN: Readonly<Record<FsErrorCode, string>> = {
   metadata_tool_too_old: 'This version of ExifTool is too old (12.38 or newer is needed).',
   metadata_unsupported: 'Metadata is not available here.',
   metadata_failed: 'ExifTool could not be run.',
+  changed_elsewhere:
+    'This was changed in another browser window meanwhile. Reload the page, then make the change again.',
   path_excluded: 'This folder is locked on the server, or it is managed by the server itself.',
   mixed_disk_and_share:
     'A single disk and the user shares show the same files. Mixing them can destroy files – open both sides through /mnt/user.',
@@ -233,6 +235,8 @@ const FS_ERROR_DE: Translation<typeof FS_ERROR_EN> = {
   metadata_tool_too_old: 'Diese Version von ExifTool ist zu alt (nötig ist 12.38 oder neuer).',
   metadata_unsupported: 'Metadaten sind hier nicht verfügbar.',
   metadata_failed: 'ExifTool konnte nicht ausgeführt werden.',
+  changed_elsewhere:
+    'Das wurde inzwischen in einem anderen Browserfenster geändert. Bitte die Seite neu laden und die Änderung wiederholen.',
   path_excluded: 'Dieser Ordner ist auf dem Server gesperrt oder wird vom Server selbst verwaltet.',
   mixed_disk_and_share:
     'Eine einzelne Platte und die User-Shares zeigen dieselben Dateien. Beides zu mischen kann Dateien zerstören – beide Seiten über /mnt/user öffnen.',

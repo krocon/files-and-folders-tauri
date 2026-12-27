@@ -5,17 +5,40 @@
  * header the server asks for.
  */
 
+import { WEB_TEXTS } from './web-texts';
+
 /** `lost`: the server no longer knows this page – only loading it again helps. */
 export type Connection = 'online' | 'offline' | 'lost';
 
 /** The server says something at least every 15 s; quiet for this long = the line is dead. */
 export const SILENCE_MS = 40_000;
+/**
+ * A page in the background gives its stream back after a moment and asks now and then: a browser
+ * opens six connections to a server at most, for all its tabs together. (Browsers slow the timers
+ * of such pages down to one a minute; the server forgets a page after ten.)
+ */
+export const HIDE_AFTER_MS = 10_000;
+export const POLL_MS = 20_000;
 const FIRST_RETRY_MS = 500;
 const LAST_RETRY_MS = 8_000;
 /** The body of a call that may outlive the page (browsers allow 64 KiB for all of them). */
 const KEEPALIVE_MAX = 32 * 1024;
 
-const unreachable = (message: string) => ({ code: 'server_unreachable', message, path: null });
+/** Dialogs show the message as it is. */
+function unreachable(status?: number) {
+  const t = WEB_TEXTS;
+  const message =
+    status === 401
+      ? t.password
+      : status === 429
+        ? t.wait
+        : status === undefined
+          ? t.noAnswer
+          : t.badAnswer(status);
+  return { code: 'server_unreachable', message, path: null };
+}
+
+const bytes = (text: string) => new TextEncoder().encode(text).length;
 
 /** Random and new for every page load; `randomUUID` exists only on https pages. */
 export function pageId(): string {
@@ -36,6 +59,10 @@ export class Transport {
   /** Ends the pause before the next try. */
   private hurry: (() => void) | null = null;
   private lastByte = 0;
+  /** The server knew this page: if it does not any more, it was restarted. */
+  private known = false;
+  private hidden = false;
+  private hiding: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
     private readonly send: typeof fetch = (...a) => fetch(...a),
@@ -72,16 +99,16 @@ export class Transport {
         body,
         cache: 'no-store',
         // the last settings are saved while the page goes away
-        keepalive: document.visibilityState === 'hidden' && body.length < KEEPALIVE_MAX,
+        keepalive: document.visibilityState === 'hidden' && bytes(body) < KEEPALIVE_MAX,
       });
-    } catch (err) {
-      throw unreachable(err instanceof Error ? err.message : '');
+    } catch {
+      throw unreachable();
     }
     let value: unknown;
     try {
       value = await answer.json();
     } catch {
-      throw unreachable(`HTTP ${answer.status}`);
+      throw unreachable(answer.status);
     }
     if (!answer.ok) {
       throw value;
@@ -97,8 +124,23 @@ export class Transport {
     }
   }
 
+  /** The page is not seen any more, or again. */
+  background(hidden: boolean): void {
+    clearTimeout(this.hiding);
+    if (hidden) {
+      this.hiding = setTimeout(() => {
+        this.hidden = true;
+        this.abort?.abort();
+      }, HIDE_AFTER_MS);
+    } else if (this.hidden) {
+      this.hidden = false;
+      this.hurry?.();
+    }
+  }
+
   close(): void {
     this.closed = true;
+    clearTimeout(this.hiding);
     this.hurry?.();
     this.abort?.abort();
   }
@@ -119,17 +161,25 @@ export class Transport {
     let pause = FIRST_RETRY_MS;
     while (!this.closed) {
       const before = this.lastByte;
-      if ((await this.readStream()) === 'lost') {
+      const once = this.hidden;
+      if ((await this.readStream(once)) === 'lost') {
         this.set('lost');
         return;
       }
       if (this.closed) {
         return;
       }
-      this.set('offline');
+      if (this.hidden !== once) {
+        continue; // seen again or not any more: the other way, at once
+      }
       if (this.lastByte !== before) {
         pause = FIRST_RETRY_MS; // it had worked
+        if (once) {
+          await this.wait(POLL_MS);
+          continue;
+        }
       }
+      this.set('offline');
       await this.wait(pause);
       pause = Math.min(pause * 2, LAST_RETRY_MS);
     }
@@ -147,8 +197,8 @@ export class Transport {
     });
   }
 
-  /** One stream until it ends. */
-  private async readStream(): Promise<'lost' | 'ended'> {
+  /** One stream until it ends; `once` = only what there is now. */
+  private async readStream(once: boolean): Promise<'lost' | 'ended'> {
     const abort = new AbortController();
     this.abort = abort;
     let quiet: ReturnType<typeof setTimeout> | undefined;
@@ -159,7 +209,11 @@ export class Transport {
     alive();
     try {
       const answer = await this.send(
-        this.url(`/api/events?client=${this.client}&after=${this.lastSeq}`),
+        this.url(
+          `/api/events?client=${this.client}&after=${this.lastSeq}` +
+            (this.known ? '&known=1' : '') +
+            (once ? '&once=1' : ''),
+        ),
         { headers: { 'x-fnf-request': '1' }, cache: 'no-store', signal: abort.signal },
       );
       if (answer.status === 401) {
@@ -176,6 +230,7 @@ export class Transport {
           return 'ended';
         }
         this.lastByte = Date.now();
+        this.known = true;
         alive();
         this.set('online');
         const parts = (text + value).split('\n\n');

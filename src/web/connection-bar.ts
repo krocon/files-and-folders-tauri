@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { DialogService } from '../app/shared/dialog/dialog.service';
+import { isTextField } from './browser-keys';
 import { Connection, Transport, transport } from './transport';
 import { WEB_TEXTS } from './web-texts';
 
@@ -26,7 +27,7 @@ export const RELOAD = new InjectionToken<() => void>('RELOAD', {
 /**
  * Tells when the server does not answer (design 089 E7). After a restart the server knows
  * nothing of this page: it loads itself again – tabs and folders are in the browser – but not
- * under the user's hands: while a dialog is open there is a button instead.
+ * under the user's hands: while a dialog is open or a name is typed there is a button instead.
  */
 @Component({
   selector: 'app-connection-bar',
@@ -85,7 +86,8 @@ export class ConnectionBar {
       if (state === 'online') {
         this.shown.set(null);
       } else if (state === 'lost') {
-        if (this.worked && this.dialogs.open() === null) {
+        const busy = this.dialogs.open() !== null || isTextField(document.activeElement);
+        if (this.worked && !busy) {
           this.reload();
         }
         this.shown.set('lost');

@@ -203,3 +203,10 @@ export function searchSettings(
 export function hitCount(hits: readonly SearchHitSection[]): number {
   return hits.reduce((n, h) => n + h.keys.length + (h.content ? 1 : 0), 0);
 }
+
+/** A choice of a setting; "open" in a browser means a download (design 089 E9). */
+export function valueLabel(key: SettingKey, value: string, web: boolean): string {
+  const { values } = SETTINGS_TEXTS;
+  const name = web && key === 'behavior.doubleClick' && value === 'open' ? 'download' : value;
+  return values[name] ?? value;
+}

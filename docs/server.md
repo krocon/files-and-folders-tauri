@@ -107,10 +107,11 @@ Reverse proxy (Nginx Proxy Manager, SWAG): scheme `http`, port `8090`, pass the 
 | Desktop | Browser |
 |---|---|
 | Enter opens a file with its program | Enter downloads it; `F3` views it in the app |
-| tabs and folder memory are saved | saved in the browser – each device has its own |
-| settings, colour schemes, shortcuts, buttons | on the server – the same for everybody |
+| tabs and folder memory are saved | saved in the browser – each device and each browser tab has its own, favourites are common to the tabs of a browser |
+| settings, colour schemes, shortcuts, buttons | on the server – the same for everybody. Another open page shows a change after a reload; shortcuts, colour schemes, buttons, file types and templates changed in two pages at once: the second one is told to reload first |
 | one window | several browsers see the same tasks; a conflict question appears in all, the first answer counts |
 | jobs end with the app | jobs go on when the browser is closed |
+| – | a tab in the background looks for news only now and then. Six windows side by side, all visible, are too many for a browser without HTTPS (its limit of connections); a reverse proxy with HTTP/2 lifts it |
 | `Ctrl+T`, `Ctrl+W`, `Ctrl+Tab` belong to the app | the browser keeps them: `Alt+T`, `Alt+W`, `Alt+PageUp`/`PageDown`; quick view `Alt+Q`, palette also `Alt+P` |
 | index for the Command Palette | off by default, it would wake up the disks (switch it on in the settings) |
 

@@ -73,6 +73,17 @@ describe('ConnectionBar', () => {
     expect(reload).toHaveBeenCalledOnce();
   });
 
+  it('waits while the user is typing, in the list as well', () => {
+    const input = document.createElement('input');
+    document.body.append(input);
+    input.focus();
+    now('online');
+    now('lost');
+    expect(reload).not.toHaveBeenCalled();
+    expect(text()).toContain('Reload');
+    input.remove();
+  });
+
   it('does not load again and again when the page never worked', () => {
     now('lost');
     expect(reload).not.toHaveBeenCalled();

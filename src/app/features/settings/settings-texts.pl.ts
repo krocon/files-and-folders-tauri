@@ -352,6 +352,7 @@ export const SETTINGS_PL: Translation<typeof SETTINGS_EN> = {
     normal: 'Normalna',
     spacious: 'Luźna',
     open: 'Otwórz domyślną aplikacją',
+    download: 'Pobierz',
     view: 'Podgląd (F3)',
     cmd: 'cmd.exe',
     powershell: 'PowerShell',

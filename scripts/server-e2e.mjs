@@ -30,6 +30,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = parseArgs(process.argv.slice(2));
 const PASSWORD = typeof args.password === 'string' ? args.password : 'nur für den test: äöü';
 const BASIC = `Basic ${Buffer.from(`marc:${PASSWORD}`).toString('base64')}`;
+const MAC = process.platform === 'darwin';
 const out = typeof args.out === 'string' ? resolve(ROOT, args.out) : null;
 if (out) mkdirSync(out, { recursive: true });
 
@@ -148,16 +149,49 @@ const browser = args.firefox
 const refused = [];
 const errors = [];
 
-async function open() {
-  const context = await browser.newContext({
-    // another Firefox than Playwright's own does not take the credentials: send them ourselves
-    ...(args.executable
-      ? { extraHTTPHeaders: { authorization: BASIC } }
-      : { httpCredentials: { username: 'marc', password: PASSWORD } }),
-    viewport: { width: 1280, height: 760 },
-    locale: 'en-US',
-    acceptDownloads: true,
+/** A command of the server, without a page. */
+const call = (command, body = {}) =>
+  fetch(`${base}/api/${command}`, {
+    method: 'POST',
+    headers: {
+      authorization: BASIC,
+      'content-type': 'application/json',
+      'x-fnf-request': '1',
+      'x-fnf-client': 'server-e2e-0000000',
+    },
+    body: JSON.stringify(body),
+  }).then((r) => r.json());
+
+/** The page as if another tab were in front. */
+const hide = (x) =>
+  x.page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { get: () => 'hidden', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
   });
+
+/** Switches a box in the settings, section "View". */
+async function tick(x, label) {
+  await x.page.keyboard.press('ControlOrMeta+,');
+  await x.dialog.waitFor();
+  await x.dialog.getByRole('tab', { name: /^View/ }).click();
+  await x.dialog.getByRole('checkbox', { name: label }).click();
+  await x.page.keyboard.press('Escape');
+  await x.dialog.waitFor({ state: 'hidden' });
+}
+
+/** A browser of its own, or another tab of `context`. */
+async function open(tabOf = null) {
+  const context =
+    tabOf ??
+    (await browser.newContext({
+      // another Firefox than Playwright's own does not take the credentials: send them ourselves
+      ...(args.executable
+        ? { extraHTTPHeaders: { authorization: BASIC } }
+        : { httpCredentials: { username: 'marc', password: PASSWORD } }),
+      viewport: { width: 1280, height: 760 },
+      locale: 'en-US',
+      acceptDownloads: true,
+    }));
   const page = await context.newPage();
   page.setDefaultTimeout(6000);
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -195,7 +229,8 @@ async function open() {
       if (out) await page.screenshot({ path: join(out, `${name}.png`) });
     },
   };
-  await row('left', 'Filme').waitFor();
+  // another tab starts where the last one was
+  await (tabOf ? panel('left').getByRole('tab').first() : row('left', 'Filme')).waitFor();
   return app;
 }
 
@@ -243,6 +278,50 @@ step('start: the shares, without the locked ones', async () => {
   );
 });
 
+step('start: a page wakes no disk – the name index stays off', async () => {
+  const states = new Set();
+  let done = false;
+  const watching = (async () => {
+    while (!done) states.add((await call('palette_status')).state);
+  })();
+  await a.page.reload();
+  await a.row('left', 'Filme').waitFor();
+  await a.page.waitForTimeout(1200); // the page sends its settings with a delay
+  done = true;
+  await watching;
+  check([...states].join() === 'off', 'also while the page loads', [...states].join());
+});
+
+const tabs = [];
+let tabsHidden = 0;
+step('tabs of one browser: each has its own folders', async () => {
+  const second = await open(a.context);
+  tabs.push(second);
+  await a.go('left', '~/Filme', 'Film A.mkv');
+  await second.go('left', '~/Fotos', 'jobs.png');
+  await second.page.waitForTimeout(700); // the session is stored with a delay
+  await a.page.reload();
+  await a.row('left', 'Film A.mkv').waitFor();
+  check(true, 'loaded again, a tab shows its own folder');
+  // what one stores does not undo what the other one stored
+  const stored = async () => (await call('load_settings')).settings;
+  await tick(second, 'Show hidden files');
+  check(await until(async () => (await stored())['view.showHidden']), 'a setting is stored');
+  await tick(a, 'Size bars in the list');
+  await until(async () => (await stored())['view.sizeBars'] === false);
+  const now = await stored();
+  check(
+    now['view.showHidden'] && now['view.sizeBars'] === false && now['palette.index'] === false,
+    'one from another tab, opened before, leaves it as it is',
+    JSON.stringify(now),
+  );
+  await a.go('left', '~');
+  // more tabs than a browser has connections: those in the background give theirs back
+  tabs.push(...(await Promise.all([open(a.context), open(a.context), open(a.context)])));
+  await Promise.all(tabs.map(hide));
+  tabsHidden = Date.now();
+});
+
 step('locked: a typed path does not get around it', async () => {
   const before = refused.length;
   await a.go('left', '~/system/docker', null);
@@ -285,6 +364,10 @@ step('two browsers: the question of a task can be answered in either', async () 
   check(true, 'both show the question');
   await b.shot('conflict');
   check(text('Dokumente/Film B.mkv') === 'already here', 'nothing is overwritten meanwhile');
+  await b.page.route('**/api/resolve_conflict', (r) => r.abort(), { times: 1 });
+  await question(b).getByRole('button', { name: /^Skip/ }).click();
+  await question(b).getByRole('alert').waitFor();
+  check(true, 'an answer that does not arrive: the question comes back and says so');
   await question(b)
     .getByRole('button', { name: /^Overwrite/ })
     .first()
@@ -379,6 +462,34 @@ step('changes from elsewhere: the list follows', async () => {
   check(statSync(join(user, 'isos/Neu')).isDirectory(), 'so does a folder of the other browser');
 });
 
+step('tabs of one browser: more than it has connections', async () => {
+  await a.page.waitForTimeout(Math.max(0, 11000 - (Date.now() - tabsHidden)));
+  const more = await Promise.all([open(a.context), open(a.context)]);
+  tabs.push(...more);
+  await more[1].go('left', '~/Filme', 'Film A.mkv');
+  check(true, `the ${tabs.length + 1}th still works`);
+  put('Filme/neu.txt', 'x');
+  await more[1].row('left', 'neu.txt').waitFor({ timeout: 8000 });
+  check(true, 'and hears what happens');
+  await Promise.all(tabs.splice(0).map((t) => t.page.close()));
+});
+
+step('keys: a dialog keeps the page', async () => {
+  await a.row('left', 'Film A.mkv').click();
+  await a.page.keyboard.press('F5');
+  await a.dialog.waitFor();
+  await a.page.evaluate(() => {
+    window.kept = [];
+    window.addEventListener('keydown', (e) => window.kept.push(e.defaultPrevented), true);
+  });
+  await a.page.keyboard.press('F5');
+  await a.page.keyboard.press(MAC ? 'Meta+r' : 'Control+r');
+  const kept = await a.page.evaluate(() => [window.kept[0], window.kept.at(-1)]);
+  check(kept.every(Boolean), 'F5 and "reload" do nothing there', kept.join());
+  await a.page.keyboard.press('Escape');
+  await a.dialog.waitFor({ state: 'hidden' });
+});
+
 step('keys: tabs without the keys of the browser', async () => {
   const tabs = () => a.panel('left').getByRole('tab').count();
   const before = await tabs();
@@ -395,15 +506,18 @@ step('restart: the page comes back by itself, where it was', async () => {
   // a page with an open dialog is not reloaded under the user's hands
   await b.page.keyboard.press('F7');
   await b.dialog.waitFor();
+  // one that has not heard anything from the server yet
+  const idle = await open(a.context);
   const ms = await stopServer();
   check(ms < 5000, 'the server stops in time', `${ms} ms`);
   const bar = (x) => x.page.locator('app-connection-bar');
   await a.page.waitForTimeout(3500);
   check(/No connection/.test(await bar(a).innerText()), 'the page tells that the server is away');
   await a.shot('offline');
-  const again = a.page.waitForEvent('load', { timeout: 12000 });
+  const again = [a, idle].map((x) => x.page.waitForEvent('load', { timeout: 12000 }));
   await startServer();
-  await again;
+  await Promise.all(again);
+  await idle.page.close();
   await a.row('left', 'von aussen.iso').waitFor();
   check(true, 'it loads itself and shows the folder it had');
   await until(async () => /restarted/.test(await bar(b).innerText()), 12000);

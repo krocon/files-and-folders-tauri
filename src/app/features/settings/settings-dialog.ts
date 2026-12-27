@@ -43,6 +43,7 @@ import {
   SectionId,
   SECTIONS,
   sectionsFor,
+  valueLabel,
 } from './settings-logic';
 import { describeSettingsWarning } from './settings-warnings';
 import { SETTINGS_TEXTS } from './settings-texts';
@@ -174,7 +175,7 @@ const LINE_LISTS: ReadonlySet<SettingKey> = new Set<SettingKey>([
                       [attr.lang]="key === 'general.language' && v !== 'system' ? v : null"
                       [selected]="value(key) === v"
                     >
-                      {{ t.values[v] ?? v }}
+                      {{ valueLabel(key, v, web) }}
                     </option>
                   }
                 </select>
@@ -576,6 +577,7 @@ export class SettingsDialog {
   }
 
   protected readonly web = inject(HOST).web;
+  protected readonly valueLabel = valueLabel;
   protected readonly sections = sectionsFor(this.web);
   protected readonly allParts = SETTINGS_PARTS;
   /** Design 026: the import assistant of the old version. */

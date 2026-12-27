@@ -339,6 +339,7 @@ export const SETTINGS_ES: Translation<typeof SETTINGS_EN> = {
     normal: 'Normal',
     spacious: 'Amplia',
     open: 'Abrir con la aplicación predeterminada',
+    download: 'Descargar',
     view: 'Ver (F3)',
     cmd: 'cmd.exe',
     powershell: 'PowerShell',

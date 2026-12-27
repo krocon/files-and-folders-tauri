@@ -19,7 +19,7 @@
 //! is created, replaced, renamed or deleted ([`check_put`], [`check_remove`]).
 
 use crate::error::{FsError, FsErrorCode};
-use crate::jobs::JobSpec;
+use crate::jobs::{DeleteMode, JobSpec};
 use crate::paths::{Danger, normalize_lexically};
 use crate::platform::volumes::{Candidate, VolumeKind};
 use std::collections::BTreeSet;
@@ -793,27 +793,33 @@ pub fn trash(path: &Path) -> Option<Result<(), FsError>> {
     }
 }
 
+fn no_trash(path: &Path, why: &str) -> FsError {
+    FsError::new(FsErrorCode::NoTrash, why.to_owned(), Some(path))
+}
+
 impl Policy {
+    /// Where `path` really is – a link on the way may lead into another share –, if that has a
+    /// trash: its share or drive, the folders in it and the name.
+    fn trash_place(
+        &self,
+        path: &Path,
+    ) -> Result<(Vec<OsString>, Vec<OsString>, OsString), FsError> {
+        let (_, mut real) = self.both(path, Follow::No)?;
+        let mut folders = real.split_off(3.min(real.len()));
+        let Some(name) = folders.pop() else {
+            return Err(no_trash(path, "A share or drive itself has no trash"));
+        };
+        if folders.first().unwrap_or(&name) == TRASH_DIR {
+            return Err(no_trash(path, "It lies in the trash already"));
+        }
+        Ok((real, folders, name))
+    }
+
     fn trash(&self, path: &Path) -> Result<(), FsError> {
         self.check_change(path)?;
-        let no_trash = |why: &str| {
-            Err(FsError::new(
-                FsErrorCode::NoTrash,
-                why.to_owned(),
-                Some(path),
-            ))
-        };
-        // where it really is: a link on the way may lead into another share
-        let (_, real) = self.both(path, Follow::No)?;
-        let (share, inside) = real.split_at(3.min(real.len()));
-        let Some((name, folders)) = inside.split_last() else {
-            return no_trash("A share or drive itself has no trash");
-        };
-        if inside[0] == TRASH_DIR {
-            return no_trash("It lies in the trash already");
-        }
+        let (share, folders, name) = self.trash_place(path)?;
         let mut dir = share.iter().fold(self.view.clone(), |p, n| p.join(n));
-        for part in [OsString::from(TRASH_DIR)].iter().chain(folders) {
+        for part in [OsString::from(TRASH_DIR)].iter().chain(&folders) {
             dir.push(part);
             // the name of a file that was deleted earlier (or of a link): the next free one
             if part != TRASH_DIR {
@@ -835,11 +841,11 @@ impl Policy {
                 ..e
             })?;
         }
-        let mut target = dir.join(name);
+        let mut target = dir.join(&name);
         // a name taken meanwhile: the next free one
         for _ in 0..100 {
             if fs::symlink_metadata(&target).is_ok() {
-                target = dir.join(crate::jobs::copy::suggest_name(&dir.join(name)));
+                target = dir.join(crate::jobs::copy::suggest_name(&dir.join(&name)));
             }
             match crate::platform::rename_noreplace(path, &target) {
                 Ok(()) => {
@@ -848,7 +854,8 @@ impl Policy {
                 }
                 Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {}
                 Err(e) if e.kind() == io::ErrorKind::CrossesDevices => {
-                    return no_trash("The trash of this share lies on another drive");
+                    let why = "The trash of this share lies on another drive";
+                    return Err(no_trash(path, why));
                 }
                 Err(e) => return Err(FsError::from_io(&e, path)),
             }
@@ -1202,6 +1209,16 @@ pub fn check_job(spec: &JobSpec) -> Result<(), FsError> {
                 _ => Follow::No,
             };
             sides.extend(p.classes(path, follow)?);
+        }
+    }
+    // said at once, not after the dialog promised that it can be restored
+    if let JobSpec::Delete { paths, mode, .. } = spec
+        && *mode == DeleteMode::Trash
+    {
+        for path in paths.iter().map(Path::new) {
+            if let Ruling::Held(p) = ruling(path) {
+                p.trash_place(path)?;
+            }
         }
     }
     sides.remove(&Class::Other);

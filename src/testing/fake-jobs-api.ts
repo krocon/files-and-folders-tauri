@@ -1,3 +1,4 @@
+import type { FsError } from '../app/core/fs/fs.models';
 import { JobsApi } from '../app/core/jobs/jobs-api';
 import {
   Decision,
@@ -92,6 +93,9 @@ export class FakeJobsApi extends JobsApi {
     return Promise.resolve();
   }
 
+  /** `resolveConflict` fails with this. */
+  failResolve: FsError | null = null;
+
   startNow(id: string, force: boolean): Promise<StartNowResult> {
     this.startedNow.push({ id, force });
     if (!force && this.overlapWith.length > 0) {
@@ -107,7 +111,7 @@ export class FakeJobsApi extends JobsApi {
     applyToAll: boolean,
   ): Promise<void> {
     this.answers.push({ id, conflictId, decision, applyToAll });
-    return Promise.resolve();
+    return this.failResolve ? Promise.reject(this.failResolve) : Promise.resolve();
   }
 
   clearFinished(): Promise<void> {

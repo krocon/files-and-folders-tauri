@@ -353,6 +353,7 @@ export const SETTINGS_RU: Translation<typeof SETTINGS_EN> = {
     normal: 'Обычная',
     spacious: 'Просторная',
     open: 'Открыть программой по умолчанию',
+    download: 'Скачать',
     view: 'Просмотр (F3)',
     cmd: 'cmd.exe',
     powershell: 'PowerShell',

@@ -5,8 +5,9 @@ import { HOST } from '../app/core/host/host';
 import { FolderMemoryApi } from '../app/core/memory/folder-memory-api';
 import { MenuApi } from '../app/core/menu/menu-api';
 import { SessionApi } from '../app/core/session/session-api';
+import { SettingsApi } from '../app/core/settings/settings-api';
 import { ThemeApi } from '../app/core/theme/theme-api';
-import { WebFsApi, WebMenuApi, WebThemeApi } from './web-apis';
+import { WebFsApi, WebMenuApi, WebSettingsApi, WebThemeApi } from './web-apis';
 import { webConfig } from './web.config';
 import { WebFolderMemoryApi, WebSessionApi } from './web-storage';
 
@@ -18,6 +19,7 @@ describe('webConfig', () => {
     expect(TestBed.inject(FsApi)).toBeInstanceOf(WebFsApi);
     expect(TestBed.inject(MenuApi)).toBeInstanceOf(WebMenuApi);
     expect(TestBed.inject(ThemeApi)).toBeInstanceOf(WebThemeApi);
+    expect(TestBed.inject(SettingsApi)).toBeInstanceOf(WebSettingsApi);
     expect(TestBed.inject(SessionApi)).toBeInstanceOf(WebSessionApi);
     expect(TestBed.inject(FolderMemoryApi)).toBeInstanceOf(WebFolderMemoryApi);
   });

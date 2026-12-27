@@ -8,8 +8,12 @@
 //! restarted – the page gets `event: reset` and loads itself again. Jobs do not care: they run
 //! whether a page is open or not.
 //!
+//! A page in the background has no stream: it asks every now and then for what there is
+//! (`once=1`). A browser opens six connections to a server at most, for all its tabs together.
+//!
 //! Whoever reports never waits for a page: events are put into a bounded buffer.
 
+use crate::store::Seen;
 use fnf_lib::app::CleanScanState;
 use fnf_lib::preview::ImageTokens;
 use serde::Serialize;
@@ -46,6 +50,8 @@ struct Buffer {
     /// The current stream; a new one ends the one before.
     stream: u64,
     open: bool,
+    /// Fetched now and then instead of streamed: more may wait than for a page that is gone.
+    polled: bool,
     last_seen: Instant,
 }
 
@@ -73,6 +79,8 @@ pub struct Client {
     pub watch: Mutex<Option<u32>>,
     /// Folders shown in its panels.
     pub dirs: Mutex<Vec<PathBuf>>,
+    /// The files of `/config` as this page last loaded or stored them (see [`crate::store`]).
+    pub files: Seen,
 }
 
 impl Client {
@@ -86,6 +94,7 @@ impl Client {
                 sent: 0,
                 stream: 0,
                 open: false,
+                polled: false,
                 last_seen: Instant::now(),
             }),
             wake: Notify::new(),
@@ -95,6 +104,7 @@ impl Client {
             jobs: Mutex::default(),
             watch: Mutex::default(),
             dirs: Mutex::default(),
+            files: Seen::default(),
         }
     }
 
@@ -118,13 +128,16 @@ impl Client {
         self.wake.notify_one();
     }
 
-    /// Starts a stream behind event `after`; `None` = events are missing.
-    pub fn open(&self, after: u64) -> Option<u64> {
+    /// Starts a stream behind event `after`; `None` = events are missing. `known`: the page had
+    /// a stream before – if this server never gave it one, it was another process, and what the
+    /// page subscribed to went with it. `once`: a page in the background.
+    pub fn open(&self, after: u64, known: bool, once: bool) -> Option<u64> {
         let mut b = lock(&self.buffer);
         let next = b.first + b.items.len() as u64;
-        if after + 1 < b.first || after >= next {
+        if after + 1 < b.first || after >= next || (known && b.stream == 0) {
             return None;
         }
+        b.polled = once;
         b.sent = after;
         b.stream += 1;
         b.open = true;
@@ -185,7 +198,11 @@ impl Client {
 
 impl Buffer {
     fn trim(&mut self) {
-        let max = if self.open { MAX_WAITING } else { MAX_AWAY };
+        let max = if self.open || self.polled {
+            MAX_WAITING
+        } else {
+            MAX_AWAY
+        };
         while let Some(oldest) = self.items.front() {
             let sent = self.first <= self.sent;
             // an event nobody has read goes only when there is too much: the page is told
@@ -281,7 +298,7 @@ mod tests {
         let (c, _) = clients.enter(&id(1));
         // events from before the stream wait for it
         c.send(3, &"ä\n\"x\"");
-        let one = c.open(0).unwrap();
+        let one = c.open(0, false, false).unwrap();
         assert_eq!(
             read(&c, one),
             "data: {\"seq\":1,\"channel\":3,\"data\":\"ä\\n\\\"x\\\"\"}\n\n"
@@ -291,7 +308,7 @@ mod tests {
         c.push(4, "3");
         assert_eq!(read(&c, one).matches("data:").count(), 2);
         // the page got only the first: nothing is missing
-        let two = c.open(1).unwrap();
+        let two = c.open(1, false, false).unwrap();
         assert_eq!(read(&c, one), "over");
         assert!(read(&c, two).starts_with("data: {\"seq\":2,"));
         c.closed(one);
@@ -301,29 +318,32 @@ mod tests {
             "the end of the old one changes nothing"
         );
         // a number from the future: another server gave it
-        assert!(c.open(4).is_none());
-        assert!(clients.enter(&id(2)).0.open(1).is_none());
+        assert!(c.open(4, false, false).is_none());
+        assert!(clients.enter(&id(2)).0.open(1, false, false).is_none());
     }
 
     #[test]
     fn the_buffer_is_bounded() {
         let (c, _) = Clients::default().enter(&id(1));
         let big = format!("\"{}\"", "x".repeat(1 << 20));
-        let stream = c.open(0).unwrap();
+        let stream = c.open(0, false, false).unwrap();
         (0..8).for_each(|_| c.push(1, &big));
         // read in portions, one event at least
         (0..8).for_each(|_| assert_eq!(read(&c, stream).matches("data:").count(), 1));
         assert_eq!(read(&c, stream), "wait");
         assert!(lock(&c.buffer).bytes <= KEEP_SENT);
-        assert!(c.open(2).is_none(), "too far back");
-        let stream = c.open(8).unwrap();
+        assert!(c.open(2, false, false).is_none(), "too far back");
+        let stream = c.open(8, false, false).unwrap();
         c.closed(stream);
         (0..8).for_each(|_| c.push(1, &big));
         assert!(lock(&c.buffer).bytes <= MAX_AWAY);
-        assert!(c.open(8).is_none(), "too much while nobody read");
+        assert!(
+            c.open(8, false, false).is_none(),
+            "too much while nobody read"
+        );
         // a page that reads too slowly is told
         let (c, _) = Clients::default().enter(&id(2));
-        let stream = c.open(0).unwrap();
+        let stream = c.open(0, false, false).unwrap();
         (0..60).for_each(|_| c.push(1, &big));
         assert_eq!(read(&c, stream), "lost");
     }
@@ -332,7 +352,7 @@ mod tests {
     fn closed_pages_are_forgotten() {
         let clients = Clients::default();
         let (open, _) = clients.enter(&id(0));
-        let stream = open.open(0).unwrap();
+        let stream = open.open(0, false, false).unwrap();
         clients.enter(&id(1));
         assert!(clients.sweep(Instant::now()).is_empty());
         let later = Instant::now() + FORGET_AFTER;

@@ -143,7 +143,11 @@ impl Server {
             }),
             MAX_WATCHED,
         );
+        #[cfg(not(test))]
         let cache = config.cache_dir();
+        // there is one cache per process, and the folder of a test goes with the test
+        #[cfg(test)]
+        let cache = testing::cache();
         fnf_lib::archive::view::init(&cache.join("archive-view"));
         fnf_lib::image_overview::init(&cache);
         fnf_lib::palette::init(Some(home.clone()));

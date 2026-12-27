@@ -7,9 +7,9 @@ import { DEFAULT_KEYMAPS, hostBindings, resolveKeymap } from '../app/core/action
 import type { Platform } from '../app/core/actions/platform';
 import { HOST } from '../app/core/host/host';
 import { MenuItem } from '../app/features/workspace/context-menu';
-import { resolveMenuBar } from '../app/features/menus/menu-model';
+import { resolveMenu, resolveMenuBar } from '../app/features/menus/menu-model';
 import { fieldsFor } from '../app/features/attributes/attributes-logic';
-import { SECTIONS, sectionsFor } from '../app/features/settings/settings-logic';
+import { SECTIONS, sectionsFor, valueLabel } from '../app/features/settings/settings-logic';
 import { FakeKeymapApi } from '../testing/fake-keymap-api';
 import { WEB, WEB_KEYS, WEB_OFF } from './web-host';
 
@@ -66,6 +66,20 @@ describe('the browser version', () => {
     }
   });
 
+  it('offers no local web server in the context menu', () => {
+    const local = { id: 'local-server', label: 'Open in local web server' };
+    const src = (s: ActionService) => ({
+      state: s.state.bind(s),
+      shortcutLabel: s.shortcutLabel.bind(s),
+      offered: s.offered.bind(s),
+      localServerItems: () => [local],
+    });
+    const defs = ['@localServer'] as const;
+    expect(ids(resolveMenu(defs, src(service(true)) as never, 'linux'))).toEqual([]);
+    TestBed.resetTestingModule();
+    expect(ids(resolveMenu(defs, src(service(false)) as never, 'linux'))).toEqual([local.id]);
+  });
+
   it('answers what the server can do with its files, not this computer', () => {
     const s = service(true);
     s.platform.set('windows');
@@ -86,6 +100,12 @@ describe('the browser version', () => {
       expect(used.filter((k) => taken.includes(k))).toEqual([]);
     });
   }
+
+  it('says that a double click downloads', () => {
+    expect(valueLabel('behavior.doubleClick', 'open', false)).toBe('Open with the default app');
+    expect(valueLabel('behavior.doubleClick', 'open', true)).toBe('Download');
+    expect(valueLabel('behavior.doubleClick', 'view', true)).toBe('View (F3)');
+  });
 
   it('shows no settings about programs of this computer', () => {
     expect(sectionsFor(false)).toBe(SECTIONS);

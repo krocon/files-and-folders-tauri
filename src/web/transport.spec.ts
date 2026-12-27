@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toFsError } from '../app/core/fs/fs-error';
-import { Connection, SILENCE_MS, Transport } from './transport';
+import { Connection, HIDE_AFTER_MS, POLL_MS, SILENCE_MS, Transport } from './transport';
 
 /** One event stream, written by the test. */
 class Wire {
@@ -116,6 +116,30 @@ describe('Transport', () => {
     });
   });
 
+  // dialogs show the message as it is (review 089 B #12)
+  it('says in words why there is no answer', async () => {
+    const said = async (reply: () => Response | Promise<Response>) => {
+      server.reply = reply;
+      return (await t.invoke('x').catch(toFsError)) as { message: string };
+    };
+    const none = await said(() => Promise.reject(new TypeError('Failed to fetch')));
+    expect(none.message).toBe('No connection to the server.');
+    const password = await said(() => new Response('password', { status: 401 }));
+    expect(password.message).toContain('Reload the page');
+    const wait = await said(() => new Response('slow down', { status: 429 }));
+    expect(wait.message).toContain('Too many wrong passwords');
+    const proxy = await said(() => new Response('<h1>502</h1>', { status: 502 }));
+    expect(proxy.message).toBe('No connection to the server (HTTP 502).');
+  });
+
+  it('counts the bytes of a call that must outlive the page, not its letters', async () => {
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    await t.invoke('x', { v: 'a'.repeat(20_000) });
+    await t.invoke('x', { v: '漢'.repeat(20_000) });
+    expect(server.calls.map((c) => c.init.keepalive)).toEqual([true, false]);
+    vi.restoreAllMocks();
+  });
+
   it('opens no stream before the first channel', async () => {
     await t.invoke('load_settings');
     expect(server.streams()).toEqual([]);
@@ -213,6 +237,94 @@ describe('Transport', () => {
     await vi.advanceTimersByTimeAsync(60_000);
     expect(states).toEqual(['lost']);
     expect(server.streams()).toHaveLength(1);
+  });
+
+  // after a restart the server would take a page that never heard anything for a new one
+  it('says that it had a stream before', async () => {
+    t.channel(() => undefined);
+    await tick();
+    expect(server.streams()[0]).not.toContain('known');
+    server.wires[0].text(': hello\n\n');
+    await tick();
+    server.wires[0].end();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(server.streams()[1]).toContain('&after=0&known=1');
+  });
+
+  describe('in the background', () => {
+    const hidden = async () => {
+      t.background(true);
+      await vi.advanceTimersByTimeAsync(HIDE_AFTER_MS);
+    };
+
+    it('gives its connection back and asks now and then', async () => {
+      const got: unknown[] = [];
+      const ch = t.channel((x) => got.push(x));
+      await tick();
+      server.wires[0].text(': hello\n\n');
+      await tick();
+      await hidden();
+      expect(server.wires[0].aborted).toBe(true);
+      expect(server.streams()).toHaveLength(2);
+      expect(server.streams()[1]).toContain('&once=1');
+      server.wires[1].text(': hello\n\n');
+      server.wires[1].event(1, ch, 'one');
+      server.wires[1].end();
+      await vi.advanceTimersByTimeAsync(POLL_MS - 1000);
+      expect(got).toEqual(['one']);
+      expect(server.streams()).toHaveLength(2);
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(server.streams()).toHaveLength(3);
+      expect(server.streams()[2]).toContain('&after=1&known=1&once=1');
+      expect(states).toEqual(['online']);
+    });
+
+    it('has a stream again as soon as it is seen', async () => {
+      t.channel(() => undefined);
+      await tick();
+      await hidden();
+      server.wires[1].text(': hello\n\n');
+      server.wires[1].end();
+      await tick();
+      t.background(false);
+      await tick();
+      expect(server.streams()).toHaveLength(3);
+      expect(server.streams()[2]).not.toContain('once');
+      server.wires[2].text(': hello\n\n');
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(server.wires[2].aborted).toBe(false);
+      expect(states).toEqual(['online']);
+    });
+
+    it('keeps its stream when it was away for a moment only', async () => {
+      t.channel(() => undefined);
+      await tick();
+      server.wires[0].text(': hello\n\n');
+      t.background(true);
+      await vi.advanceTimersByTimeAsync(HIDE_AFTER_MS / 2);
+      t.background(false);
+      await vi.advanceTimersByTimeAsync(HIDE_AFTER_MS);
+      expect(server.streams()).toHaveLength(1);
+      expect(server.wires[0].aborted).toBe(false);
+    });
+
+    it('notices there as well that the server is gone, or was restarted', async () => {
+      t.channel(() => undefined);
+      await tick();
+      server.wires[0].text(': hello\n\n');
+      await tick();
+      await hidden();
+      server.wires[1].text(': hello\n\n');
+      server.wires[1].end();
+      server.streamReply = () => new Response('', { status: 502 });
+      await vi.advanceTimersByTimeAsync(POLL_MS);
+      expect(states).toEqual(['online', 'offline']);
+      server.streamReply = null;
+      await vi.advanceTimersByTimeAsync(10_000);
+      server.wires.at(-1)!.text('event: reset\ndata: {}\n\n');
+      await tick();
+      expect(states.at(-1)).toBe('lost');
+    });
   });
 
   it('does not trust a silent stream', async () => {

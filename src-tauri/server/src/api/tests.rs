@@ -1,12 +1,12 @@
 use crate::server::testing::*;
 use axum::body::Body;
-use axum::http::{Request, StatusCode};
+use axum::http::{HeaderValue, Request, StatusCode};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
 /// Commands only the server has.
-const OWN: &[&str] = &["issue_download", "resolve_session"];
+const OWN: &[&str] = &["issue_download", "resolve_session", "change_settings"];
 
 // ---- the contract with the desktop app ----
 
@@ -634,6 +634,59 @@ async fn a_broken_stream_loses_nothing_and_jobs_go_on() {
     while next(&mut stream).await.is_some() {}
 }
 
+/// A page that has not heard anything yet looks like a new one after a restart – unless it
+/// says that it had a stream before. Its subscriptions are gone (review 089 B #2).
+#[tokio::test]
+async fn an_idle_page_notices_a_restart() {
+    let t = server();
+    let known = |page: &str, after: u64, more: &str| {
+        let mut r = get(&format!("/api/events?client={page}&after={after}{more}"));
+        r.headers_mut()
+            .insert(crate::guard::REQUEST_HEADER, HeaderValue::from_static("1"));
+        t.send(r)
+    };
+    const RESET: &str = "event: reset\ndata: {}\n\n";
+    let mut stream = known("page-000000000000-3", 0, "&known=1")
+        .await
+        .into_body();
+    assert_eq!(next(&mut stream).await.unwrap(), RESET);
+    // a call that came before the stream changes nothing about it
+    t.ok("load_settings", json!({})).await;
+    let mut stream = known(PAGE, 0, "&known=1").await.into_body();
+    assert_eq!(next(&mut stream).await.unwrap(), RESET);
+    // the server knows the page: a quiet line that broke is no reason to start over
+    let mut stream = known(PAGE, 0, "").await.into_body();
+    assert_eq!(next(&mut stream).await.unwrap(), ": hello\n\n");
+    drop(stream);
+    let mut stream = known(PAGE, 0, "&known=1").await.into_body();
+    assert_eq!(next(&mut stream).await.unwrap(), ": hello\n\n");
+}
+
+/// A page in the background only asks now and then: browsers open six connections to a server
+/// at most, a stream per page would use them up (review 089 B #7).
+#[tokio::test(flavor = "multi_thread")]
+async fn a_hidden_page_asks_now_and_then() {
+    let t = server();
+    t.ok("subscribe_jobs", json!({ "onEvent": "__CHANNEL__:3" }))
+        .await;
+    let poll = |after: u64| {
+        let mut r = get(&format!("/api/events?client={PAGE}&after={after}&once=1"));
+        r.headers_mut()
+            .insert(crate::guard::REQUEST_HEADER, HeaderValue::from_static("1"));
+        let answer = tokio::time::timeout(Duration::from_secs(5), t.fetch(r));
+        async { answer.await.expect("the answer does not end") }
+    };
+    let (_, nothing) = poll(0).await;
+    assert_eq!(nothing, b": hello\n\n");
+    let copy = json!({ "kind": "copy", "sources": [t.at("mnt/user/Filme/a.mkv")], "targetDir": t.at("mnt/user/Musik") });
+    t.job(copy).await;
+    let (_, body) = poll(0).await;
+    let body = String::from_utf8(body).unwrap();
+    assert!(body.contains("\"state\":\"done\""), "{body}");
+    let last = body.matches("data: ").count() as u64;
+    assert_eq!(poll(last).await.1, b": hello\n\n");
+}
+
 /// Two browsers answer the same question: the first counts, the second changes nothing.
 #[tokio::test(flavor = "multi_thread")]
 async fn two_browsers_and_one_conflict() {
@@ -704,8 +757,8 @@ async fn settings_are_kept_and_broken_files_never_overwritten() {
     t.ok("load_settings", json!({})).await;
     let kept = t
         .ok(
-            "save_settings",
-            json!({ "settings": { "general.language": "de" } }),
+            "change_settings",
+            json!({ "set": { "general.language": "de" }, "remove": [] }),
         )
         .await;
     assert_eq!(kept, json!([]));
@@ -750,6 +803,86 @@ async fn settings_are_kept_and_broken_files_never_overwritten() {
         .await;
     assert_eq!(code, "io");
     assert!(file.is_dir());
+}
+
+/// Two pages, each with what it loaded: what one of them stores must not take back what the
+/// other one stored meanwhile (review 089 B #3).
+#[tokio::test]
+async fn two_pages_do_not_overwrite_each_other() {
+    let t = server();
+    let change = |page: &'static str, command: &'static str, args: Value| {
+        let mut r = post(command, &args);
+        r.headers_mut()
+            .insert("x-fnf-client", HeaderValue::from_static(page));
+        t.fetch(r)
+    };
+    let other = "page-000000000000-2";
+    for page in [PAGE, other] {
+        change(page, "load_settings", json!({})).await;
+        change(page, "load_keymap_override", json!({})).await;
+    }
+    let set = |key: &str, value: Value| json!({ "set": { key: value }, "remove": [] });
+    change(PAGE, "change_settings", set("view.showHidden", json!(true))).await;
+    change(
+        other,
+        "change_settings",
+        set("general.language", json!("de")),
+    )
+    .await;
+    let now = t.ok("load_settings", json!({})).await["settings"].clone();
+    assert_eq!(now["view.showHidden"], true, "{now}");
+    assert_eq!(now["general.language"], "de", "{now}");
+    // stored before either page was opened
+    assert_eq!(now["palette.index"], false, "{now}");
+    let remove = json!({ "set": {}, "remove": ["view.showHidden"] });
+    change(other, "change_settings", remove).await;
+    let now = t.ok("load_settings", json!({})).await["settings"].clone();
+    assert!(now.get("view.showHidden").is_none(), "{now}");
+    assert_eq!(now["general.language"], "de", "{now}");
+
+    // a file that is only stored as a whole: the page that does not know the change is told
+    let keys = |key: &str| json!({ "bindings": { "REFRESH": [key] } });
+    let (status, _) = change(PAGE, "save_keymap_override", keys("Alt+R")).await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, body) = change(other, "save_keymap_override", keys("Alt+Z")).await;
+    assert_ne!(status, StatusCode::OK);
+    let body: Value = serde_json::from_slice(&body).unwrap();
+    assert_eq!(body["code"], "changed_elsewhere");
+    let now = t.ok("load_keymap_override", json!({})).await;
+    assert!(now.to_string().contains("Alt+R"), "{now}");
+    // the page that changed it goes on, the other one after it has loaded it
+    let (status, _) = change(PAGE, "save_keymap_override", keys("Alt+X")).await;
+    assert_eq!(status, StatusCode::OK);
+    change(other, "load_keymap_override", json!({})).await;
+    let (status, _) = change(other, "save_keymap_override", keys("Alt+Z")).await;
+    assert_eq!(status, StatusCode::OK);
+}
+
+/// A page sends the defaults before it has the stored settings: the name index – it wakes
+/// every disk – follows what is stored, never what a page says (review 089 B #1).
+#[tokio::test]
+async fn the_name_index_follows_the_stored_settings() {
+    let t = server();
+    let config = json!({ "index": true, "roots": [], "excludes": [], "maxMemoryMb": 256,
+        "includeHidden": false, "systemSearch": false });
+    let status = t.ok("palette_configure", json!({ "config": config })).await;
+    assert_eq!(status["state"], "off", "{status}");
+}
+
+/// The trash of a share is in the share: the share itself cannot go there. The dialog hears it
+/// at once instead of promising it (review 089 B #11).
+#[tokio::test(flavor = "multi_thread")]
+async fn a_share_is_not_promised_to_the_trash() {
+    let t = server();
+    let delete = |path: &str, permanent: bool| {
+        json!({ "spec": { "kind": "delete", "paths": [t.at(path)],
+            "mode": if permanent { "permanent" } else { "trash" }, "allowDangerous": true } })
+    };
+    let code = t.code("start_job", delete("mnt/user/Musik", false)).await;
+    assert_eq!(code, "no_trash");
+    t.ok("start_job", delete("mnt/user/Filme/b.txt", false))
+        .await;
+    t.ok("start_job", delete("mnt/user/Musik", true)).await;
 }
 
 /// The browser keeps its tabs; folders that are gone or locked meanwhile do not open.

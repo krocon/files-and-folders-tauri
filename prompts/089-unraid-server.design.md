@@ -79,7 +79,9 @@ Noch **nicht** geprüft, weil Docker hier nicht lief und Unraid nur bei Marc ste
   registrierten Commands (Anhang A). Alles andere antwortet mit 404.
 - **Ein** Ereignisstrom je Tab (`GET /api/events`, `text/event-stream`, gelesen mit `fetch`). Er trägt Jobs, Überwachung,
   Palette und Bilder-Übersicht. Reißt er ab, macht die Seite dort
-  weiter, wo er aufhörte (`after=<seq>`); fehlt etwas, lädt sie ihren Stand neu (`event: reset`).
+  weiter, wo er aufhörte (`after=<seq>`); fehlt etwas, lädt sie ihren Stand neu (`event: reset`). Hatte die Seite schon
+  einen Strom, sagt sie das (`known=1`): Ein Server, der sie nicht kennt, wurde neu gestartet. Ein Tab im Hintergrund hält
+  keinen Strom, sondern fragt alle 20 s nach (`once=1`).
 - Bilder über `GET /preview/<token>` und `GET /thumb/<id>…` mit denselben Tokens wie die Schemata `fnfpreview` und
   `fnfthumb`.
 - **Download** einer Datei: `POST /api/issue_download` prüft den Pfad und gibt ein Token zurück, `GET /download/<token>`
@@ -110,8 +112,9 @@ Drei Stufen, geschrieben als Unraid-Pfade:
 | **gesperrt** | `/mnt/user/system` (`docker.img`, `libvirt.img`) | mit `FNF_SHOW` freigebbar |
 | **geschützt** | `/mnt`, `/mnt/user`, jeder Share selbst, jede Platte unter `/mnt/disks` und `/mnt/remotes`; `appdata` und `domains` bis zur ersten Ebene darin | sichtbar; Löschen, Verschieben und Umbenennen nur mit der vorhandenen zweiten Bestätigung (`allowDangerous`) |
 
-Mit `FNF_EXCLUDE` sperrt Marc weitere Ordner, z. B. `/mnt/user/Backup`. Eine Sperre auf einem Share gilt auch für denselben
-Ordner auf jeder Platte und jedem Pool (`/mnt/disk1/Backup`). Den eigenen Konfigurationsordner findet der Server beim Start
+Mit `FNF_EXCLUDE` sperrt Marc weitere Ordner (oder einzelne Dateien), z. B. `/mnt/user/Backup`. Eine Sperre auf einem
+Share gilt auch für denselben Ordner auf jeder Platte und jedem Pool (`/mnt/disk1/Backup`) und umgekehrt: Es sind dieselben
+Dateien. Den eigenen Konfigurationsordner findet der Server beim Start
 mit einer Markierungsdatei wieder, nicht am Namen (Gerät und Inode unterscheiden sich zwischen Share und Platte).
 
 „Gesperrt“ heißt: nicht in der Liste, nicht über die Pfadzeile erreichbar (Fehler `path_excluded`), kein Ziel und keine
@@ -132,8 +135,13 @@ einen Share (`/mnt/user/Backup`); `FNF_SHOW` hebt nur eine Vorgabe-Sperre auf, d
    `shell`, `download`, `fetchImage`, `viewEntry`, `metadata`, `metadataInstall`, `simulate` und die drei Mole-Jobs.
 3. Durchläufe: `access::read_dir` ersetzt `fs::read_dir` an den rund 20 Stellen in 18 Dateien, die Ordner lesen. Ein Test
    sucht im Quelltext nach direkten Aufrufen, damit keine neue Stelle die Sperre umgeht.
-4. **Darunter schützt nichts mehr:** Weil der Server alle Datei-Rechte hat (F3), gibt es keine zweite Grenze durch den
-   Kernel. Deshalb ist nur `/mnt` gemappt, und deshalb prüfen Eingang, Aufgabe und Durchlauf unabhängig voneinander.
+4. Letzter Schritt (aus dem Review): Alles, was anlegt, ersetzt, umbenennt oder löscht, fragt unmittelbar davor
+   `access::check_put` oder `check_remove`; ein Test sucht im Quelltext nach direkten Aufrufen. Eine Aufgabe wird beim
+   Einreihen **und** beim Start geprüft. Temporäre Dateien haben zufällige Namen und werden mit `create_new` geöffnet.
+   Vorschau und Download prüfen beim Abruf noch einmal. Der eigene Ordner (`/config`) ist davon ausgenommen
+   (`Settings.private`), für Pfade von außen bleibt er gesperrt.
+5. **Darunter schützt nichts mehr:** Weil der Server alle Datei-Rechte hat (F3), gibt es keine zweite Grenze durch den
+   Kernel. Deshalb ist nur `/mnt` gemappt, und deshalb prüfen die vier Stellen unabhängig voneinander.
 
 ### E5 – Platten und User-Shares nie mischen
 
@@ -179,9 +187,10 @@ Zugriffszeit wird auf „jetzt“ gesetzt, damit das Plugin einen alten Film nic
 | Startordner, `~` | `/mnt/user` |
 | Pfadzeile | zeigt und nimmt Unraid-Pfade (`/mnt/user/Filme`); `/data/mnt/…` geht auch |
 | Laufwerke im Ordnermenü | Shares, `/mnt/disks/*`, `/mnt/remotes/*` statt der Mounts des Containers |
-| Tabs, Ordnergedächtnis | je Browser (`localStorage`); Einstellungen, Farbschemata und Vorlagen gelten für alle |
+| Tabs, Ordnergedächtnis | je Browser-Tab (`sessionStorage`, ein neuer beginnt mit dem letzten Stand aus `localStorage`), Favoriten gemeinsam; Einstellungen, Farbschemata und Vorlagen gelten für alle |
+| Zwei Seiten speichern | Einstellungen als Änderung (`change_settings`), der Server führt zusammen; ganze Dateien (Kürzel, Farbschemata, Buttons …) nur, wenn die Seite den aktuellen Stand kennt, sonst `changed_elsewhere` |
 | Mehrere Browser | Alle sehen dieselben Aufgaben. Eine Konfliktfrage erscheint überall, die erste Antwort gilt |
-| Palette | Index ab Werk aus, Live-Suche geht; Einschalten warnt vor dem Aufwecken der Platten |
+| Palette | Index ab Werk aus, Live-Suche geht. Der Server richtet sich nach `settings.json`, nie nach dem, was eine Seite beim Laden schickt |
 | Tasten | `F3`, `F5`–`F8` fängt die Seite ab. `Strg+T`, `Strg+W`, `Strg+Tab` und `Strg+Bild↑/↓` behält der Browser: eine `keymap.web.json` gibt den Tab-Aktionen Ersatzkürzel |
 | Zwischenablage | Kopieren geht über `http://` mit dem vorhandenen Rückfall, Einfügen von Dateien nicht |
 
@@ -285,8 +294,8 @@ exklusiver Share, Löschen und Verschieben eines Vorfahren, jede rekursive Job-A
   root-Rechten (F3) fängt das kein Kernel mehr ab; erreichbar bliebe höchstens, was im Container liegt – `/mnt` und das Image.
 - **`/mnt/user` ist ein FUSE-Dateisystem:** Ob Umbenennen ohne Ersetzen, Überwachung und Tempo passen, zeigt erst Marcs
   Server. Für das Umbenennen gibt es schon einen Rückfall (`platform::rename_noreplace`).
-- **Vier und mehr offene Tabs** im selben Browser können sich gegenseitig ausbremsen (B6); hinter einem Proxy mit HTTP/2
-  entfällt das.
+- **Sechs sichtbare Fenster** desselben Browsers verbrauchen alle seine Verbindungen (B6); Tabs im Hintergrund zählen
+  nicht. Hinter einem Proxy mit HTTP/2 entfällt das.
 
 ## Anhang A – Commands des Servers
 
@@ -312,8 +321,40 @@ Neu, nur im Server: `issue_download`, `resolve_session` (prüft die Tabs, die de
 - `.Recycle.Bin`: [Recycle Bin (vfs_recycle)](https://forums.unraid.net/topic/41044-recycle-bin-vfs-recycle-for-smb-shares/)
 - Alt: [`unraid-simple/docker-compose.yml`](https://github.com/krocon/files-and-folders-mr/blob/main/docs/docker-compose/unraid-simple/docker-compose.yml)
 
+## Review
+
+Zwei frische Reviewer am 27.12.2026, beide mit laufendem Container; jeder Befund bekam zuerst einen roten Test.
+
+**A – Server** (`access`, `guard`, `api`, Jobs, `entrypoint.sh`), behoben:
+
+- Eine gesperrte Datei konnte beim Zusammenführen, Umbenennen oder Entpacken ersetzt werden; temporäre Dateien hatten
+  erratbare Namen und folgten untergeschobenen Links.
+- Eine wartende Aufgabe, eine Vorschau und ein Download wurden nur einmal geprüft.
+- Eine Sperre auf Platte oder Pool galt nicht für den Share; die Überwachung nannte Namen gesperrter Ordner.
+- `FNF_EXCLUDE`: zwei Ordner in einem Eintrag oder falsche Groß-/Kleinschreibung sperrten nichts, ohne es zu sagen.
+- Eine gelöschte Datei im Papierkorb versperrte einen Ordner gleichen Namens.
+
+Bewusst so gelassen: `429` auch mit richtigem Passwort während der Wartezeit (sonst ein Orakel), 512 Verbindungen ohne
+Anmeldung aus dem Heimnetz, Actions per Tag statt per Prüfsumme.
+
+**B – Oberfläche und unveränderte Desktop-App**, behoben:
+
+- Jeder Seitenaufruf startete kurz den Namensindex und hätte alle Platten geweckt.
+- Eine ruhige Seite bemerkte einen Neustart des Servers nicht.
+- Zwei Seiten überschrieben sich Einstellungen, zwei Tabs die Sitzung; sechs Tabs blockierten alles.
+- Eine verlorene Antwort auf eine Konfliktfrage ließ die Aufgabe stehen.
+- `F5` und „Zurück“ luden die Seite bei offenem Dialog neu; nach einem Neustart ging ein halb getippter Name verloren.
+- Einen Share in den Papierkorb zu löschen wurde erst zugesagt und scheiterte dann; tote Einträge für den lokalen Webserver
+  und die Update-Prüfung; Fehlermeldungen ohne Text.
+
+Im gemeinsamen Code geändert (wirkt auch im Desktop, dort ohne sichtbare Folge): Scheitert die Antwort auf eine
+Konfliktfrage, wird sie erneut gestellt. Gefunden, aber älter als dieser Prompt: Dieselbe Adresse noch einmal in die
+Pfadzeile getippt verliert die Auswahl unter dem Cursor.
+
 ## Fortschritt
 
+- 27.12.2026: Etappe 4 fertig (Image, `docker/smoke-test.sh`, Vorlage und Bilder in `../unraid-templates`, Doku).
+- 27.12.2026: Etappe 3 fertig (Server, Oberfläche im Browser, `pnpm server:e2e` in Chrome und Firefox).
 - 27.12.2026: Etappen 1 und 2 fertig (Kern ohne Fenster, Schutzregeln, Papierkorb, Besitzer); macOS und Linux grün.
 - 27.12.2026: Freigabe mit F1–F4; Pfadmodell vereinfacht (E3), Rechte neu (E6).
 - 27.12.2026: Entwurf; Machbarkeit von Kern und Web-Build in einer Wegwerf-Kopie geprüft.

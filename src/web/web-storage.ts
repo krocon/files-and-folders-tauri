@@ -9,47 +9,79 @@ import {
   SavedFolder,
   SavedTabFolders,
 } from '../app/core/memory/folder-memory.models';
+import { sameValue } from '../app/core/settings/settings.models';
 import { SessionApi } from '../app/core/session/session-api';
 import { LoadedSession, Session } from '../app/core/session/session.models';
 
 /**
  * What belongs to one browser and not to the server (design 089 E9): the tabs with their
  * folders, and where the cursor was in them. Two people can use the server side by side.
+ *
+ * Two pages of one browser as well: each has its own in `sessionStorage`, which also survives
+ * loading the page again; a new page starts with what was stored last (`localStorage`). Only the
+ * favourites are common to all.
  */
 export const SESSION_KEY = 'fnf.session';
 export const FOLDERS_KEY = 'fnf.folder-memory';
 
 /** The stored value, `null` if there is none or it cannot be read. */
-function read(key: string): unknown {
+function parse(storage: Storage, key: string): unknown {
   try {
-    return JSON.parse(localStorage.getItem(key) ?? 'null') as unknown;
+    return JSON.parse(storage.getItem(key) ?? 'null') as unknown;
   } catch {
     return null;
   }
 }
 
-function write(key: string, value: unknown): void {
+/** Of this page, else of the last one. */
+const read = (key: string) => parse(sessionStorage, key) ?? parse(localStorage, key);
+
+function write(key: string, own: unknown, common = own): void {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    sessionStorage.setItem(key, JSON.stringify(own));
+    localStorage.setItem(key, JSON.stringify(common));
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     throw toFsError({ code: 'io', message, path: null });
   }
 }
 
+function commonFavorites(): readonly string[] | null {
+  const list = (parse(localStorage, SESSION_KEY) as Partial<Session> | null)?.favorites;
+  return Array.isArray(list) && list.every((f) => typeof f === 'string') ? list : null;
+}
+
 @Injectable()
 export class WebSessionApi extends SessionApi {
+  /** The favourites this page last loaded or stored. */
+  private known: readonly string[] = [];
+
   /** The server looks at the stored tabs: folders can be gone, or locked since. */
   async load(): Promise<LoadedSession> {
+    const own = read(SESSION_KEY);
+    const favorites = commonFavorites();
+    const session = own && favorites ? { ...own, favorites } : own;
     try {
-      return await invoke<LoadedSession>('resolve_session', { session: read(SESSION_KEY) });
+      const loaded = await invoke<LoadedSession>('resolve_session', { session });
+      this.known = loaded.session.favorites;
+      return loaded;
     } catch (err) {
       throw toFsError(err);
     }
   }
 
   async save(session: Session): Promise<void> {
-    write(SESSION_KEY, session);
+    const own = session.favorites;
+    const { known } = this;
+    let favorites = own;
+    const common = commonFavorites();
+    if (common && !sameValue(common, known)) {
+      // another page changed them: only what is new or gone here is taken over
+      const added = own.filter((f) => !known.includes(f) && !common.includes(f));
+      favorites = [...common.filter((f) => own.includes(f) || !known.includes(f)), ...added];
+    }
+    write(SESSION_KEY, session, { ...session, favorites });
+    this.known = own;
   }
 }
 

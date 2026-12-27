@@ -6,6 +6,9 @@
 //!                                        page notices when nothing comes any more
 //! event: reset                           events are missing – the page loads itself again
 //! ```
+//!
+//! `known=1`: the page had a stream before. `once=1`: only what there is now (a page in the
+//! background).
 
 use crate::api::refused;
 use crate::clients::{Client, Next, valid_id};
@@ -31,6 +34,10 @@ pub struct Params {
     client: String,
     #[serde(default)]
     after: u64,
+    #[serde(default)]
+    known: u8,
+    #[serde(default)]
+    once: u8,
 }
 
 struct Portions(mpsc::Receiver<Bytes>);
@@ -48,9 +55,9 @@ pub async fn events(State(server): State<Arc<Server>>, Query(p): Query<Params>) 
     }
     let client = server.enter(&p.client);
     let (tx, rx) = mpsc::channel(1);
-    match client.open(p.after) {
+    match client.open(p.after, p.known == 1, p.once == 1) {
         Some(stream) => {
-            tokio::spawn(feed(client, stream, tx));
+            tokio::spawn(feed(client, stream, tx, p.once == 1));
         }
         None => {
             // the page's subscriptions are unknown here as well: it starts over
@@ -69,7 +76,7 @@ pub async fn events(State(server): State<Arc<Server>>, Query(p): Query<Params>) 
         .into_response()
 }
 
-async fn feed(client: Arc<Client>, stream: u64, tx: mpsc::Sender<Bytes>) {
+async fn feed(client: Arc<Client>, stream: u64, tx: mpsc::Sender<Bytes>, once: bool) {
     // the headers go out at once
     let mut portion = Some(Bytes::from_static(b": hello\n\n"));
     loop {
@@ -89,6 +96,7 @@ async fn feed(client: Arc<Client>, stream: u64, tx: mpsc::Sender<Bytes>) {
                 client.wake.notify_one();
                 break;
             }
+            Next::Wait if once => break,
             Next::Wait => {
                 tokio::select! {
                     woken = tokio::time::timeout(PING, client.wake.notified()) => {

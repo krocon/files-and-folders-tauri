@@ -8,6 +8,11 @@
   color: var(--color-muted);
 }
 
+.error {
+  margin: 0;
+  color: var(--color-danger);
+}
+
 .files {
   display: grid;
   grid-template-columns: auto 1fr;

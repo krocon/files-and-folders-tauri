@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AboutApi } from '../../core/about/about-api';
 import { AppInfo } from '../../core/about/about.models';
+import { DESKTOP, HOST } from '../../core/host/host';
 import { ClipboardApi } from '../../core/os/clipboard';
 import { DialogService } from '../../shared/dialog/dialog.service';
 // @ts-expect-error – Node built-in, only available in the test runner
@@ -90,6 +91,24 @@ describe('AboutDialog', () => {
     copy.click();
     await new Promise((r) => setTimeout(r));
     expect(copied[0]).toContain('Version: 0.1.0');
+  });
+
+  it('offers the update check only where the app can update itself', async () => {
+    const button = '[data-testid="about-check-updates"]';
+    expect((await render()).querySelector(button)).not.toBeNull();
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AboutApi, useValue: { getAppInfo: () => result } },
+        {
+          provide: HOST,
+          useValue: { ...DESKTOP, offActions: new Set(['CHECK_FOR_UPDATES']) },
+        },
+      ],
+    });
+    const el = await render();
+    expect(el.querySelector('[data-testid="about-version"]')?.textContent).toContain('0.1.0');
+    expect(el.querySelector(button)).toBeNull();
   });
 
   it('without backend: a hint, no crash', async () => {

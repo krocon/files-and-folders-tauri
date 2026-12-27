@@ -723,7 +723,9 @@ export function resolveMenu(
         items.push(extraItem(x, src));
       }
     } else if (d === '@localServer') {
-      items.push(...(src.localServerItems?.() ?? []));
+      if (src.offered?.('LOCAL_SERVER_OPEN') ?? true) {
+        items.push(...(src.localServerItems?.() ?? []));
+      }
     } else if (d === '@starter') {
       if (src.offered?.('OPEN_STARTER_MENU') ?? true) {
         items.push(...starterItems(src.starterTree?.() ?? [], src));

@@ -98,6 +98,7 @@ const KNOWN_CODES: ReadonlySet<string> = new Set<FsErrorCode>([
   'brew_missing',
   'brew_failed',
   'brew_busy',
+  'changed_elsewhere',
   'path_excluded',
   'mixed_disk_and_share',
   'window_not_allowed',

@@ -109,5 +109,5 @@
 
 ### Task 10: Review und Abschluss
 
-- [ ] Frischer Reviewer über den ganzen Branch, Schwerpunkt `access`, `guard`, `api`, Papierkorb, `entrypoint.sh`; Befunde beheben.
+- [x] Frischer Reviewer über den ganzen Branch, Schwerpunkt `access`, `guard`, `api`, Papierkorb, `entrypoint.sh`; Befunde beheben.
 - [ ] `pnpm check`, Linux-Tests, Desktop-Bundle-Vergleich, Debug-Build startet. Abnahme auf Marcs Unraid bleibt offen.

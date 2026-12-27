@@ -13,11 +13,11 @@ import { OsApi, TauriOsApi } from '../app/core/os/os-api';
 import { PreviewApi, TauriPreviewApi } from '../app/core/preview/preview-api';
 import { RenameApi, TauriRenameApi } from '../app/core/rename/rename-api';
 import { SessionApi } from '../app/core/session/session-api';
-import { SettingsApi, TauriSettingsApi } from '../app/core/settings/settings-api';
+import { SettingsApi } from '../app/core/settings/settings-api';
 import { ThemeApi } from '../app/core/theme/theme-api';
 import { TauriThemeStudioApi, ThemeStudioApi } from '../app/core/themestudio/theme-studio-api';
 import { TauriWatchApi, WatchApi } from '../app/core/watch/watch-api';
-import { WebFsApi, WebMenuApi, WebThemeApi } from './web-apis';
+import { WebFsApi, WebMenuApi, WebSettingsApi, WebThemeApi } from './web-apis';
 import { WEB } from './web-host';
 import { WebFolderMemoryApi, WebSessionApi } from './web-storage';
 
@@ -46,6 +46,6 @@ export const webConfig: ApplicationConfig = {
     { provide: DiskUsageApi, useClass: TauriDiskUsageApi },
     { provide: ThemeStudioApi, useClass: TauriThemeStudioApi },
     { provide: WatchApi, useClass: TauriWatchApi },
-    { provide: SettingsApi, useClass: TauriSettingsApi },
+    { provide: SettingsApi, useClass: WebSettingsApi },
   ],
 };

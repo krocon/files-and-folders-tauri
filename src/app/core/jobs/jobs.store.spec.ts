@@ -95,6 +95,23 @@ describe('JobsStore', () => {
     expect(store.find(id)?.conflict).toBeNull();
   });
 
+  // server version: the network was gone for a moment (review 089 B #4)
+  it('asks again when the answer to a conflict did not arrive', async () => {
+    const id = await store.start(copy);
+    api.emit({ type: 'conflict', id, conflict: conflict(1) });
+    api.emit({ type: 'state', id, state: 'waitingForDecision' });
+    api.failResolve = { code: 'server_unreachable', message: 'gone', path: null };
+    const answer = store.resolveConflict(id, 1, { type: 'skip' }, false);
+    expect(store.conflictToShow()).toBeNull();
+    await expect(answer).rejects.toMatchObject({ code: 'server_unreachable' });
+    expect(store.conflictToShow()?.conflict?.conflictId).toBe(1);
+    // it did arrive, only the reply was lost: the job goes on, no question comes back
+    const second = store.resolveConflict(id, 1, { type: 'skip' }, false);
+    api.emit({ type: 'state', id, state: 'running' });
+    await expect(second).rejects.toBeDefined();
+    expect(store.conflictToShow()).toBeNull();
+  });
+
   it('publishes changed folders and quit requests, removes cleared jobs', async () => {
     api.emit({ type: 'dirsChanged', dirs: ['/b'] });
     expect(store.changedDirs()?.dirs).toEqual(['/b']);

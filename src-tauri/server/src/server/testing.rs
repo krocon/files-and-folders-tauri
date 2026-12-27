@@ -30,6 +30,13 @@ pub fn server() -> TestServer {
     server_with(|_| {})
 }
 
+/// The cache of all servers of this process.
+pub fn cache() -> PathBuf {
+    static DIR: std::sync::OnceLock<tempfile::TempDir> = std::sync::OnceLock::new();
+    let dir = DIR.get_or_init(|| tempfile::tempdir().unwrap());
+    dir.path().to_path_buf()
+}
+
 /// `index` is the `index.html` that is there before the server starts.
 pub fn server_with_index(index: &str, change: impl FnOnce(&mut Config)) -> TestServer {
     let tmp = tempfile::tempdir().unwrap();
