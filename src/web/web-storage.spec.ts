@@ -1,15 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defaultSession } from '../app/core/session/session-api';
 import { toFsError } from '../app/core/fs/fs-error';
+import { fakeTauri } from '../testing/fake-tauri';
 import { FOLDERS_KEY, SESSION_KEY, WebFolderMemoryApi, WebSessionApi } from './web-storage';
 
-const invoke = vi.hoisted(() => vi.fn());
-vi.mock('@tauri-apps/api/core', () => ({ invoke, isTauri: () => true }));
+const invoke = vi.fn();
 
 describe('the session of a browser', () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
+    fakeTauri(invoke);
     invoke.mockReset();
     invoke.mockImplementation(async (_cmd: string, args: { session: unknown }) => ({
       session: args.session ?? defaultSession(),
@@ -17,7 +18,10 @@ describe('the session of a browser', () => {
       adjusted: [],
     }));
   });
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
 
   it('is kept in the browser and checked by the server when it is loaded', async () => {
     const api = new WebSessionApi();
