@@ -481,6 +481,13 @@ yourself (see [Development](#development)):
 The macOS app is signed with an Apple Developer ID and notarized by Apple. The Windows installers are
 **not signed yet**: in SmartScreen choose _More info_ → _Run anyway_.
 
+### On a server (Unraid, Docker)
+
+The same file manager for the shares of a NAS, used in the browser: `ghcr.io/krocon/files-and-folders` (amd64, arm64),
+published with the next release. The system share is locked, single disks are hidden, further folders can be locked,
+deleted files go to a `.Recycle.Bin` in their share, and a password is required. Guide: [docs/unraid.md](docs/unraid.md),
+all settings: [docs/server.md](docs/server.md).
+
 ## Keyboard shortcuts (selection)
 
 All shortcuts can be changed in **Keyboard shortcuts…** (`Ctrl+Shift+K` / `⌘⇧K`); the command palette

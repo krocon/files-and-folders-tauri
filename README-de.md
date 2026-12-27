@@ -497,6 +497,13 @@ du kannst die App auch selbst bauen (siehe [Entwicklung](#entwicklung)):
 Die macOS-App ist mit einer Apple Developer ID signiert und von Apple notarisiert. Die Windows-Installer sind
 **noch nicht signiert**: bei SmartScreen _Weitere Informationen_ → _Trotzdem ausführen_.
 
+### Auf einem Server (Unraid, Docker)
+
+Derselbe Dateimanager für die Shares eines NAS, bedient im Browser: `ghcr.io/krocon/files-and-folders` (amd64, arm64),
+erscheint mit dem nächsten Release. Der System-Share ist gesperrt, einzelne Platten sind ausgeblendet, weitere Ordner
+lassen sich sperren, Gelöschtes landet in einem `.Recycle.Bin` seines Shares, und ein Passwort ist Pflicht. Anleitung:
+[docs/de/unraid.md](docs/de/unraid.md), alle Einstellungen: [docs/server.md](docs/server.md) (englisch).
+
 ## Tastenkürzel (Auswahl)
 
 Alle Kürzel lassen sich unter **Tastenkürzel…** (`Strg+Shift+K` / `⌘⇧K`) ändern; die Befehlspalette

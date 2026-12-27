@@ -7,14 +7,14 @@
 
 ## Rust crates (Cargo.lock)
 
-682 packages.
+698 packages.
 
 | Licence | Count |
 |---|---|
-| MIT OR Apache-2.0 | 327 |
-| MIT | 128 |
+| MIT OR Apache-2.0 | 329 |
+| MIT | 135 |
 | Apache-2.0 OR MIT | 72 |
-| MIT/Apache-2.0 | 21 |
+| MIT/Apache-2.0 | 24 |
 | Unicode-3.0 | 18 |
 | Zlib OR Apache-2.0 OR MIT | 18 |
 | Apache-2.0 | 14 |
@@ -23,9 +23,9 @@
 | BSD-3-Clause | 5 |
 | ISC | 5 |
 | MPL-2.0 | 5 |
+| Apache-2.0/MIT | 4 |
 | MIT OR Apache-2.0 OR Zlib | 4 |
 | Apache-2.0 OR ISC OR MIT | 3 |
-| Apache-2.0/MIT | 3 |
 | MPL-2.0 OR MIT OR Apache-2.0 | 3 |
 | Apache-2.0 WITH LLVM-exception | 2 |
 | BSD-2-Clause OR Apache-2.0 OR MIT | 2 |
@@ -42,6 +42,8 @@
 | Apache-2.0 / MIT | 1 |
 | Apache-2.0 AND ISC | 1 |
 | Apache-2.0 AND MIT | 1 |
+| Apache-2.0 OR BSL-1.0 | 1 |
+| BSD-2-Clause OR Apache-2.0 | 1 |
 | BSD-3-Clause AND MIT | 1 |
 | BSD-3-Clause/MIT | 1 |
 | bzip2-1.0.6 | 1 |
@@ -50,6 +52,7 @@
 | CDLA-Permissive-2.0 | 1 |
 | ISC AND (Apache-2.0 OR ISC) | 1 |
 | ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0) | 1 |
+| MIT AND BSD-3-Clause | 1 |
 | MIT OR Apache-2.0 OR BSD-1-Clause | 1 |
 
 **Needs a look (not purely permissive):**
@@ -63,11 +66,11 @@
 
 ## npm – runtime (in the app bundle)
 
-9 packages.
+12 packages.
 
 | Licence | Count |
 |---|---|
-| MIT | 6 |
+| MIT | 9 |
 | 0BSD | 1 |
 | Apache-2.0 | 1 |
 | Apache-2.0 OR MIT | 1 |
@@ -99,8 +102,12 @@
   `PATH`, never bundled, downloaded or updated by Files and Folders, and no code of them is part
   of the app. yt-dlp: Unlicense (its official PyInstaller executables as a whole: GPLv3+);
   ffmpeg: LGPL/GPL depending on the build; deno: MIT; node: MIT.
+- **ExifTool** reads file metadata (design 083) when the user has installed it (12.38 or newer;
+  on macOS also on request through Homebrew). It is searched in the `PATH` or set in the settings,
+  never bundled or updated by Files and Folders, and no code of it is part of the app.
+  ExifTool: same terms as Perl (Artistic License or GPL).
 
 ## npm – development tooling (not shipped)
 
-348 packages; not purely permissive: 5
+351 packages; not purely permissive: 5
 (build tools only, not part of the distributed app).

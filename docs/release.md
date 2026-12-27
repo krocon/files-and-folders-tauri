@@ -14,7 +14,7 @@
 |---|---|
 | `package.json` | **Source** (`"version"`) |
 | `src-tauri/tauri.conf.json` | `"version": "../package.json"` – Tauri reads it from there (app, packages, About) |
-| `src-tauri/Cargo.toml`, `Cargo.lock` | Copy, updated by `scripts/version.mjs` |
+| `src-tauri/Cargo.toml`, `src-tauri/server/Cargo.toml`, `Cargo.lock` | Copy, updated by `scripts/version.mjs` |
 
 ```bash
 pnpm version:set 0.2.0      # writes package.json, Cargo.toml, Cargo.lock (no commit, no tag)
@@ -35,6 +35,12 @@ including build type, platform and Tauri version; “Copy” puts the text into 
 4. Push tag `vX.Y.Z` **or** Actions → Release → Run workflow. The workflow creates a **draft**.
 5. Install and launch packages from the draft on one machine per OS family (see “Verification”), paste the notes and
    publish the draft.
+6. Publishing starts the workflow **Docker**: the image of the server version for amd64 and arm64, checked with
+   `docker/smoke-test.sh`, tags `X.Y.Z`, `X.Y`, `X` and `latest` at `ghcr.io/krocon/files-and-folders`. The **first**
+   push creates the package as private: GitHub → Packages → files-and-folders → Package settings → *Change visibility*
+   → Public, once. Trying it before a release: Actions → Docker → Run workflow with “push” → tag `edge`.
+   The Unraid template lies in [`krocon/unraid-templates`](https://github.com/krocon/unraid-templates) and always points
+   to `latest`.
 
 ## Packages per OS (`tauri.conf.json` → `bundle`)
 
