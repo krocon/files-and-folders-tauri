@@ -205,19 +205,25 @@ place that is on no screen any more is ignored.
 
 ### The server version (089)
 
-- **Three independent checks, no fence behind them.** The server has the file rights of root (Marc's decision), so the
+- **Four independent checks, no fence behind them.** The server has the file rights of root (Marc's decision), so the
   kernel stops nothing. `access::Policy` is asked (1) for every path argument of every command in `server/src/api.rs`,
-  (2) for every path of every job in `JobManager::start` (`access::check_job`, a positive list of kinds), (3) in every
-  walk: `access::read_dir` replaces `fs::read_dir` everywhere, a test reads the source for direct calls. Checked is the
-  physical place, so links do not get around it. Without a policy (desktop) all of this passes through.
+  (2) for every path of every job in `JobManager::start` and again when the job runs (`access::check_job`, a positive list
+  of kinds), (3) in every walk: `access::read_dir` replaces `fs::read_dir`, (4) right before something is created,
+  replaced, renamed or deleted (`access::check_put`, `check_remove`, `create_dir`, `replace`). Tests read the source for
+  direct calls. Checked is the physical place, so links do not get around it; temporary files have random names and are
+  opened with `create_new`. Without a policy (desktop) all of this passes through.
 - **A new command is not there on the server** until it is added to the positive list in `api.rs` with its path checks;
   a test compares the list with `generate_handler!`. A new job kind is refused until `access::check_job` names it.
 - **Never on the server**: anything that starts a program or takes a command (shell, terminal, tools, starter,
   double-click actions, yt-dlp, ExifTool, Mole, MCP) – it would get around every lock.
 - **Disks and user shares are never mixed** in one job (`mixed_disk_and_share`): on Unraid that destroys files.
 - **Trash** = rename to `<share>/.Recycle.Bin/…`, never a copy, never a replacement (`access::trash`).
-- **Events**: one stream per page, numbered and resumable; a page that stays away too long gets `reset` and loads its
-  state again. Jobs belong to the server, not to a page.
+- **Events**: one stream per page, numbered and resumable; a page that stays away too long, or that another process knew,
+  gets `reset` and loads its state again. A tab in the background polls instead (browsers open six connections at most).
+  Jobs belong to the server, not to a page.
+- **Many pages, one `/config`**: settings arrive as changes and are merged (`change_settings`); every other file is only
+  taken from a page that knows its present content (`Store::save`, `changed_elsewhere`). What wakes the disks follows
+  `settings.json`, never what a page sends.
 - **Container**: `docker/entrypoint.sh` gives up root except `DAC_OVERRIDE`, `FOWNER`, `CHOWN` and never touches
   anything below `/data`. Checked by `docker/smoke-test.sh` in the real image.
 

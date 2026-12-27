@@ -258,33 +258,38 @@ exklusiver Share, Löschen und Verschieben eines Vorfahren, jede rekursive Job-A
 
 ### Etappe 3 – Server und Oberfläche
 
-- [ ] Server-Crate: `config`, `guard`, `api` (Positivliste), `events`, `images`, Download, statische Dateien, sauberer Stopp
+- [x] Server-Crate: `config`, `guard`, `api` (Positivliste), `events`, `images`, Download, statische Dateien, sauberer Stopp
       (laufende Jobs abbrechen, Temp-Dateien weg)
-- [ ] `src/web/`, `tsconfig.web.json`, `HOST`, ausgeblendete Aktionen, `keymap.web.json`, Sitzung im Browser, Laufwerke
-- [ ] Test: Desktop-Bundle ohne Web-Code; Abgleich der Positivliste mit `generate_handler!`
+- [x] `src/web/`, `tsconfig.web.json`, `HOST`, ausgeblendete Aktionen, `keymap.web.json`, Sitzung im Browser, Laufwerke
+- [x] Test: Desktop-Bundle ohne Web-Code; Abgleich der Positivliste mit `generate_handler!`
 
 **Fertig, wenn** die Server-Binary auf dem Mac gegen einen Testordner alle Akzeptanzkriterien erfüllt, auch mit zwei Browsern.
 
 ### Etappe 4 – Container, Vorlage, Doku
 
-- [ ] `Dockerfile`, `docker/entrypoint.sh`, `docker/smoke-test.sh`, `.github/workflows/docker.yml`
-- [ ] Vorlage und Bilder in `../unraid-templates` (eigener Commit dort, Push nur auf Ansage)
-- [ ] `docs/server.md`, `docs/unraid.md` (englisch und deutsch), `docs/architecture.md`, README, `CLAUDE.md`
-- [ ] Review durch einen frischen Reviewer: `guard`, `api`, `access`, Papierkorb, `entrypoint.sh`
+- [x] `Dockerfile`, `docker/entrypoint.sh`, `docker/smoke-test.sh`, `.github/workflows/docker.yml`
+- [x] Vorlage und Bilder in `../unraid-templates` (eigener Commit dort, Push nur auf Ansage)
+- [x] `docs/server.md`, `docs/unraid.md` (englisch und deutsch), `docs/architecture.md`, README, `CLAUDE.md`
+- [x] Review durch einen frischen Reviewer: `guard`, `api`, `access`, Papierkorb, `entrypoint.sh`
 - [ ] Abnahme auf Marcs Unraid mit dem Tag `edge`, zuerst nur mit einem **Test-Share**
 
 ## Akzeptanzkriterien
 
-- [ ] Aus der Vorlage installiert, öffnet der WebUI-Knopf die App; ohne Passwort kein Zugriff, ohne `FNF_PASSWORD` kein Start.
-- [ ] `/mnt` ist die oberste Ebene. `/boot` in der Pfadzeile und ein Link nach `/etc` enden mit `path_excluded`.
-- [ ] Ein Suchlauf und eine Speicherbelegung über `/mnt/user` lassen gesperrte Ordner aus und sagen das.
-- [ ] Einen ganzen Share zu löschen verlangt die zweite Bestätigung; `/mnt/user/system` ist nicht erreichbar.
-- [ ] Mit eingeblendeten Platten wird Kopieren von `/mnt/disk1/…` nach `/mnt/user/…` abgelehnt.
-- [ ] Gelöschtes liegt in `.Recycle.Bin` seines Shares; in `/mnt/user` entsteht kein neuer Ordner.
-- [ ] Eine große Kopie läuft nach dem Schließen des Browsers weiter und ist beim nächsten Öffnen wieder zu sehen.
-- [ ] Der Server ändert auch Dateien fremder Besitzer; neue Dateien gehören `nobody:users` und sind über SMB änderbar.
-- [ ] Starten und Liegenlassen weckt keine schlafende Platte.
-- [ ] Desktop: `pnpm check` grün, Debug-Build startet, Web-Code fehlt im Bundle, Menüs und Tasten unverändert.
+Offen bleibt, was nur der echte Server zeigt.
+
+- [ ] Aus der Vorlage installiert, öffnet der WebUI-Knopf die App. (Ohne Passwort kein Zugriff, ohne `FNF_PASSWORD` kein
+      Start: im Container geprüft.)
+- [x] `/mnt` ist die oberste Ebene. `/boot` in der Pfadzeile und ein Link nach `/etc` enden mit `path_excluded`.
+- [x] Ein Suchlauf und eine Speicherbelegung über `/mnt/user` lassen gesperrte Ordner aus und sagen das.
+- [x] Einen ganzen Share zu löschen verlangt die zweite Bestätigung; `/mnt/user/system` ist nicht erreichbar.
+- [x] Mit eingeblendeten Platten wird Kopieren von `/mnt/disk1/…` nach `/mnt/user/…` abgelehnt.
+- [x] Gelöschtes liegt in `.Recycle.Bin` seines Shares; in `/mnt/user` entsteht kein neuer Ordner.
+- [x] Eine große Kopie läuft nach dem Schließen des Browsers weiter und ist beim nächsten Öffnen wieder zu sehen.
+- [ ] Neue Dateien sind über SMB änderbar. (Der Server ändert auch Dateien fremder Besitzer, neue Dateien gehören
+      `nobody:users`: im Container geprüft.)
+- [ ] Starten und Liegenlassen weckt keine schlafende Platte. (Kein Index, keine Zählung beim Laden der Seite: geprüft;
+      ob Unraid die Platten schlafen lässt, zeigt der Server.)
+- [x] Desktop: `pnpm check` grün, Debug-Build startet, Web-Code fehlt im Bundle, Menüs und Tasten unverändert.
 
 ## Risiken
 
@@ -347,12 +352,17 @@ Anmeldung aus dem Heimnetz, Actions per Tag statt per Prüfsumme.
 - Einen Share in den Papierkorb zu löschen wurde erst zugesagt und scheiterte dann; tote Einträge für den lokalen Webserver
   und die Update-Prüfung; Fehlermeldungen ohne Text.
 
+**Bei der Abschlussprüfung** gegen die Akzeptanzkriterien: Suche, Speicherbelegung und Ordnergröße ließen gesperrte
+Ordner aus, ohne es zu sagen. Jetzt zählen sie als „nicht lesbar“ (`access::missed_in`), ausgeblendete Platten nicht –
+deren Dateien stehen in den Shares.
+
 Im gemeinsamen Code geändert (wirkt auch im Desktop, dort ohne sichtbare Folge): Scheitert die Antwort auf eine
 Konfliktfrage, wird sie erneut gestellt. Gefunden, aber älter als dieser Prompt: Dieselbe Adresse noch einmal in die
 Pfadzeile getippt verliert die Auswahl unter dem Cursor.
 
 ## Fortschritt
 
+- 27.12.2026: Beide Reviews abgearbeitet, Abschlussprüfung grün. Offen: Abnahme auf Marcs Unraid (`docs/de/unraid.md`).
 - 27.12.2026: Etappe 4 fertig (Image, `docker/smoke-test.sh`, Vorlage und Bilder in `../unraid-templates`, Doku).
 - 27.12.2026: Etappe 3 fertig (Server, Oberfläche im Browser, `pnpm server:e2e` in Chrome und Firefox).
 - 27.12.2026: Etappen 1 und 2 fertig (Kern ohne Fenster, Schutzregeln, Papierkorb, Besitzer); macOS und Linux grün.

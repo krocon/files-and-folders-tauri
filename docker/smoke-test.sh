@@ -151,7 +151,7 @@ api list_directory '{"path":"/mnt/user/Fotos"}' | grep -q '"foto.jpg"' || fail "
 
 step "locked folders, by every way in"
 for p in /mnt/user/system /mnt/user/system/docker /mnt/user/Backup /mnt/disk1/Filme /mnt/cache/Fotos \
-  /mnt/user0 /data/mnt/user/system /mnt/user/Filme/../system /config /etc / /mnt/user/Dokumente/abkuerzung \
+  /mnt/user0 /data/mnt/user/system /mnt/user/Filme/../system /config /boot /etc / /mnt/user/Dokumente/abkuerzung \
   /mnt/user/Dokumente/etc; do
   c="$(api list_directory "{\"path\":\"$p\"}" | code)"
   [ "$c" != "-" ] || fail "$p is listed"

@@ -105,9 +105,9 @@
 **Files:** Create `Dockerfile`, `.dockerignore`, `docker/{entrypoint.sh,smoke-test.sh,docker-compose.yml}`, `.github/workflows/docker.yml`, `docs/server.md`, `docs/unraid.md`, `docs/unraid-de.md`; `../unraid-templates/templates/files-and-folders.xml`, `images/files-and-folders/`, README. Modify `docs/{architecture,roadmap,release}.md`, `README*.md`, `CLAUDE.md`, `prompts/README.md`.
 
 - [x] Smoke-Test im echten Container (`docker/smoke-test.sh`): Rechte (fremde Datei änderbar, neue Datei `99:100`), exklusiver Share, gesperrte Ordner, Papierkorb, Passwort, Neustart, Stopp ≤ 5 s.
-- [ ] Commit je Repo; Push im App-Repo, in `unraid-templates` nur Commit.
+- [x] Commit je Repo; Push im App-Repo, in `unraid-templates` nur Commit.
 
 ### Task 10: Review und Abschluss
 
 - [x] Frischer Reviewer über den ganzen Branch, Schwerpunkt `access`, `guard`, `api`, Papierkorb, `entrypoint.sh`; Befunde beheben.
-- [ ] `pnpm check`, Linux-Tests, Desktop-Bundle-Vergleich, Debug-Build startet. Abnahme auf Marcs Unraid bleibt offen.
+- [x] `pnpm check`, Linux-Tests, Desktop-Bundle-Vergleich, Debug-Build startet. Abnahme auf Marcs Unraid bleibt offen.
