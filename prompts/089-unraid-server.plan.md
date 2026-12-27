@@ -77,16 +77,16 @@
 
 **Produces:** Env `FNF_CONFIG_DIR`, `FNF_DATA_DIR` (`/data`), `FNF_PASSWORD`, `FNF_EXCLUDE`, `FNF_SHOW`, `FNF_SHOW_DISKS`, `FNF_ALLOWED_HOSTS`, `FNF_BIND`, `FNF_PORT`, `FNF_WEB_DIR`; `--healthcheck`, `--version`; `guard` mit Bremse je Adresse (ab dem fünften Fehlversuch 2, 4, 8 … höchstens 60 s).
 
-- [ ] Rote Tests für Konfiguration und Guard (Review Focus 5), Implementieren, Commit.
+- [x] Rote Tests für Konfiguration und Guard (Review Focus 5), Implementieren, Commit.
 
 ### Task 6: Commands und Ereignisse
 
 **Files:** Create `server/src/{api,events,files,store}.rs`.
 
-**Produces:** `POST /api/<command>`, Kopfzeile `x-fnf-request: 1`, `x-fnf-client: <id>`; Kanal-Argumente als `"__CHANNEL__:<n>"`; `GET /api/events?client=<id>&after=<seq>` mit `event: message`, `data: {"channel":n,"data":…}`, `event: reset`; `GET /preview/<token>`, `/thumb/<id>`, `/download/<token>`; `issue_download(path) -> token`.
+**Produces:** `POST /api/<command>`, Kopfzeile `x-fnf-request: 1`, `x-fnf-client: <id>`; Kanal-Argumente als `"__CHANNEL__:<n>"`; `GET /api/events?client=<id>&after=<seq>` mit `data: {"seq":s,"channel":n,"data":…}`, `event: reset`; `GET /preview/<token>`, `/thumb/<id>`, `/download/<token>`; `issue_download(path) -> token`.
 
-- [ ] Rote Tests: Positivliste gegen `generate_handler!` in `lib.rs`; jeder Command mit gesperrtem Pfad; Strom reißt ab und setzt fort; Job läuft nach Abbruch des Stroms weiter; Download-Token.
-- [ ] Implementieren, Commit.
+- [x] Rote Tests: Positivliste gegen `generate_handler!` in `lib.rs`; jeder Command mit gesperrtem Pfad; Strom reißt ab und setzt fort; Job läuft nach Abbruch des Stroms weiter; Download-Token.
+- [x] Implementieren, Commit.
 
 ### Task 7: Oberfläche im Browser
 

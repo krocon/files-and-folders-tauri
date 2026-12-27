@@ -27,6 +27,8 @@ pub const SCHEME: &str = "fnfthumb";
 /// Overviews kept open: the image overview (one shown, one being replaced) and the thumbnail
 /// view of each panel (design 041 E6: one shown, one replacing it, per side).
 pub const MAX_OPEN: usize = 6;
+/// … by a server, for all its browsers together (design 089 E2).
+pub const MAX_OPEN_SERVER: usize = 64;
 /// Thumbnails waiting at most (review 074 #4).
 pub const MAX_QUEUED: usize = 1000;
 /// Items per event (Comic Commander 004: one big IPC message is slow).
@@ -193,7 +195,12 @@ pub fn register() -> String {
     });
     let mut open = h.open.lock().unwrap_or_else(|e| e.into_inner());
     open.push_back(o);
-    while open.len() > MAX_OPEN {
+    let max = if crate::access::active() && !cfg!(test) {
+        MAX_OPEN_SERVER
+    } else {
+        MAX_OPEN
+    };
+    while open.len() > max {
         if let Some(old) = open.pop_front() {
             old.cancel.store(true, Ordering::Relaxed);
         }

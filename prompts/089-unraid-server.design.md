@@ -78,7 +78,8 @@ Noch **nicht** geprüft, weil Docker hier nicht lief und Unraid nur bei Marc ste
 - `POST /api/<command>` mit denselben Namen und Argumenten wie die Tauri-Commands. **Positivliste:** 61 der 152
   registrierten Commands (Anhang A). Alles andere antwortet mit 404.
 - **Ein** Ereignisstrom je Tab (`GET /api/events`, `text/event-stream`, gelesen mit `fetch`). Er trägt Jobs, Überwachung,
-  Palette und Bilder-Übersicht. Reißt er ab, verbindet die Seite neu und holt den Stand über `subscribe_jobs`.
+  Palette und Bilder-Übersicht. Reißt er ab, macht die Seite dort
+  weiter, wo er aufhörte (`after=<seq>`); fehlt etwas, lädt sie ihren Stand neu (`event: reset`).
 - Bilder über `GET /preview/<token>` und `GET /thumb/<id>…` mit denselben Tokens wie die Schemata `fnfpreview` und
   `fnfthumb`.
 - **Download** einer Datei: `POST /api/issue_download` prüft den Pfad und gibt ein Token zurück, `GET /download/<token>`
@@ -110,8 +111,8 @@ Drei Stufen, geschrieben als Unraid-Pfade:
 | **geschützt** | `/mnt`, `/mnt/user`, jeder Share selbst, jede Platte unter `/mnt/disks` und `/mnt/remotes`; `appdata` und `domains` bis zur ersten Ebene darin | sichtbar; Löschen, Verschieben und Umbenennen nur mit der vorhandenen zweiten Bestätigung (`allowDangerous`) |
 
 Mit `FNF_EXCLUDE` sperrt Marc weitere Ordner, z. B. `/mnt/user/Backup`. Eine Sperre auf einem Share gilt auch für denselben
-Ordner auf jeder Platte und jedem Pool (`/mnt/disk1/Backup`). Den eigenen Konfigurationsordner erkennt der Server beim Start
-an Gerät und Inode von `/config`, nicht am Namen.
+Ordner auf jeder Platte und jedem Pool (`/mnt/disk1/Backup`). Den eigenen Konfigurationsordner findet der Server beim Start
+mit einer Markierungsdatei wieder, nicht am Namen (Gerät und Inode unterscheiden sich zwischen Share und Platte).
 
 „Gesperrt“ heißt: nicht in der Liste, nicht über die Pfadzeile erreichbar (Fehler `path_excluded`), kein Ziel und keine
 Quelle eines Jobs. Rekursive Jobs lassen solche Ordner aus und nennen das im Bericht. Ein Ordner, der einen gesperrten
@@ -168,8 +169,8 @@ als `nobody` laufen, auch nicht. Deshalb:
 Der Papierkorb liegt je Share in `<Share>/.Recycle.Bin/<bisheriger Pfad>` – derselbe Ordnername wie beim Unraid-Plugin
 „Recycle Bin“. Der Server benennt nur um, kopiert nie und überschreibt nie; ist der Name belegt, wird ein freier gewählt.
 Geht das nicht, meldet er wie heute `no_trash`, und endgültiges Löschen bleibt eine eigene Entscheidung. Ein Leeren aus der
-Oberfläche gehört nicht zu dieser Version. Die Zugriffszeit wird auf „jetzt“ gesetzt, damit das Plugin einen alten Film
-nicht in der ersten Nacht entfernt: Den Ordner sieht man als versteckten Ordner und kann ihn löschen.
+Oberfläche gehört nicht zu dieser Version: Den Ordner sieht man als versteckten Ordner und kann ihn löschen. Die
+Zugriffszeit wird auf „jetzt“ gesetzt, damit das Plugin einen alten Film nicht in der ersten Nacht entfernt.
 
 ### E9 – Was im Browser anders ist
 
@@ -299,7 +300,7 @@ palette_status palette_query palette_cancel palette_rebuild palette_clear` · Ü
 Konfiguration: `get_app_info load_settings save_settings load_keymap_override save_keymap_override load_themes save_themes
 load_buttons save_buttons load_file_types save_file_types load_rename_presets save_rename_presets`
 
-Neu, nur im Server: `issue_download`.
+Neu, nur im Server: `issue_download`, `resolve_session` (prüft die Tabs, die der Browser sich gemerkt hat).
 
 ## Quellen
 

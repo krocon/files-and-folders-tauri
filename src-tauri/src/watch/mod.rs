@@ -146,10 +146,16 @@ pub struct WatchHub {
     tx: Sender<Msg>,
     watchers: Arc<Mutex<Watchers>>,
     sink: Sink,
+    max: usize,
 }
 
 impl WatchHub {
     pub fn new(sink: Sink) -> Self {
+        Self::with_limit(sink, MAX_WATCHED)
+    }
+
+    /// A server watches the panels of several browsers (design 089 E2).
+    pub fn with_limit(sink: Sink, max: usize) -> Self {
         let (tx, rx) = mpsc::channel();
         let watchers: Arc<Mutex<Watchers>> = Arc::default();
         let (thread_tx, thread_watchers, thread_sink) =
@@ -166,7 +172,12 @@ impl WatchHub {
                 .name("fnf-watch-self".into())
                 .spawn(move || self_check(check_tx, check_watchers));
         }
-        Self { tx, watchers, sink }
+        Self {
+            tx,
+            watchers,
+            sink,
+            max,
+        }
     }
 
     fn lock(&self) -> MutexGuard<'_, Watchers> {
@@ -179,10 +190,11 @@ impl WatchHub {
         dirs: &[PathBuf],
         poll_network: bool,
     ) -> Result<Vec<WatchStatus>, FsError> {
-        if dirs.len() > MAX_WATCHED {
+        let max = self.max;
+        if dirs.len() > max {
             return Err(FsError::new(
                 FsErrorCode::TooMany,
-                format!("At most {MAX_WATCHED} folders can be watched"),
+                format!("At most {max} folders can be watched"),
                 None,
             ));
         }

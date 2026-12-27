@@ -158,6 +158,20 @@ impl Policy {
         Ok(policy)
     }
 
+    /// Which entries of `FNF_EXCLUDE` do not exist (by index): usually a typo, and then the
+    /// folder that was meant is open.
+    pub fn missing(&self, exclude: &[String]) -> Vec<usize> {
+        (0..exclude.len())
+            .filter(|i| {
+                self.setting("FNF_EXCLUDE", *i, &exclude[*i])
+                    .is_ok_and(|entry| {
+                        let path = entry.iter().fold(self.root.clone(), |p, n| p.join(n));
+                        fs::symlink_metadata(path).is_err()
+                    })
+            })
+            .collect()
+    }
+
     /// One entry of `FNF_EXCLUDE`/`FNF_SHOW`: a folder below a folder of `/mnt`.
     fn setting(&self, name: &str, index: usize, raw: &str) -> Result<Vec<OsString>, String> {
         let bad = |why: &str| Err(format!("{name}: entry {} {why}", index + 1));

@@ -15,7 +15,7 @@ use crate::model::DirEntryDto;
 use index::{Index, IndexConfig, SearchCtx, read_items};
 use query::{Matcher, Mode, Query, fold, parse};
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, RwLock, mpsc};
@@ -225,8 +225,9 @@ struct Inner {
     status: Mutex<IndexStatus>,
     settings: Mutex<Option<Settings>>,
     tx: Mutex<Option<mpsc::Sender<Cmd>>>,
-    /// The running query: its id and cancel flag.
-    current: Mutex<(u64, Arc<AtomicBool>)>,
+    /// The running query of each owner: its id and cancel flag. The app is one owner, on a
+    /// server every browser is one (design 089 E2) – none stops the search of another.
+    current: Mutex<HashMap<String, (u64, Arc<AtomicBool>)>>,
     build_cancel: Mutex<Arc<AtomicBool>>,
     next_id: AtomicU64,
     /// The buffers of an index query (one at a time, part of the memory limit).
@@ -289,7 +290,7 @@ impl Hub {
                 status: Mutex::new(status),
                 settings: Mutex::new(None),
                 tx: Mutex::new(None),
-                current: Mutex::new((0, Arc::new(AtomicBool::new(false)))),
+                current: Mutex::default(),
                 build_cancel: Mutex::new(Arc::new(AtomicBool::new(false))),
                 next_id: AtomicU64::new(1),
                 scratch: Mutex::new(index::Scratch::default()),
@@ -507,9 +508,17 @@ impl Hub {
     /// Cancels query `id` if it is the running one (`None`: whichever runs) – a late cancel
     /// never stops a newer query (review 043 #3).
     pub fn cancel(&self, id: Option<u64>) {
-        let cur = self.inner.current.lock().unwrap_or_else(|e| e.into_inner());
-        if id.is_none_or(|id| id == cur.0) {
-            cur.1.store(true, Ordering::Relaxed);
+        self.cancel_of("", id);
+    }
+
+    /// [`Self::cancel`] for one of several owners; an owner without a query is forgotten.
+    pub fn cancel_of(&self, owner: &str, id: Option<u64>) {
+        let mut cur = self.inner.current.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some((running, flag)) = cur.get(owner)
+            && id.is_none_or(|id| id == *running)
+        {
+            flag.store(true, Ordering::Relaxed);
+            cur.remove(owner);
         }
     }
 
@@ -836,12 +845,18 @@ impl Hub {
     /// A `detached` query (the result tab's "search again") neither cancels the palette's
     /// query nor is cancelled by it (review 043 #3).
     pub fn query(&self, req: PaletteRequest, emit: Emit) -> u64 {
+        self.query_of("", req, emit)
+    }
+
+    /// [`Self::query`] for one of several owners.
+    pub fn query_of(&self, owner: &str, req: PaletteRequest, emit: Emit) -> u64 {
         let id = self.inner.next_id.fetch_add(1, Ordering::Relaxed);
         let cancel = Arc::new(AtomicBool::new(false));
         if !req.detached {
             let mut cur = self.inner.current.lock().unwrap_or_else(|e| e.into_inner());
-            cur.1.store(true, Ordering::Relaxed);
-            *cur = (id, cancel.clone());
+            if let Some((_, before)) = cur.insert(owner.to_owned(), (id, cancel.clone())) {
+                before.store(true, Ordering::Relaxed);
+            }
         }
         let hub = self.clone();
         let flag = cancel.clone();
