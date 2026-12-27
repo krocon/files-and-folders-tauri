@@ -1215,6 +1215,7 @@ export class FileList implements OnDestroy {
       return false;
     }
     this.shownListing = listing;
+    this.controller?.syncCursor();
     this.syncDisplayed();
     this.syncThumbs();
     return true;

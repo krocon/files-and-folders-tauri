@@ -136,6 +136,22 @@ describe('navigation (prompt 003)', () => {
     expect([...store.marked()]).toEqual(['/h/A/a1']);
   });
 
+  it('the shown folder loaded again without a wanted cursor (path field, favourite) keeps the cursor', async () => {
+    await store.load('/h/A');
+    store.setCursor('/h/A/a2');
+    await store.load('/h/A');
+    expect(store.cursorPath()).toBe('/h/A/a2');
+    // the ".." row is no entry of the listing, but a place for the cursor
+    store.setCursor('/h');
+    await store.load('/h/A');
+    expect(store.cursorPath()).toBe('/h');
+    // a wanted cursor wins, and so does "the first row"
+    await store.load('/h/A', { cursor: '/h/A/a1' });
+    expect(store.cursorPath()).toBe('/h/A/a1');
+    await store.load('/h/A', { cursor: null });
+    expect(store.cursorPath()).toBeNull();
+  });
+
   it('a memory from folder-memory.json restores cursor and the marks that still exist (design 027)', async () => {
     const m = createTabMemory();
     seedTabMemory(m, {
