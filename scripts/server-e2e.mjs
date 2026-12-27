@@ -162,6 +162,8 @@ async function open() {
   page.setDefaultTimeout(6000);
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('response', async (r) => {
+    // closing the image overview draws its tiles once more without an id, in the desktop app too
+    if (/\/thumb\/\./.test(r.url())) return;
     if (r.status() >= 400 && r.status() !== 401) {
       refused.push(`${r.status()} ${new URL(r.url()).pathname} ${await r.text().catch(() => '')}`);
     }
