@@ -416,8 +416,8 @@ mod tests {
     fn host_names_are_parsed() {
         assert_eq!(host_name("Tower:8080").as_deref(), Some("tower"));
         assert_eq!(
-            host_name("192.168.178.62:8080").as_deref(),
-            Some("192.168.178.62")
+            host_name("192.168.1.10:8080").as_deref(),
+            Some("192.168.1.10")
         );
         assert_eq!(host_name("tower.local.").as_deref(), Some("tower.local"));
         assert_eq!(host_name("[::1]:8080").as_deref(), Some("[::1]"));
@@ -441,7 +441,7 @@ mod tests {
     fn private_hosts_are_allowed_others_need_the_list() {
         let private = AllowedHosts::Private(vec!["files.example.com".into()]);
         for ok in [
-            "192.168.178.62:8080",
+            "192.168.1.10:8080",
             "127.0.0.1",
             "[::1]:8080",
             "localhost:8080",
