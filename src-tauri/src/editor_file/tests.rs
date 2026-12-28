@@ -186,6 +186,23 @@ fn folders_and_missing_files_are_no_files_to_edit() {
     assert_eq!(check(&path).unwrap(), None);
 }
 
+/// Windows refuses to open any folder, Unix one without rights: still "not a file", not "access
+/// denied".
+#[cfg(unix)]
+#[test]
+fn a_folder_that_cannot_be_opened_is_no_file_either() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempdir().unwrap();
+    let folder = dir.path().join("folder");
+    fs::create_dir(&folder).unwrap();
+    let rights = |mode| fs::set_permissions(&folder, fs::Permissions::from_mode(mode)).unwrap();
+    rights(0);
+    let (loaded, probed) = (load(&folder, None), probe(&folder));
+    rights(0o700);
+    assert_eq!(code(loaded), FsErrorCode::NotAFile);
+    assert_eq!(code(probed), FsErrorCode::NotAFile);
+}
+
 /// A pipe or a socket would hold the program up for ever.
 #[cfg(unix)]
 #[test]

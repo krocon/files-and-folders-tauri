@@ -99,14 +99,14 @@ pub(crate) fn open_regular(path: &Path) -> Result<File, FsError> {
         use std::os::unix::fs::OpenOptionsExt;
         opts.custom_flags(libc::O_NONBLOCK);
     }
-    let file = opts.open(path).map_err(|e| FsError::from_io(&e, path))?;
+    let no_file = || FsError::new(FsErrorCode::NotAFile, "Not a regular file", Some(path));
+    let file = opts.open(path).map_err(|e| match path.is_dir() {
+        true => no_file(), // Windows opens no folder: "access denied"
+        false => FsError::from_io(&e, path),
+    })?;
     let meta = file.metadata().map_err(|e| FsError::from_io(&e, path))?;
     if !meta.is_file() {
-        return Err(FsError::new(
-            FsErrorCode::NotAFile,
-            "Not a regular file",
-            Some(path),
-        ));
+        return Err(no_file());
     }
     Ok(file)
 }
