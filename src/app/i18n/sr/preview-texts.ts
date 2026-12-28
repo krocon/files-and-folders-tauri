@@ -1,0 +1,103 @@
+import { formatSize, formatCount } from '../../shared/format';
+import type { PV_EN } from '../../features/preview/preview-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+import { dirs, files, form } from './words';
+
+const bytesOf = (n: number) =>
+  `${formatCount(n)} ${form(n, { one: 'бајт', few: 'бајта', other: 'бајтова' })}`;
+
+export const preview: PartialTranslation<typeof PV_EN> = {
+  viewTitle: (name: string) => `Приказ – ${name}`,
+  propertiesTitle: (name: string) => `Својства – ${name}`,
+  position: (i: number, n: number) => `${i} / ${n}`,
+  previous: 'Претходна датотека (←)',
+  next: 'Следећа датотека (→)',
+  encoding: 'Кодирање',
+  auto: (detected: string | null) => (detected ? `Аутоматски (${detected})` : 'Аутоматски'),
+  mode: 'Прикажи као',
+  modes: { auto: 'Аутоматски', text: 'Текст', hex: 'Хекс' } as const,
+  wrap: 'Преламај редове',
+  find: 'Пронађи',
+  findPlaceholder: 'Пронађи у тексту',
+  findPrev: 'Претходно подударање (Shift+Enter)',
+  findNext: 'Следеће подударање (Enter)',
+  matches: (current: number, count: number, capped: boolean) =>
+    count === 0 ? 'Нема подударања' : `${current} / ${count}${capped ? '+' : ''}`,
+  fit: 'Уклопи',
+  actual: '100 %',
+  zoomIn: 'Увећај (+)',
+  zoomOut: 'Умањи (−)',
+  close: 'Затвори',
+  copy: 'Копирај',
+  copied: 'Копирано у оставу.',
+  loading: 'Учитавање…',
+  noFile: 'Поставите курсор на датотеку да бисте је приказали.',
+  noFolder: 'Фасцикле не могу да се прикажу – користите „Својства“ (Alt+Enter).',
+  folder: 'Фасцикла',
+  other: 'Посебна датотека (уређај, цев или сокет) – није отворена.',
+  quickViewLabel: 'Брзи преглед',
+  quickViewEmpty: 'Под курсором нема датотеке.',
+  quickViewClose: 'Затвори брзи преглед',
+  mismatch: (label: string, ext: string | null) =>
+    ext ? `Садржај: ${label}, иако екстензија каже .${ext}` : `Садржај: ${label}`,
+  truncated: (shown: number, total: number) =>
+    `Приказано је првих ${formatSize(shown)} од ${formatSize(total)}`,
+  lossy: 'Неки бајтови нису исправни у овом кодирању (приказани су као �).',
+  imageSize: (w: number, h: number) => `${w} × ${h} px`,
+  imageFailed: 'Слику није било могуће приказати.',
+  metaPane: 'Метаподаци',
+  tabGeneral: 'Опште',
+  tabMetadata: 'Метаподаци',
+  metaTable: 'Метаподаци',
+  metaFilter: 'Филтрирај метаподатке',
+  metaOrderFile: 'Редослед: као у датотеци',
+  metaOrderName: 'Редослед: таг A–Z',
+  metaGroup: 'Група',
+  metaTag: 'Таг',
+  metaValue: 'Вредност',
+  metaBinary: '(бинарно)',
+  metaCut: (value: string) => `${value} … (скраћено)`,
+  metaNone: 'Ова датотека нема метаподатке.',
+  metaUnreadable: 'Метаподатке ове датотеке није било могуће прочитати.',
+  metaUnavailable: 'Метаподаци овде нису доступни.',
+  metaCopyValue: 'Копирај вредност',
+  metaCopyPlaceholder: (placeholder: string | null) =>
+    placeholder ? `Копирај као чувар места: ${placeholder}` : 'Копирај као чувар места',
+  name: 'Име',
+  path: 'Путања',
+  type: 'Тип',
+  size: 'Величина',
+  bytes: (n: number) => bytesOf(n),
+  created: 'Направљено',
+  modified: 'Измењено',
+  accessed: 'Приступљено',
+  permissions: 'Дозволе',
+  owner: 'Власник',
+  attributes: 'Атрибути',
+  linkTarget: 'Одредиште везе',
+  dangling: '(одредиште недостаје)',
+  readonly: 'Само за читање',
+  hidden: 'Скривено',
+  system: 'Системско',
+  archive: 'Архива',
+  yes: 'да',
+  no: 'не',
+  unknown: '–',
+  calcSize: 'Израчунај',
+  calculating: 'Израчунавање…',
+  cancel: 'Откажи',
+  dirSizeSoFar: (bytes: number, f: number, d: number) =>
+    `${formatSize(bytes)}\n${files(f, formatCount(f))}, ${dirs(d, formatCount(d))} …`,
+  dirSize: (bytes: number, f: number, d: number, unreadable: number) =>
+    `${formatSize(bytes)} (${bytesOf(bytes)})\n` +
+    `${files(f, formatCount(f))}, ${dirs(d, formatCount(d))}` +
+    (unreadable ? `, није читљиво: ${formatCount(unreadable)}` : ''),
+  kinds: {
+    file: 'Датотека',
+    directory: 'Фасцикла',
+    symlink: 'Симболичка веза',
+    unknown: 'Непознато',
+  } as const,
+  changeAttributes: 'Промени…',
+  changeAttributesHint: 'Промена дозвола, атрибута и времена',
+};

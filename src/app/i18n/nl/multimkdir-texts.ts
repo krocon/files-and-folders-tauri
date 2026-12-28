@@ -1,0 +1,31 @@
+import type { MM_EN } from '../../features/multimkdir/multimkdir-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const multimkdir: PartialTranslation<typeof MM_EN> = {
+  title: (n: number) => `Meerdere mappen maken – ${n === 1 ? '1 map' : `${n} mappen`}`,
+  template: 'Mapnaam',
+  templateHelp: '[C] teller · [L] letter (a, b, …) · [P] [Q] [R] bovenliggende mappen',
+  start: 'Van',
+  end: 'Tot',
+  step: 'Stap',
+  digits: 'Cijfers',
+  letterCase: 'Hoofdletters/kleine letters',
+  cases: { none: 'ongewijzigd', upper: 'HOOFDLETTERS', lower: 'kleine letters' },
+  preview: 'Voorvertoning',
+  colNr: 'Nr.',
+  colName: 'Naam',
+  colInfo: 'Info',
+  ok: 'OK',
+  inFolder: 'In',
+  cancel: 'Annuleren',
+  create: 'Maken',
+  noFolder: 'Dit paneel toont geen map',
+  notCreated: (list: string) => `Niet gemaakt: ${list}`,
+  created: (n: number) => `${n === 1 ? '1 map' : `${n} mappen`} gemaakt`,
+  errWhole: 'Begin, einde, stap en cijfers moeten gehele getallen zijn, stap > 0',
+  errEnd: 'Het einde is kleiner dan het begin',
+  errMax: (max: number) => `Hoogstens ${max} mappen tegelijk`,
+  errToken: 'Voor meer dan één map moet het sjabloon [C] of [L] bevatten',
+  errEmpty: 'lege naam',
+  errTwice: 'staat twee keer in de lijst',
+};

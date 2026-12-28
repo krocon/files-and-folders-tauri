@@ -1,0 +1,130 @@
+import { formatCount } from '../../shared/format';
+import type { SEARCH_EN } from '../../features/search/search-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+import { folders, form, hits } from './words';
+
+const unreadableFolders = (n: number) =>
+  `${n} ${form(n, {
+    one: 'neperskaitomas aplankas',
+    few: 'neperskaitomi aplankai',
+    other: 'neperskaitomų aplankų',
+  })}`;
+
+export const search: PartialTranslation<typeof SEARCH_EN> = {
+  header: (label: string) => `Paieška: „${label}“`,
+  headerTitle: 'Dukart spustelėkite: keisti paiešką',
+  inRoots: (roots: readonly string[]) =>
+    roots.length === 1 ? `vieta: ${roots[0]}` : `vieta: ${folders(roots.length)}`,
+  hits: (n: number) => hits(n, formatCount(n)),
+  searching: 'Ieškoma…',
+  scanned: (dirs: number, ms: number) =>
+    `${folders(dirs, formatCount(dirs))} · ${(ms / 1000).toFixed(1)} s`,
+  truncated: (n: number) => `sustabdyta radus ${formatCount(n)}`,
+  unreadable: (n: number) => unreadableFolders(n),
+  cancelled: 'sustabdyta',
+  stop: 'Sustabdyti',
+  again: 'Ieškoti dar kartą',
+  gotoFile: 'Eiti prie failo',
+  finished: (n: number, unreadable: number) =>
+    `Paieška baigta: ${hits(n)}` + (unreadable > 0 ? `, ${unreadableFolders(unreadable)}` : ''),
+  failed: (msg: string) => `Ieškoti nepavyko: ${msg}`,
+  title: 'Ieškoti failų',
+  searchIn: 'Ieškoti čia',
+  currentFolder: 'Dabartinis aplankas',
+  markedFolders: (n: number) =>
+    `${n} ${form(n, {
+      one: 'pažymėtas aplankas',
+      few: 'pažymėti aplankai',
+      other: 'pažymėtų aplankų',
+    })}`,
+  name: 'Pavadinimas',
+  namePlaceholder: '*.mp3;*.flac  (tuščia = visi)',
+  mode: 'Šablonas',
+  modes: { glob: 'Pakaitos simboliai', regex: 'Regex', text: 'Tekstas' } as Record<string, string>,
+  template: 'Ruošinys',
+  templateNone: '– ruošinys –',
+  caseSensitive: 'Skirti raidžių dydį',
+  wholeName: 'Visas pavadinimas',
+  kinds: 'Rūšys',
+  files: 'Failai',
+  folders: 'Aplankai',
+  links: 'Nuorodos',
+  size: 'Dydis',
+  min: 'nuo',
+  max: 'iki',
+  modified: 'Pakeista',
+  anyTime: 'bet kada',
+  lastDays: 'per pastarąsias',
+  days: 'd.',
+  between: 'tarp',
+  and: 'ir',
+  content: 'Tekstas faile',
+  contentPlaceholder: 'faile esantis tekstas (nebūtina)',
+  maxFileSize: 'didžiausias failo dydis (MB)',
+  hidden: 'Paslėpti elementai',
+  followLinks: 'Sekti nuorodas',
+  depth: 'Didžiausias gylis',
+  depthPlaceholder: 'visi',
+  excludes: 'Neįtraukti',
+  maxHits: 'Daugiausia rezultatų',
+  newTab: 'Atidaryti naujoje kortelėje',
+  saveTemplate: 'Įrašyti kaip ruošinį…',
+  templateName: 'Ruošinio pavadinimas',
+  deleteTemplate: (label: string) => `Ištrinti ruošinį „${label}“`,
+  templatesFull: (max: number) =>
+    `Savų ruošinių gali būti ne daugiau kaip ${max} – pirma vieną ištrinkite.`,
+  templateSaved: (label: string) => `Ruošinys „${label}“ įrašytas.`,
+  recent: 'Paskutinės paieškos',
+  find: 'Ieškoti',
+  cancel: 'Atšaukti',
+  noFolder: 'Nėra aplanko, kuriame būtų galima ieškoti.',
+  tooManyTabs: 'Atidaryta per daug kortelių – pirma kelias uždarykite.',
+  invalidNumber: 'Įveskite skaičių.',
+  tooLarge: (max: number) => `Ne daugiau kaip ${formatCount(max)}.`,
+  noKind: 'Pasirinkite bent vieną rūšį.',
+  finderTitle: (root: string) => `Rasti aplanką – ${root}`,
+  filter: 'Filtras',
+  filterPlaceholder: 'rašykite, kad filtruotumėte (apytikslė atitiktis)',
+  folderColumn: 'Aplankas',
+  open: 'Atidaryti',
+  finderCount: (shown: number, all: number) =>
+    shown === all
+      ? folders(all, formatCount(all))
+      : `${formatCount(shown)} iš ${formatCount(all)} ${form(all, { one: 'aplanko', other: 'aplankų' })}`,
+  depthAll: '∞',
+  own: 'Savi',
+  metaSection: 'Metaduomenys (ExifTool)',
+  metaTag: 'Gairė',
+  metaOperator: 'Operatorius',
+  metaValue: 'Reikšmė',
+  metaOperators: {
+    exists: 'yra',
+    missing: 'nėra',
+    equals: 'lygu',
+    contains: 'yra tekstas',
+    regex: 'atitinka (reguliarųjį reiškinį)',
+    gt: 'daugiau nei',
+    lt: 'mažiau nei',
+    before: 'anksčiau nei',
+    after: 'vėliau nei',
+  } as Record<string, string>,
+  metaDatePlaceholder: 'MMMM-MM-DD',
+  metaHelp: 'Atitikti gali tik failai. Eilutė be gairės nenaudojama.',
+  metaBlocked: 'Šioms sąlygoms reikia ExifTool. Įdiekite ją arba sąlygas pašalinkite.',
+  metaClear: 'Pašalinti sąlygas',
+  metaSeeSection: 'Žr. „Metaduomenys (ExifTool)“ aukščiau.',
+  metaProblems: {
+    invalidKey: 'Įveskite gairę, pavyzdžiui, Artist, EXIF:Model arba @taken.',
+    barredGroup: 'Šios grupės sąlygoje naudoti negalima.',
+    emptyValue: 'Įveskite reikšmę.',
+    metaNumber: 'Įveskite skaičių.',
+    invalidDate: 'Įveskite tinkamą datą MMMM-MM-DD pavidalu.',
+  },
+  metaChecked: (n: number) =>
+    form(n, {
+      one: `patikrinti ${formatCount(n)} failo metaduomenys`,
+      other: `patikrinti ${formatCount(n)} failų metaduomenys`,
+    }),
+  metaLimit: (max: number) =>
+    `sustabdyta patikrinus tiek failų metaduomenų: ${formatCount(max)} – susiaurinkite paiešką`,
+};

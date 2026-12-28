@@ -1,0 +1,70 @@
+import type { THEME_EN } from '../../features/themes/theme-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const themes: PartialTranslation<typeof THEME_EN> = {
+  heading: 'Színsémák',
+  followSystem: 'A rendszer követése',
+  lightScheme: 'Világos rendszer',
+  darkScheme: 'Sötét rendszer',
+  schemes: 'Sémák',
+  builtIn: 'beépített',
+  name: 'Név',
+  dark: 'Sötét séma',
+  more: 'További (ez a verzió nem ismeri)',
+  pickColor: (label: string) => `${label}: szín választása`,
+  valueOf: (label: string) => `${label}: érték`,
+  invalidValue: 'Érvénytelen érték – nem lép érvénybe.',
+  contrastOk: 'Minden kontraszt-ellenőrzés megfelel (WCAG AA).',
+  contrastProblems: (n: number) => `${n} kontrasztprobléma (WCAG AA):`,
+  ratio: (label: string, ratio: number | null, min: number) =>
+    ratio === null
+      ? `${label}: a szín nem állapítható meg`
+      : `${label}: ${(Math.floor(ratio * 10) / 10).toFixed(1).replace('.', ',')}:1 (min. ${String(min).replace('.', ',')}:1)`,
+  lowContrast: 'Alacsony kontraszt – lásd a felső listát',
+  save: 'Mentés',
+  saveAs: 'Mentés újként',
+  delete: 'Törlés',
+  reset: 'Visszaállítás',
+  import: 'Importálás',
+  export: 'Exportálás',
+  exportLegacy: 'Exportálás (régi formátum)',
+  close: 'Bezárás',
+  importHelp:
+    'Az importálás a kurzornál lévő fájlt olvassa be (a régi *.json sémákat is); az exportálás az aktív panel mappájába ír.',
+  unsavedFirst: 'Előbb mentse vagy állítsa vissza a módosításait.',
+  builtInReadOnly: 'A beépített sémák csak olvashatók – használja a „Mentés újként” gombot.',
+  saved: (name: string) => `Mentve: „${name}”.`,
+  deleted: (name: string) => `Törölve: „${name}”.`,
+  noFile: 'Az importáláshoz vigye a kurzort egy sémafájlra (*.json).',
+  noFolder: 'Az aktív panel nem mutat mappát, amelybe exportálni lehetne.',
+  imported: (name: string, unknown: number, dropped: number) =>
+    `Importálva: „${name}”.` +
+    (unknown ? ` ${unknown} változót ez a verzió nem ismer, de megmaradtak.` : '') +
+    (dropped ? ` ${dropped} érték el lett utasítva.` : ''),
+  adjusted: (n: number) => `${n} szín kissé módosult a kontraszt érdekében (WCAG AA).`,
+  notSelected: (n: number) =>
+    `Nincs kiválasztva: ${n} kontrasztprobléma – javítsa az értékeket, és mentsen (a Mentés ki is választja).`,
+  noPicker: 'Átlátszó – írjon be egy színt a lecseréléséhez',
+  exported: (path: string) => `Exportálva ide: ${path}`,
+  menuLabel: 'Színséma',
+  menuEdit: 'Színsémák szerkesztése…',
+  menuEditLive: 'Élő szerkesztés…',
+  menuFollow: 'A rendszer követése',
+  paletteEntry: (name: string) => `Színséma: ${name}`,
+  pickerTitle: 'Színséma',
+  pickerOpen: 'Színséma…',
+  pickerFilter: 'Szűrő',
+  pickerFilterPlaceholder: 'Név, világos, sötét …',
+  pickerList: 'Színsémák',
+  pickerHint: 'Nyílbillentyűk: séma kipróbálása, Enter: megtartás, Esc: vissza.',
+  pickerCountOf: (n: number, total: number) => `${n} / ${total} séma`,
+  pickerClear: 'Szűrő törlése',
+  pickerNone: 'Egyetlen séma sem felel meg a szűrőnek.',
+  groupOwn: 'Saját sémák',
+  groupBuiltIn: 'Beépített',
+  groupClassic: 'A régi verzió megjelenései',
+  wordLight: 'világos',
+  wordDark: 'sötét',
+  ok: 'OK',
+  cancel: 'Mégse',
+};

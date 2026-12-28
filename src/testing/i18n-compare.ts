@@ -10,6 +10,8 @@ export interface Comparison {
   /** English has no such key (any more). */
   readonly obsolete: string[];
   readonly problems: string[];
+  /** Says the same as English, by key: a text that was forgotten, or a word both languages have. */
+  readonly same: Record<string, string>;
 }
 
 type Fn = (...args: unknown[]) => unknown;
@@ -179,20 +181,28 @@ function textProblems(en: string, tr: string): string[] {
 }
 
 export function compareTexts(en: unknown, tr: unknown, path: string): Comparison {
-  const result: Comparison = { missing: [], obsolete: [], problems: [] };
-  const { missing, obsolete, problems } = result;
+  const result: Comparison = { missing: [], obsolete: [], problems: [], same: {} };
+  const { missing, obsolete, problems, same } = result;
   const walk = (a: unknown, b: unknown, at: string): void => {
     if (b === undefined) {
       missing.push(...Object.keys(flatten(a, at)));
     } else if (typeof a === 'string') {
       const bad = typeof b === 'string' ? textProblems(a, b) : ['not a text'];
       problems.push(...bad.map((p) => `${at}: ${p} – ${JSON.stringify(b)}`));
+      if (a === b) {
+        same[at] = a;
+      }
     } else if (typeof a === 'function') {
       if (typeof b !== 'function') {
         problems.push(`${at}: not a function`);
         return;
       }
-      for (const v of variants(a as Fn)) {
+      const samples = variants(a as Fn);
+      const first = samples.length > 0 ? call(a as Fn, samples[0]) : null;
+      if (first !== null && samples.every((v) => call(a as Fn, v) === call(b as Fn, v))) {
+        same[at] = first;
+      }
+      for (const v of samples) {
         const said = call(a as Fn, v) ?? '';
         const own = call(b as Fn, v);
         const lost = own === null ? [] : mentioned(said, v).filter((x) => !own.includes(x));

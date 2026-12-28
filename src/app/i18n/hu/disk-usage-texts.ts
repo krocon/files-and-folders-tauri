@@ -1,0 +1,72 @@
+import { formatCount } from '../../shared/format';
+import type { USAGE_EN } from '../../features/diskusage/disk-usage-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const diskUsage: PartialTranslation<typeof USAGE_EN> = {
+  header: 'Lemezhasználat',
+  tabLabel: (name: string) => `Lemezhasználat: ${name}`,
+  chartTabLabel: (name: string) => `Diagram: ${name}`,
+  showChart: 'Diagram',
+  showChartTitle: 'A gyűrűk vagy csempék és a gyűjtőkosár megjelenítése külön lapon',
+  chartGone: 'Ez a felmérés már nincs a memóriában – indítsa el újra a lemezhasználat felmérését.',
+  noChartTab: 'A másik panelen nincs hely a diagram lapjának – zárjon be ott egy lapot.',
+  selection: 'Kijelölés',
+  headerTitle:
+    'Lemezhasználat – Enter: mappa megnyitása, Backspace: egy szinttel feljebb, F8: eltávolítás',
+  objects: (n: number) => `${formatCount(n)} objektum`,
+  scanning: (entries: number, size: string) => `felmérés… ${formatCount(entries)} elem, ${size}`,
+  scanned: (entries: number, seconds: string) => `${formatCount(entries)} elem, idő: ${seconds} mp`,
+  asOf: (time: string) => `felmérve: ${time}`,
+  incomplete: 'hiányos (leállítva)',
+  unreadable: (n: number) => `${formatCount(n)} nem olvasható`,
+  simplified: 'egyszerűsítve (nagyon sok elem)',
+  stop: 'Leállítás',
+  rescan: 'Felmérés újra',
+  rescanTitle: 'Újra felméri a megjelenített mappát (Ctrl/⌘+R)',
+  everything: 'Minden',
+  largest: 'Legnagyobb fájlok',
+  smallFiles: (n: number) => `${formatCount(n)} kisebb fájl`,
+  rest: (n: number) => `${formatCount(n)} kisebb elem`,
+  shareColumn: 'Arány',
+  itemsColumn: 'Objektumok',
+  chartLabel: 'Diagram',
+  sunburst: 'Gyűrűk',
+  treemap: 'Csempék',
+  chartAria: (name: string, parts: string) => `Lemezhasználat – ${name}: ${parts}`,
+  up: 'Egy szinttel feljebb',
+  tipSize: (allocated: string, logical: string) => `${allocated} a lemezen · méret: ${logical}`,
+  tipShare: (pct: string) => `a megjelenített mappa ekkora része: ${pct}`,
+  tipObjects: (files: number, dirs: number) =>
+    `${formatCount(files)} fájl, ${formatCount(dirs)} mappa`,
+  mountNote: 'másik meghajtó – nincs felmérve',
+  unreadableNote: 'nem olvasható',
+  basketTitle: 'Eltávolításra kijelölve',
+  basketEmpty:
+    'Jelöljön ki elemeket a Szóköz vagy az Insert billentyűvel – bármely mappában –, és itt gyűlnek össze.',
+  basketSum: (n: number, size: string) => `${formatCount(n)} elem · ${size}`,
+  remove: 'Eltávolítás…',
+  basketRemoving: (n: number) => `${formatCount(n)} eltávolítása folyamatban`,
+  removeTitle: 'A kijelölt elemeket a Kukába helyezi (F8; Shift+F8: végleges törlés)',
+  clear: 'Kijelölés megszüntetése',
+  unmark: (name: string) => `Kijelölés megszüntetése: ${name}`,
+  inMarkedFolder: 'egy kijelölt mappában van',
+  volumeUsed: 'felmérve',
+  volumeUncounted: 'nem számított',
+  volumeFree: 'szabad',
+  volumeTitle: (scanned: string, uncounted: string, free: string, total: string) =>
+    `${scanned} felmérve · ${uncounted} nem számított (nincs hozzáférés, pillanatképek, rendszer) · ${free} szabad, összesen ${total}`,
+  noFolder: 'Jelöljön ki mappákat, vagy vigye a kurzort egy mappára.',
+  filesIgnored: 'A kijelölt fájlok kimaradnak – csak a mappák felmérése történik meg.',
+  notInArchive: 'A lemezhasználat valódi mappákkal működik, archívumon belül nem.',
+  notInResult: 'Eredménylapon nem lehetséges – előbb nyisson meg egy mappát.',
+  notHere: 'A lemezhasználat nézetében nem lehetséges.',
+  network: 'Hálózati meghajtó – a felmérés eltarthat egy ideig.',
+  tooManyTabs: 'Túl sok lap – előbb zárjon be egyet.',
+  mountNotScanned: 'Ez másik meghajtó – nem lett felmérve. Mérje fel külön.',
+  unreadableFolder: 'Ez a mappa nem olvasható.',
+  scanAge: (minutes: number) =>
+    minutes < 1
+      ? 'A felmérés egy percnél frissebb.'
+      : `A felmérés kora: ${formatCount(minutes)} perc – a mappák azóta megváltozhattak.`,
+  cancelled: 'A felmérés leállt, mielőtt elindult volna.',
+};

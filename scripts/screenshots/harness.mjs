@@ -77,8 +77,12 @@ export function createHarness(root, { lang = 'en' } = {}) {
   /** What the command palette finds an action by, in the language of the page. */
   const labelOf = (actionId, language) => {
     if (language === 'en') return actionLabel(catalog, actionId);
-    const translated = readFileSync(join(actionsDir, `action-catalog.${language}.ts`), 'utf8');
-    return new RegExp(`^\\s*${actionId}:\\s*'([^']+)'`, 'm').exec(translated)?.[1].replace(/…$/, '');
+    const file =
+      language === 'de'
+        ? join(actionsDir, 'action-catalog.de.ts')
+        : join(root, 'src', 'app', 'i18n', language, 'action-catalog.ts');
+    const label = new RegExp(`^\\s*${actionId}:\\s*(['"])(.+)\\1,$`, 'm');
+    return label.exec(readFileSync(file, 'utf8'))?.[2].replace(/…$/, '');
   };
   const appVersion = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
   const mockScript = readFileSync(join(HERE, 'mock-backend.js'), 'utf8');

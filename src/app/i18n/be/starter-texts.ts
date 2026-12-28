@@ -1,0 +1,78 @@
+import type { StarterKind, StarterProblemCode } from '../../core/starter/starter.models';
+import type { STARTER_EN } from '../../features/starter/starter-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+import { counted, entries } from './words';
+
+/** Texts of the starter menu (design 032). */
+export const starter: PartialTranslation<typeof STARTER_EN> = {
+  category: 'Меню запуску',
+  title: 'Змяніць меню запуску',
+  intro:
+    'Ваша ўласнае меню хуткага запуску (меню «Запуск», Alt+S): праграмы і скрыпты з параметрамі, папкі для хуткага пераходу, укладзеныя меню. Нічога не выконваецца праз абалонку – кожнае слова параметраў ёсць асобным аргументам.',
+  entries: 'Элементы',
+  noEntries: 'Элементаў пакуль няма – дадайце кнопкамі ніжэй.',
+  listHelp: 'Alt+↑/↓ перамяшчае, Alt+→/← – ва ўкладзенае меню вышэй / з яго, Delete прыбірае.',
+  kinds: {
+    program: 'Праграма',
+    folder: 'Папка',
+    submenu: 'Укладзенае меню',
+    separator: 'Раздзяляльнік',
+  } as Readonly<Record<StarterKind, string>>,
+  addFolder: 'Папка',
+  addSubmenu: 'Укладзенае меню',
+  addSeparator: 'Раздзяляльнік',
+  addCurrentFolder: 'Бягучая папка',
+  addCursorFile: 'Файл пад курсорам',
+  addGroup: 'Дадаць',
+  arrangeGroup: 'Упарадкаваць',
+  moveUp: 'Уверх',
+  moveDown: 'Уніз',
+  indent: 'Ва ўкладзенае меню',
+  outdent: 'З укладзенага меню',
+  remove: 'Прыбраць',
+  details: 'Элемент',
+  noSelection: 'Выберыце элемент злева або дадайце новы.',
+  label: 'Назва',
+  program: 'Каманда (праграма або скрыпт)',
+  programHelp:
+    'Назва праграмы, якую можна знайсці ў PATH (code, notepad.exe), або абсалютны шлях; ~ – ваша хатняя папка. У macOS таксама .app.',
+  params: 'Параметры',
+  paramsHelp:
+    '%P%N – файл пад курсорам (поўны шлях) · %N – яго назва · %O – назва без пашырэння · %E – пашырэнне · %P / %T – папка актыўнай / іншай панэлі · %S – усе пазначаныя элементы · %% – знак адсотка. Двукоссе аб’ядноўвае словы.',
+  workingDir: 'Пачатковая папка',
+  workingDirHelp: 'Пуста = папка актыўнай панэлі. Можна выкарыстоўваць %P, %T і ~.',
+  terminal: 'Запускаць у акне тэрмінала',
+  terminalHelp: 'Паказвае вывад; потым акно застаецца адкрытым.',
+  folder: 'Папка',
+  folderHelp: 'Абсалютны шлях або ~/… – яе адкрывае актыўная панэль.',
+  shortcut: 'Спалучэнне клавіш',
+  shortcutHelp: 'Неабавязкова; запіс як Alt+Shift+1 або Mod+Shift+E.',
+  shortcutInvalid: 'Гэта несапраўднае спалучэнне клавіш.',
+  shortcutTaken: (owner: string) => `Ужо выкарыстоўваецца: «${owner}».`,
+  separatorInfo: 'Раздзяляльная лінія паміж элементамі.',
+  submenuInfo: 'Элементы пад ім з большым водступам належаць да гэтага ўкладзенага меню.',
+  newProgram: 'Новая праграма',
+  newFolder: 'Новая папка',
+  newSubmenu: 'Новае ўкладзенае меню',
+  problems: {
+    label: 'Назва пустая.',
+    program: 'Каманда павінна быць назвай праграмы або абсалютным шляхам, без падстановак.',
+    folder: 'Папка павінна быць абсалютным шляхам (або пачынацца з ~).',
+    params_quote: 'У параметрах не закрыта двукоссе.',
+    params_files: '%S павінна быць асобным словам у параметрах.',
+    working_dir: 'Пачатковая папка павінна быць абсалютнай (або пачынацца з %P, %T або ~).',
+    too_deep: 'Занадта шмат узроўняў укладзеных меню.',
+    too_long: 'Занадта шмат параметраў.',
+  } as Readonly<Record<StarterProblemCode, string>>,
+  problemCount: (n: number) => `Перад захаваннем трэба выправіць ${entries(n)}.`,
+  file: (path: string) => `Захавана ў ${path}`,
+  cancel: 'Скасаваць',
+  save: 'Захаваць',
+  saveFailed: (reason: string) => `Не ўдалося захаваць: ${reason}`,
+  loadFailed: (reason: string) => `Не ўдалося загрузіць меню запуску: ${reason}`,
+  invalidEntry: (label: string, problem: string) => `${label}: ${problem}`,
+  started: (label: string, n: number) =>
+    n === 1 ? `${label} – запушчана` : `${label} – запушчана ${counted('раз', 'разы', 'разоў')(n)}`,
+  noFolder: 'На актыўнай панэлі няма адкрытай папкі.',
+  tooMany: (max: number) => `Не больш за ${entries(max)}.`,
+};

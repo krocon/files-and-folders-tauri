@@ -5,12 +5,15 @@
 //   pnpm i18n:missing [lang …] [--keys]  what is not translated, and what changed in English since
 //   pnpm i18n:done                       everything is translated: remember the English texts of now
 //   pnpm i18n:prune                      remove texts that English no longer has
+//   pnpm i18n:drop <catalog.key …>       remove texts whose meaning changed: English is shown
+//   pnpm i18n:sr-latn                    write Srpski (Latin) from Српски (Cyrillic)
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { dropTexts, toLatinFile } from './i18n-lib.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const [command, ...rest] = process.argv.slice(2);
@@ -96,6 +99,35 @@ function prune() {
   console.log(`${removed} removed`);
 }
 
+function drop() {
+  const base = join(ROOT, 'src/app/i18n');
+  const count = new Map(rest.map((key) => [key, 0]));
+  for (const file of readdirSync(base, { recursive: true }).filter((f) => f.endsWith('.ts'))) {
+    const path = join(base, file);
+    const { text, found } = dropTexts(readFileSync(path, 'utf8'), rest);
+    if (found.length > 0) {
+      writeFileSync(path, text);
+      found.forEach((key) => count.set(key, count.get(key) + 1));
+    }
+  }
+  count.forEach((n, key) => console.log(`${key}: removed in ${n} languages`));
+  process.exitCode = [...count.values()].includes(0) ? 1 : 0;
+}
+
+function serbianLatin() {
+  const from = join(ROOT, 'src/app/i18n/sr');
+  const to = join(ROOT, 'src/app/i18n/sr-Latn');
+  const files = readdirSync(from).filter((f) => f.endsWith('.ts'));
+  for (const old of readdirSync(to).filter((f) => f.endsWith('.ts') && !files.includes(f))) {
+    rmSync(join(to, old));
+  }
+  for (const file of files) {
+    writeFileSync(join(to, file), toLatinFile(readFileSync(join(from, file), 'utf8'), file));
+  }
+  spawnSync('pnpm', ['exec', 'prettier', '--write', `${relative(ROOT, to)}/*.ts`], { cwd: ROOT });
+  console.log(`${files.length} files written`);
+}
+
 switch (command) {
   case 'missing':
     missing();
@@ -109,7 +141,13 @@ switch (command) {
   case 'prune':
     prune();
     break;
+  case 'drop':
+    drop();
+    break;
+  case 'sr-latn':
+    serbianLatin();
+    break;
   default:
-    console.error('i18n.mjs missing [lang …] [--keys] | done | prune');
+    console.error('i18n.mjs missing [lang …] [--keys] | done | prune | drop <key …> | sr-latn');
     process.exitCode = 2;
 }

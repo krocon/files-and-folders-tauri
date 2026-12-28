@@ -1,0 +1,120 @@
+import { formatCount } from '../../shared/format';
+import type { SEARCH_EN } from '../../features/search/search-texts';
+import { localeFor, type PartialTranslation } from '../../core/i18n/i18n';
+
+const folders = (n: number) => (n === 1 ? '1 carpeta' : `${formatCount(n)} carpetes`);
+
+const hits = (n: number) => (n === 1 ? '1 resultat' : `${formatCount(n)} resultats`);
+
+const unreadableFolders = (n: number) =>
+  n === 1 ? '1 carpeta no llegible' : `${n} carpetes no llegibles`;
+
+export const search: PartialTranslation<typeof SEARCH_EN> = {
+  header: (label: string) => `Cerca: «${label}»`,
+  headerTitle: 'Doble clic: canvia la cerca',
+  inRoots: (roots: readonly string[]) =>
+    roots.length === 1 ? `a ${roots[0]}` : `en ${roots.length} carpetes`,
+  hits,
+  searching: 'S’està cercant…',
+  scanned: (dirs: number, ms: number) =>
+    `${folders(dirs)} · ${(ms / 1000).toLocaleString(localeFor('ca'), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`,
+  truncated: (n: number) => `aturada en arribar a ${hits(n)}`,
+  unreadable: unreadableFolders,
+  cancelled: 'aturada',
+  stop: 'Atura',
+  again: 'Torna a cercar',
+  gotoFile: 'Ves al fitxer',
+  finished: (n: number, unreadable: number) =>
+    `Cerca acabada: ${hits(n)}` + (unreadable > 0 ? `, ${unreadableFolders(unreadable)}` : ''),
+  failed: (msg: string) => `La cerca ha fallat: ${msg}`,
+  title: 'Cerca fitxers',
+  searchIn: 'Cerca a',
+  currentFolder: 'Carpeta actual',
+  markedFolders: (n: number) => (n === 1 ? '1 carpeta marcada' : `${n} carpetes marcades`),
+  name: 'Nom',
+  namePlaceholder: '*.mp3;*.flac  (buit = tots)',
+  mode: 'Patró',
+  modes: { glob: 'Comodins', regex: 'Regex', text: 'Text' } as Record<string, string>,
+  template: 'Plantilla',
+  templateNone: '– plantilla –',
+  caseSensitive: 'Distingeix majúscules i minúscules',
+  wholeName: 'Nom sencer',
+  kinds: 'Tipus',
+  files: 'Fitxers',
+  folders: 'Carpetes',
+  links: 'Enllaços',
+  size: 'Mida',
+  min: 'mín.',
+  max: 'màx.',
+  modified: 'Modificació',
+  anyTime: 'qualsevol data',
+  lastDays: 'en els últims',
+  days: 'dies',
+  between: 'entre',
+  and: 'i',
+  content: 'Que contingui el text',
+  contentPlaceholder: 'text dins del fitxer (opcional)',
+  maxFileSize: 'mida màx. del fitxer (MB)',
+  hidden: 'Elements ocults',
+  followLinks: 'Segueix els enllaços',
+  depth: 'Profunditat màx.',
+  depthPlaceholder: 'tota',
+  excludes: 'Exclou',
+  maxHits: 'Màx. de resultats',
+  newTab: 'Obre en una pestanya nova',
+  saveTemplate: 'Desa com a plantilla…',
+  templateName: 'Nom de la plantilla',
+  deleteTemplate: (label: string) => `Suprimeix la plantilla «${label}»`,
+  templatesFull: (max: number) => `Com a màxim ${max} plantilles pròpies: suprimiu-ne una primer.`,
+  templateSaved: (label: string) => `S’ha desat la plantilla «${label}».`,
+  recent: 'Cerques recents',
+  find: 'Cerca',
+  cancel: 'Cancel·la',
+  noFolder: 'No hi ha cap carpeta on cercar.',
+  tooManyTabs: 'Hi ha massa pestanyes obertes: tanqueu-ne alguna primer.',
+  invalidNumber: 'Introduïu un nombre.',
+  tooLarge: (max: number) => `Com a màxim ${formatCount(max)}.`,
+  noKind: 'Trieu almenys un tipus.',
+  finderTitle: (root: string) => `Cerca una carpeta – ${root}`,
+  filter: 'Filtre',
+  filterPlaceholder: 'escriviu per a filtrar (aproximat)',
+  folderColumn: 'Carpeta',
+  open: 'Obre',
+  finderCount: (shown: number, all: number) =>
+    shown === all ? folders(all) : `${formatCount(shown)} de ${folders(all)}`,
+  depthAll: '∞',
+  own: 'Pròpies',
+  metaSection: 'Metadades (ExifTool)',
+  metaTag: 'Etiqueta',
+  metaOperator: 'Operador',
+  metaValue: 'Valor',
+  metaOperators: {
+    exists: 'existeix',
+    missing: 'falta',
+    equals: 'és igual a',
+    contains: 'conté',
+    regex: 'coincideix (expressió regular)',
+    gt: 'més gran que',
+    lt: 'més petit que',
+    before: 'abans de',
+    after: 'després de',
+  } as Record<string, string>,
+  metaDatePlaceholder: 'AAAA-MM-DD',
+  metaHelp: 'Només poden coincidir fitxers. Una fila sense etiqueta no es té en compte.',
+  metaBlocked: 'Aquestes condicions necessiten ExifTool. Instal·leu-lo o elimineu-les.',
+  metaClear: 'Elimina les condicions',
+  metaSeeSection: 'Vegeu «Metadades (ExifTool)» més amunt.',
+  metaProblems: {
+    invalidKey: 'Introduïu una etiqueta com ara Artist, EXIF:Model o @taken.',
+    barredGroup: 'Aquest grup no es pot fer servir en una condició.',
+    emptyValue: 'Introduïu un valor.',
+    metaNumber: 'Introduïu un nombre.',
+    invalidDate: 'Introduïu una data vàlida amb el format AAAA-MM-DD.',
+  },
+  metaChecked: (n: number) =>
+    n === 1
+      ? 'comprovades les metadades d’1 fitxer'
+      : `comprovades les metadades de ${formatCount(n)} fitxers`,
+  metaLimit: (max: number) =>
+    `aturada després de comprovar les metadades de ${formatCount(max)} fitxers: restringiu la cerca`,
+};

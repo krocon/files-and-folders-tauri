@@ -1,0 +1,30 @@
+import type { MENU_EN } from '../../features/menus/menu-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const menus: PartialTranslation<typeof MENU_EN> = {
+  appName: 'Files and Folders',
+  file: 'Fitxer',
+  edit: 'Edita',
+  view: 'Visualitza',
+  go: 'Ves',
+  commands: 'Ordres',
+  tools: 'Configuració',
+  checksums: 'Sumes de verificació',
+  colourScheme: 'Esquema de colors',
+  terminal: 'Terminal',
+  shellBar: 'Barra del shell',
+  columns: 'Columnes',
+  columnsMenu: 'Columnes i vista',
+  start: 'Inici',
+  window: 'Finestra',
+  help: 'Ajuda',
+  menuBar: 'Barra de menús',
+  copyAs: 'Copia al porta-retalls',
+  openWithTool: 'Obre amb una eina',
+  duplicates: 'Duplicats',
+  contextMenu: 'Menú contextual',
+  starterMenu: 'Menú d’inici',
+  starterEmpty: 'Encara no hi ha cap element',
+  marked: (n: number) => `${n} ${n === 1 ? 'element marcat' : 'elements marcats'}`,
+  comingIn: (prompt: string) => `Arribarà amb el prompt ${prompt}`,
+};

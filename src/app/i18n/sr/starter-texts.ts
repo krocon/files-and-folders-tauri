@@ -1,0 +1,82 @@
+import type { StarterKind, StarterProblemCode } from '../../core/starter/starter.models';
+import type { STARTER_EN } from '../../features/starter/starter-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+import { entries, form } from './words';
+
+export const starter: PartialTranslation<typeof STARTER_EN> = {
+  category: 'Стартни мени',
+  title: 'Измена стартног менија',
+  intro:
+    'Ваш мени за брзо покретање (мени „Старт“, Alt+S): програми и скрипте са параметрима, фасцикле у које можете да пређете, подменији. Ништа се не покреће кроз љуску – свака реч параметра је један аргумент.',
+  entries: 'Ставке',
+  noEntries: 'Још нема ставки – додајте их дугмадима испод.',
+  listHelp: 'Alt+↑/↓ помера, Alt+→/← у подмени изнад или из њега, Delete уклања.',
+  kinds: {
+    program: 'Програм',
+    folder: 'Фасцикла',
+    submenu: 'Подмени',
+    separator: 'Раздвајач',
+  } as Readonly<Record<StarterKind, string>>,
+  addFolder: 'Фасцикла',
+  addSubmenu: 'Подмени',
+  addSeparator: 'Раздвајач',
+  addCurrentFolder: 'Тренутна фасцикла',
+  addCursorFile: 'Датотека под курсором',
+  addGroup: 'Додај',
+  arrangeGroup: 'Распореди',
+  moveUp: 'Нагоре',
+  moveDown: 'Надоле',
+  indent: 'У подмени',
+  outdent: 'Из подменија',
+  remove: 'Уклони',
+  details: 'Ставка',
+  noSelection: 'Изаберите ставку лево или додајте нову.',
+  label: 'Наслов',
+  program: 'Команда (програм или скрипта)',
+  programHelp:
+    'Име програма које се налази у променљивој PATH (code, notepad.exe) или апсолутна путања; ~ је ваша лична фасцикла. На систему macOS и .app.',
+  params: 'Параметри',
+  paramsHelp:
+    '%P%N датотека под курсором (пуна путања) · %N њено име · %O име без екстензије · %E екстензија · %P / %T фасцикла активног / другог панела · %S све означене ставке · %% знак процента. Наводници спајају речи.',
+  workingDir: 'Почетна фасцикла',
+  workingDirHelp: 'Празно = фасцикла активног панела. Дозвољени су %P, %T и ~.',
+  terminal: 'Покрени у прозору терминала',
+  terminalHelp: 'Приказује излаз; прозор после тога остаје отворен.',
+  folder: 'Фасцикла',
+  folderHelp: 'Апсолутна путања или ~/… – активни панел прелази тамо.',
+  shortcut: 'Пречица',
+  shortcutHelp: 'Опционално, запис као Alt+Shift+1 или Mod+Shift+E.',
+  shortcutInvalid: 'Ово није исправна пречица.',
+  shortcutTaken: (owner: string) => `Већ је користи „${owner}“.`,
+  separatorInfo: 'Линија која раздваја ставке.',
+  submenuInfo: 'Ставке испод њега које су више увучене припадају овом подменију.',
+  newProgram: 'Нови програм',
+  newFolder: 'Нова фасцикла',
+  newSubmenu: 'Нови подмени',
+  problems: {
+    label: 'Наслов је празан.',
+    program: 'Команда мора да буде име програма или апсолутна путања, без чувара места.',
+    folder: 'Фасцикла мора да буде апсолутна путања (или да почиње са ~).',
+    params_quote: 'Наводник у параметрима није затворен.',
+    params_files: '%S мора да буде посебна реч у параметрима.',
+    working_dir: 'Почетна фасцикла мора да буде апсолутна путања (или да почиње са %P, %T или ~).',
+    too_deep: 'Превише угнежђених подменија.',
+    too_long: 'Превише параметара.',
+  } as Readonly<Record<StarterProblemCode, string>>,
+  problemCount: (n: number) =>
+    `${n} ${form(n, {
+      one: 'ставку треба исправити',
+      few: 'ставке треба исправити',
+      other: 'ставки треба исправити',
+    })} пре чувања.`,
+  file: (path: string) => `Чува се у ${path}`,
+  cancel: 'Откажи',
+  save: 'Сачувај',
+  saveFailed: (reason: string) => `Чување није успело: ${reason}`,
+  loadFailed: (reason: string) => `Учитавање стартног менија није успело: ${reason}`,
+  invalidEntry: (label: string, problem: string) => `${label}: ${problem}`,
+  started: (label: string, n: number) =>
+    n === 1 ? `Покренуто: ${label}` : `Покренуто: ${label}, ${n} пута`,
+  noFolder: 'У активном панелу нема фасцикле.',
+  tooMany: (max: number) => `Највише ${entries(max)}.`,
+};

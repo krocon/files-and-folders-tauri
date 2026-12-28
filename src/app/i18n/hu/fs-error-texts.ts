@@ -1,0 +1,138 @@
+import type { FS_ERROR_EN } from '../../core/fs/fs-error-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const fsErrors: PartialTranslation<typeof FS_ERROR_EN> = {
+  not_found: 'A fájl vagy mappa (már) nem létezik.',
+  permission_denied: 'Hozzáférés megtagadva – nincs jogosultsága a mappa olvasásához.',
+  not_a_directory: 'Ez nem mappa.',
+  not_a_file: 'Ez mappa, nem fájl.',
+  executable: 'Ez a fájl egy program.',
+  target_inside_source: 'A célmappa a forrásmappán belül van.',
+  same_source_target: 'A forrásmappa és a célmappa azonos.',
+  disk_full: 'A lemez megtelt.',
+  already_exists: 'Már létezik ilyen nevű fájl vagy mappa.',
+  invalid_name: 'Ez a név nem engedélyezett.',
+  dangerous_path: 'Ez egy meghajtó, a saját mappája vagy egy rendszermappa.',
+  trash_failed: 'Az elemet nem sikerült a Kukába helyezni.',
+  no_trash:
+    'Ezen a meghajtón nincs Kuka (hálózati vagy cserélhető meghajtó). Semmi sem törlődött – használja helyette a végleges törlést.',
+  duplicate_target: 'Egy másik kiválasztott elem ugyanezt a nevet kapja.',
+  undo_unavailable: 'Nincs mit visszavonni.',
+  program_not_found: 'A program nem található – telepítve van? (tools.json)',
+  unknown_tool: 'Ez az eszköz (már) nincs beállítva.',
+  too_many_files: 'Túl sok elem ehhez az eszközhöz.',
+  too_many: 'Túl sok elem egyszerre.',
+  invalid_pattern: 'A keresési minta érvénytelen.',
+  archive_error: 'Az archívum sérült, vagy nem támogatott funkciót használ.',
+  unsafe_entry:
+    'Egy archívumelem a célmappán kívülre kerülne, vagy hivatkozás – nem lett kibontva.',
+  archive_too_large: 'Az archívum túllépi a biztonsági határokat (méret, elemek száma).',
+  archive_password_required: 'Az archívum titkosított – jelszó szükséges.',
+  archive_password_wrong: 'Hibás jelszó.',
+  archive_read_only: 'Ez az archívum nem módosítható (csak a ZIP, TAR és TAR.GZ).',
+  archive_busy: 'Ezt az archívumot éppen egy másik feladat módosítja.',
+  invalid_menu: 'A menüt nem sikerült felépíteni.',
+  invalid_settings: 'Ez a fájl nem a Files and Folders beállításainak exportja.',
+  shell_disabled: 'A shell sáv ki van kapcsolva a beállításokban.',
+  shell_busy: 'Még fut egy parancs – az Esc megszakítja.',
+  changed_since_listing: 'A mappa beolvasása óta megváltozott – érintetlen maradt.',
+  invalid_command: 'A parancsnak egyetlen, nem üres sornak kell lennie.',
+  unquotable_name:
+    'Az egyik név nem illeszthető be biztonságosan ebbe a shellbe (vezérlőkarakterek, illetve cmd.exe esetén % és !).',
+  drag_not_held: 'Az egérgombot felengedte, mielőtt a húzás elhagyhatta volna az ablakot.',
+  link_not_permitted:
+    'A rendszer itt nem engedélyezi a szimbolikus hivatkozásokat (Windows: kapcsolja be a fejlesztői módot; a FAT/exFAT meghajtókon nincsenek hivatkozások).',
+  relative_link_impossible:
+    'A relatív hivatkozás nem a forrásra mutatna (másik meghajtó vagy hivatkozott mappa az útvonalon) – hozzon létre abszolút hivatkozást.',
+  symlink_skipped: 'Ez egy hivatkozás – a hivatkozások változatlanok maradnak.',
+  scan_not_found: 'Ez a lemezhasználati felmérés már nem érhető el – végezze el újra.',
+  scan_busy: 'A felmérésnek ez a része éppen frissül – próbálja újra egy pillanat múlva.',
+  remote_not_connected: 'Nincs kapcsolat a kiszolgálóval.',
+  remote_auth_failed:
+    'A kiszolgáló elutasította a bejelentkezést (felhasználónév, jelszó vagy kulcs).',
+  remote_unreachable: 'A kiszolgáló nem érhető el (név, port vagy hálózat).',
+  remote_timeout: 'A kiszolgáló nem válaszolt időben.',
+  remote_connection_lost: 'A kapcsolat a kiszolgálóval megszakadt.',
+  remote_host_key_changed:
+    'A kiszolgáló gazdagépkulcsa megváltozott – a kapcsolat el lett utasítva (támadás is lehet).',
+  remote_protocol: 'A kiszolgáló hibát jelzett.',
+  remote_unsupported: 'Ez kiszolgálón nem lehetséges.',
+  keychain_unavailable: 'A rendszer kulcstárolója nem érhető el.',
+  invalid_profile: 'A kapcsolat beállításai érvénytelenek.',
+  invalid_url: 'A kiszolgáló címe nem értelmezhető.',
+  unknown_profile: 'Ez a kapcsolat (már) nem létezik.',
+  unsupported_image: 'A kép nem olvasható (formátum, sérült vagy túl nagy).',
+  duplicate_changed: 'A duplikátumkeresés óta megváltozott – érintetlen maradt.',
+  invalid_path: 'Az útvonal érvénytelen.',
+  no_home_directory: 'A saját mappája nem állapítható meg.',
+  no_backend:
+    'Az asztali háttérprogram nem érhető el. Indítsa az alkalmazást ezzel: „pnpm tauri dev”.',
+  timed_out: 'A művelet túllépte az időkorlátot (túl lassú hálózati meghajtó vagy kiszolgáló).',
+  retry_unavailable: 'Ez a feladat (már) nem próbálható újra.',
+  server_unreachable: 'A kiszolgáló nem válaszol. A kapcsolódás újra megtörténik.',
+  tab_blocked:
+    'A böngésző letiltotta az új lapot. Engedélyezze az előugró ablakokat ezen az oldalon.',
+  update_offline: 'A GitHub nem érhető el. Ellenőrizze az internetkapcsolatot.',
+  update_rate_limited: 'A GitHub egyelőre nem fogad több kérést. Próbálja újra egy óra múlva.',
+  update_no_release: 'Nem található közzétett kiadás.',
+  update_invalid_response: 'A GitHub válasza nem értelmezhető.',
+  update_http: 'A GitHub hibával válaszolt.',
+  download_tool_missing:
+    'A letöltéshez szükséges egyik program nem található (yt-dlp vagy ffmpeg).',
+  download_target_unsupported:
+    'A yt-dlp nem tud ebbe a mappába letölteni: az útvonalában „$”, „%” vagy a szélén szóköz van. Válasszon másik mappát.',
+  download_invalid_url: 'Csak egyszerű http(s) címek tölthetők le.',
+  download_invalid_template: 'A fájlnévsablon nem engedélyezett.',
+  download_invalid_options: 'A letöltési beállítások érvénytelenek.',
+  download_failed: 'A yt-dlp hibát jelzett.',
+  download_sign_in_required:
+    'Az oldal bejelentkezést kér. A letöltés párbeszédablakában a „Sütik a böngészőből” mezőben válassza ki azt a böngészőt, amelyben be van jelentkezve, majd próbálja újra.',
+  fetch_failed: 'A képet nem sikerült betölteni: nincs kapcsolat, vagy a kiszolgáló nem válaszol.',
+  fetch_http: 'A kiszolgáló nem adta ki a képet.',
+  fetch_not_image:
+    'A cím nem képet adott vissza – az oldal talán bejelentkezést kér, vagy nem engedi, hogy a képeit kívülről töltsék be.',
+  fetch_too_large: 'A kép túl nagy (több mint 256 MB).',
+  terminal_disabled: 'A terminál ki van kapcsolva a beállításokban.',
+  terminal_profile: 'Ez a shell nincs telepítve.',
+  terminal_too_many: 'Túl sok terminál van nyitva – előbb zárjon be egyet.',
+  terminal_closed: 'Ez a terminál már leállt.',
+  terminal_spawn_failed: 'A shellt nem sikerült elindítani.',
+  terminal_invalid_input: 'A terminál elutasította ezt a bevitelt.',
+  mole_missing: 'A Mole nincs telepítve.',
+  mole_too_old: 'A Mole e verziója túl régi (1.53.0 vagy újabb szükséges).',
+  mole_busy: 'A Mole már fut.',
+  mole_no_preview: 'Előbb készítsen előnézetet.',
+  mole_admin_session:
+    'Lehet, hogy a Mole rendszergazdai hozzáféréssel rendelkezik ezen a Macen (sudo jelszó nélkül). Ekkor a rendszer gyorsítótárait is törölné – a Files and Folders ezt nem teszi. Futtassa inkább a „mo clean” parancsot egy terminálban.',
+  mole_failed: 'A Mole hibát jelzett.',
+  mole_not_protectable: 'A Mole ezt az útvonalat nem tudja önálló elemként védeni.',
+  mole_unsupported: 'A Mole csak macOS rendszeren érhető el.',
+  brew_missing: 'A Homebrew nem található.',
+  brew_failed: 'A Homebrew hibát jelzett.',
+  brew_busy: 'A Homebrew foglalt: egy telepítés vagy egy Mole-takarítás fut.',
+  metadata_tool_missing: 'Az ExifTool nem található.',
+  metadata_tool_too_old: 'Az ExifTool e verziója túl régi (12.38 vagy újabb szükséges).',
+  metadata_unsupported: 'A metaadatok itt nem érhetők el.',
+  metadata_failed: 'Az ExifTool nem futtatható.',
+  changed_elsewhere:
+    'Ezt időközben egy másik böngészőablakban módosították. Töltse be újra az oldalt, majd végezze el ismét a módosítást.',
+  path_excluded: 'Ez a mappa zárolva van a kiszolgálón, vagy maga a kiszolgáló kezeli.',
+  mixed_disk_and_share:
+    'Az egyes lemezek és a felhasználói megosztások ugyanazokat a fájlokat mutatják. A kettő keverése fájlokat tehet tönkre – mindkét panelen a /mnt/user útvonalon keresztül nyissa meg a mappákat.',
+  file_too_large:
+    'A fájl túl nagy a szerkesztőhöz (több mint 32 MB). Az F3 megjeleníti, külső eszközzel szerkeszthető.',
+  not_text: 'Ez nem szövegfájl.',
+  changed_on_disk: 'A fájlt egy másik program módosította vagy törölte. Semmi sem lett elmentve.',
+  unmappable_char:
+    'Ebben a kódolásban nincs ilyen karakter: {message}. Mentse a fájlt UTF-8 kódolással.',
+  save_interrupted:
+    'A mentés megszakadt, és a fájl hiányos. A teljes szöveg itt található: {path}.',
+  save_incomplete:
+    'A mentés megszakadt, és a fájl hiányos. A szövege még ebben az ablakban van – mentse el újra, mielőtt bezárja.',
+  too_many_editors: 'Túl sok szerkesztőablak van nyitva – előbb zárjon be egyet.',
+  window_not_allowed: 'Ez az ablak ezt nem teheti meg.',
+  invalid_message:
+    'A színszerkesztő két ablaka nem érti egymást – zárja be a színszerkesztőt, és nyissa meg újra.',
+  io: 'Olvasási vagy írási hiba.',
+  unknown: 'Olvasási vagy írási hiba.',
+};

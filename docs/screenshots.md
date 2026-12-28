@@ -23,7 +23,7 @@ einige Minuten.
 | `--out docs/screenshots`           | anderer Zielordner (relativ zum Repo)                                                           |
 | `--flat`                           | ohne Unterordner je Farbschema (nur mit genau einem `--theme`)                                  |
 | `--platform linux\|windows\|macos` | Kürzel, Badges und Menüleiste dieses Systems (Standard `linux`: Menüleiste im Fenster)          |
-| `--lang en\|de`                    | Sprache der Oberfläche (Standard `en`)                                                          |
+| `--lang <kennung>`                 | Sprache der Oberfläche, jede der 41 (Standard `en`)                                             |
 | `--width 1280 --height 760`        | Fenstergröße in CSS-Pixeln                                                                      |
 | `--scale 2`                        | Retina-Auflösung (doppelte Pixel)                                                               |
 | `--jobs 4`                         | parallele Browser-Seiten                                                                        |

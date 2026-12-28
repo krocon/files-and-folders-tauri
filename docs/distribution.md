@@ -56,7 +56,7 @@ FAKTEN (nur diese verwenden)
   Files.and.Folders_1.0.0_amd64.deb, Files.and.Folders-1.0.0-1.x86_64.rpm, Files.and.Folders_1.0.0_amd64.AppImage
   (Linux x86_64, WebKitGTK 4.1: Ubuntu 22.04+, Debian 12+, Fedora 36+)
 - Bundle-ID / App-ID: io.github.krocon.filesandfolders
-- Technik: Tauri 2, Rust, Angular · Sprachen der Oberfläche: Englisch, Deutsch
+- Technik: Tauri 2, Rust, Angular · Oberfläche in 41 Sprachen
 - Kategorie: Dateimanager / File Manager (Utilities); Alternativen zu: Total Commander, Double Commander,
   Norton Commander, Midnight Commander, ForkLift, Marta, Commander One, Finder, Windows Explorer
 - Tags: file manager, two-panel, dual-pane, orthodox file manager, total commander alternative, keyboard,

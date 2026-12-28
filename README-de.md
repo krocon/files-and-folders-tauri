@@ -489,8 +489,12 @@ Und die größeren Helfer:
 - **Externe Tools** und _Terminal hier öffnen_ / _Im Finder/Explorer zeigen_ – ohne Shell gestartet
 - **Konfigurierbare** Button-Leiste, Dateitypen, Kürzel je Betriebssystem; Einstellungsdialog mit Suche, Export und Import
 - **Import aus der Vorgängerversion** (_files-and-folders-mr_): Kürzel, Buttons, Farbschemata, Tools …
-- **Sechs Sprachen** – Deutsch (`de`), Englisch (`en`), Französisch (`fr`), Spanisch (`es`), Polnisch (`pl`) und
-  Russisch (`ru`), mit automatischer Erkennung der Systemsprache (`system`) und sofortigem Wechsel zur Laufzeit
+- **41 Sprachen** – Bosanski, Català, Čeština, Crnogorski, Cymraeg, Dansk, Deutsch, Eesti, English, Español, Euskara,
+  Français, Gaeilge, Galego, Hrvatski, Íslenska, Italiano, Latviešu, Lëtzebuergesch, Lietuvių, Magyar, Malti,
+  Nederlands, Norsk, Polski, Português, Română, Shqip, Slovenčina, Slovenščina, Srpski, Suomi, Svenska, Türkçe,
+  Ελληνικά, Беларуская, Български, Македонски, Русский, Српски, Українська. Die App folgt der Sprache des Systems oder
+  der Wahl in den Einstellungen und wechselt sofort. Die meisten sind maschinell übersetzt und noch nicht von
+  Muttersprachlern geprüft – Korrekturen sind willkommen
 - Reaktionsschnell bei **langsamen und Netzlaufwerken** (Verzeichnis-Cache, nichts blockiert das Fenster)
 
 Die vollständige Liste mit allen Details steht in [docs/de/features.md](docs/de/features.md).

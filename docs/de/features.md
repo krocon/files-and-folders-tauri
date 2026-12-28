@@ -282,9 +282,9 @@ gebaut mit **Tauri 2**, **Angular 22** (Signals, zoneless), **TypeScript**, **CS
 - **Actions-Menü ▴** in der Button-Leiste (Prompt 020): vier Spalten wie in der alten Version (Navigation/Ansicht,
   Auswahl/Seiten/Tabs, Dateioperationen, Konfiguration + Tools) mit Trennlinien, kurzen Namen und Kürzeln als dunkle
   Badges (`^` `⌘` `alt` `⇧`, Akkorde als zwei Badges); Pfeiltasten, `Pos1`/`Ende`, `Enter`, `Esc`.
-- **Sechs Sprachen (Deutsch, Englisch, Französisch, Spanisch, Polnisch, Russisch)**: Oberfläche, Menüs, Fehlertexte,
-  Datums-, Plural- und Zahlenformat (`de`, `en`, `fr`, `es`, `pl`, `ru` sowie `system` als Vorgabe nach Systemsprache);
-  Umschalten ohne Neustart.
+- **41 Sprachen**: Oberfläche, Menüs, Fehlertexte, Datum, Plural und Zahlen – Bosanski, Català, Čeština, Crnogorski, Cymraeg, Dansk, Deutsch, Eesti, English, Español, Euskara, Français, Gaeilge, Galego, Hrvatski, Íslenska, Italiano, Latviešu, Lëtzebuergesch, Lietuvių, Magyar, Malti, Nederlands, Norsk, Polski, Português, Română, Shqip, Slovenčina, Slovenščina, Srpski, Suomi, Svenska, Türkçe, Ελληνικά, Беларуская, Български, Македонски, Русский, Српски, Українська.
+  Vorgabe: die Sprache des Systems; Umschalten ohne Neustart. Eine Sprache wird erst bei der Wahl geladen; noch nicht
+  übersetzte Texte erscheinen auf Englisch (`pnpm i18n:missing` listet sie).
 
 ### Tastenkürzel (Stand Prompt 002)
 

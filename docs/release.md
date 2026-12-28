@@ -30,6 +30,8 @@ including build type, platform and Tauri version; “Copy” puts the text into 
 2. `pnpm version:set X.Y.Z`, update version numbers in prose (`README.md`: alt text of the release badge, “Version
    X.Y.Z is available” near the top and under “Installation”; `site/index.html`: twice “Version X.Y.Z” – search with
    `grep -n "Version [0-9]\|Release: v" README.md site/index.html`), `pnpm check`, commit `chore: release X.Y.Z`.
+   Before that `pnpm i18n:missing`: texts that are new or changed since the last translation (missing ones appear in
+   English); after translating `pnpm i18n:sr-latn` and `pnpm i18n:done`.
 3. Release notes: `pnpm release:notes` (Conventional Commits since the last tag, grouped: Breaking, Features, Fixes,
    Performance, Docs; `chore`/`test`/`ci` omitted).
 4. Push tag `vX.Y.Z` **or** Actions → Release → Run workflow. The workflow creates a **draft**.

@@ -1,0 +1,72 @@
+import type { GroupMode } from '../../features/groupfiles/group-engine';
+import type { GF_EN } from '../../features/groupfiles/groupfiles-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+import { counted, entries, entriesGen } from './words';
+
+const groupWords = counted('група', 'групи', 'груп');
+
+/** Texts of the group-files dialog (central for prompt 015). */
+export const groupfiles: PartialTranslation<typeof GF_EN> = {
+  title: (n: number, groups: number) => `Згрупувати файли – ${entries(n)} → ${groupWords(groups)}`,
+  mode: 'Режим',
+  modes: {
+    runningNumber: 'Порядковий номер',
+    newFolder: 'Нова папка (вручну)',
+    minusSeparator: 'Розділювач «мінус»',
+    firstWord: 'Перше слово',
+    firstLetter: 'Перша літера',
+    firstLetterLower: 'Перша літера, мала',
+    firstLetterUpper: 'Перша літера, велика',
+    twoLetters: 'Дві літери',
+    twoLettersLower: 'Дві літери, малі',
+    twoLettersUpper: 'Дві літери, великі',
+    metadata: 'За метаданими',
+  } satisfies Record<GroupMode, string>,
+  newFolder: 'Нова папка',
+  minSize: 'Мін. розмір групи',
+  minSizeNone: 'немає',
+  ignoreBrackets: 'Не зважати на [ ] і ( )',
+  useSourceDir: 'Вихідна папка як коренева',
+  root: 'Коренева папка',
+  noOtherPanel: '(на іншій панелі немає відкритої папки)',
+  preview: 'Попередній перегляд',
+  colNr: '№',
+  colName: 'Джерело',
+  colGroup: 'Група',
+  colInfo: 'Інфо',
+  infoOk: 'OK',
+  infoNone: 'без групи',
+  infoSmall: (min: number) => `група менша за ${min}`,
+  summary: (groups: number, ok: number, rest: number) =>
+    `${groupWords(groups)} · буде згруповано: ${ok} · без групи: ${rest}`,
+  cancel: 'Скасувати',
+  copy: 'Копіювати',
+  move: 'Перемістити',
+  noFolder: 'На цій панелі немає відкритої папки',
+  nothingSelected: 'У цій папці немає чого групувати',
+  failed: (msg: string) => `Не вдалося згрупувати: ${msg}`,
+  withErrors: (n: number) => `Групування завершено – не вдалося для ${entriesGen(n)}`,
+  done: (n: number) => `Згруповано ${entries(n)}`,
+  nameInvalid: 'недійсна назва папки',
+  nameChars: 'містить / \\ : * ? " < > | або керівні символи',
+  nameEnd: 'закінчується крапкою або пробілом',
+  nameLong: 'задовга',
+  pattern: 'Шаблон назви папки',
+  insert: 'Вставити…',
+  insertLabel: 'Вставити заповнювач',
+  year: 'рік',
+  yearMonth: 'рік-місяць',
+  day: 'день',
+  patternEmpty: 'Введіть шаблон',
+  patternNoPlaceholder: 'У шаблоні має бути заповнювач, наприклад [=@taken;YM]',
+  patternUnknown: (token: string) => `Невідомий заповнювач: ${token}`,
+  progress: (done: number, total: number) => `Метадані: прочитано ${done} з ${total}`,
+  retry: 'Спробувати ще раз',
+  metaReasons: {
+    unreadable: 'метадані не читаються',
+    noValue: 'немає значення',
+    reading: 'читання…',
+    needsTool: 'потрібен ExifTool',
+    notRead: 'метадані не прочитано',
+  },
+};

@@ -27,11 +27,11 @@ sechs Sprachen, sonst Englisch); Prüfung durch Muttersprachler.
 - **E4 Lücken sichtbar:** `pnpm i18n:missing` listet je Sprache fehlende Texte und solche, deren englische Quelle sich seit
   der letzten Übersetzung geändert hat (`src/app/i18n/source.json`; nach dem Übersetzen `pnpm i18n:done`). Ein veralteter
   Text ist in einem Dateimanager schlimmer als ein englischer. `pnpm i18n:prune` entfernt Schlüssel, die es im
-  Englischen nicht mehr gibt.
+  Englischen nicht mehr gibt, `pnpm i18n:drop <katalog.schlüssel>` Übersetzungen, deren Bedeutung nicht mehr stimmt.
 - **E5 `Intl`:** Srpski (lateinisch) nutzt `sr-Latn-RS`, Crnogorski `sr-Latn-ME` – mit `sr-RS` wären Monatsnamen
   kyrillisch. Die Region des Systems gilt weiter (`en-DE`), aber nur, wenn die Schrift zur Sprache passt.
 - **E6 Pluralformen** über `forms(lang)` (`Intl.PluralRules` der Sprache) statt handgeschriebener Rechnungen je Datei.
-- **E7 Srpski aus Српски:** ein Skript schreibt kyrillisch → lateinisch um (`scripts/sr-latn.mjs`), damit beide gleich
+- **E7 Srpski aus Српски:** ein Skript schreibt kyrillisch → lateinisch um (`pnpm i18n:sr-latn`, `scripts/i18n-lib.mjs`), damit beide gleich
   bleiben.
 
 ## Verworfen

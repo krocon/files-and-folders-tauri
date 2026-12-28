@@ -1,0 +1,63 @@
+import type { MCP_EN } from '../../features/mcp/mcp-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+import { form } from './words';
+
+export const mcp: PartialTranslation<typeof MCP_EN> = {
+  pairTitle: 'Пристап преку MCP',
+  pairQuestion: (client: string) => `„${client}“ сака да работи со Files and Folders.`,
+  pairWhat:
+    'Смее да ги гледа отворените папки, картичките и означените датотеки, да пребарува и споредува во дозволените папки, да управува со приказот и да предлага операции со датотеки. Ништо не се копира, преместува, преименува или брише без ваша потврда во овој прозорец.',
+  pairName:
+    'Името доаѓа од самата програма и не може да се провери. Одбијте ако не сте ја стартувале вие.',
+  pairContentOn: 'Содржината на датотеките смее да се чита (Поставки → MCP).',
+  pairContentOff: 'Содржината на датотеките не може да се чита (Поставки → MCP).',
+  deny: 'Одбиј',
+  once: 'Дозволи еднаш',
+  always: 'Секогаш дозволувај',
+  indicator: (client: string) => `MCP: ${client}`,
+  indicatorMany: (n: number) => `MCP: ${n} ${form(n, { one: 'клиент', other: 'клиенти' })}`,
+  indicatorTitle: (clients: string) => `Поврзани преку MCP: ${clients} – кликнете за дневникот`,
+  logTitle: 'MCP',
+  off: 'MCP е исклучен. Ништо не слуша. Вклучете го под Поставки → MCP.',
+  listening:
+    'MCP е вклучен. Може да се поврзат само програми од вашата корисничка сметка на овој компјутер.',
+  notListening: (reason: string) => `MCP е вклучен, но не слуша: ${reason}`,
+  reasons: {
+    unsupported: 'сѐ уште не е достапно на оваа платформа.',
+    in_use: 'друга активна Files and Folders веќе служи MCP.',
+    socket_path_too_long: 'патеката на сокетот е предолга за овој систем.',
+    io: 'сокетот не можеше да се создаде.',
+    not_available: 'домашната папка е непозната.',
+  } as Readonly<Record<string, string>>,
+  unknownReason: 'непозната причина.',
+  clients: 'Поврзани',
+  noClients: 'Нема поврзан клиент.',
+  since: (time: string) => `од ${time}`,
+  calls: (n: number) => `${n} ${form(n, { one: 'повик', other: 'повици' })}`,
+  notPaired: 'сѐ уште не е дозволен',
+  disconnect: 'Исклучи',
+  disconnectAll: 'Исклучи ги сите',
+  log: 'Повици во оваа сесија',
+  logNote: 'Се чува само во меморијата – без патеки, имиња или содржини.',
+  noCalls: 'Сѐ уште нема повици.',
+  colTime: 'Време',
+  colClient: 'Клиент',
+  colTool: 'Алатка',
+  colCount: 'Ставки',
+  colOutcome: 'Резултат',
+  close: 'Затвори',
+  proposalFrom: (client: string) => `Предлог од „${client}“.`,
+  proposalCheck: 'Проверете го пред да потврдите – дотогаш ништо не се случува.',
+  proposalKeys: 'Потврдете со клик или Ctrl/⌘+Enter; самиот Enter тука не прави ништо.',
+  proposalLocked: 'Прво погледнете го предлогот.',
+  changedBy: (client: string) => `„${client}“ го промени изборот или целта преку MCP.`,
+  changedCheck: 'Пред да потврдите, проверете што би направил овој дијалог.',
+  viewLocked: 'MCP-клиент штотуку го промени приказот – почекајте малку',
+  indicatorChanged: (client: string) => `MCP: ${client} го промени приказот`,
+  indicatorChangedTitle: (client: string) =>
+    `„${client}“ ги промени ознаките, курсорот или папката преку MCP. Додека не ги промените вие, „Копирај“, „Премести“ и „Избриши“ прашуваат како за предлог. Кликнете за дневникот.`,
+  pairKeys: 'За дозвола е потребен клик. Esc одбива.',
+  allEntries: (n: number) => (n === 1 ? '1 ставка:' : `Сите ставки (${n}):`),
+  renameList: 'Имињата ги одредува предлогот; правилата не важат.',
+  mkdirList: 'Имињата ги одредува предлогот.',
+};

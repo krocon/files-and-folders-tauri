@@ -273,9 +273,9 @@ built with **Tauri 2**, **Angular 22** (Signals, zoneless), **TypeScript**, **CS
 - **Actions menu ▴** in the button bar (Prompt 020): four columns as in the legacy version (Navigation/View,
   Selection/Panels/Tabs, File operations, Configuration + Tools) with dividers, compact labels, and dark shortcut badges
   (`^` `⌘` `alt` `⇧`, chords as two badges); arrow keys, `Home`/`End`, `Enter`, `Esc`.
-- **Six languages (English, German, French, Spanish, Polish, Russian)**: UI, menus, error messages, date, plural, and
-  number formatting (`en`, `de`, `fr`, `es`, `pl`, `ru`, plus `system` defaulting to the OS language); switches without
-  restarting.
+- **41 languages**: UI, menus, error messages, date, plural and number formatting – Bosanski, Català, Čeština, Crnogorski, Cymraeg, Dansk, Deutsch, Eesti, English, Español, Euskara, Français, Gaeilge, Galego, Hrvatski, Íslenska, Italiano, Latviešu, Lëtzebuergesch, Lietuvių, Magyar, Malti, Nederlands, Norsk, Polski, Português, Română, Shqip, Slovenčina, Slovenščina, Srpski, Suomi, Svenska, Türkçe, Ελληνικά, Беларуская, Български, Македонски, Русский, Српски, Українська.
+  Default: the language of the system; switches without restarting. A language is loaded when it is chosen; texts that
+  are not translated yet appear in English (`pnpm i18n:missing` lists them).
 
 ### Keyboard shortcuts (as of Prompt 002)
 

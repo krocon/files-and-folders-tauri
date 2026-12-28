@@ -1,0 +1,31 @@
+import type { MM_EN } from '../../features/multimkdir/multimkdir-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const multimkdir: PartialTranslation<typeof MM_EN> = {
+  title: (n: number) => `Crea più cartelle – ${n === 1 ? '1 cartella' : `${n} cartelle`}`,
+  template: 'Nome della cartella',
+  templateHelp: '[C] contatore · [L] lettera (a, b, …) · [P] [Q] [R] cartelle superiori',
+  start: 'Da',
+  end: 'A',
+  step: 'Passo',
+  digits: 'Cifre',
+  letterCase: 'Maiuscole/minuscole',
+  cases: { none: 'invariato', upper: 'MAIUSCOLO', lower: 'minuscolo' },
+  preview: 'Anteprima',
+  colNr: 'N.',
+  colName: 'Nome',
+  colInfo: 'Info',
+  ok: 'OK',
+  inFolder: 'In',
+  cancel: 'Annulla',
+  create: 'Crea',
+  noFolder: 'Questo pannello non mostra una cartella',
+  notCreated: (list: string) => `Non create: ${list}`,
+  created: (n: number) => (n === 1 ? 'Creata 1 cartella' : `Create ${n} cartelle`),
+  errWhole: 'Inizio, fine, passo e cifre devono essere numeri interi, passo > 0',
+  errEnd: 'La fine è minore dell’inizio',
+  errMax: (max: number) => `Al massimo ${max} cartelle in una volta`,
+  errToken: 'Per più di una cartella il modello richiede [C] o [L]',
+  errEmpty: 'nome vuoto',
+  errTwice: 'due volte nell’elenco',
+};

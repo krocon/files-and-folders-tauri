@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { compareTexts, Comparison, flatten } from '../../../testing/i18n-compare';
+import { JOB_TEXTS } from '../../features/jobs/job-format';
 import { ACTION_IDS } from '../actions/action-catalog';
 import { CONTRAST_PAIRS } from '../theme/theme-logic';
 import { GROUP_LABEL_SOURCES, TOKENS } from '../theme/tokens';
@@ -164,12 +165,13 @@ function english(): Map<string, object> {
 
 async function compare(lang: Language): Promise<Comparison> {
   const { default: pack } = await LANGUAGES[lang].load();
-  const all: Comparison = { missing: [], obsolete: [], problems: [] };
+  const all: Comparison = { missing: [], obsolete: [], problems: [], same: {} };
   for (const [name, en] of english()) {
     const own = compareTexts(en, pack[name] ?? {}, name);
     all.missing.push(...own.missing);
     all.obsolete.push(...own.obsolete);
     all.problems.push(...own.problems);
+    Object.assign(all.same, own.same);
   }
   all.obsolete.push(...Object.keys(pack).filter((name) => !english().has(name)));
   return all;
@@ -197,27 +199,42 @@ describe('translation catalogs (designs 015, 091)', () => {
     });
   }
 
+  it('the Alt letters of the conflict dialog are keys of every keyboard, each once', async () => {
+    const wrong: string[] = [];
+    for (const lang of LANGUAGE_CODES) {
+      await useLanguage(lang);
+      const { cancel, ...others } = JOB_TEXTS.conflictKeys;
+      for (const kind of ['copy', 'move', 'delete', 'extract', 'pack'] as const) {
+        const letters = [...Object.values(others), cancel(kind)].map((label) => label[1]);
+        // the dialog compares with `KeyboardEvent.code`: always the Latin letter
+        if (letters.some((x) => !/^[a-z]$/i.test(x))) {
+          wrong.push(`${lang}: ${letters.join(' ')}`);
+        } else if (new Set(letters.map((x) => x.toLowerCase())).size < letters.length) {
+          wrong.push(`${lang}: twice in ${letters.join(' ')} (${kind})`);
+        }
+      }
+    }
+    expect([...new Set(wrong)]).toEqual([]);
+  });
+
   it('German is complete – with English it is what every change brings along', async () => {
     expect((await compare('de')).missing).toEqual([]);
   });
 
   it('no text was forgotten in English', async () => {
-    const en = flat(english());
-    const same: string[] = [];
+    const forgotten: string[] = [];
     for (const lang of others) {
-      const { default: pack } = await LANGUAGES[lang].load();
-      for (const [key, text] of Object.entries(flat(Object.entries(pack)))) {
-        const words = text.split('\n')[0].replace(/[\d\W]|Zqx./g, '');
-        const long = /\s/.test(text.trim()) && words.length > 16;
-        const said = /\n|Zqx/i.test(text); // by a function: names and numbers are the same
-        if (text === en[key] && !SAME.has(text) && (long || (lang === 'de' && !said))) {
-          if (words.length > 2) {
-            same.push(`${lang}.${key}: ${text}`);
-          }
+      for (const [key, text] of Object.entries((await compare(lang)).same)) {
+        const words = text.replace(/\(.*?\)|Zqx./g, '').match(/[a-z]{3,}/gi) ?? [];
+        // of a text function only names and numbers may be left
+        const enough = lang === 'de' && !/\d|Zqx/.test(text) ? 1 : 3;
+        // `keywords`: words the search of the settings finds, English ones included
+        if (words.length >= enough && !SAME.has(text) && !key.endsWith('.keywords')) {
+          forgotten.push(`${lang}.${key}: ${text}`);
         }
       }
     }
-    expect(same).toEqual([]);
+    expect(forgotten).toEqual([]);
   });
 
   it('the colour labels follow the language', async () => {

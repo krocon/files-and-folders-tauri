@@ -1,0 +1,31 @@
+import type { MM_EN } from '../../features/multimkdir/multimkdir-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const multimkdir: PartialTranslation<typeof MM_EN> = {
+  title: (n: number) => `Opprett flere mapper – ${n === 1 ? '1 mappe' : `${n} mapper`}`,
+  template: 'Mappenavn',
+  templateHelp: '[C] teller · [L] bokstav (a, b, …) · [P] [Q] [R] overordnede mapper',
+  start: 'Fra',
+  end: 'Til',
+  step: 'Trinn',
+  digits: 'Sifre',
+  letterCase: 'Store/små',
+  cases: { none: 'uendret', upper: 'STORE BOKSTAVER', lower: 'små bokstaver' },
+  preview: 'Forhåndsvisning',
+  colNr: 'Nr.',
+  colName: 'Navn',
+  colInfo: 'Info',
+  ok: 'OK',
+  inFolder: 'I',
+  cancel: 'Avbryt',
+  create: 'Opprett',
+  noFolder: 'Denne siden viser ingen mappe',
+  notCreated: (list: string) => `Ikke opprettet: ${list}`,
+  created: (n: number) => `${n === 1 ? '1 mappe' : `${n} mapper`} opprettet`,
+  errWhole: 'Start, slutt, trinn og sifre må være heltall, trinn > 0',
+  errEnd: 'Slutten er mindre enn starten',
+  errMax: (max: number) => `Høyst ${max} mapper på én gang`,
+  errToken: 'Malen trenger [C] eller [L] for mer enn én mappe',
+  errEmpty: 'tomt navn',
+  errTwice: 'to ganger i listen',
+};

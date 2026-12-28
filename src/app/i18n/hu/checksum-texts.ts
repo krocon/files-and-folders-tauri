@@ -1,0 +1,45 @@
+import type { CS_EN } from '../../features/checksum/checksum-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const checksum: PartialTranslation<typeof CS_EN> = {
+  title: (n: number) => `Ellenőrzőösszegek létrehozása – ${n} elem`,
+  algo: 'Algoritmus',
+  output: 'Kimenet',
+  outputList: 'Egy ellenőrzőösszeg-fájl az összeshez',
+  outputPerFile: 'Minden fájl mellé külön ellenőrzőösszeg-fájl',
+  name: 'Fájlnév',
+  inFolder: 'Hely',
+  exists: 'A fájl létezik – lecserélés',
+  perFileHelp: 'A meglévő ellenőrzőösszeg-fájlok megmaradnak.',
+  foldersHelp:
+    'A mappák a bennük lévő összes fájllal együtt számítanak; a hivatkozások kimaradnak.',
+  cancel: 'Mégse',
+  create: 'Létrehozás',
+  close: 'Bezárás',
+  noFolder: 'Ez a panel nem mutat mappát',
+  nothingSelected: 'Nincs kijelölve semmi',
+  noFile: 'A kurzor nem fájlon áll',
+  noChecksumFile: 'A kurzor nem ellenőrzőösszeg-fájlon áll (.md5, .sha1, .sha256, .sha512, *SUMS)',
+  written: (n: number, file: string) => `${n} fájl ellenőrzőösszege kiírva ide: ${file}`,
+  writtenPerFile: (n: number, skipped: number) =>
+    `${n} ellenőrzőösszeg-fájl kiírva` + (skipped > 0 ? `, ${skipped} megtartva` : ''),
+  copied: (algo: string, name: string) => `${algo} másolva: ${name}`,
+  failed: (reason: string) => `Az ellenőrzőösszegek művelete nem sikerült: ${reason}`,
+  resultTitle: (name: string) => `Ellenőrzőösszegek: ${name}`,
+  resultOk: (n: number) => `${n} fájl rendben`,
+  resultAllOk: (n: number) => `Minden fájl rendben (${n}).`,
+  resultProblems: (n: number) => `${n} probléma`,
+  moreProblems: (n: number) => `… és további ${n} (nem szerepel a listában)`,
+  colName: 'Név',
+  colStatus: 'Állapot',
+  status: {
+    mismatch: 'megváltozott',
+    missing: 'hiányzik',
+    unreadable: 'nem olvasható',
+    invalid: 'nem ellenőrzőösszeg-sor',
+    refused: 'a mappán kívül van – nem lett beolvasva',
+  },
+  markChanged: 'Megváltozott fájlok kijelölése',
+  marked: (n: number) => `${n} fájl kijelölve`,
+  cancelled: 'Az ellenőrzőösszegek ellenőrzése megszakítva',
+};
