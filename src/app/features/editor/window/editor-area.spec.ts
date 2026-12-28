@@ -47,6 +47,12 @@ describe('EditorArea', () => {
     expect(await fixture.componentInstance.text()).toBe('a');
   });
 
+  it('does not wait when the component tells that its engine cannot run', async () => {
+    FakeEditlicious.mode = 'fails';
+    await expect(fixture.componentInstance.load('a', 'a.txt')).rejects.toThrow('no WebAssembly');
+    expect(fixture.nativeElement.children).toHaveLength(0);
+  });
+
   it('says so when the files of the component cannot be loaded', async () => {
     loaded.mockRejectedValueOnce(new Error('offline'));
     await expect(fixture.componentInstance.load('a', 'a.txt')).rejects.toThrow('offline');
@@ -110,10 +116,10 @@ describe('EditorArea', () => {
     expect(element().getAttribute('aria-label')).toBe('Dateiinhalt');
     fixture.componentRef.setInput('look', { '--ed-bg': '#ffffff' });
     fixture.componentRef.setInput('wordWrap', true);
-    fixture.componentRef.setInput('language', 'pl'); // the component speaks two languages
+    fixture.componentRef.setInput('language', 'pl');
     await fixture.whenStable();
     expect(element().style.getPropertyValue('--ed-bg')).toBe('#ffffff');
     expect(element().style.getPropertyValue('--shadow-popup')).toBe('');
-    expect(element()).toMatchObject({ wordWrap: true, uiLanguage: 'en' });
+    expect(element()).toMatchObject({ wordWrap: true, uiLanguage: 'pl' });
   });
 });

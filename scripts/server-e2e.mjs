@@ -135,13 +135,17 @@ async function until(probe, ms = 6000) {
 }
 
 const playwright = await import('playwright');
+/** A name for this computer that is not localhost – known to the browser only. */
+const TOWER = 'tower';
 const browser = args.firefox
   ? await playwright.firefox.launch({
       headless: !args.headed,
+      firefoxUserPrefs: { 'network.dns.localDomains': TOWER },
       ...(typeof args.executable === 'string' ? { executablePath: args.executable } : {}),
     })
   : await playwright.chromium.launch({
       headless: !args.headed,
+      args: [`--host-resolver-rules=MAP ${TOWER} 127.0.0.1`],
       ...(args.chrome ? { channel: 'chrome' } : {}),
     });
 
@@ -179,19 +183,20 @@ async function tick(x, label) {
   await x.dialog.waitFor({ state: 'hidden' });
 }
 
+const newContext = () =>
+  browser.newContext({
+    // another Firefox than Playwright's own does not take the credentials: send them ourselves
+    ...(args.executable
+      ? { extraHTTPHeaders: { authorization: BASIC } }
+      : { httpCredentials: { username: 'marc', password: PASSWORD } }),
+    viewport: { width: 1280, height: 760 },
+    locale: 'en-US',
+    acceptDownloads: true,
+  });
+
 /** A browser of its own, or another tab of `context`. */
 async function open(tabOf = null) {
-  const context =
-    tabOf ??
-    (await browser.newContext({
-      // another Firefox than Playwright's own does not take the credentials: send them ourselves
-      ...(args.executable
-        ? { extraHTTPHeaders: { authorization: BASIC } }
-        : { httpCredentials: { username: 'marc', password: PASSWORD } }),
-      viewport: { width: 1280, height: 760 },
-      locale: 'en-US',
-      acceptDownloads: true,
-    }));
+  const context = tabOf ?? (await newContext());
   const page = await context.newPage();
   page.setDefaultTimeout(6000);
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -608,6 +613,54 @@ step('edit: nothing that was typed is lost', async () => {
   await tab.close({ runBeforeUnload: true });
   await until(() => tab.isClosed());
   check(asked === 1, 'the only copy of a deleted file is not closed unasked', String(asked));
+});
+
+// `http://tower:8090`: such a page has no `navigator.clipboard`, one on localhost has. This step
+// uses the clipboard of the computer.
+step('edit: copy, cut and paste without HTTPS', async () => {
+  if (!own) return console.log('  – only with a server of its own');
+  const path = 'Dokumente/clip.txt';
+  put(path, 'one äö\ntwo\nthree\n');
+  const context = await newContext();
+  const tab = await context.newPage();
+  tab.setDefaultTimeout(6000);
+  tab.on('pageerror', (e) => errors.push(String(e)));
+  const at = encodeURIComponent(join(user, path));
+  await tab.goto(`http://${TOWER}:${port}/#editor=${at}`);
+  const written = () => tab.locator('editlicious-editor').evaluate((e) => e.getValue());
+  // an engine that is compiled on an unencrypted page takes its time
+  await until(async () => /three/.test(await written().catch(() => '')), 20000);
+  await tab.waitForTimeout(200);
+  check(
+    await tab.evaluate(() => !isSecureContext && !navigator.clipboard),
+    'the page has no clipboard of its own',
+  );
+  // the pauses of a fast typist: the engine needs up to 10 ms until a copy is on the clipboard
+  const press = async (...keys) => {
+    for (const k of keys) {
+      await tab.keyboard.press(k);
+      await tab.waitForTimeout(40);
+    }
+    await tab.waitForTimeout(160);
+  };
+  // the first line, cut and put back at the end
+  await press('Shift+End', 'ControlOrMeta+x');
+  check((await written()) === '\ntwo\nthree\n', 'Mod+X takes the text away', await written());
+  await press('ArrowDown', 'End', 'ControlOrMeta+v');
+  check(
+    (await written()) === '\ntwoone äö\nthree\n',
+    'and Mod+V puts it where the caret is',
+    JSON.stringify(await written()),
+  );
+  await press('ArrowDown', 'End', 'Shift+Home', 'ControlOrMeta+c', 'End', 'ControlOrMeta+v');
+  check(
+    (await written()) === '\ntwoone äö\nthreethree\n',
+    'Mod+C copies',
+    JSON.stringify(await written()),
+  );
+  await press('ControlOrMeta+s');
+  check(await until(() => /threethree/.test(text(path))), 'and it can be saved', text(path));
+  await context.close();
 });
 
 step('search and palette: found without an index', async () => {

@@ -11,6 +11,7 @@ import {
   signal,
 } from '@angular/core';
 import type { EdCaret, EdChange, EditliciousEditorElement } from 'editlicious-editor';
+import type { Language } from '../../../core/i18n/i18n';
 import type { TextArea } from './editor.store';
 import type { LineEnding } from './line-ending';
 
@@ -48,8 +49,7 @@ export class EditorArea implements TextArea {
   readonly dark = input(false);
   readonly readOnly = input(false);
   readonly wordWrap = input(false);
-  /** The app's language; the component speaks English and German. */
-  readonly language = input('en');
+  readonly language = input<Language>('en');
   readonly label = input('');
   readonly changed = output<EdChange>();
   readonly caret = output<EdCaret>();
@@ -80,7 +80,7 @@ export class EditorArea implements TextArea {
       if (el) {
         el.readOnly = this.readOnly();
         el.wordWrap = this.wordWrap();
-        el.uiLanguage = this.language() === 'de' ? 'de' : 'en';
+        el.uiLanguage = this.language();
         el.setAttribute('aria-label', this.label());
       }
     });
@@ -147,10 +147,12 @@ export class EditorArea implements TextArea {
     });
     this.editor.set(el);
     await new Promise<void>((resolve, reject) => {
-      const timer = setTimeout(
-        () => reject(new Error('The text component did not start')),
-        START_TIMEOUT_MS,
-      );
+      const failed = (why: string) => {
+        clearTimeout(timer);
+        reject(new Error(why));
+      };
+      const timer = setTimeout(() => failed('The text component did not start'), START_TIMEOUT_MS);
+      el.addEventListener('ed-error', (e) => failed(e.detail.message));
       el.addEventListener('ed-ready', () => {
         clearTimeout(timer);
         resolve();

@@ -6,7 +6,7 @@
  */
 export class FakeEditlicious extends HTMLElement {
   /** How the next elements behave. */
-  static mode: 'works' | 'never-starts' | 'loses-text' = 'works';
+  static mode: 'works' | 'never-starts' | 'fails' | 'loses-text' = 'works';
   static created: FakeEditlicious[] = [];
 
   content = '';
@@ -31,7 +31,10 @@ export class FakeEditlicious extends HTMLElement {
 
   connectedCallback(): void {
     FakeEditlicious.created.push(this);
-    if (FakeEditlicious.mode !== 'never-starts') {
+    if (FakeEditlicious.mode === 'fails') {
+      const detail = { message: 'no WebAssembly' };
+      setTimeout(() => this.dispatchEvent(new CustomEvent('ed-error', { detail })));
+    } else if (FakeEditlicious.mode !== 'never-starts') {
       setTimeout(() => this.dispatchEvent(new CustomEvent('ed-ready')));
     }
   }

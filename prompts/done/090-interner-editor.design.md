@@ -172,12 +172,13 @@ externes Tool.
 
 ## Fortschritt
 
-Alle Etappen umgesetzt am 28.12.2026. Etappe 0 liegt in editlicious auf dem Branch `fix/clipboard-ohne-https` und wartet
-auf Merge und eine neue npm-Version durch Marc; fnf nutzt bis dahin 1.3.0.
+Alle Etappen umgesetzt am 28.12.2026, zuerst mit `editlicious-editor` 1.3.0. Damit kopierten `Strg+C` und `Strg+X` ohne
+HTTPS (Unraid über `http://tower:8090`) nichts, und `Strg+X` entfernte den Text trotzdem.
 
-**Vor dem nächsten Release der Server-Version einbinden:** Ohne HTTPS (Unraid über `http://tower:8090`) kopieren
-`Strg+C` und `Strg+X` mit 1.3.0 nichts, und `Strg+X` entfernt den Text trotzdem. Rückgängig holt ihn zurück (im Browser
-geprüft). Mit der neuen Version den Satz dazu in `docs/server.md` streichen.
+**Seit 1.5.0** (Etappe 0) gehen Kopieren, Ausschneiden und Einfügen auch dort; `pnpm server:e2e` prüft es unter einem
+Namen, der nicht `localhost` ist, in Chrome und Firefox. Zwischen `Strg+C` und `Strg+V` braucht die Engine bis zu 10 ms –
+wer schneller drückt (nur ein Skript), fügt das Vorige ein. Außerdem neu: Die Component spricht alle sechs Sprachen der
+App, und wenn ihre Engine nicht startet, sagt sie es sofort (`ed-error`) statt nach 60 Sekunden.
 
 ### Abweichungen vom Plan
 
