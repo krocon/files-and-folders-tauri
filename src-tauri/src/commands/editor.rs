@@ -292,7 +292,8 @@ mod tests {
                 .find(&format!("pub async fn {command}<"))
                 .or_else(|| src.find(&format!("pub fn {command}<")))
             else {
-                assert!(command.starts_with("load_"), "{command}");
+                let shared = ["load_settings", "load_themes", "set_window_chrome"];
+                assert!(shared.contains(command), "{command}");
                 continue;
             };
             let head = &src[at..at + src[at..].find('{').unwrap()];

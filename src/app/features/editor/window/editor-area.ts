@@ -1,0 +1,153 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DOCUMENT,
+  effect,
+  ElementRef,
+  inject,
+  InjectionToken,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import type { EdCaret, EdChange, EditliciousEditorElement } from 'editlicious-editor';
+import type { TextArea } from './editor.store';
+import type { LineEnding } from './line-ending';
+
+/** An unencrypted page in WebKit compiles the engine in about 4 s; a slow server adds to it. */
+export const START_TIMEOUT_MS = 60_000;
+
+/** Defines `<editlicious-editor>`; its files lie beside the app (`angular.json`), not in it. */
+export const EDITLICIOUS = new InjectionToken<() => Promise<unknown>>('EDITLICIOUS', {
+  providedIn: 'root',
+  factory: () => {
+    const base = inject(DOCUMENT).baseURI;
+    return () => import(new URL('editlicious-editor/editlicious-editor.js', base).href);
+  },
+});
+
+/**
+ * The text component in the page (design 090 E1). It fails loudly: a component that does not
+ * run, or shows another text than it was given, must never look like an empty file – saving
+ * would write that.
+ */
+@Component({
+  selector: 'app-editor-area',
+  template: '',
+  styles: `
+    :host {
+      display: block;
+      min-height: 0;
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class EditorArea implements TextArea {
+  /** CSS variables (`editor-look.ts`). */
+  readonly look = input<Readonly<Record<string, string>>>({});
+  readonly dark = input(false);
+  readonly readOnly = input(false);
+  readonly wordWrap = input(false);
+  /** The app's language; the component speaks English and German. */
+  readonly language = input('en');
+  readonly label = input('');
+  readonly changed = output<EdChange>();
+  readonly caret = output<EdCaret>();
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly define = inject(EDITLICIOUS);
+  private readonly editor = signal<EditliciousEditorElement | null>(null);
+  private starting: Promise<EditliciousEditorElement> | null = null;
+  /** The caret in the text shown; null = nothing loaded yet. */
+  private place: { line: number; ch: number } | null = null;
+  private loaded = false;
+
+  constructor() {
+    let names: string[] = [];
+    effect(() => {
+      const el = this.editor();
+      const look = this.look();
+      if (!el) {
+        return;
+      }
+      names.filter((n) => !(n in look)).forEach((n) => el.style.removeProperty(n));
+      names = Object.keys(look);
+      names.forEach((n) => el.style.setProperty(n, look[n]));
+      el.colorScheme = this.dark() ? 'dark' : 'light';
+    });
+    effect(() => {
+      const el = this.editor();
+      if (el) {
+        el.readOnly = this.readOnly();
+        el.wordWrap = this.wordWrap();
+        el.uiLanguage = this.language() === 'de' ? 'de' : 'en';
+        el.setAttribute('aria-label', this.label());
+      }
+    });
+  }
+
+  async load(text: string, name: string): Promise<void> {
+    const again = this.loaded ? this.place : null;
+    this.loaded = false;
+    const el = await this.running();
+    await el.loadText(text, { language: name });
+    if ((await el.getValue()) !== text) {
+      throw new Error('The text component does not show the text of the file');
+    }
+    if (again) {
+      await el.goTo(again.line, again.ch);
+    }
+    this.loaded = true;
+  }
+
+  async text(): Promise<string> {
+    const el = this.editor();
+    if (!el || !this.loaded) {
+      throw new Error('No text is loaded');
+    }
+    return el.getValue();
+  }
+
+  async setLineEnding(to: LineEnding): Promise<void> {
+    await this.editor()?.runCommand({ type: 'setLineEnding', lineEnding: to });
+  }
+
+  focus(): void {
+    this.editor()?.focus();
+  }
+
+  private running(): Promise<EditliciousEditorElement> {
+    this.starting ??= this.start().catch((e) => {
+      this.starting = null;
+      this.editor.set(null);
+      this.host.replaceChildren();
+      throw e;
+    });
+    return this.starting;
+  }
+
+  private async start(): Promise<EditliciousEditorElement> {
+    await this.define();
+    const el = this.host.ownerDocument.createElement('editlicious-editor');
+    el.setAttribute('scheme', 'none');
+    el.style.cssText = 'display: block; height: 100%';
+    el.addEventListener('ed-change', (e) => this.changed.emit(e.detail));
+    el.addEventListener('ed-caret', (e) => {
+      this.place = { line: e.detail.line, ch: e.detail.ch };
+      this.caret.emit(e.detail);
+    });
+    this.editor.set(el);
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(
+        () => reject(new Error('The text component did not start')),
+        START_TIMEOUT_MS,
+      );
+      el.addEventListener('ed-ready', () => {
+        clearTimeout(timer);
+        resolve();
+      });
+      this.host.append(el);
+    });
+    return el;
+  }
+}

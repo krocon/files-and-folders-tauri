@@ -93,6 +93,7 @@ export const ACTION_LABELS_DE: Readonly<Record<ActionId, string>> = {
   OPEN_METADATA_VIEW: 'Metadaten anzeigen',
   QUICK_VIEW: 'Schnellvorschau in der anderen Seite',
   OPEN_EDIT_DLG: 'Bearbeiten',
+  OPEN_INTERNAL_EDITOR: 'Im eingebauten Editor bearbeiten',
   OPEN_CREATE_FILE_DLG: 'Datei anlegen…',
   OPEN_COPY_DLG: 'Kopieren…',
   OPEN_MOVE_DLG: 'Verschieben…',

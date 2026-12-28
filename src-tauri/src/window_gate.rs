@@ -22,7 +22,7 @@ pub const STUDIO_COMMANDS: &[&str] = &[
 pub const EDITOR_PREFIX: &str = "editor-";
 
 /// Everything an editor window may call. None of these takes a path: Rust knows which file the
-/// window shows. Settings and colour schemes are only read.
+/// window shows. Settings and colour schemes are only read; the frame is the window's own.
 pub const EDITOR_COMMANDS: &[&str] = &[
     "editor_subscribe",
     "editor_load",
@@ -32,6 +32,7 @@ pub const EDITOR_COMMANDS: &[&str] = &[
     "editor_close",
     "load_settings",
     "load_themes",
+    "set_window_chrome",
 ];
 
 pub fn is_editor(window: &str) -> bool {

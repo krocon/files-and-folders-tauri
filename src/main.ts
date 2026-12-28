@@ -3,8 +3,18 @@ import { appConfig } from './app/app.config';
 import { App } from './app/app';
 import { windowKind } from './app/core/window/window-kind';
 
-// one page for both windows; the live colour editor (design 084) is loaded on demand
-(windowKind() === 'theme-studio'
-  ? import('./app/features/theme-studio/window/studio-main').then((m) => m.bootstrapStudio())
-  : bootstrapApplication(App, appConfig)
-).catch((err) => console.error(err));
+/** One page for every window; the live colour editor (084) and text files (090) load on demand. */
+function start(): Promise<unknown> {
+  switch (windowKind()) {
+    case 'theme-studio':
+      return import('./app/features/theme-studio/window/studio-main').then((m) =>
+        m.bootstrapStudio(),
+      );
+    case 'editor':
+      return import('./app/features/editor/window/editor-main').then((m) => m.bootstrapEditor());
+    default:
+      return bootstrapApplication(App, appConfig);
+  }
+}
+
+start().catch((err) => console.error(err));

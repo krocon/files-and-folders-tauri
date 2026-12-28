@@ -321,6 +321,16 @@ describe('menu model', () => {
     }
   });
 
+  it('the built-in editor sits next to "Edit" in the File menu and on files (design 090 E3)', () => {
+    const after = (ids: readonly unknown[]) => ids[ids.indexOf('OPEN_EDIT_DLG') + 1];
+    const file = resolveMenuBar(source(), 'linux')[0];
+    expect(after(file.items.map((i) => i.id))).toBe('OPEN_INTERNAL_EDITOR');
+    for (const kind of ['file', 'result'] as const) {
+      expect(after(contextMenuFor(kind))).toBe('OPEN_INTERNAL_EDITOR');
+    }
+    expect(contextMenuFor('folder')).not.toContain('OPEN_INTERNAL_EDITOR');
+  });
+
   it('shows the app menu only on macOS and Quit/About only elsewhere', () => {
     const linux = resolveMenuBar(source(), 'linux');
     expect(linux.map((m) => m.label)).toEqual([

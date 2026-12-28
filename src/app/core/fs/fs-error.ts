@@ -136,7 +136,8 @@ export function toFsError(err: unknown): FsError {
 export function errorText(error: FsError): string {
   const d = describeFsError(error);
   const m = error.message.trim();
-  return m && !d.includes(m) ? `${d} (${m})` : d;
+  const said = m === d || FS_ERROR_TEXTS[error.code]?.includes('{message}');
+  return m && !said ? `${d} (${m})` : d;
 }
 
 /** Short user-facing description for an error code (translated by code, design 015 E5). */
