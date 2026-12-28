@@ -389,12 +389,22 @@ export class CleanFoldersDialog {
   protected readonly columns: readonly GridColumn[] = [
     { property: 'check', label: '', width: 34 },
     { property: 'name', label: CL_TEXTS.colFolder, width: null },
-    { property: 'verdict', label: CL_TEXTS.colVerdict, width: 96 },
+    {
+      property: 'verdict',
+      label: CL_TEXTS.colVerdict,
+      width: 96,
+      words: Object.values(CL_TEXTS.verdict),
+    },
     { property: 'removes', label: CL_TEXTS.colRemoves, width: 230 },
     { property: 'keeps', label: CL_TEXTS.colKeeps, width: 300 },
   ];
   protected readonly detailColumns: readonly GridColumn[] = [
-    { property: 'what', label: CL_TEXTS.colWhat, width: 64 },
+    {
+      property: 'what',
+      label: CL_TEXTS.colWhat,
+      width: 64,
+      words: [CL_TEXTS.goes, CL_TEXTS.stays],
+    },
     { property: 'entry', label: CL_TEXTS.colEntry, width: null },
     { property: 'size', label: '', width: 90, align: 'end' },
     { property: 'info', label: CL_TEXTS.colInfo, width: null },
