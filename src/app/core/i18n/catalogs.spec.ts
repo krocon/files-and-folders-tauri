@@ -246,7 +246,9 @@ describe('translation catalogs (designs 015, 091)', () => {
   it.runIf(process.env['I18N_REPORT'] || process.env['I18N_DONE'])('report', async () => {
     const now = flat(english());
     if (process.env['I18N_DONE']) {
-      writeFileSync(SOURCE, `${JSON.stringify(now, null, 2)}\n`);
+      // sorted: the order of the catalogs is that of loading the modules, which changes
+      const sorted = Object.fromEntries(Object.entries(now).sort(([a], [b]) => (a < b ? -1 : 1)));
+      writeFileSync(SOURCE, `${JSON.stringify(sorted, null, 2)}\n`);
       return;
     }
     const then = JSON.parse(readFileSync(SOURCE, 'utf8')) as Record<string, string>;

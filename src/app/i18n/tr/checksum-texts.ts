@@ -1,0 +1,45 @@
+import type { CS_EN } from '../../features/checksum/checksum-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const checksum: PartialTranslation<typeof CS_EN> = {
+  title: (n: number) => `Sağlama toplamı oluştur – ${n} öğe`,
+  algo: 'Algoritma',
+  output: 'Yaz',
+  outputList: 'Tümü için tek bir sağlama dosyası',
+  outputPerFile: 'Her dosyanın yanına bir sağlama dosyası',
+  name: 'Dosya adı',
+  inFolder: 'Klasör',
+  exists: 'Dosya zaten var – değiştir',
+  perFileHelp: 'Var olan sağlama dosyaları korunur.',
+  foldersHelp: 'Klasörler içlerindeki tüm dosyalarla birlikte dahil edilir; bağlantılar atlanır.',
+  cancel: 'İptal',
+  create: 'Oluştur',
+  close: 'Kapat',
+  noFolder: 'Bu taraf bir klasör göstermiyor',
+  nothingSelected: 'Hiçbir şey seçilmedi',
+  noFile: 'İmleç bir dosyanın üzerinde değil',
+  noChecksumFile:
+    'İmleç bir sağlama dosyasının üzerinde değil (.md5, .sha1, .sha256, .sha512, *SUMS)',
+  written: (n: number, file: string) => `${n} dosyanın sağlama toplamları yazıldı: ${file}`,
+  writtenPerFile: (n: number, skipped: number) =>
+    `${n} sağlama dosyası yazıldı` + (skipped > 0 ? `, ${skipped} dosya korundu` : ''),
+  copied: (algo: string, name: string) => `${algo} değeri kopyalandı: ${name}`,
+  failed: (reason: string) => `Sağlama toplamları oluşturulamadı: ${reason}`,
+  resultTitle: (name: string) => `Sağlama toplamları: ${name}`,
+  resultOk: (n: number) => `${n} dosya sağlam`,
+  resultAllOk: (n: number) => `Tümü sağlam: ${n} dosya.`,
+  resultProblems: (n: number) => `${n} sorun`,
+  moreProblems: (n: number) => `… ve ${n} sorun daha (listelenmedi)`,
+  colName: 'Ad',
+  colStatus: 'Durum',
+  status: {
+    mismatch: 'değişmiş',
+    missing: 'eksik',
+    unreadable: 'okunamıyor',
+    invalid: 'sağlama toplamı satırı değil',
+    refused: 'klasörün dışında – okunmadı',
+  },
+  markChanged: 'Değişen dosyaları işaretle',
+  marked: (n: number) => `${n} dosya işaretlendi`,
+  cancelled: 'Sağlama toplamlarının denetimi iptal edildi',
+};

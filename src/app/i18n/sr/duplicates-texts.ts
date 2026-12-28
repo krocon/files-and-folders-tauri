@@ -219,7 +219,7 @@ export const duplicates: PartialTranslation<typeof DUP_EN> = {
   previous: 'Претходне',
   next: 'Следеће',
   stays: 'остаје',
-  goes: 'брише се',
+  goes: 'уклања се',
   confirm: (n: number) => `Избриши ${copies(n)}`,
   confirmMove: (n: number) => `Премести ${copies(n)}`,
   confirmPermanent: 'Заиста трајно избрисати?',

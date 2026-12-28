@@ -1,0 +1,30 @@
+import type { MENU_EN } from '../../features/menus/menu-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const menus: PartialTranslation<typeof MENU_EN> = {
+  appName: 'Files and Folders',
+  file: 'Dosya',
+  edit: 'Düzen',
+  view: 'Görünüm',
+  go: 'Git',
+  commands: 'Komutlar',
+  tools: 'Yapılandırma',
+  checksums: 'Sağlama toplamları',
+  colourScheme: 'Renk şeması',
+  terminal: 'Terminal',
+  shellBar: 'Kabuk çubuğu',
+  columns: 'Sütunlar',
+  columnsMenu: 'Sütunlar ve görünüm',
+  start: 'Başlat',
+  window: 'Pencere',
+  help: 'Yardım',
+  menuBar: 'Menü çubuğu',
+  copyAs: 'Panoya kopyala',
+  openWithTool: 'Araçla aç',
+  duplicates: 'Yinelenenler',
+  contextMenu: 'Bağlam menüsü',
+  starterMenu: 'Başlatıcı menüsü',
+  starterEmpty: 'Henüz öğe yok',
+  marked: (n: number) => `${n} işaretli öğe`,
+  comingIn: (prompt: string) => `Şu istemle gelecek: ${prompt}`,
+};

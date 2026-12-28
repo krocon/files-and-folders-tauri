@@ -224,7 +224,7 @@ export const duplicates: PartialTranslation<typeof DUP_EN> = {
   previous: 'Prethodno',
   next: 'Sljedeće',
   stays: 'ostaje',
-  goes: 'briše se',
+  goes: 'uklanja se',
   confirm: (n: number) => `Izbriši ${copiesAcc(n, formatCount(n))}`,
   confirmMove: (n: number) => `Premjesti ${copiesAcc(n, formatCount(n))}`,
   confirmPermanent: 'Zaista izbrisati trajno?',

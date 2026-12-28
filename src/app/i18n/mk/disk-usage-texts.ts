@@ -49,7 +49,7 @@ export const diskUsage: PartialTranslation<typeof USAGE_EN> = {
   basketTitle: 'Означено за отстранување',
   basketEmpty: 'Означете ставки со Space или Insert – низ сите папки – за да ги соберете тука.',
   basketSum: (n: number, size: string) => `${count(n, 'ставка', 'ставки')} · ${size}`,
-  remove: 'Отстрани…',
+  remove: 'Избриши…',
   basketRemoving: (n: number) => count(n, 'се отстранува', 'се отстрануваат'),
   removeTitle: 'Ги преместува означените ставки во корпата за отпадоци (F8; Shift+F8 брише трајно)',
   clear: 'Отстрани ги сите ознаки',

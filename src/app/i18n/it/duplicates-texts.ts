@@ -201,7 +201,7 @@ export const duplicates: PartialTranslation<typeof DUP_EN> = {
   previous: 'Precedenti',
   next: 'Successivi',
   stays: 'resta',
-  goes: 'eliminato',
+  goes: 'va via',
   confirm: (n: number) => (n === 1 ? 'Elimina 1 copia' : `Elimina ${formatCount(n)} copie`),
   confirmMove: (n: number) => (n === 1 ? 'Sposta 1 copia' : `Sposta ${formatCount(n)} copie`),
   confirmPermanent: 'Eliminare davvero definitivamente?',

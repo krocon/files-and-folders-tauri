@@ -1,0 +1,31 @@
+import type { MM_EN } from '../../features/multimkdir/multimkdir-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const multimkdir: PartialTranslation<typeof MM_EN> = {
+  title: (n: number) => `Birden çok klasör oluştur – ${n} klasör`,
+  template: 'Klasör adı',
+  templateHelp: '[C] sayaç · [L] harf (a, b, …) · [P] [Q] [R] üst klasörler',
+  start: 'Başlangıç',
+  end: 'Bitiş',
+  step: 'Adım',
+  digits: 'Basamak',
+  letterCase: 'Büyük/küçük harf',
+  cases: { none: 'değiştirme', upper: 'BÜYÜK HARF', lower: 'küçük harf' },
+  preview: 'Önizleme',
+  colNr: 'No.',
+  colName: 'Ad',
+  colInfo: 'Bilgi',
+  ok: 'Tamam',
+  inFolder: 'Klasör',
+  cancel: 'İptal',
+  create: 'Oluştur',
+  noFolder: 'Bu taraf bir klasör göstermiyor',
+  notCreated: (list: string) => `Oluşturulmadı: ${list}`,
+  created: (n: number) => `${n} klasör oluşturuldu`,
+  errWhole: 'Başlangıç, bitiş, adım ve basamak tam sayı olmalıdır, adım > 0',
+  errEnd: 'Bitiş, başlangıçtan küçük',
+  errMax: (max: number) => `Aynı anda en fazla ${max} klasör`,
+  errToken: 'Birden çok klasör için şablonda [C] veya [L] bulunmalıdır',
+  errEmpty: 'boş ad',
+  errTwice: 'listede iki kez var',
+};

@@ -1,0 +1,30 @@
+import type { MENU_EN } from '../../features/menus/menu-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const menus: PartialTranslation<typeof MENU_EN> = {
+  appName: 'Files and Folders',
+  file: 'Αρχείο',
+  edit: 'Επεξεργασία',
+  view: 'Προβολή',
+  go: 'Μετάβαση',
+  commands: 'Εντολές',
+  tools: 'Διαμόρφωση',
+  checksums: 'Αθροίσματα ελέγχου',
+  colourScheme: 'Χρωματικό σχήμα',
+  terminal: 'Τερματικό',
+  shellBar: 'Γραμμή κελύφους',
+  columns: 'Στήλες',
+  columnsMenu: 'Στήλες και προβολή',
+  start: 'Έναρξη',
+  window: 'Παράθυρο',
+  help: 'Βοήθεια',
+  menuBar: 'Γραμμή μενού',
+  copyAs: 'Αντιγραφή στο πρόχειρο',
+  openWithTool: 'Άνοιγμα με εργαλείο',
+  duplicates: 'Διπλότυπα',
+  contextMenu: 'Μενού περιβάλλοντος',
+  starterMenu: 'Μενού έναρξης',
+  starterEmpty: 'Δεν υπάρχουν ακόμη καταχωρίσεις',
+  marked: (n: number) => (n === 1 ? `${n} επιλεγμένο στοιχείο` : `${n} επιλεγμένα στοιχεία`),
+  comingIn: (prompt: string) => `Έρχεται στο prompt ${prompt}`,
+};

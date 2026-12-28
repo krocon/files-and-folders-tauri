@@ -190,7 +190,7 @@ export const duplicates: PartialTranslation<typeof DUP_EN> = {
   previous: 'Előző',
   next: 'Következő',
   stays: 'marad',
-  goes: 'törlődik',
+  goes: 'kikerül',
   confirm: (n: number) => `${formatCount(n)} példány törlése`,
   confirmMove: (n: number) => `${formatCount(n)} példány áthelyezése`,
   confirmPermanent: 'Valóban véglegesen törli?',

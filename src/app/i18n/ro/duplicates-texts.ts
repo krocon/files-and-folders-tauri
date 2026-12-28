@@ -209,7 +209,7 @@ export const duplicates: PartialTranslation<typeof DUP_EN> = {
   previous: 'Înapoi',
   next: 'Înainte',
   stays: 'rămâne',
-  goes: 'se elimină',
+  goes: 'pleacă',
   confirm: (n: number) => `Șterge ${copies(n, formatCount(n))}`,
   confirmMove: (n: number) => `Mută ${copies(n, formatCount(n))}`,
   confirmPermanent: 'Sigur ștergeți definitiv?',

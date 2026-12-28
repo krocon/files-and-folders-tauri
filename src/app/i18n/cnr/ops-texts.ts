@@ -62,7 +62,7 @@ export const ops: PartialTranslation<typeof OPS_EN> = {
 
   mkdirTitle: 'Napravi fasciklu',
   mkdirLabel: 'Ime fascikle',
-  mkdirHelp: 'a/b/c pravi ugnežđene fascikle.',
+  mkdirHelp: 'a/b/c pravi ugniježđene fascikle.',
   mkdirConfirm: 'Napravi',
   createFileTitle: 'Napravi datoteku',
   createFileLabel: 'Ime datoteke',

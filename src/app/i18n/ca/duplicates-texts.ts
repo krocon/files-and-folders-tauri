@@ -196,7 +196,7 @@ export const duplicates: PartialTranslation<typeof DUP_EN> = {
   previous: 'Anterior',
   next: 'Següent',
   stays: 'es conserva',
-  goes: 'se suprimeix',
+  goes: 'se’n va',
   confirm: (n: number) => (n === 1 ? 'Suprimeix 1 còpia' : `Suprimeix ${formatCount(n)} còpies`),
   confirmMove: (n: number) => (n === 1 ? 'Mou 1 còpia' : `Mou ${formatCount(n)} còpies`),
   confirmPermanent: 'Segur que ho voleu suprimir permanentment?',

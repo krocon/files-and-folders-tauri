@@ -60,7 +60,7 @@ export const starter: PartialTranslation<typeof STARTER_EN> = {
     params_quote: 'Navodnik u parametrima nije zatvoren.',
     params_files: '%S mora biti posebna riječ u parametrima.',
     working_dir: 'Početna fascikla mora biti apsolutna putanja (ili počinjati sa %P, %T ili ~).',
-    too_deep: 'Previše ugnežđenih podmenija.',
+    too_deep: 'Previše ugniježđenih podmenija.',
     too_long: 'Previše parametara.',
   } as Readonly<Record<StarterProblemCode, string>>,
   problemCount: (n: number) =>

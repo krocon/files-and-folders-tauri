@@ -1,0 +1,72 @@
+import { formatCount } from '../../shared/format';
+import type { USAGE_EN } from '../../features/diskusage/disk-usage-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const diskUsage: PartialTranslation<typeof USAGE_EN> = {
+  header: 'Disk kullanımı',
+  tabLabel: (name: string) => `Disk kullanımı: ${name}`,
+  chartTabLabel: (name: string) => `Grafik: ${name}`,
+  showChart: 'Grafik',
+  showChartTitle:
+    'Halkaları veya kutucukları ve kaldırılacaklar listesini ayrı bir sekmede gösterir',
+  chartGone: 'Bu tarama artık bellekte değil – Disk kullanımını yeniden başlatın.',
+  noChartTab: 'Diğer tarafta grafik sekmesi için yer yok – orada bir sekme kapatın.',
+  selection: 'Seçim',
+  headerTitle: 'Disk kullanımı – Enter klasörü açar, Backspace yukarı çıkar, F8 kaldırır',
+  objects: (n: number) => `${formatCount(n)} nesne`,
+  scanning: (entries: number, size: string) => `taranıyor… ${formatCount(entries)} öğe, ${size}`,
+  scanned: (entries: number, seconds: string) => `${seconds} sn içinde ${formatCount(entries)} öğe`,
+  asOf: (time: string) => `tarama zamanı: ${time}`,
+  incomplete: 'eksik (durduruldu)',
+  unreadable: (n: number) => `${formatCount(n)} okunamadı`,
+  simplified: 'basitleştirildi (çok fazla öğe)',
+  stop: 'Durdur',
+  rescan: 'Yeniden tara',
+  rescanTitle: 'Gösterilen klasörü yeniden tarar (Ctrl/⌘+R)',
+  everything: 'Her şey',
+  largest: 'En büyük dosyalar',
+  smallFiles: (n: number) => `${formatCount(n)} küçük dosya`,
+  rest: (n: number) => `${formatCount(n)} küçük öğe`,
+  shareColumn: 'Pay',
+  itemsColumn: 'Nesneler',
+  chartLabel: 'Grafik',
+  sunburst: 'Halkalar',
+  treemap: 'Kutucuklar',
+  chartAria: (name: string, parts: string) => `Disk kullanımı, ${name}: ${parts}`,
+  up: 'Bir düzey yukarı',
+  tipSize: (allocated: string, logical: string) => `diskte ${allocated} · boyut ${logical}`,
+  tipShare: (pct: string) => `gösterilen klasördeki payı: ${pct}`,
+  tipObjects: (files: number, dirs: number) =>
+    `${formatCount(files)} dosya, ${formatCount(dirs)} klasör`,
+  mountNote: 'başka sürücü – taranmadı',
+  unreadableNote: 'okunamadı',
+  basketTitle: 'Kaldırılmak üzere işaretlenenler',
+  basketEmpty:
+    'Öğeleri burada toplamak için – tüm klasörlerde – Boşluk tuşu veya Insert ile işaretleyin.',
+  basketSum: (n: number, size: string) => `${formatCount(n)} öğe · ${size}`,
+  remove: 'Sil…',
+  basketRemoving: (n: number) => `${formatCount(n)} öğe kaldırılıyor`,
+  removeTitle: 'İşaretli öğeleri Çöp Sepeti’ne taşır (F8; Shift+F8 kalıcı olarak siler)',
+  clear: 'Tüm işaretleri kaldır',
+  unmark: (name: string) => `İşareti kaldır: ${name}`,
+  inMarkedFolder: 'işaretli bir klasörün içinde',
+  volumeUsed: 'tarandı',
+  volumeUncounted: 'sayılmadı',
+  volumeFree: 'boş',
+  volumeTitle: (scanned: string, uncounted: string, free: string, total: string) =>
+    `${scanned} tarandı · ${uncounted} sayılmadı (erişim yok, anlık görüntüler, sistem) · ${free} boş, toplam ${total}`,
+  noFolder: 'Klasörleri işaretleyin veya imleci bir klasöre getirin.',
+  filesIgnored: 'İşaretli dosyalar dışarıda bırakılır – yalnızca klasörler taranır.',
+  notInArchive: 'Disk kullanımı gerçek klasörlerle çalışır, arşiv içinde çalışmaz.',
+  notInResult: 'Sonuç sekmesinde yapılamaz – önce bir klasör açın.',
+  notHere: 'Disk kullanımı görünümünde yapılamaz.',
+  network: 'Ağ sürücüsü – tarama biraz sürebilir.',
+  tooManyTabs: 'Çok fazla sekme – önce birini kapatın.',
+  mountNotScanned: 'Bu başka bir sürücü – taranmadı. Onu ayrıca tarayın.',
+  unreadableFolder: 'Bu klasör okunamadı.',
+  scanAge: (minutes: number) =>
+    minutes < 1
+      ? 'Tarama bir dakikadan daha yeni.'
+      : `Tarama ${formatCount(minutes)} dakika önce yapıldı – klasörler o zamandan beri değişmiş olabilir.`,
+  cancelled: 'Tarama başlamadan durduruldu.',
+};

@@ -33,6 +33,12 @@ sechs Sprachen, sonst Englisch); Prüfung durch Muttersprachler.
 - **E6 Pluralformen** über `forms(lang)` (`Intl.PluralRules` der Sprache) statt handgeschriebener Rechnungen je Datei.
 - **E7 Srpski aus Српски:** ein Skript schreibt kyrillisch → lateinisch um (`pnpm i18n:sr-latn`, `scripts/i18n-lib.mjs`), damit beide gleich
   bleiben.
+- **E8 Spaltenbreiten der Vorschau-Tabellen** richten sich nach den Wörtern (`GridColumn.words`), nicht nach
+  Pixeln, die für Englisch passen: „caiff ei ddileu“ oder „διαγράφεται“ sind länger als „goes“.
+- **E9 Suche in Palette und Einstellungen** findet Buchstaben mit Akzent auch ohne ihn (`s` findet `š`); wer `š`
+  tippt, bekommt nur `š`.
+- **E10 Tasten bleiben lateinisch:** die Alt-Buchstaben des Konfliktdialogs vergleicht der Code mit der
+  physischen Taste – kyrillische und griechische Texte nennen sie deshalb in Klammern: „Заменить (O)“.
 
 ## Verworfen
 
@@ -51,9 +57,19 @@ sechs Sprachen, sonst Englisch); Prüfung durch Muttersprachler.
 
 ## Plan
 
-- [ ] 1 `languages.ts`, `matchLanguage`, `localeFor`, `forms` (Tests zuerst)
-- [ ] 2 `useLanguage`, Pakete, tiefer Rückfall auf Englisch; fr/es/pl/ru umziehen; Einstellungen, Studio, Editor
-- [ ] 3 Rust: Schema und Studio-Nachrichten
-- [ ] 4 `src/testing/i18n-compare.ts`: Schlüssel, Signaturen, Platzhalter; `i18n:missing`, `i18n:done`, `i18n:prune`
-- [ ] 5 Übersetzungen (je Sprache ein Übersetzer, danach Prüfung der Texte zum Löschen und Überschreiben)
-- [ ] 6 Im Fenster und im Browser ansehen, Doku, `pnpm check`
+- [x] 1 `languages.ts`, `matchLanguage`, `localeFor`, `forms` (Tests zuerst)
+- [x] 2 `useLanguage`, Pakete, tiefer Rückfall auf Englisch; fr/es/pl/ru umziehen; Einstellungen, Studio, Editor
+- [x] 3 Rust: Schema und Studio-Nachrichten
+- [x] 4 `src/testing/i18n-compare.ts`: Schlüssel, Signaturen, Platzhalter; `i18n:missing`, `i18n:done`, `i18n:prune`
+- [x] 5 Übersetzungen (je Sprache ein Übersetzer, danach ein zweiter Leser für die Texte zum Löschen und Überschreiben)
+- [x] 6 Oberfläche in Bildern (Mock-Backend) und Browser-Version am echten Server angesehen, Doku, `pnpm check`
+
+## Offen
+
+- Kein Muttersprachler hat die 35 neuen Sprachen gelesen. Unsicher sind vor allem Fachwörter ohne festen Begriff
+  („Release-Reste“, „Begleitdatei“) und in Lëtzebuergesch, Malti, Gaeilge und Cymraeg die Namen von macOS (dort gibt
+  es keine Oberfläche in diesen Sprachen, deshalb Englisch).
+- `view.dialogKeys` (unterstrichener Buchstabe mit Alt) kennt nur A–Z und findet in griechischen und kyrillischen
+  Beschriftungen meist keinen Buchstaben; die Tastenkappen (Enter, Esc …) gelten überall.
+- Die Component `editlicious` bringt eigene Texte nur in sechs Sprachen mit; sonst zeigt sie Englisch.
+- Webseite und README sind nicht in die neuen Sprachen übersetzt.

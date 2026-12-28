@@ -205,7 +205,7 @@ export const duplicates: PartialTranslation<typeof DUP_EN> = {
   previous: 'Папярэднія',
   next: 'Наступныя',
   stays: 'застаецца',
-  goes: 'выдаляецца',
+  goes: 'прыбіраецца',
   confirm: (n: number) => `Выдаліць ${copies(n, formatCount(n))}`,
   confirmMove: (n: number) => `Перамясціць ${copies(n, formatCount(n))}`,
   confirmPermanent: 'Сапраўды выдаліць назаўсёды?',

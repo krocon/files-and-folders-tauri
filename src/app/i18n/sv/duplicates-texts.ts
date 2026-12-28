@@ -207,7 +207,7 @@ export const duplicates: PartialTranslation<typeof DUP_EN> = {
   previous: 'Föregående',
   next: 'Nästa',
   stays: 'blir kvar',
-  goes: 'tas bort',
+  goes: 'försvinner',
   confirm: (n: number) => (n === 1 ? 'Ta bort 1 kopia' : `Ta bort ${formatCount(n)} kopior`),
   confirmMove: (n: number) => (n === 1 ? 'Flytta 1 kopia' : `Flytta ${formatCount(n)} kopior`),
   confirmPermanent: 'Vill du verkligen ta bort permanent?',

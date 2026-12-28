@@ -750,6 +750,41 @@ step('keys: tabs without the keys of the browser', async () => {
   check(await until(async () => (await tabs()) === before), 'Alt+W closes it');
 });
 
+step('language: each one comes from the server when it is chosen', async () => {
+  const packs = [];
+  const loaded = (r) => r.url().endsWith('.js') && packs.push(r.status());
+  a.page.on('response', loaded);
+  const speaks = (lang, word) =>
+    until(async () => {
+      const [html, buttons] = await Promise.all([
+        a.page.evaluate(() => document.documentElement.lang),
+        a.page.locator('app-button-bar').innerText(),
+      ]);
+      return html === lang && buttons.includes(word);
+    });
+  const choose = async (lang) => {
+    await a.page.keyboard.press('ControlOrMeta+,');
+    await a.dialog.waitFor();
+    // the dialog opens where it was left; "General" is the first section in every language
+    await a.dialog.getByRole('tab').first().click();
+    await a.dialog.locator(`select:has(option[lang="${lang}"])`).selectOption(lang);
+    await a.page.keyboard.press('Escape');
+    await a.dialog.waitFor({ state: 'hidden' });
+  };
+  await choose('el');
+  check(await speaks('el', 'Διαγραφή'), 'Greek, without loading the page again');
+  await a.shot('language');
+  check(packs.length > 0 && packs.every((s) => s === 200), 'its texts were loaded', packs.join());
+  // the settings are stored with a delay
+  const stored = async () => (await call('load_settings')).settings['general.language'];
+  await until(async () => (await stored()) === 'el');
+  await a.page.reload();
+  check(await speaks('el', 'Διαγραφή'), 'and it stays', await stored());
+  await choose('en');
+  check(await speaks('en', 'Delete'), 'back to English');
+  a.page.off('response', loaded);
+});
+
 step('restart: the page comes back by itself, where it was', async () => {
   if (!own) return console.log('  – skipped: not our server');
   await new Promise((r) => setTimeout(r, 600)); // the session is stored with a delay

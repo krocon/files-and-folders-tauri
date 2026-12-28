@@ -49,7 +49,7 @@ export const diskUsage: PartialTranslation<typeof USAGE_EN> = {
     'Markér elementer med mellemrum eller Insert – på tværs af alle mapper – for at samle dem her.',
   basketSum: (n: number, size: string) =>
     `${n === 1 ? '1 element' : `${formatCount(n)} elementer`} · ${size}`,
-  remove: 'Fjern…',
+  remove: 'Slet…',
   basketRemoving: (n: number) => (n === 1 ? '1 fjernes' : `${formatCount(n)} fjernes`),
   removeTitle: 'Flytter de markerede elementer til papirkurven (F8; Shift+F8 sletter permanent)',
   clear: 'Fjern alle markeringer',

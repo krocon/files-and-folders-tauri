@@ -199,15 +199,15 @@ export const duplicates: PartialTranslation<typeof DUP_EN> = {
   moveTarget: (path) => `Do: ${path}`,
   noMoveTarget: 'Po drugiej stronie nie wyświetlono żadnego folderu.',
   verifyContent:
-    'Tuż przed usunięciem każda kopia jest porównywana bajt po bajcie z plikiem, który zostaje.',
+    'Tuż przed tym każda kopia jest porównywana bajt po bajcie z plikiem, który zostaje.',
   verifyUnchanged:
-    'Tuż przed usunięciem sprawdzane jest, czy pliki nie zmieniły się od czasu skanowania. Podobne pliki nie są identyczne – obejrzyj obrazy.',
+    'Tuż przed tym sprawdzane jest, czy pliki nie zmieniły się od czasu skanowania. Podobne pliki nie są identyczne – obejrzyj obrazy.',
   groupsTitle: 'Grupy',
   groupPage: (from, to, n) => `${from}–${to} z ${n}`,
   previous: 'Poprzednia',
   next: 'Następna',
   stays: 'zostaje',
-  goes: 'do usunięcia',
+  goes: 'znika',
   confirm: (n) => `Usuń ${counted(n, 'kopię', 'kopie', 'kopii')}`,
   confirmMove: (n) => `Przenieś ${counted(n, 'kopię', 'kopie', 'kopii')}`,
   confirmPermanent: 'Na pewno usunąć trwale?',

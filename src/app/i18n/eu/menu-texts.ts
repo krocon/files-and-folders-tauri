@@ -1,0 +1,30 @@
+import type { MENU_EN } from '../../features/menus/menu-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const menus: PartialTranslation<typeof MENU_EN> = {
+  appName: 'Files and Folders',
+  file: 'Fitxategia',
+  edit: 'Editatu',
+  view: 'Ikusi',
+  go: 'Joan',
+  commands: 'Komandoak',
+  tools: 'Konfigurazioa',
+  checksums: 'Kontrol-baturak',
+  colourScheme: 'Kolore-eskema',
+  terminal: 'Terminala',
+  shellBar: 'Shell-barra',
+  columns: 'Zutabeak',
+  columnsMenu: 'Zutabeak eta ikuspegia',
+  start: 'Abiarazi',
+  window: 'Leihoa',
+  help: 'Laguntza',
+  menuBar: 'Menu-barra',
+  copyAs: 'Kopiatu arbelera',
+  openWithTool: 'Ireki tresna batekin',
+  duplicates: 'Bikoiztuak',
+  contextMenu: 'Testuinguru-menua',
+  starterMenu: 'Abiarazleen menua',
+  starterEmpty: 'Oraindik ez dago sarrerarik',
+  marked: (n: number) => (n === 1 ? 'markatutako sarrera 1' : `markatutako ${n} sarrera`),
+  comingIn: (prompt: string) => `Geroago iritsiko da (prompt: ${prompt})`,
+};

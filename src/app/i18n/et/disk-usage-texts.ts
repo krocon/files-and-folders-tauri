@@ -1,0 +1,72 @@
+import { formatCount } from '../../shared/format';
+import type { USAGE_EN } from '../../features/diskusage/disk-usage-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+const entries = (n: number) => (n === 1 ? '1 kirje' : `${formatCount(n)} kirjet`);
+
+export const diskUsage: PartialTranslation<typeof USAGE_EN> = {
+  header: 'Kettakasutus',
+  tabLabel: (name: string) => `Kettakasutus: ${name}`,
+  chartTabLabel: (name: string) => `Diagramm: ${name}`,
+  showChart: 'Diagramm',
+  showChartTitle: 'Näitab rõngaid või paane ja korvi eraldi vahekaardil',
+  chartGone: 'See skannimistulemus pole enam mälus – käivitage kettakasutus uuesti.',
+  noChartTab: 'Teisel poolel pole diagrammi vahekaardile ruumi – sulgege seal mõni vahekaart.',
+  selection: 'Valik',
+  headerTitle: 'Kettakasutus – Enter avab kausta, Backspace läheb üles, F8 eemaldab',
+  objects: (n: number) => (n === 1 ? '1 objekt' : `${formatCount(n)} objekti`),
+  scanning: (n: number, size: string) => `skannimine… ${entries(n)}, ${size}`,
+  scanned: (n: number, seconds: string) => `${entries(n)}, aeg ${seconds} s`,
+  asOf: (time: string) => `seisuga ${time}`,
+  incomplete: 'poolik (katkestatud)',
+  unreadable: (n: number) => `loetamatuid: ${formatCount(n)}`,
+  simplified: 'lihtsustatud (väga palju kirjeid)',
+  stop: 'Katkesta',
+  rescan: 'Skanni uuesti',
+  rescanTitle: 'Skannib kuvatud kausta uuesti (Ctrl/⌘+R)',
+  everything: 'Kõik',
+  largest: 'Suurimad failid',
+  smallFiles: (n: number) => (n === 1 ? '1 väiksem fail' : `${formatCount(n)} väiksemat faili`),
+  rest: (n: number) => (n === 1 ? '1 väiksem kirje' : `${formatCount(n)} väiksemat kirjet`),
+  shareColumn: 'Osakaal',
+  itemsColumn: 'Objekte',
+  chartLabel: 'Diagramm',
+  sunburst: 'Rõngad',
+  treemap: 'Paanid',
+  chartAria: (name: string, parts: string) => `Kettakasutus, ${name}: ${parts}`,
+  up: 'Üks tase üles',
+  tipSize: (allocated: string, logical: string) => `kettal ${allocated} · suurus ${logical}`,
+  tipShare: (pct: string) => `${pct} kuvatud kaustast`,
+  tipObjects: (files: number, dirs: number) =>
+    `${files === 1 ? '1 fail' : `${formatCount(files)} faili`}, ${dirs === 1 ? '1 kaust' : `${formatCount(dirs)} kausta`}`,
+  mountNote: 'teine draiv – skannimata',
+  unreadableNote: 'ei saanud lugeda',
+  basketTitle: 'Eemaldamiseks märgitud',
+  basketEmpty: 'Siia kogumiseks märkige kirjed – üle kõigi kaustade – tühikuklahvi või Insertiga.',
+  basketSum: (n: number, size: string) => `${entries(n)} · ${size}`,
+  remove: 'Kustuta…',
+  basketRemoving: (n: number) => `eemaldamisel: ${formatCount(n)}`,
+  removeTitle: 'Teisaldab märgitud kirjed prügikasti (F8; Shift+F8 kustutab jäädavalt)',
+  clear: 'Eemalda kogu märgistus',
+  unmark: (name: string) => `Eemalda märgistus: ${name}`,
+  inMarkedFolder: 'märgitud kaustas',
+  volumeUsed: 'skannitud',
+  volumeUncounted: 'loendamata',
+  volumeFree: 'vaba',
+  volumeTitle: (scanned: string, uncounted: string, free: string, total: string) =>
+    `skannitud ${scanned} · loendamata ${uncounted} (juurdepääs puudub, hetktõmmised, süsteem) · vaba ${free} / ${total}`,
+  noFolder: 'Märkige kaustad või viige kursor kaustale.',
+  filesIgnored: 'Märgitud failid jäetakse välja – skannitakse ainult kaustu.',
+  notInArchive: 'Kettakasutus töötab päris kaustadega, mitte arhiivi sees.',
+  notInResult: 'Tulemuste vahekaardil pole see võimalik – avage kõigepealt kaust.',
+  notHere: 'Kettakasutuse vaates pole see võimalik.',
+  network: 'Võrgudraiv – skannimine võib aega võtta.',
+  tooManyTabs: 'Liiga palju vahekaarte – sulgege kõigepealt mõni.',
+  mountNotScanned: 'See on teine draiv – seda ei skannitud. Skannige see eraldi.',
+  unreadableFolder: 'Seda kausta ei saanud lugeda.',
+  scanAge: (minutes: number) =>
+    minutes < 1
+      ? 'Skannimisest on möödas alla minuti.'
+      : `Skannimisest on möödas ${formatCount(minutes)} ${minutes === 1 ? 'minut' : 'minutit'} – kaustad võivad olla vahepeal muutunud.`,
+  cancelled: 'Skannimine katkestati enne algust.',
+};
