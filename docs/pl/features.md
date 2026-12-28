@@ -187,7 +187,7 @@ backend w **Ruście**.
   `{name}`, `{dir}`, `{targetDir}`, `perFile` (maks. 50 uruchomień na wywołanie), `fileLimit`, `shortcut`
   (notacja keymap), `workingDir` (bezwzględna po podstawieniu). `program` to sama nazwa (szukana w `PATH`) albo
   ścieżka bezwzględna. **Zalecane: `{file}`/`{files}`** (pełne ścieżki) zamiast `{name}` – `{name}` na początku argumentu z
-  wiodącym `-` jest zamieniane na `./-name`. Narzędzia przekazujące plik do domyślnej aplikacji (`xdg-open`, `open`, `explorer`, … lub
+  wiodącym `-` jest zamieniane na `./-name`. Narzędzia przekazujące plik do domyślnej aplikacji (`xdg-open`, `open` bez `-t`/`-a`, `explorer`, … lub
   `"defaultApp": true`) pytają o potwierdzenie przy programach/skryptach tak jak `Enter`. Wpisy w starym formacie
   (`cmd`, `para`, `$file`, `$dir`) są konwertowane przy wczytywaniu. Narzędzia są dostępne w palecie poleceń, w menu Akcje,
   pod **Otwórz narzędziem…** (`Ctrl/⌘+Shift+X`) oraz pod własnym skrótem; `F4` uruchamia narzędzie `edit` (macOS

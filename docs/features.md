@@ -180,7 +180,7 @@ built with **Tauri 2**, **Angular 22** (Signals, zoneless), **TypeScript**, **CS
   `{dir}`, `{targetDir}`, `perFile` (at most 50 launches per invocation), `fileLimit`, `shortcut` (keymap notation),
   `workingDir` (absolute after substitution). `program` is a bare name (looked up in `PATH`) or an absolute path.
   **Recommended: `{file}`/`{files}`** (full paths) instead of `{name}` – `{name}` at argument start gets prefixed to
-  `./-name` if it begins with `-`. Tools delegating to the default app (`xdg-open`, `open`, `explorer`, … or
+  `./-name` if it begins with `-`. Tools delegating to the default app (`xdg-open`, `open` without `-t`/`-a`, `explorer`, … or
   `"defaultApp": true`) prompt before running executables/scripts just like `Enter`. Legacy entries (`cmd`, `para`,
   `$file`, `$dir`) are migrated on load. Tools appear in the command palette, the Actions menu, under **Open with tool…**
   (`Ctrl/⌘+Shift+X`), and on their shortcut; `F4` launches the `edit` tool (macOS text editor, Windows Notepad, Linux
