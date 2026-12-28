@@ -1,6 +1,7 @@
 # 090 – Interner Editor (editlicious): Design und Plan
 
-> **Status:** Entwurf vom 28.12.2026, wartet auf Freigabe. Noch nichts umgesetzt.
+> **Status:** von Marc freigegeben und umgesetzt am 28.12.2026. Offen: Abnahme im echten Fenster (Marc), Windows, Linux;
+> Stand und Abweichungen unter [Fortschritt](#fortschritt).
 > **Branch:** `feat/interner-editor` von `main` · **Grundlage:** Marcs Auftrag vom 28.12.2026, Designs 010 (Ansicht),
 > 084 (Zweitfenster), 089 (Server-Version); editlicious 025/026/034 (Web-Component), 033 (Speichern).
 > Hebt die Entscheidung zu 023 („eingebauter Editor verworfen“, 20.10.2026) auf. `F4` bleibt am Desktop das Tool `edit`.
@@ -131,27 +132,27 @@ enum EditorEvent { CloseRequested { quit: bool }, LookChanged }
 
 Jede Etappe endet mit grünem `pnpm check` und einem Commit; Tests zuerst.
 
-- [ ] **0 – editlicious** (eigener Branch dort): `BrowserClipboard` ohne `navigator.clipboard`. Einfügen: `Mod+V` nicht
+- [x] **0 – editlicious** (eigener Branch dort): `BrowserClipboard` ohne `navigator.clipboard`. Einfügen: `Mod+V` nicht
   abfangen, das `paste`-Ereignis bringt den Text. Kopieren: verstecktes Textfeld + `execCommand('copy')`. E2E über einen
   Nicht-`localhost`-Namen ohne HTTPS in Chrome, Firefox, WebKit. Danach neue npm-Version – **veröffentlicht Marc**.
   Bis dahin lokal `pnpm add file:…/dist/element/editlicious-editor`, vor dem Commit zurück auf npm: CI und Docker sehen
   den Nachbarordner nicht.
-- [ ] **1 – Durchstich**, bevor etwas darauf aufbaut: Component im echten Tauri-Fenster und im Server-Browser. Assets nach
+- [x] **1 – Durchstich**, bevor etwas darauf aufbaut: Component im echten Tauri-Fenster und im Server-Browser. Assets nach
   `/editlicious-editor/` (`angular.json`), Laden per `import()`, CSP `'wasm-unsafe-eval'` und `connect-src 'self'`,
   `.wasm` in `mime_of` und Dockerfile. Zu messen: Startet der Worker unter `tauri://` in WKWebView? Kommen `⌘S`, `⌘F`,
   `⌘C/V/Z` trotz nativem Menü an? Zeit bis zum ersten Zeichen bei 1 KB und 32 MiB.
-- [ ] **2 – Rust-Kern** `src-tauri/src/editor_file/` (rein, ohne Tauri): `load.rs`, `encode.rs`, `save.rs`, `meta.rs`,
+- [x] **2 – Rust-Kern** `src-tauri/src/editor_file/` (rein, ohne Tauri): `load.rs`, `encode.rs`, `save.rs`, `meta.rs`,
   `stamp.rs`. Tests: jede Kodierung hin und zurück bytegleich, BOM, gemischte Zeilenenden, Symlink, Hardlink, Rechte
   0600/0755, xattrs, Datei ohne Schreibrecht, Ordner ohne Schreibrecht, Abbruch mitten im Schreiben, Änderung zwischen
   Laden und Speichern, leere Datei, 32 MiB ± 1.
-- [ ] **3 – Desktop-Fenster**: `commands/editor.rs`, Hub je Fenster, `window_gate` mit `EDITOR_COMMANDS`, Beenden fragt alle
+- [x] **3 – Desktop-Fenster**: `commands/editor.rs`, Hub je Fenster, `window_gate` mit `EDITOR_COMMANDS`, Beenden fragt alle
   ungespeicherten Fenster nacheinander, Menü-Regel aus 084 E21 für jedes Zweitfenster, Fensterlage.
-- [ ] **4 – Editor-Oberfläche** `core/editor/`, `features/editor/`: Fassade, Store, Kopf, Statuszeile, Banner, Nachfrage,
+- [x] **4 – Editor-Oberfläche** `core/editor/`, `features/editor/`: Fassade, Store, Kopf, Statuszeile, Banner, Nachfrage,
   Farben; Aktion, drei Keymaps, `WEB_KEYS`, Menüs, sechs Sprachen, `FakeEditorApi`.
-- [ ] **5 – Server und Browser**: Commands in `api.rs` mit Pfadprüfungen, `WebEditorApi`, `#editor=`, `beforeunload`,
+- [x] **5 – Server und Browser**: Commands in `api.rs` mit Pfadprüfungen, `WebEditorApi`, `#editor=`, `beforeunload`,
   Erweiterung von `server:e2e` (öffnen, ändern, speichern, gesperrter Ordner → `path_excluded`, zwei Tabs an einer Datei,
   Eigentümer bleibt) und `docker/smoke-test.sh`.
-- [ ] **6 – Abschluss**: `docs/features.md` (sechs Sprachen), `architecture.md` (Abhängigkeit, CSP), `server.md`, README +
+- [x] **6 – Abschluss**: `docs/features.md` (sechs Sprachen), `architecture.md` (Abhängigkeit, CSP), `server.md`, README +
   Screenshot, `pnpm notices`, `CLAUDE.md`, frisches Review. Abnahme im echten Fenster: Marc.
 
 ## 6. Risiken
@@ -171,4 +172,50 @@ externes Tool.
 
 ## Fortschritt
 
-Noch nicht begonnen.
+Alle Etappen umgesetzt am 28.12.2026. Etappe 0 liegt in editlicious auf dem Branch `fix/clipboard-ohne-https` und wartet
+auf Merge und eine neue npm-Version durch Marc; fnf nutzt bis dahin 1.3.0. Ohne HTTPS (Unraid über `http://tower:8090`)
+geht Kopieren und Einfügen im Browser-Tab erst mit der neuen Version vollständig.
+
+### Abweichungen vom Plan
+
+- **`Stamp` ohne Datei-Id** (E6): Unraids User-Shares (FUSE) behalten die Inode-Nummer nicht. Größe und Änderungszeit in
+  Nanosekunden reichen.
+- **`editor_open` ohne Titel**: Rust baut ihn selbst. `editor_state(dirty, asking)` nennt auch, ob die Frage schon zu
+  sehen ist; sonst fragte ein zweites Beenden erneut oder ginge durch.
+- **Zwei Fehlercodes mehr**: `save_interrupted` (Schreiben in die Datei selbst brach ab, der vollständige Text liegt
+  daneben) und `too_many_editors` (mehr als 8 Fenster).
+- **Statuszeile ohne Sprachname**; die Kodierungsauswahl hat zwei Gruppen: „Neu lesen als“ und „Speichern als“.
+- **Fenster werden nacheinander gebaut**: zwei gleichzeitig geöffnete lagen genau übereinander, das verdeckte
+  brauchte in einzelnen Läufen 5 bis über 15 Sekunden (WebKit bremst unsichtbare Seiten).
+- **Grenze beim Speichern im Browser**: Die Anfrage darf 64 MiB groß sein; ein Text nahe 32 MB mit sehr vielen
+  Sonderzeichen kann daran scheitern. Der Text bleibt dann im Tab.
+
+### Unterwegs gefunden
+
+- Die Hülle setzte `display: block` auf die Component: der Text wurde **nicht gezeichnet**, und beide Prüfläufe waren
+  grün, weil sie nur `getValue()` lasen. Jetzt prüfen sie, was in der Mitte der Fläche liegt. (Die README von editlicious
+  nennt `display: block` – dort falsch.)
+- Nach dem Laden war kein Cursor im Text: `focus()` lief, solange die Fläche noch `inert` war.
+- Auf dem Server galten Dateien fremder Besitzer als schreibgeschützt: `access()` fragt nach dem realen Nutzer.
+- `errorText()` verschluckte kurze Meldungen aus Rust.
+
+### Gemessen
+
+| Was | Wert |
+|---|---|
+| Component bereit im Tauri-Fenster (WKWebView) | 0,33 s |
+| 32 MB Text hinein / heraus | 111 ms / 23 ms |
+| Taste bis Text sichtbar (Debug-Build, kleine Datei) | 0,7–0,9 s |
+| Start der Engine in WebKit ohne HTTPS | etwa 4 s |
+
+### Nicht geprüft
+
+- echte Tasten im Editorfenster trotz nativem Menü (`⌘S`, `⌘F`, `⌘C/V/Z`) – die Prüfung schickt Ereignisse in die Seite
+- 32 MB über die Tauri-Brücke, Windows, Linux im Fenster, WebKit gegen den Server
+
+### Abnahme (Marc)
+
+1. Datei wählen, `⌘F4`: Fenster öffnet sich, Text und Farben stimmen, sofort tippen.
+2. `⌘S`, `⌘Z`, `⌘F`, `⌘C`/`⌘V`, `⌘W`; mit ungespeichertem Text schließen und die App beenden.
+3. Datei in einem anderen Programm ändern, zurück ins Fenster: Hinweis; Speichern fragt.
+4. Unraid: `F4` auf eine Datei in `appdata`, ändern, speichern; Besitzer und Rechte in der Eigenschaftenansicht vergleichen.

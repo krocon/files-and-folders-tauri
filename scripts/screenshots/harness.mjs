@@ -24,6 +24,7 @@ const TYPES = {
   '.ttf': 'font/ttf',
   '.eot': 'application/vnd.ms-fontobject',
   '.otf': 'font/otf',
+  '.wasm': 'application/wasm',
 };
 const tab = (id, path, extra = {}) => ({
   id,

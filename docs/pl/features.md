@@ -219,6 +219,14 @@ backend w **Ruście**.
   Windows/macOS) na wybraną datę lub „teraz” – dla wielu wpisów ze stanem trójwartościowym (zmienia się tylko to, co zostało zmienione),
   opcjonalnie wraz z zawartością folderu (tylko pliki / tylko foldery / oba). Za dowiązaniami nigdy się nie podąża. Działa jako zadanie.
   **Edytuj** (`F4`) uruchamia narzędzie `edit` (domyślnie: domyślna aplikacja, zob. Zewnętrzne narzędzia).
+- **Wbudowany edytor** (090, `Ctrl+F4`, macOS `⌘F4`): plik tekstowy pod kursorem we własnym oknie (do 8; ten sam plik
+  przywołuje swoje okno na wierzch) – kolory składni, szukanie i zamiana, wiele kursorów, cofanie, w kolorach schematu.
+  Czyta i zapisuje UTF-8, UTF-16 LE/BE, Windows-1252 i Latin-1; znacznik kolejności bajtów, końce wierszy, uprawnienia,
+  atrybuty i dowiązania pozostają, a zapis zastępuje plik w jednym kroku (`Ctrl/⌘+S`). Na dole: ponowny odczyt lub zapis
+  w innym kodowaniu, zmiana końców wierszy, zawijanie wierszy. Jeśli plik w tym czasie się zmienił, edytor pyta przed
+  nadpisaniem; pyta też przy zamykaniu lub kończeniu z niezapisanym tekstem. Do 32 MB, bez plików w archiwach i na
+  serwerach. W wersji przeglądarkowej (`F4`) każdy plik ma swoją kartę. Pasek szukania jest tylko po angielsku i
+  niemiecku.
 - **Automatyczne odświeżanie** (012): widoczne foldery obu paneli są obserwowane (`notify`,
   nierekursywnie); pliki tworzone, zmieniane, przemianowywane lub usuwane przez inne programy pojawiają się po < 1 s – kursor,
   zaznaczenie i pozycja przewijania pozostają zachowane, a usunięty wpis pod kursorem przekazuje kursor następnemu.
@@ -345,6 +353,7 @@ nawigacja (`↑ ↓ PgUp PgDn Home End`) pozostaje obsługiwana przez tabelę.
 | Podgląd                                                    | `F3`                                                               | `F3`                     |
 | Szybki podgląd w drugim panelu                             | `Ctrl+Q`                                                           | `⌃Q`                     |
 | Edytuj (domyślna aplikacja do 011)                         | `F4`                                                               | `F4`                     |
+| Edytuj we wbudowanym edytorze (090)                        | `Ctrl+F4`                                                          | `⌘F4`, `⌃F4`             |
 | Utwórz plik…                                               | `Shift+F4`                                                         | `⇧F4`                    |
 | Kopiuj…                                                    | `F5`                                                               | `F5`                     |
 | Przenieś…                                                  | `F6`                                                               | `F6`                     |

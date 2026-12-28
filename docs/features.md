@@ -211,6 +211,13 @@ built with **Tauri 2**, **Angular 22** (Signals, zoneless), **TypeScript**, **CS
   date or "now" – tri-state checkboxes for multiple items (only touched fields change), optionally recursive on folder
   contents (files only / folders only / both). Symlinks are never followed. Runs as a job.
   **Edit** (`F4`) runs the `edit` tool (default: system default app, see External tools).
+- **Built-in editor** (090, `Ctrl+F4`, macOS `⌘F4`): the text file under the cursor in a window of its own (up to 8; the
+  same file brings its window to the front) – syntax colours, find and replace, several carets, undo. The scheme's
+  colours apply. Reads and writes UTF-8, UTF-16 LE/BE, Windows-1252, Latin-1; byte order mark, line ends, permissions,
+  attributes and links stay, saving replaces the file in one step (`Ctrl/⌘+S`). At the bottom: read again or save in
+  another encoding, change line ends, wrap lines. If the file changed meanwhile, the editor asks before it overwrites;
+  closing or quitting with unsaved text asks, too. Up to 32 MB, no files in archives or on servers. In the browser
+  version (`F4`) each file has a browser tab. The find bar speaks English and German only.
 - **Auto-refresh** (012): visible folders of both panels are watched (`notify`, non-recursive); files created, modified,
   renamed, or deleted by other apps appear in < 1 s – cursor, marks, and scroll position stay intact, and a deleted
   cursor entry hands focus to the next row. Bulk changes (e.g. 50,000 extracted files) reload at most every 1.5 s; a
@@ -338,6 +345,7 @@ Plain keys (Space, Enter, Tab, letters) only act when the file list has focus; l
 | View                                  | `F3`                                                           | `F3`                     |
 | Quick view in the other panel         | `Ctrl+Q`                                                       | `⌃Q`                     |
 | Edit (default app until 011)          | `F4`                                                           | `F4`                     |
+| Edit in the built-in editor (090)     | `Ctrl+F4`                                                      | `⌘F4`, `⌃F4`             |
 | Create file…                          | `Shift+F4`                                                     | `⇧F4`                    |
 | Copy…                                 | `F5`                                                           | `F5`                     |
 | Move…                                 | `F6`                                                           | `F6`                     |

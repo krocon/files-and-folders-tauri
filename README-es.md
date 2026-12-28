@@ -271,6 +271,18 @@ propietario.
 
 ![Vista rápida: el panel izquierdo muestra la foto bajo el cursor del panel derecho](docs/screenshots/readme/viewer.png)
 
+### Editor integrado
+
+**Cambia un archivo de texto sin salir de aquí.**
+Cada archivo se abre en su propia ventana, con los colores de tu esquema: resaltado de sintaxis, buscar y reemplazar,
+varios cursores, deshacer. La codificación, los finales de línea, los permisos y los atributos se conservan, o eliges
+otros abajo. Si otro programa cambia el archivo mientras tanto, nada se sobrescribe sin preguntar. `F4` sigue abriendo
+tu propio editor.
+
+`Ctrl+F4` · macOS: `⌘F4` · en la versión para navegador: `F4`, en una pestaña del navegador
+
+![El editor integrado delante de la ventana principal en azul Norton: docker-compose.yml con sintaxis en color](docs/screenshots/readme/editor.png)
+
 ## Comparar archivos
 
 **Dos archivos lado a lado, diferencias en color.**
@@ -513,6 +525,7 @@ Todos los atajos se pueden cambiar en **Atajos de teclado…** (`Ctrl+Mayús+K` 
 | ------------------------------------------------- | ------------------------------------- | ----------------------- |
 | Ver                                               | `F3`                                  | `F3`                    |
 | Editar (herramienta `edit`)                       | `F4`                                  | `F4`                    |
+| Editar en el editor integrado                     | `Ctrl+F4`                             | `⌘F4`                   |
 | Copiar / Mover                                    | `F5` / `F6`                           | `F5` / `F6`             |
 | Crear carpeta                                     | `F7`                                  | `F7`                    |
 | Eliminar (papelera) / eliminar permanentemente    | `F8` / `Mayús+F8`                     | `F8`, `⌘⌫` / `⌘⌥⌫`      |

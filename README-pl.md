@@ -269,6 +269,18 @@ właściciela.
 
 ![Szybki podgląd: lewy panel pokazuje zdjęcie spod kursora prawego panelu](docs/screenshots/readme/viewer.png)
 
+### Wbudowany edytor
+
+**Zmień plik tekstowy bez wychodzenia z programu.**
+Każdy plik otwiera się we własnym oknie, w kolorach Twojego schematu: kolorowanie składni, szukanie i zamiana, wiele
+kursorów, cofanie. Kodowanie, końce wierszy, uprawnienia i atrybuty pozostają bez zmian – albo wybierasz inne na dole.
+Jeśli inny program zmieni w tym czasie plik, nic nie zostanie nadpisane bez pytania. `F4` nadal otwiera Twój własny
+edytor.
+
+`Ctrl+F4` · macOS: `⌘F4` · w wersji przeglądarkowej: `F4`, w karcie przeglądarki
+
+![Wbudowany edytor przed głównym oknem w błękicie Nortona: docker-compose.yml z kolorową składnią](docs/screenshots/readme/editor.png)
+
 ## Porównywanie plików
 
 **Dwa pliki obok siebie, różnice w kolorze.**
@@ -507,6 +519,7 @@ Wszystkie skróty można zmienić w **Skróty klawiszowe…** (`Ctrl+Shift+K` / 
 | ------------------------------------------------ | ------------------------------------- | ----------------------- |
 | Podgląd                                          | `F3`                                  | `F3`                    |
 | Edytuj (narzędzie `edit`)                        | `F4`                                  | `F4`                    |
+| Edytuj we wbudowanym edytorze                    | `Ctrl+F4`                             | `⌘F4`                   |
 | Kopiuj / Przenieś                                | `F5` / `F6`                           | `F5` / `F6`             |
 | Utwórz folder                                    | `F7`                                  | `F7`                    |
 | Usuń (kosz) / usuń trwale                        | `F8` / `Shift+F8`                     | `F8`, `⌘⌫` / `⌘⌥⌫`      |

@@ -518,7 +518,8 @@ step('edit: a text file in a tab of its own', async () => {
 
   // closing it with unsaved text: the browser asks
   let asked = 0;
-  tab.on('dialog', (d) => ((asked += 1), d.accept()));
+  // Firefox closes the tab before it says that the answer arrived
+  tab.on('dialog', (d) => ((asked += 1), d.accept().catch(() => undefined)));
   await tab.close({ runBeforeUnload: true });
   check(await until(() => tab.isClosed() && asked === 1), 'closing it asks first', String(asked));
   await other.close();

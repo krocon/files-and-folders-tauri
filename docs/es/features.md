@@ -219,6 +219,14 @@ backend en **Rust**.
   Windows/macOS) a una fecha concreta o «ahora» — para múltiples entradas con estado triple (solo cambia lo modificado),
   opcionalmente incluyendo el contenido de carpetas (solo archivos / solo carpetas / ambos). Nunca se siguen enlaces. Se ejecuta como trabajo.
   **Editar** (`F4`) lanza la herramienta `edit` (por defecto: app predeterminada, véase Herramientas externas).
+- **Editor integrado** (090, `Ctrl+F4`, macOS `⌘F4`): el archivo de texto bajo el cursor en su propia ventana (hasta 8;
+  el mismo archivo trae su ventana al frente) — colores de sintaxis, buscar y reemplazar, varios cursores, deshacer, con
+  los colores del esquema. Lee y escribe UTF-8, UTF-16 LE/BE, Windows-1252 y Latin-1; se conservan la marca de orden de
+  bytes, los finales de línea, los permisos, los atributos y los enlaces, y guardar reemplaza el archivo en un solo paso
+  (`Ctrl/⌘+S`). Abajo: volver a leer o guardar con otra codificación, cambiar los finales de línea, ajustar líneas. Si el
+  archivo cambió mientras tanto, el editor pregunta antes de sobrescribir; también al cerrar o salir con texto sin
+  guardar. Hasta 32 MB, sin archivos dentro de comprimidos ni en servidores. En la versión para navegador (`F4`) cada
+  archivo tiene su pestaña. La barra de búsqueda solo está en inglés y alemán.
 - **Actualización automática** (012): las carpetas visibles de ambos paneles se supervisan (`notify`, no
   recursivo); los archivos creados, modificados, renombrados o eliminados por otros programas aparecen en < 1 s — cursor,
   marcado y posición de desplazamiento se conservan, y si se elimina la entrada del cursor este pasa a la siguiente.
@@ -346,6 +354,7 @@ navegación (`↑ ↓ RePág AvPág Inicio Fin`) permanece en la tabla.
 | Ver                                                | `F3`                                                                       | `F3`                     |
 | Vista rápida en el otro panel                      | `Ctrl+Q`                                                                   | `⌃Q`                     |
 | Editar (app predeterminada hasta 011)              | `F4`                                                                       | `F4`                     |
+| Editar en el editor integrado (090)                | `Ctrl+F4`                                                                  | `⌘F4`, `⌃F4`             |
 | Crear archivo…                                     | `Shift+F4`                                                                 | `⇧F4`                    |
 | Copiar…                                            | `F5`                                                                       | `F5`                     |
 | Mover…                                             | `F6`                                                                       | `F6`                     |
