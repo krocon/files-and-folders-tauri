@@ -61,7 +61,7 @@ export const duplicates: PartialTranslation<typeof DUP_EN> = {
   ruleSetHint: 'толькі пазначае – без вашага пацвярджэння нічога не выдаляецца',
   noRules: 'без правіл (нічога не пазначаць)',
   builtIn: {
-    copyNamesThenOldest: 'Выдаліць назвы копій, інакш пакінуць найстарэйшы',
+    copyNamesThenOldest: 'Выдаліць файлы з назвай копіі, інакш пакінуць найстарэйшы',
     oldest: 'Пакінуць найстарэйшы',
     newest: 'Пакінуць найноўшы',
     shortestPath: 'Пакінуць найкарацейшы шлях',

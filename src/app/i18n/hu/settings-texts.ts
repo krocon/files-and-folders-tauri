@@ -44,10 +44,10 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       keywords: 'frissítés verzió kiadás új github internet hálózat',
     },
     'general.diskAccessHint': {
-      label: 'Emlékeztető a teljes lemezhozzáférésre (macOS)',
+      label: 'Emlékeztető: „Teljes hozzáférés a lemezhez” (macOS)',
       help: 'Emlékeztetőt mutat, amíg a macOS minden védett mappára külön rákérdez. Az emlékeztető a Rendszerbeállítások megfelelő kapcsolójához vezet.',
       keywords:
-        'teljes lemezhozzáférés engedély adatvédelem macos dokumentumok engedélyezés kérdés',
+        'teljes hozzáférés a lemezhez lemezhozzáférés engedély adatvédelem macos dokumentumok engedélyezés kérdés',
     },
     'view.sizeFormat': {
       label: 'Fájlméretek',

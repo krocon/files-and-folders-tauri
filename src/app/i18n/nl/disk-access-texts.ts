@@ -13,7 +13,7 @@ export const diskAccess: PartialTranslation<typeof DISK_ACCESS_EN> = {
   howTo: 'Zo schakel je het in',
   step1: 'Open Systeeminstellingen → Privacy en beveiliging → Volledige schijftoegang.',
   step2:
-    'Schakel “Files and Folders” in. Staat de app niet in de lijst, voeg hem dan met “+” toe vanuit Programma’s (of de map van waaruit je hem hebt gestart).',
+    'Schakel “Files and Folders” in. Staat de app niet in de lijst, voeg hem dan met “+” toe vanuit Apps (of de map van waaruit je hem hebt gestart).',
   step3: 'Start Files and Folders opnieuw – macOS biedt “Stop en open opnieuw” aan.',
   unsigned:
     'macOS koppelt de toestemming aan de handtekening van de app. Springt de schakelaar na een update terug (bijvoorbeeld na een oudere, niet-ondertekende versie), verwijder dan het oude item met “−”, voeg de huidige app opnieuw toe met “+” en controleer of er geen verouderde kopie in Programma’s is achtergebleven.',

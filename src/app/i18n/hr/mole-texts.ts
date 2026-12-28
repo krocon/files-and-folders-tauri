@@ -51,7 +51,7 @@ export const mole: PartialTranslation<typeof MOLE_EN> = {
   reveal: 'Prikaži u panelu',
   protect: 'Zaštiti',
   protectHint:
-    '„Zaštiti” dodaje putanju na popis zaštićenog programa Mole. Mole tada može zadržati i više od te jedne stavke (mape iznad nje).',
+    '„Zaštiti” dodaje putanju na Moleov popis zaštićenih putanja. Mole tada može zadržati i više od te jedne stavke (mape iznad nje).',
   clean: 'Očisti…',
   close: 'Zatvori',
   cancel: 'Odustani',

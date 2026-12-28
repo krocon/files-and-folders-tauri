@@ -225,12 +225,12 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
     'search.templates': {
       label: 'Modelos de busca propios',
-      help: 'Modelos gardados no diálogo de busca (ata 50); os soltos elimínanse alí.',
+      help: 'Modelos gardados no diálogo de busca (ata 50); alí pode eliminalos un por un.',
       keywords: 'buscar busca modelo preaxuste propio',
     },
     'selectIf.templates': {
       label: 'Modelos propios de «Marcar se»',
-      help: 'Modelos gardados no diálogo «Marcar se…» (ata 50); os soltos elimínanse alí.',
+      help: 'Modelos gardados no diálogo «Marcar se…» (ata 50); alí pode eliminalos un por un.',
       keywords: 'marcar se seleccionar asociado modelo preaxuste propio',
     },
     'dialogs.recent': {

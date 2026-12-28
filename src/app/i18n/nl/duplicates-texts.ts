@@ -56,7 +56,7 @@ export const duplicates: PartialTranslation<typeof DUP_EN> = {
   ruleSetHint: 'markeert alleen – er wordt niets verwijderd voordat je bevestigt',
   noRules: 'geen regels (niets markeren)',
   builtIn: {
-    copyNamesThenOldest: 'Kopienamen weg, anders het oudste behouden',
+    copyNamesThenOldest: 'Bestanden met een kopienaam weg, anders het oudste behouden',
     oldest: 'Het oudste behouden',
     newest: 'Het nieuwste behouden',
     shortestPath: 'Het kortste pad behouden',
@@ -98,7 +98,7 @@ export const duplicates: PartialTranslation<typeof DUP_EN> = {
   decisionTitle: {
     same: 'Een andere naam (harde koppeling) van een bestand in deze groep – hetzelfde bestand, wordt nooit verwijderd',
     spare:
-      'Dit bestand heeft andere namen (harde koppelingen) – deze verwijderen maakt geen ruimte vrij',
+      'Dit bestand heeft andere namen (harde koppelingen) – dit bestand verwijderen maakt geen ruimte vrij',
     undecided: 'Geen enkele regel onderscheidt deze bestanden – er is niets gemarkeerd',
   } as Record<string, string>,
   reasonManual: 'door jou',

@@ -111,7 +111,7 @@ export const themeStudio: PartialTranslation<typeof STUDIO_EN> = {
   windowHeightTip:
     'Vilkite, kad langas būtų aukštesnis · dvigubas spustelėjimas: iki ekrano krašto',
   unsaved: 'Neįrašyti pakeitimai',
-  discard: 'Atsisakyti',
+  discard: 'Atmesti pakeitimus',
   keepEditing: 'Redaguoti toliau',
   saved: (name: string) => `Įrašyta kaip „${name}“`,
   saveFailed: (message: string) => `Neįrašyta: ${message}`,

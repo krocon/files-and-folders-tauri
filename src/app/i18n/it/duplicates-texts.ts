@@ -31,7 +31,7 @@ export const duplicates: PartialTranslation<typeof DUP_EN> = {
   keepOldest: 'meno recente',
   keepFirst: 'primo',
   keepTitle:
-    'Seleziona tutti i file di ogni gruppo tranne uno – elimina quelli selezionati con F8 (Cestino)',
+    'Seleziona tutti i file di ogni gruppo tranne uno – F8 elimina quelli selezionati (Cestino)',
   groupColumn: 'Gruppo',
   sizeOnlyHeader:
     'solo stessa dimensione – contenuti non confrontati, nessun aiuto per scegliere cosa conservare',

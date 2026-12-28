@@ -56,7 +56,7 @@ export const mole: PartialTranslation<typeof MOLE_EN> = {
   cancel: 'Atšaukti',
   cleaning: '2 žingsnis iš 2 – Mole valo…',
   done: 'Mole baigė.',
-  cancelledClean: 'Atšaukta. Ką Mole iki tol ištrynė, lieka ištrinta.',
+  cancelledClean: 'Atšaukta. Tai, ką Mole iki tol ištrynė, lieka ištrinta.',
   newPreview: 'Nauja peržiūra',
   retry: 'Bandyti dar kartą',
   failed: 'Nepavyko.',

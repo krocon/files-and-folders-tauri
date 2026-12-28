@@ -30,7 +30,7 @@ export const editor: PartialTranslation<typeof EDITOR_EN> = {
   keepEditing: 'Continua a modificare',
   conflictTitle: 'Il file è cambiato',
   conflictMessage: (name: string) =>
-    `Un altro programma ha modificato o eliminato «${name}» dopo la tua apertura. Sovrascrivendo, la sua versione viene sostituita dalla tua; ricaricando, le tue modifiche vanno perse.`,
+    `Un altro programma ha modificato o eliminato «${name}» dopo che lo hai aperto. Sovrascrivendo, la sua versione viene sostituita dalla tua; ricaricando, le tue modifiche vanno perse.`,
   overwrite: 'Sovrascrivi',
   reloadTitle: 'Scartare le modifiche?',
   reloadMessage: (name: string) => `Rileggendo «${name}» le modifiche non salvate vanno perse.`,

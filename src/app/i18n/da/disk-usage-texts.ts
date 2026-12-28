@@ -7,7 +7,8 @@ export const diskUsage: PartialTranslation<typeof USAGE_EN> = {
   tabLabel: (name: string) => `Diskforbrug: ${name}`,
   chartTabLabel: (name: string) => `Diagram: ${name}`,
   showChart: 'Diagram',
-  showChartTitle: 'Viser ringene eller felterne og kurven i deres egen fane',
+  showChartTitle:
+    'Viser ringene eller felterne og listen over markerede elementer i deres egen fane',
   chartGone: 'Denne scanning er ikke længere i hukommelsen – start Diskforbrug igen.',
   noChartTab: 'Der er ikke plads til diagramfanen på den anden side – luk en fane dér.',
   selection: 'Markering',

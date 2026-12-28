@@ -28,7 +28,7 @@ export const multirename: PartialTranslation<typeof MR_EN> = {
   spaceToUnderscore: 'Mellemrum → _',
   removeParent: 'Fjern den overordnede mappes navn',
   replaceEnabled: 'Søg og erstat',
-  rowEnabled: (i: number) => `Erstatning ${i + 1} til`,
+  rowEnabled: (i: number) => `Erstatning ${i + 1} slået til`,
   find: (i: number) => `Søg ${i + 1}`,
   replaceWith: (i: number) => `Erstat ${i + 1} med`,
   regex: 'Regex',

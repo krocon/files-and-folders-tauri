@@ -1,7 +1,7 @@
 import type { CancelKind, JOB_EN } from '../../features/jobs/job-format';
 import type { JobState } from '../../core/jobs/jobs.models';
 import type { PartialTranslation } from '../../core/i18n/i18n';
-import { counted, entries, errors, folders, form, urls } from './words';
+import { counted, entries, errors, folders, form, inAfter, urls } from './words';
 
 const CANCEL_NOUNS: Readonly<Record<CancelKind, string>> = {
   copy: 'капіяванне',
@@ -117,13 +117,13 @@ export const jobs: PartialTranslation<typeof JOB_EN> = {
     transfer: (kind: 'copy' | 'move', what: string, target: string, renameTo: string | null) =>
       `${kind === 'copy' ? 'Капіяваць' : 'Перамясціць'} ${what} → ${target}${renameTo ? ` як ${renameTo}` : ''}`,
     delete: (what: string, trash: boolean) =>
-      trash ? `Перамясціць ${what} у сметніцу` : `Выдаліць ${what} назаўсёды`,
+      trash ? `Перамясціць у сметніцу ${what}` : `Выдаліць ${what} назаўсёды`,
     rename: (what: string, undo: boolean) =>
       undo ? `Адрабіць перайменаванне: ${what}` : `Перайменаваць ${what}`,
     group: (transfer: 'copy' | 'move', what: string, root: string) =>
       `Згрупаваць файлы: ${transfer === 'copy' ? 'капіяваць' : 'перамясціць'} ${what} → ${root}`,
     clean: (where: string, n: number, trash: boolean) =>
-      `Прыбраць у ${where}: ${trash ? `перамясціць ${entries(n)} у сметніцу` : `выдаліць ${entries(n)} назаўсёды`}`,
+      `Прыбраць у ${where}: ${trash ? `перамясціць ${entries(n)} ${inAfter(n)} сметніцу` : `выдаліць ${entries(n)} назаўсёды`}`,
     search: (name: string, where: string) => `Пошук «${name}» у ${where}`,
     extract: (what: string, target: string) => `Распакаваць ${what} → ${target}`,
     entriesOf: (n: number, archive: string) => `${entries(n)} з ${archive}`,
@@ -134,7 +134,11 @@ export const jobs: PartialTranslation<typeof JOB_EN> = {
     duplicates: (where: string) => `Знайсці дублікаты ў ${where}`,
     dedupe: (n: number, action: 'trash' | 'permanent' | 'move', target: string) =>
       `${action === 'permanent' ? 'Выдаліць' : 'Перамясціць'} ${counted('дублікат', 'дублікаты', 'дублікатаў')(n)} ${
-        action === 'trash' ? 'у сметніцу' : action === 'permanent' ? 'назаўсёды' : `→ ${target}`
+        action === 'trash'
+          ? `${inAfter(n)} сметніцу`
+          : action === 'permanent'
+            ? 'назаўсёды'
+            : `→ ${target}`
       }`,
     checksum: (what: string, algo: string) => `Кантрольныя сумы ${algo}: ${what}`,
     verifyChecksums: (file: string) => `Праверыць кантрольныя сумы: ${file}`,

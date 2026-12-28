@@ -67,7 +67,7 @@ export const duplicates: PartialTranslation<typeof DUP_EN> = {
   ruleSetHint: 'само означава – ништа се не брише док не потврдите',
   noRules: 'без правила (не означавај ништа)',
   builtIn: {
-    copyNamesThenOldest: 'Бришу се имена копија, иначе се задржава најстарија',
+    copyNamesThenOldest: 'Бришу се датотеке са именом копије, иначе се задржава најстарија',
     oldest: 'Задржи најстарију',
     newest: 'Задржи најновију',
     shortestPath: 'Задржи најкраћу путању',

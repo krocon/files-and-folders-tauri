@@ -9,7 +9,7 @@ export const editor: PartialTranslation<typeof EDITOR_EN> = {
   saving: 'A guardar …',
   readOnly: 'Só de leitura',
   lossy: (encoding: string) =>
-    `Alguns bytes deste ficheiro não têm significado em ${encoding}. Guardar iria perdê-los, por isso o ficheiro está só de leitura – escolha a codificação em que foi escrito.`,
+    `Alguns bytes deste ficheiro não têm significado em ${encoding}. Guardar iria perdê-los, por isso o ficheiro é só de leitura – escolha a codificação em que foi escrito.`,
   changed: 'Outro programa alterou este ficheiro.',
   gone: 'Este ficheiro já não existe.',
   reload: 'Recarregar',
@@ -30,7 +30,7 @@ export const editor: PartialTranslation<typeof EDITOR_EN> = {
   keepEditing: 'Continuar a editar',
   conflictTitle: 'O ficheiro foi alterado',
   conflictMessage: (name: string) =>
-    `Outro programa alterou ou eliminou “${name}” depois de o ter aberto. Substituir troca essa versão pela sua; recarregar rejeita as suas alterações.`,
+    `Desde que abriu “${name}”, outro programa alterou ou eliminou o ficheiro. Substituir troca essa versão pela sua; recarregar rejeita as suas alterações.`,
   overwrite: 'Substituir',
   reloadTitle: 'Rejeitar as suas alterações?',
   reloadMessage: (name: string) => `Ler “${name}” novamente rejeita as alterações que não guardou.`,

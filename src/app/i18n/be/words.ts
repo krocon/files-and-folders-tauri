@@ -24,6 +24,9 @@ export const templates = counted('шаблон', 'шаблоны', 'шаблон
 export const groups = counted('група', 'групы', 'груп');
 export const urls = counted('URL-адрас', 'URL-адрасы', 'URL-адрасоў');
 
+/** „у“ after a number and its word: „ў“ after a vowel („2 элементы ў сметніцу“). */
+export const inAfter = (n: number) => form(n, { one: 'у', few: 'ў', other: 'у' });
+
 /** Genitive: „з 5 элементаў“, „з 21 элемента“. */
 export const entriesGen = counted('элемента', 'элементаў', 'элементаў');
 export const filesGen = counted('файла', 'файлаў', 'файлаў');

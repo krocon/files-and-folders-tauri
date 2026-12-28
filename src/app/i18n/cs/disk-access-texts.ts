@@ -14,7 +14,7 @@ export const diskAccess: PartialTranslation<typeof DISK_ACCESS_EN> = {
   step1: 'Otevřete Nastavení systému → Soukromí a zabezpečení → Plný přístup k disku.',
   step2:
     'Zapněte „Files and Folders“. Pokud v seznamu není, přidejte aplikaci tlačítkem „+“ ze složky Aplikace (nebo ze složky, odkud jste ji spustili).',
-  step3: 'Restartujte Files and Folders – macOS nabídne „Ukončit a znovu otevřít“.',
+  step3: 'Restartujte Files and Folders – macOS nabídne „Ukončit a znovu spustit“.',
   unsigned:
     'macOS váže oprávnění na podpis aplikace. Pokud se přepínač po aktualizaci vypne (například po starší nepodepsané verzi), odeberte starou položku tlačítkem „−“, přidejte současnou aplikaci znovu tlačítkem „+“ a ujistěte se, že ve složce Aplikace nezůstala zastaralá kopie.',
   openFailed: 'Nastavení systému se neotevřelo.',

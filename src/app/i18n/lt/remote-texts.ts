@@ -78,7 +78,7 @@ export const remote: PartialTranslation<typeof REMOTE_EN> = {
   newName: 'Naujas ryšys',
   copyName: (name: string) => `${name} (kopija)`,
   unsaved: 'Ryšyje yra neįrašytų pakeitimų. Atsisakyti jų?',
-  discard: 'Atsisakyti',
+  discard: 'Atmesti pakeitimus',
   removeTitle: 'Ištrinti ryšį',
   removeMessage: (name: string) =>
     `Ištrinti ryšį „${name}“? Jo slaptažodis taip pat bus pašalintas iš raktinės.`,

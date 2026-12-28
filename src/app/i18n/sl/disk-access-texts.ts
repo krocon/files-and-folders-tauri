@@ -10,15 +10,14 @@ export const diskAccess: PartialTranslation<typeof DISK_ACCESS_EN> = {
   unknown: 'Ni bilo mogoče ugotoviti, ali je poln dostop do diska vklopljen.',
   notNeeded: 'To dovoljenje ima samo macOS. V tem sistemu ni treba storiti ničesar.',
   howTo: 'Kako ga vklopiti',
-  step1:
-    'Odprite sistemske nastavitve → Zasebnost in varnost → Poln dostop do diska (Privacy & Security → Full Disk Access).',
+  step1: 'Odprite Nastavitve sistema → Zasebnost in varnost → Poln dostop do diska.',
   step2:
-    'Vklopite »Files and Folders«. Če aplikacije ni na seznamu, jo dodajte z gumbom »+« iz mape Applications (ali iz mape, iz katere ste jo zagnali).',
-  step3: 'Znova zaženite Files and Folders – macOS ponudi »Končaj in znova odpri« (Quit & Reopen).',
+    'Vklopite »Files and Folders«. Če aplikacije ni na seznamu, jo dodajte z gumbom »+« iz mape Aplikacije (ali iz mape, iz katere ste jo zagnali).',
+  step3: 'Znova zaženite Files and Folders – macOS ponudi »Zapri in znova odpri«.',
   unsigned:
-    'macOS veže dovoljenje na podpis aplikacije. Če se stikalo po posodobitvi ponastavi (na primer pri starejši nepodpisani različici), odstranite stari vnos z gumbom »−«, znova dodajte trenutno aplikacijo z gumbom »+« in se prepričajte, da v mapi Applications ni ostala zastarela kopija.',
-  openFailed: 'Sistemske nastavitve se niso odprle.',
-  openSettings: 'Odpri sistemske nastavitve',
+    'macOS veže dovoljenje na podpis aplikacije. Če se stikalo po posodobitvi ponastavi (na primer pri starejši nepodpisani različici), odstranite stari vnos z gumbom »−«, znova dodajte trenutno aplikacijo z gumbom »+« in se prepričajte, da v mapi Aplikacije ni ostala zastarela kopija.',
+  openFailed: 'Nastavitve sistema se niso odprle.',
+  openSettings: 'Odpri Nastavitve sistema',
   recheck: 'Preveri znova',
   close: 'Zapri',
   hint: 'macOS sprašuje za vsako mapo posebej. Poln dostop do diska ta vprašanja odpravi.',

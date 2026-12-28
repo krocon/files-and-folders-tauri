@@ -158,7 +158,7 @@ export const actions: Readonly<Partial<Record<ActionId, string>>> = {
   MCP_DISCONNECT_ALL: 'MCP: összes kliens leválasztása',
   OPEN_ABOUT_DLG: 'Névjegy…',
   CHECK_FOR_UPDATES: 'Frissítések keresése…',
-  OPEN_DISK_ACCESS_DLG: 'Teljes lemezhozzáférés (macOS)…',
+  OPEN_DISK_ACCESS_DLG: 'Teljes hozzáférés a lemezhez (macOS)…',
   QUIT_APP: 'Kilépés',
   PALETTE_OPEN_HIT: 'Találat megnyitása',
   PALETTE_PREVIEW_HIT: 'Találat előnézete',

@@ -32,7 +32,7 @@ export const editor: PartialTranslation<typeof EDITOR_EN> = {
   keepEditing: 'Nadaljuj urejanje',
   conflictTitle: 'Datoteka se je spremenila',
   conflictMessage: (name) =>
-    `Drug program je spremenil ali izbrisal datoteko »${name}«, potem ko ste jo odprli. Če jo prepišete, vaša različica zamenja njegovo; če jo znova naložite, vaše spremembe zavržete.`,
+    `Drug program je spremenil ali izbrisal datoteko »${name}«, potem ko ste jo odprli. Če jo prepišete, vaša različica zamenja njegovo; če jo znova naložite, svoje spremembe zavržete.`,
   overwrite: 'Prepiši',
   reloadTitle: 'Želite zavreči svoje spremembe?',
   reloadMessage: (name) =>

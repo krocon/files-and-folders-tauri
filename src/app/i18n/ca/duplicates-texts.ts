@@ -30,7 +30,7 @@ export const duplicates: PartialTranslation<typeof DUP_EN> = {
   keepNewest: 'el més recent',
   keepOldest: 'el més antic',
   keepFirst: 'el primer',
-  keepTitle: 'Marca tots els fitxers de cada grup menys un: suprimiu els marcats amb F8 (paperera)',
+  keepTitle: 'Marca tots els fitxers de cada grup menys un: F8 suprimeix els marcats (paperera)',
   groupColumn: 'Grup',
   sizeOnlyHeader:
     'només la mateixa mida – continguts sense comparar, sense ajuda per a triar què es conserva',
@@ -57,7 +57,7 @@ export const duplicates: PartialTranslation<typeof DUP_EN> = {
   ruleSetHint: 'només marca: no se suprimeix res abans que ho confirmeu',
   noRules: 'cap regla (no marca res)',
   builtIn: {
-    copyNamesThenOldest: 'Descarta els noms de còpia; si no, conserva el més antic',
+    copyNamesThenOldest: 'Descarta els fitxers amb nom de còpia; si no, conserva el més antic',
     oldest: 'Conserva el més antic',
     newest: 'Conserva el més recent',
     shortestPath: 'Conserva el camí més curt',

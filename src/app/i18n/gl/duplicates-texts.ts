@@ -30,8 +30,7 @@ export const duplicates: PartialTranslation<typeof DUP_EN> = {
   keepNewest: 'o máis recente',
   keepOldest: 'o máis antigo',
   keepFirst: 'o primeiro',
-  keepTitle:
-    'Marca todos os ficheiros de cada grupo menos un; elimine os marcados con F8 (papeleira)',
+  keepTitle: 'Marca todos os ficheiros de cada grupo menos un; F8 elimina os marcados (papeleira)',
   groupColumn: 'Grupo',
   sizeOnlyHeader: 'só o mesmo tamaño – os contidos non se compararon, non se propón que conservar',
   sizeOnlyDelete:
@@ -57,7 +56,7 @@ export const duplicates: PartialTranslation<typeof DUP_EN> = {
   ruleSetHint: 'só marca: non se elimina nada antes de que o confirme',
   noRules: 'sen regras (non marcar nada)',
   builtIn: {
-    copyNamesThenOldest: 'Fóra os nomes de copia; se non, conservar o máis antigo',
+    copyNamesThenOldest: 'Fóra os ficheiros con nome de copia; se non, conservar o máis antigo',
     oldest: 'Conservar o máis antigo',
     newest: 'Conservar o máis recente',
     shortestPath: 'Conservar a ruta máis curta',

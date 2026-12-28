@@ -156,8 +156,8 @@ export const jobs: PartialTranslation<typeof JOB_EN> = {
     count: (what) => `Štetje ${what}`,
     dirSize: (path) => `Velikost mape ${path}`,
     diskUsage: (what, rescan) =>
-      rescan ? `Zasedenost diska: nov pregled` : `Zasedenost diska: ${what}`,
-    volumeOf: (path) => `pogon s potjo ${path}`,
+      rescan ? `Zasedenost diska: nov pregled` : `Zasedenost diska v ${what}`,
+    volumeOf: (path) => `pogonu s potjo ${path}`,
     simulate: (n) =>
       `Preizkusno opravilo (${counted({
         one: 'korak',

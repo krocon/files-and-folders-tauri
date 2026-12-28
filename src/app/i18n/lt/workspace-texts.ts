@@ -69,9 +69,9 @@ export const workspace: PartialTranslation<typeof TEXTS_EN> = {
   retry: 'Bandyti dar kartą',
   refreshing: 'atnaujinama…',
   cachedAt: (at: Date) =>
-    `${at.toLocaleTimeString(localeFor('en'), { hour: '2-digit', minute: '2-digit' })} duomenys · tikrinama…`,
+    `${at.toLocaleTimeString(localeFor('lt'), { hour: '2-digit', minute: '2-digit' })} duomenys · tikrinama…`,
   cachedTitle: (at: Date) =>
-    `Rodoma iš atminties (${at.toLocaleString(localeFor('en'))}) – aplankas skaitomas iš naujo. Ištrinti, perkelti ir pervadinti bus galima tik po to.`,
+    `Rodoma iš atminties (${at.toLocaleString(localeFor('lt'))}) – aplankas skaitomas iš naujo. Ištrinti, perkelti ir pervadinti bus galima tik po to.`,
   cachedAnnounce: 'Rodoma iš atminties, aplankas tikrinamas.',
   unchecked: 'aplankas dar tikrinamas – netrukus bandykite dar kartą',
   unreadable: (n: number) => `neperskaitoma: ${n}`,

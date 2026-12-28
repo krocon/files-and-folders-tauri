@@ -159,7 +159,7 @@ export const actions: Readonly<Partial<Record<ActionId, string>>> = {
   MCP_DISCONNECT_ALL: 'MCP: afbryd alle klienter',
   OPEN_ABOUT_DLG: 'Om…',
   CHECK_FOR_UPDATES: 'Søg efter opdateringer…',
-  OPEN_DISK_ACCESS_DLG: 'Fuld diskadgang (macOS)…',
+  OPEN_DISK_ACCESS_DLG: 'Fuld adgang til disk (macOS)…',
   QUIT_APP: 'Afslut',
   PALETTE_OPEN_HIT: 'Åbn resultat',
   PALETTE_PREVIEW_HIT: 'Forhåndsvis resultat',

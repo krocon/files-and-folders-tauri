@@ -45,9 +45,10 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       keywords: 'atualização atualizar versão nova github internet rede update',
     },
     'general.diskAccessHint': {
-      label: 'Aviso sobre o acesso total ao disco (macOS)',
+      label: 'Aviso sobre o acesso completo ao disco (macOS)',
       help: 'Mostra um aviso enquanto o macOS ainda perguntar separadamente por cada pasta protegida. O aviso leva ao interruptor nas Definições do Sistema.',
-      keywords: 'acesso total disco permissão privacidade macos documentos permitir pergunta',
+      keywords:
+        'acesso completo total disco permissão privacidade macos documentos permitir pergunta',
     },
     'view.sizeFormat': {
       label: 'Tamanhos dos ficheiros',
@@ -293,7 +294,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
     'mcp.clients': {
       label: 'Clientes sempre permitidos',
-      help: 'Nomes a que respondeu com “Permitir sempre”, um por linha. Apague uma linha para retirar a permissão: o cliente é desligado e volta a ser-lhe perguntado.',
+      help: 'Nomes a que respondeu com “Permitir sempre”, um por linha. Apague uma linha para retirar a permissão: o cliente é desligado e a pergunta sobre ele volta a aparecer.',
       keywords: 'mcp clientes emparelhar sempre revogar',
     },
     'imageOverview.tileSize': {

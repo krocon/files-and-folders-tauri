@@ -35,7 +35,8 @@ export function toLatin(text) {
 /** A source file of `src/app/i18n/sr/` as that of `sr-Latn`. */
 export function toLatinFile(source, name) {
   const note = `// Made from ../sr/${name} by \`pnpm i18n:sr-latn\` – change the Cyrillic text instead.\n`;
-  return note + toLatin(source).replaceAll("forms('sr')", "forms('sr-Latn')");
+  // plural forms and dates of the other script
+  return note + toLatin(source).replace(/\b(forms|localeFor)\('sr'\)/g, "$1('sr-Latn')");
 }
 
 /**

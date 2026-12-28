@@ -8,7 +8,7 @@ export const mole: PartialTranslation<typeof MOLE_EN> = {
   unsupported: 'Mole е наличен само за macOS.',
   missing: 'Mole не е инсталиран.',
   installInfo:
-    'Mole е безплатна програма за почистване на Mac (GPL-3.0, от tw93). Files and Folders може да я инсталира с Homebrew от homebrew-core. Не разпространява Mole и не го актуализира – актуализациите остават за Homebrew.',
+    'Mole е безплатна програма за почистване на Mac (GPL-3.0, от tw93). Files and Folders може да я инсталира с Homebrew от homebrew-core. Не разпространява Mole и не я актуализира – актуализациите остават за Homebrew.',
   noBrew:
     'Homebrew не е намерен, затова Mole не може да се инсталира оттук. Първо инсталирайте Homebrew или изпълнете това в терминал:',
   install: 'Инсталиране с Homebrew',

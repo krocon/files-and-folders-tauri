@@ -159,7 +159,7 @@ export const actions: Readonly<Partial<Record<ActionId, string>>> = {
   MCP_DISCONNECT_ALL: 'MCP: prekini vezu sa svim klijentima',
   OPEN_ABOUT_DLG: 'O aplikaciji…',
   CHECK_FOR_UPDATES: 'Provjeri ažuriranja…',
-  OPEN_DISK_ACCESS_DLG: 'Potpuni pristup disku (macOS)…',
+  OPEN_DISK_ACCESS_DLG: 'Puni pristup disku (macOS)…',
   QUIT_APP: 'Izađi',
   PALETTE_OPEN_HIT: 'Otvori rezultat',
   PALETTE_PREVIEW_HIT: 'Pretpregled rezultata',

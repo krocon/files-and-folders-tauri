@@ -13,10 +13,10 @@ export const diskAccess: PartialTranslation<typeof DISK_ACCESS_EN> = {
   howTo: 'Slik slår du det på',
   step1: 'Åpne Systeminnstillinger → Personvern og sikkerhet → Full disktilgang.',
   step2:
-    'Slå på «Files and Folders». Hvis appen ikke står i listen, legger du den til med «+» fra Programmer (eller mappen du startet den fra).',
-  step3: 'Start Files and Folders på nytt – macOS tilbyr «Avslutt og åpne på nytt».',
+    'Slå på «Files and Folders». Hvis appen ikke står i listen, legger du den til med «+» fra Apper (eller mappen du startet den fra).',
+  step3: 'Start Files and Folders på nytt – macOS tilbyr «Avslutt og åpne igjen».',
   unsigned:
-    'macOS knytter tillatelsen til appens signatur. Hvis bryteren tilbakestilles etter en oppdatering (for eksempel fra en eldre, usignert versjon), fjerner du den gamle oppføringen med «−», legger til den nåværende appen igjen med «+» og kontrollerer at det ikke ligger en utdatert kopi i Programmer.',
+    'macOS knytter tillatelsen til appens signatur. Hvis bryteren tilbakestilles etter en oppdatering (for eksempel fra en eldre, usignert versjon), fjerner du den gamle oppføringen med «−», legger til den nåværende appen igjen med «+» og kontrollerer at det ikke ligger en utdatert kopi i Apper.',
   openFailed: 'Systeminnstillinger ble ikke åpnet.',
   openSettings: 'Åpne Systeminnstillinger',
   recheck: 'Kontroller på nytt',

@@ -68,8 +68,8 @@ export const workspace: PartialTranslation<typeof TEXTS_EN> = {
   cachedAt: (at: Date) =>
     `dades de: ${at.toLocaleTimeString(localeFor('ca'), { hour: '2-digit', minute: '2-digit' })} · s’està comprovant…`,
   cachedTitle: (at: Date) =>
-    `Es mostra de memòria (${at.toLocaleString(localeFor('ca'))}): la carpeta s’està tornant a llegir. Suprimir, moure i canviar el nom esperen fins llavors.`,
-  cachedAnnounce: 'Es mostra de memòria, s’està comprovant la carpeta.',
+    `Es mostra des de la memòria (${at.toLocaleString(localeFor('ca'))}): la carpeta s’està tornant a llegir. Suprimir, moure i canviar el nom esperen fins llavors.`,
+  cachedAnnounce: 'Es mostra des de la memòria, s’està comprovant la carpeta.',
   unchecked: 'encara s’està comprovant la carpeta: torneu-ho a provar d’aquí a un moment',
   unreadable: (n: number) => (n === 1 ? '1 no llegible' : `${n} no llegibles`),
   notWatched: (reason: string | null) =>

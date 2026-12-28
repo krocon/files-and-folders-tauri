@@ -44,7 +44,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       keywords: 'actualització versió nova github internet xarxa',
     },
     'general.diskAccessHint': {
-      label: 'Avís sobre l’accés total al disc (macOS)',
+      label: 'Avís sobre l’accés complet al disc (macOS)',
       help: 'Mostra un avís mentre el macOS encara pregunta per separat per cada carpeta protegida. L’avís porta a l’interruptor de Configuració del Sistema.',
       keywords: 'accés total disc permís privacitat macos documents permetre pregunta',
     },

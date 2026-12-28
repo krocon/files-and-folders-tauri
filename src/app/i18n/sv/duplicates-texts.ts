@@ -60,7 +60,7 @@ export const duplicates: PartialTranslation<typeof DUP_EN> = {
   ruleSetHint: 'markerar bara – inget tas bort innan du bekräftar',
   noRules: 'inga regler (markera inget)',
   builtIn: {
-    copyNamesThenOldest: 'Ta bort kopienamn, behåll annars den äldsta',
+    copyNamesThenOldest: 'Ta bort filer med kopienamn, behåll annars den äldsta',
     oldest: 'Behåll den äldsta',
     newest: 'Behåll den nyaste',
     shortestPath: 'Behåll den kortaste sökvägen',
@@ -187,7 +187,9 @@ export const duplicates: PartialTranslation<typeof DUP_EN> = {
   dedupeSkipped: (undecided: number, withoutKeep: number) =>
     [
       undecided > 0 ? DUP_TEXTS.undecided(undecided) : '',
-      withoutKeep > 0 ? `${DUP_TEXTS.withoutKeep(withoutKeep)} – inget i dem tas bort` : '',
+      withoutKeep > 0
+        ? `${DUP_TEXTS.withoutKeep(withoutKeep)} – inget i ${withoutKeep === 1 ? 'den' : 'dem'} tas bort`
+        : '',
     ]
       .filter((s) => s !== '')
       .join(' · '),

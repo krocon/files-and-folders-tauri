@@ -64,9 +64,9 @@ export const workspace: PartialTranslation<typeof TEXTS_EN> = {
   retry: 'Pokušaj ponovo',
   refreshing: 'osvježavanje…',
   cachedAt: (at: Date) =>
-    `stanje u ${at.toLocaleTimeString(localeFor('sr'), { hour: '2-digit', minute: '2-digit' })} · provjeravanje…`,
+    `stanje u ${at.toLocaleTimeString(localeFor('cnr'), { hour: '2-digit', minute: '2-digit' })} · provjeravanje…`,
   cachedTitle: (at: Date) =>
-    `Prikazano iz memorije (${at.toLocaleString(localeFor('sr'))}) – fascikla se ponovo čita. Brisanje, premještanje i preimenovanje čekaju dok se to ne završi.`,
+    `Prikazano iz memorije (${at.toLocaleString(localeFor('cnr'))}) – fascikla se ponovo čita. Brisanje, premještanje i preimenovanje čekaju dok se to ne završi.`,
   cachedAnnounce: 'Prikazano iz memorije, fascikla se provjerava.',
   unchecked: 'fascikla se još provjerava – pokušajte ponovo za trenutak',
   unreadable: (n: number) => `nije čitljivo: ${n}`,

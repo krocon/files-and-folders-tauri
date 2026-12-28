@@ -158,7 +158,7 @@ export const actions: Readonly<Partial<Record<ActionId, string>>> = {
   MCP_DISCONNECT_ALL: 'MCP: desligar todos os clientes',
   OPEN_ABOUT_DLG: 'Acerca de…',
   CHECK_FOR_UPDATES: 'Procurar atualizações…',
-  OPEN_DISK_ACCESS_DLG: 'Acesso total ao disco (macOS)…',
+  OPEN_DISK_ACCESS_DLG: 'Acesso completo ao disco (macOS)…',
   QUIT_APP: 'Sair',
   PALETTE_OPEN_HIT: 'Abrir resultado',
   PALETTE_PREVIEW_HIT: 'Pré-visualizar resultado',

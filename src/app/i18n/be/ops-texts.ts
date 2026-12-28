@@ -1,7 +1,7 @@
 import { num, type OPS_EN } from '../../features/ops/ops-texts';
 import type { Danger } from '../../core/fs/fs.models';
 import type { PartialTranslation } from '../../core/i18n/i18n';
-import { entries, errors, files as countFiles, folders, form } from './words';
+import { entries, errors, files as countFiles, folders, form, inAfter } from './words';
 
 /** Texts of the file operations (central for prompt 015). */
 export const ops: PartialTranslation<typeof OPS_EN> = {
@@ -38,7 +38,7 @@ export const ops: PartialTranslation<typeof OPS_EN> = {
 
   deleteTitle: 'Выдаліць',
   deletePermanentTitle: 'Выдаліць назаўсёды',
-  deleteTrashMessage: (n: number) => `Перамясціць ${entries(n)} у сметніцу?`,
+  deleteTrashMessage: (n: number) => `Перамясціць ${entries(n)} ${inAfter(n)} сметніцу?`,
   /** `detail` (058): files and size once counted, e.g. "1,234 files, 4.2 GB". */
   deletePermanentMessage: (n: number, detail = '') =>
     `Выдаліць ${entries(n, num(n))} назаўсёды${detail ? ` (${detail})` : ''}? Гэтае дзеянне нельга адрабіць.`,

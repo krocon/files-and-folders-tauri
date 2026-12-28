@@ -42,8 +42,7 @@ export const duplicates: PartialTranslation<typeof DUP_EN> = {
   keepNewest: 'найновіший',
   keepOldest: 'найстаріший',
   keepFirst: 'перший',
-  keepTitle:
-    'Позначає в кожній групі всі файли, крім одного – видаліть позначені клавішею F8 (до смітника)',
+  keepTitle: 'Позначає в кожній групі всі файли, крім одного – F8 видаляє позначені (до смітника)',
   groupColumn: 'Група',
   sizeOnlyHeader: 'лише той самий розмір – вміст не порівняно, без помічників вибору',
   sizeOnlyDelete:

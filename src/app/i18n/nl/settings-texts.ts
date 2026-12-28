@@ -120,7 +120,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
     'behavior.confirmTrash': {
       label: 'Vragen vóór het verplaatsen naar de prullenbak',
-      help: 'Bij definitief verwijderen wordt altijd gevraagd.',
+      help: 'Bij definitief verwijderen wordt altijd om bevestiging gevraagd.',
       keywords: 'bevestigen vraag verwijderen prullenbak',
     },
     'behavior.doubleClick': {

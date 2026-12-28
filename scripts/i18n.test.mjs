@@ -14,8 +14,23 @@ test('Serbian Cyrillic becomes Latin, letter by letter', () => {
   assert.equal(toLatin('F5 Копирај `*.txt` – ${n}…'), 'F5 Kopiraj `*.txt` – ${n}…');
 });
 
-test('the plural rules follow the language', () => {
+test('plural rules and dates follow the language', () => {
   assert.match(toLatinFile("export const form = forms('sr');", 'words.ts'), /forms\('sr-Latn'\)/);
+  assert.match(toLatinFile("at(localeFor('sr'));", 'x.ts'), /localeFor\('sr-Latn'\)/);
+});
+
+test('every language takes plural rules and dates of its own', () => {
+  const others = [];
+  for (const lang of readdirSync(new URL('../src/app/i18n/', import.meta.url))) {
+    if (lang.endsWith('.json')) continue;
+    for (const file of readdirSync(dir(lang))) {
+      const text = readFileSync(new URL(file, dir(lang)), 'utf8');
+      for (const [all, of] of text.matchAll(/\b(?:forms|localeFor)\('([^']+)'\)/g)) {
+        if (of !== lang) others.push(`${lang}/${file}: ${all}`);
+      }
+    }
+  }
+  assert.deepEqual(others, []);
 });
 
 test('an outdated text is dropped, its neighbours stay', () => {

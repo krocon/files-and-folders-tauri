@@ -77,7 +77,7 @@ export const mrImport: PartialTranslation<typeof MR_IMPORT_EN> = {
       other: 'esamų įrašų',
     })} (žr. „Išsamiau“). Atsarginės kopijos paliekamos šalia failų.`,
   confirmReplace:
-    'Pakeitimas: jūsų įrašų pasirinktose srityse atsisakoma. Atsarginės kopijos paliekamos šalia failų.',
+    'Pakeitimas: jūsų įrašai pasirinktose srityse bus pašalinti. Atsarginės kopijos paliekamos šalia failų.',
   importing: 'Importuojama…',
   done: (areas: string) => `Importuota: ${areas}.`,
   doneNothing: 'Niekas neimportuota.',

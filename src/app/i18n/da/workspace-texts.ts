@@ -69,9 +69,9 @@ export const workspace: PartialTranslation<typeof TEXTS_EN> = {
   refreshing: 'opdaterer…',
   /** Design 030 E3/E4: a listing from the cache, not checked yet. */
   cachedAt: (at: Date) =>
-    `pr. ${at.toLocaleTimeString(localeFor('en'), { hour: '2-digit', minute: '2-digit' })} · kontrollerer…`,
+    `pr. ${at.toLocaleTimeString(localeFor('da'), { hour: '2-digit', minute: '2-digit' })} · kontrollerer…`,
   cachedTitle: (at: Date) =>
-    `Vist fra hukommelsen (${at.toLocaleString(localeFor('en'))}) – mappen læses igen. Sletning, flytning og omdøbning venter til da.`,
+    `Vist fra hukommelsen (${at.toLocaleString(localeFor('da'))}) – mappen læses igen. Sletning, flytning og omdøbning venter til da.`,
   cachedAnnounce: 'Vist fra hukommelsen, mappen kontrolleres.',
   unchecked: 'mappen kontrolleres stadig – prøv igen om et øjeblik',
   unreadable: (n: number) => `${n} kan ikke læses`,

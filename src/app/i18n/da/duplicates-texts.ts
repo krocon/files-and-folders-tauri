@@ -57,7 +57,7 @@ export const duplicates: PartialTranslation<typeof DUP_EN> = {
   ruleSetHint: 'markerer kun – intet slettes, før du bekræfter',
   noRules: 'ingen regler (markér intet)',
   builtIn: {
-    copyNamesThenOldest: 'Kopinavne fjernes, ellers behold den ældste',
+    copyNamesThenOldest: 'Filer med kopinavn fjernes, ellers behold den ældste',
     oldest: 'Behold den ældste',
     newest: 'Behold den nyeste',
     shortestPath: 'Behold den korteste sti',

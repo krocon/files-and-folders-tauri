@@ -27,7 +27,7 @@ export const cleanfolders: PartialTranslation<typeof CL_EN> = {
   loosened: 'širše od privzetega',
   junkMax: 'Dodatki po vzorcu do (MiB)',
   sampleMax: 'Vzorčni posnetki do (MiB)',
-  junkDirs: 'Tudi mape, ki vsebujejo samo dodatke, poleg vsebine (Sample/ ob filmu)',
+  junkDirs: 'Tudi mape ob vsebini, ki vsebujejo samo dodatke (Sample/ ob filmu)',
   emptyDirs: 'Izbriši prazne mape',
   junk: 'Kot prazne obravnavaj mape, ki vsebujejo samo',
   junkField: 'Imena ali vzorci nepotrebnih datotek, npr. *.nfo (ločeno s ;)',

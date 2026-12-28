@@ -47,9 +47,9 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       keywords: 'ažuriranje verzija izdanje novo github internet mreža update',
     },
     'general.diskAccessHint': {
-      label: 'Obavijest o potpunom pristupu disku (macOS)',
+      label: 'Obavijest o punom pristupu disku (macOS)',
       help: 'Prikazuje obavijest dok macOS još zasebno pita za svaku zaštićenu mapu. Obavijest vodi do prekidača u Postavkama sustava.',
-      keywords: 'potpuni pristup disku dopuštenje privatnost macos dokumenti dopusti upit',
+      keywords: 'puni pristup disku dopuštenje privatnost macos dokumenti dopusti upit',
     },
     'view.sizeFormat': {
       label: 'Veličine datoteka',

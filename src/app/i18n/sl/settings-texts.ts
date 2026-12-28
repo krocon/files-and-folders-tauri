@@ -53,7 +53,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
     'general.diskAccessHint': {
       label: 'Namig za poln dostop do diska (macOS)',
-      help: 'Pokaže namig, dokler macOS še sprašuje za vsako zaščiteno mapo posebej. Namig vodi do stikala v sistemskih nastavitvah.',
+      help: 'Pokaže namig, dokler macOS še sprašuje za vsako zaščiteno mapo posebej. Namig vodi do stikala v Nastavitvah sistema.',
       keywords:
         'poln dostop disk full disk access dovoljenje zasebnost macos dokumenti dovoli vprašanje',
     },

@@ -54,7 +54,7 @@ export const ops: PartialTranslation<typeof OPS_EN> = {
   deleteSize: 'Storlek',
   sizeAtLeast: (size: string) => `minst ${size}`,
   countedSoFar: (n: number) =>
-    `${n} objekt räknade hittills – räkningen pågår, du kan ta bort ändå`,
+    `${n} objekt ${n === 1 ? 'räknat' : 'räknade'} hittills – räkningen pågår, du kan ta bort ändå`,
   filesAndDirs: (files: number, dirs: number) =>
     `${num(files)} ${fileWord(files)}, ${num(dirs)} ${dirWord(dirs)}`,
   toTrash: 'Flytta till papperskorgen',

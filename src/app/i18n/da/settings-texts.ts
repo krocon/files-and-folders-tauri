@@ -44,9 +44,10 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       keywords: 'opdatering version udgivelse ny github internet netværk update',
     },
     'general.diskAccessHint': {
-      label: 'Tip om Fuld diskadgang (macOS)',
+      label: 'Tip om Fuld adgang til disk (macOS)',
       help: 'Viser et tip, så længe macOS stadig spørger særskilt om hver beskyttet mappe. Tippet fører til kontakten i Systemindstillinger.',
-      keywords: 'fuld diskadgang tilladelse anonymitet macos dokumenter tillad spørgsmål',
+      keywords:
+        'fuld adgang til disk diskadgang tilladelse anonymitet macos dokumenter tillad spørgsmål',
     },
     'view.sizeFormat': {
       label: 'Filstørrelser',
