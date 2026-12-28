@@ -39,8 +39,8 @@ importers:
         specifier: ^6.0.0
         version: 6.0.0
       editlicious-editor:
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 1.5.0
+        version: 1.5.0
       rxjs:
         specifier: ~7.8.0
         version: 7.8.2
@@ -1686,8 +1686,8 @@ packages:
     resolution: {integrity: sha512-qI4JLRKnSzqFqr7hAlS5xQDusBCjKSEG4t4+7aNrIQMHBcsC2TGEhuyABJdYkgSewL57PNLYEiibY2iPKhKpaA==}
     engines: {node: '>=20.19.0'}
 
-  editlicious-editor@1.3.0:
-    resolution: {integrity: sha512-1wtWBVf8ftgAYegxWDvz6AfkBFKFN1/zCgNbk8eD/wx1XW893gX7NyvOkf6pgv5qPzVnavwquYC7QB5DBWEYHw==}
+  editlicious-editor@1.5.0:
+    resolution: {integrity: sha512-4FRWAQlsXRt8AaJtmxZTGTHyAadOLwfJqmAGHVB96hPrWFWSWSiO5yJDC8x/qtwkYzD6SCGAldIh42dhl4n29w==}
 
   electron-to-chromium@1.5.459:
     resolution: {integrity: sha512-4SC9HHSFjO/liAhifpdOL5hG9b4BP7/5G3y3UPZVO8trlAXr1CaUEEJL0gWK3kOcYcZrOA5rkwG45Gra/lTIgg==}
@@ -4054,7 +4054,7 @@ snapshots:
       domelementtype: 3.0.0
       domhandler: 6.0.1
 
-  editlicious-editor@1.3.0: {}
+  editlicious-editor@1.5.0: {}
 
   electron-to-chromium@1.5.459: {}
 
