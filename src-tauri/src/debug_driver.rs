@@ -1,8 +1,8 @@
 //! Debug builds only: drives the real windows from outside (design 084 E18).
 //! `FNF_DEBUG_DRIVE_MAIN` / `_STUDIO` / `_EDITOR` name script files that run in the
 //! window once its page is loaded; they report back through [`debug_report`], which prints
-//! `FNF-REPORT <window> <line>`. Used by `scripts/theme-studio-app-check.mjs` and `scripts/editor-app-check.mjs`; a release
-//! build contains nothing of it.
+//! `FNF-REPORT <window> <line>`. Used by `scripts/theme-studio-app-check.mjs` and
+//! `scripts/editor-app-check.mjs`; a release build contains nothing of it.
 
 use crate::window_gate::{STUDIO_WINDOW, is_editor};
 use tauri::webview::{PageLoadEvent, PageLoadPayload};
