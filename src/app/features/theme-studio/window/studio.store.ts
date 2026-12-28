@@ -2,7 +2,8 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { detectPlatform, Platform } from '../../../core/actions/platform';
 import { strokeFromEvent, strokeToString } from '../../../core/actions/shortcut';
 import { errorText, toFsError } from '../../../core/fs/fs-error';
-import { Language, LANGUAGES, setLanguage } from '../../../core/i18n/i18n';
+import { useLanguage } from '../../../core/i18n/i18n';
+import { Language, LANGUAGES } from '../../../core/i18n/languages';
 import { parseColor } from '../../../core/theme/color';
 import { resolveColor, tokenValueOk } from '../../../core/theme/theme-logic';
 import { ThemeStudioApi } from '../../../core/themestudio/theme-studio-api';
@@ -603,8 +604,9 @@ export class StudioStore {
   }
 
   private speak(lang: string): void {
-    if ((LANGUAGES as readonly string[]).includes(lang)) {
-      setLanguage(lang as Language);
+    if (Object.hasOwn(LANGUAGES, lang)) {
+      // without its texts the window keeps the language it has
+      useLanguage(lang as Language).catch(() => undefined);
     }
   }
 

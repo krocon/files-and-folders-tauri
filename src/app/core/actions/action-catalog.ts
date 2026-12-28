@@ -1,9 +1,4 @@
 import { translatable } from '../i18n/i18n';
-import { ACTION_LABELS_DE, CATEGORY_LABELS_DE } from './action-catalog.de';
-import { ACTION_LABELS_ES, CATEGORY_LABELS_ES } from './action-catalog.es';
-import { ACTION_LABELS_FR, CATEGORY_LABELS_FR } from './action-catalog.fr';
-import { ACTION_LABELS_PL, CATEGORY_LABELS_PL } from './action-catalog.pl';
-import { ACTION_LABELS_RU, CATEGORY_LABELS_RU } from './action-catalog.ru';
 
 /**
  * All actions of the app with stable ids (design 002 §3.2). Features register
@@ -203,22 +198,12 @@ export interface ActionMeta {
   readonly hiddenInMenu?: boolean;
 }
 
-export const CATEGORY_LABELS = translatable(
-  'actionCategories',
-  {
-    navigation: 'Navigation & view',
-    selection: 'Selection, panels & tabs',
-    files: 'File operations',
-    config: 'Configuration & tools',
-  } as Readonly<Record<ActionCategory, string>>,
-  {
-    de: CATEGORY_LABELS_DE,
-    fr: CATEGORY_LABELS_FR,
-    es: CATEGORY_LABELS_ES,
-    pl: CATEGORY_LABELS_PL,
-    ru: CATEGORY_LABELS_RU,
-  },
-);
+export const CATEGORY_LABELS = translatable('actionCategories', {
+  navigation: 'Navigation & view',
+  selection: 'Selection, panels & tabs',
+  files: 'File operations',
+  config: 'Configuration & tools',
+} as Readonly<Record<ActionCategory, string>>);
 
 const m = (
   label: string,
@@ -408,13 +393,7 @@ export const ACTION_LABELS_EN = Object.fromEntries(
   ACTION_IDS.map((id) => [id, ACTIONS_EN[id].label]),
 ) as Readonly<Record<ActionId, string>>;
 
-const LABELS = translatable('actions', ACTION_LABELS_EN, {
-  de: ACTION_LABELS_DE,
-  fr: ACTION_LABELS_FR,
-  es: ACTION_LABELS_ES,
-  pl: ACTION_LABELS_PL,
-  ru: ACTION_LABELS_RU,
-});
+const LABELS = translatable('actions', ACTION_LABELS_EN);
 
 export const ACTIONS: Readonly<Record<ActionId, ActionMeta>> = Object.fromEntries(
   ACTION_IDS.map((id) => {

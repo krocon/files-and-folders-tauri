@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { describe, expect, it, beforeEach } from 'vitest';
-import { setLanguage } from '../../core/i18n/i18n';
+import { setLanguage, useLanguage } from '../../core/i18n/i18n';
 import { Platform } from '../../core/actions/platform';
 import {
   DIALOG_KEY_STYLE,
@@ -243,11 +243,11 @@ describe('Modal: dialog keys (057)', () => {
     expect(q('.other').title).toBe('Shortcut: ⌘B');
   });
 
-  it('tooltips follow the language; Ctrl elsewhere', () => {
+  it('tooltips follow the language; Ctrl elsewhere', async () => {
     const { q, fixture } = setup('windows');
     expect(q('.other').title).toBe('Shortcut: Ctrl+B');
     expect(q('.danger').getAttribute('aria-keyshortcuts')).toBe('Control+Shift+D');
-    setLanguage('de');
+    await useLanguage('de');
     fixture.detectChanges();
     expect(q('.other').title).toBe('Tastenkürzel: Ctrl+B');
     setLanguage('en');

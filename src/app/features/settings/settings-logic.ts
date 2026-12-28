@@ -1,3 +1,4 @@
+import { Language, LANGUAGES } from '../../core/i18n/languages';
 import { SCHEMA, SettingKey } from '../../core/settings/settings.models';
 import { SETTINGS_TEXTS } from './settings-texts';
 
@@ -138,7 +139,7 @@ export function settingText(key: SettingKey): string {
   const t = SETTINGS_TEXTS;
   const item = t.items[key];
   const spec = SCHEMA[key];
-  const values = spec.type === 'enum' ? spec.values.map((v) => t.values[v] ?? v) : [];
+  const values = spec.type === 'enum' ? spec.values.map((v) => valueLabel(key, v, false)) : [];
   return [item.label, item.help, item.keywords, ...values].join(' ');
 }
 
@@ -206,6 +207,9 @@ export function hitCount(hits: readonly SearchHitSection[]): number {
 
 /** A choice of a setting; "open" in a browser means a download (design 089 E9). */
 export function valueLabel(key: SettingKey, value: string, web: boolean): string {
+  if (key === 'general.language' && value in LANGUAGES) {
+    return LANGUAGES[value as Language].name; // a language is always listed by its own name
+  }
   const { values } = SETTINGS_TEXTS;
   const name = web && key === 'behavior.doubleClick' && value === 'open' ? 'download' : value;
   return values[name] ?? value;

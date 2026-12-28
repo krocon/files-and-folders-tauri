@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ActionService } from '../../core/actions/action.service';
 import { KeymapApi } from '../../core/actions/keymap-api';
-import { LANGUAGES, setLanguage } from '../../core/i18n/i18n';
+import { setLanguage, useLanguage } from '../../core/i18n/i18n';
+import { LANGUAGE_CODES } from '../../core/i18n/languages';
 import { FakeKeymapApi } from '../../../testing/fake-keymap-api';
 import { ActionsMenu } from './actions-menu';
 import { actionsMenuIds, OPENS_DIALOG } from './actions-menu-def';
@@ -148,7 +149,7 @@ describe('Actions menu ▴ (design 020)', () => {
 
   it('labels follow the language', async () => {
     const { fixture, item } = await render();
-    setLanguage('de');
+    await useLanguage('de');
     fixture.detectChanges();
     expect(item('OPEN_MKDIR_DLG').querySelector('.label')?.textContent).toBe('Ordner anlegen…');
     expect(item('OPEN_MULTIMKDIR_DLG').querySelector('.label')?.textContent).toBe(
@@ -159,8 +160,8 @@ describe('Actions menu ▴ (design 020)', () => {
   it('„…“ exactly where a dialog opens or an input is asked (055), never "..."', async () => {
     const { fixture, el } = await render();
     const ids = actionsMenuIds('macos');
-    for (const lang of LANGUAGES) {
-      setLanguage(lang);
+    for (const lang of LANGUAGE_CODES) {
+      await useLanguage(lang);
       fixture.detectChanges();
       const wrong = ids
         .map((id) => ({

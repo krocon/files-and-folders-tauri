@@ -1,6 +1,7 @@
 import { afterEach } from 'vitest';
 import { HIT_ACTION_IDS } from '../palette/palette-actions';
-import { LANGUAGES, setLanguage } from '../../core/i18n/i18n';
+import { setLanguage, useLanguage } from '../../core/i18n/i18n';
+import { LANGUAGE_CODES } from '../../core/i18n/languages';
 import { MENU_TEXTS } from './menu-texts';
 import { ACTION_IDS, ACTIONS, ActionId } from '../../core/actions/action-catalog';
 import { ActionState, ExtraAction } from '../../core/actions/action.service';
@@ -81,11 +82,11 @@ describe('menu model', () => {
     expect(missing).toEqual([]);
   });
 
-  it('056: every entry of the Actions menu is in the menu bar under the same name (en, de)', () => {
+  it('056: every entry of the Actions menu is in the menu bar under the same name (en, de)', async () => {
     expect(actionsMenuIds('macos')).toContain('OPEN_MOLE_CLEAN_DLG');
     expect(actionsMenuIds('linux')).not.toContain('OPEN_MOLE_CLEAN_DLG');
-    for (const lang of LANGUAGES) {
-      setLanguage(lang);
+    for (const lang of LANGUAGE_CODES) {
+      await useLanguage(lang);
       // an entry only macOS has (Mole) is looked up in the menus of macOS – the rest of that bar is
       // native there and leaves out what the app menu holds (About, Setup)
       const everywhere = actionsMenuIds('linux');
@@ -416,8 +417,8 @@ describe('menu model', () => {
 describe('menu labels and the language (design 015)', () => {
   afterEach(() => setLanguage('en'));
 
-  it('menu titles and submenus follow a language switch (no labels frozen at load)', () => {
-    setLanguage('de');
+  it('menu titles and submenus follow a language switch (no labels frozen at load)', async () => {
+    await useLanguage('de');
     const bar = resolveMenuBar(source(), 'linux');
     expect(bar.map((m) => m.label)).toContain('Datei');
     const subs = bar.flatMap((m) => m.items).filter((i) => i.id.startsWith('sub:'));

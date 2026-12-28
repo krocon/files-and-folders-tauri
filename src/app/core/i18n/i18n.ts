@@ -1,16 +1,15 @@
 import { computed, signal } from '@angular/core';
+import { Language, LanguagePack, LANGUAGES, matchLanguage } from './languages';
 
 /**
- * Runtime i18n without a library (design 015 E5). English is the source; a
- * catalog is a typed object of strings and functions. {@link translatable}
- * returns a proxy that reads the language signal on every access – templates and
- * `computed`s follow a language switch without a reload, and components keep
- * `readonly t = XX_TEXTS`.
+ * Runtime i18n without a library (designs 015 E5, 091). English is the source and always
+ * there; the texts of the other languages are loaded when they are chosen ({@link useLanguage}).
+ * A catalog is a typed object of strings and functions. {@link translatable} returns a proxy
+ * that reads the language signal on every access – templates and `computed`s follow a
+ * language switch without a reload, and components keep `readonly t = XX_TEXTS`.
  */
-export type Language = 'en' | 'de' | 'fr' | 'es' | 'pl' | 'ru';
+export type { Language } from './languages';
 export type TranslatedLanguage = Exclude<Language, 'en'>;
-export const LANGUAGES: readonly Language[] = ['en', 'de', 'fr', 'es', 'pl', 'ru'];
-export const TRANSLATED_LANGUAGES: readonly TranslatedLanguage[] = ['de', 'fr', 'es', 'pl', 'ru'];
 
 /** Same keys and signatures as the English catalog, strings widened. */
 export type Translation<T> = T extends (...args: infer A) => infer R
@@ -23,18 +22,53 @@ export type Translation<T> = T extends (...args: infer A) => infer R
         ? { readonly [K in keyof T]: Translation<T[K]> }
         : T;
 
-export type TranslationMap<T> = Readonly<Record<TranslatedLanguage, Translation<T>>>;
-export type PhrasebookMap = Readonly<Record<TranslatedLanguage, Readonly<Record<string, string>>>>;
+/** Like {@link Translation}, but any key may be missing: English is shown for it (091 E3). */
+export type PartialTranslation<T> = T extends
+  string | readonly unknown[] | ((...args: never[]) => unknown)
+  ? Translation<T>
+  : T extends object
+    ? { readonly [K in keyof T]?: PartialTranslation<T[K]> }
+    : Translation<T>;
 
 const current = signal<Language>('en');
 
 /** The UI language (reactive). */
 export const language = current.asReadonly();
 
+const packs = new Map<Language, LanguagePack>([['en', {}]]);
+let wanted: Language = 'en';
+
+/** Switches at once; the texts must be there ({@link useLanguage} loads them first). */
 export function setLanguage(lang: Language): void {
+  if (!packs.has(lang)) {
+    throw new Error(`The texts of "${lang}" are not loaded`);
+  }
+  wanted = lang;
   current.set(lang);
   if (typeof document !== 'undefined') {
     document.documentElement.lang = lang;
+  }
+}
+
+/**
+ * Loads the texts of `lang` if needed and switches to it. The last call wins; if the texts
+ * cannot be loaded it rejects and the language stays as it is.
+ */
+export async function useLanguage(lang: Language): Promise<void> {
+  wanted = lang;
+  if (!packs.has(lang)) {
+    const { default: pack } = await LANGUAGES[lang].load();
+    packs.set(lang, pack);
+  }
+  if (wanted === lang) {
+    setLanguage(lang);
+  }
+}
+
+/** For specs: the next {@link useLanguage} loads the texts again. */
+export function forgetLanguage(lang: Language): void {
+  if (lang !== 'en') {
+    packs.delete(lang);
   }
 }
 
@@ -45,19 +79,11 @@ function systemLocales(): readonly string[] {
   return navigator.languages?.length ? navigator.languages : [navigator.language];
 }
 
-function matchLanguage(tag: string | undefined): Language | null {
-  const base = (tag ?? '')
-    .trim()
-    .toLowerCase()
-    .split(/[-_.@]/)[0];
-  return (LANGUAGES as readonly string[]).includes(base) ? (base as Language) : null;
-}
-
 /** The language of the system: first preferred supported language, else English. */
 export function systemLanguage(locales: readonly string[] = systemLocales()): Language {
   for (const tag of locales) {
     const matched = matchLanguage(tag);
-    if (matched !== null) {
+    if (matched) {
       return matched;
     }
   }
@@ -71,13 +97,14 @@ export function systemLanguage(locales: readonly string[] = systemLocales()): La
  */
 export function localeFor(lang: Language, locales: readonly string[] = systemLocales()): string {
   const sys = locales[0] ?? '';
-  const [base, ...rest] = sys.split('-');
-  if (base?.toLowerCase() === lang && supported(sys)) {
+  // not only the same base: `sr-Latn-RS` has the wrong script for `sr`
+  if (matchLanguage(sys) === lang && supported(sys)) {
     return sys;
   }
-  const region = rest.find((p) => /^[A-Za-z]{2}$/.test(p));
+  const own = LANGUAGES[lang].locale;
+  const region = sys.split('-').find((p, i) => i > 0 && /^[A-Za-z]{2}$/.test(p));
   const mixed = region ? `${lang}-${region.toUpperCase()}` : '';
-  return mixed && supported(mixed) ? mixed : lang;
+  return mixed && own.startsWith(lang) && supported(mixed) ? mixed : own;
 }
 
 function supported(tag: string): boolean {
@@ -91,47 +118,54 @@ function supported(tag: string): boolean {
 /** The `Intl` locale of the current language (reactive). */
 export const locale = computed(() => localeFor(current()));
 
-/** All catalogs (completeness test). */
-export const CATALOGS = new Map<
-  string,
-  { readonly en: object; readonly tr: Readonly<Record<string, object>> }
->();
-/** Phrase books keyed by the English text (long label lists, e.g. colour tokens). */
-export const PHRASEBOOKS = new Map<
-  string,
-  Readonly<Record<string, Readonly<Record<string, string>>>>
->();
+/** All catalogs in English (completeness test). */
+export const CATALOGS = new Map<string, object>();
+/** Names of the phrase books: keyed by the English text (long label lists, e.g. colour tokens). */
+export const PHRASEBOOKS = new Set<string>();
 
-/**
- * A catalog that follows the language. A key missing in a translation (never with
- * the types, but e.g. in a hot-reloaded partial file) falls back to English.
- */
-export function translatable<T extends object>(
-  name: string,
-  en: T,
-  tr: TranslationMap<T>,
-): Translation<T> {
-  CATALOGS.set(name, { en, tr: tr as Record<string, object> });
+const isPlain = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** `tr` with everything it lacks taken from `en`, also inside of objects. */
+function filled(en: Record<string, unknown>, tr: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...tr };
+  for (const [key, source] of Object.entries(en)) {
+    // not `tr[key]` alone: every object has a `valueOf`
+    const own = Object.hasOwn(tr, key) ? tr[key] : undefined;
+    if (own === undefined) {
+      out[key] = source;
+    } else if (isPlain(source) && isPlain(own)) {
+      out[key] = filled(source, own);
+    }
+  }
+  return out;
+}
+
+/** A catalog that follows the language; what a translation lacks is English. */
+export function translatable<T extends object>(name: string, en: T): Translation<T> {
+  CATALOGS.set(name, en);
+  let last: { readonly own: object; readonly texts: object } | null = null;
+  const texts = (): object => {
+    const own = packs.get(current())?.[name];
+    if (!own) {
+      return en;
+    }
+    if (last?.own !== own) {
+      last = { own, texts: filled(en as Record<string, unknown>, own as Record<string, unknown>) };
+    }
+    return last.texts;
+  };
   return new Proxy(en, {
-    get(target, prop, receiver) {
-      const lang = current();
-      if (lang !== 'en') {
-        const cat = (tr as Record<string, Record<PropertyKey, unknown>>)[lang];
-        if (cat && prop in cat) {
-          return cat[prop];
-        }
-      }
-      return Reflect.get(target, prop, receiver);
-    },
+    get: (_, prop, receiver) => Reflect.get(texts(), prop, receiver),
   }) as unknown as Translation<T>;
 }
 
 /** Translates an English text through a phrase book (reactive); unknown texts stay English. */
-export function phrasebook(name: string, tr: PhrasebookMap): (en: string) => string {
-  PHRASEBOOKS.set(name, tr);
+export function phrasebook(name: string): (en: string) => string {
+  PHRASEBOOKS.add(name);
   return (en) => {
-    const lang = current();
-    return lang === 'en' ? en : (tr[lang]?.[en] ?? en);
+    const own = packs.get(current())?.[name] as Record<string, string> | undefined;
+    return own && Object.hasOwn(own, en) ? own[en] : en;
   };
 }
 

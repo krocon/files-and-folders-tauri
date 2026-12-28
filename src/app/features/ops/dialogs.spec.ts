@@ -15,7 +15,7 @@ import { OPS_TEXTS } from './ops-texts';
 import { DeleteDialog } from './delete-dialog';
 import { NameDialog } from './name-dialog';
 import { OpsStore } from './ops.store';
-import { setLanguage } from '../../core/i18n/i18n';
+import { setLanguage, useLanguage } from '../../core/i18n/i18n';
 
 const flush = () => new Promise((r) => setTimeout(r));
 
@@ -388,7 +388,7 @@ describe('operation dialogs', () => {
       'You can restore it from the trash.',
     );
     r.fixture.destroy();
-    setLanguage('de');
+    await useLanguage('de');
     try {
       ops.del.set({
         mode: 'trash',

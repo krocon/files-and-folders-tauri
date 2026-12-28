@@ -145,7 +145,9 @@ export type SettingsWarningCode =
   | 'unknown_dropped'
   | 'not_saved'
   | 'part_skipped'
-  | 'part_failed';
+  | 'part_failed'
+  /** Only here, not from Rust (design 091); `key` = name of the language. */
+  | 'language_not_loaded';
 
 export interface SettingsWarning {
   readonly code: SettingsWarningCode | string;

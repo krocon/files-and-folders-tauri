@@ -1,5 +1,5 @@
 import { afterEach } from 'vitest';
-import { setLanguage } from '../../core/i18n/i18n';
+import { setLanguage, useLanguage } from '../../core/i18n/i18n';
 import { LoginEnvStatus } from '../../core/shell/shell.models';
 import {
   historyStep,
@@ -84,20 +84,20 @@ describe('shell logic (design 021)', () => {
 describe('login PATH texts (design 061 E6b)', () => {
   afterEach(() => setLanguage('en'));
 
-  it('turns a notice code into a line with the reason (en/de)', () => {
+  it('turns a notice code into a line with the reason (en/de)', async () => {
     expect(loginNoticeText('loginEnvUnavailable:timeout')).toBe(
       'The PATH of the login shell could not be read (no answer within 10 s); using the app’s PATH plus standard locations. Settings → Shell.',
     );
     expect(loginNoticeText('loginEnvUnavailable:somethingNew')).toContain('(unknown reason)');
     expect(loginNoticeText('loginEnvUnavailable')).toContain('(unknown reason)');
     expect(loginNoticeText('other:timeout')).toBeNull();
-    setLanguage('de');
+    await useLanguage('de');
     expect(loginNoticeText('loginEnvUnavailable:exitStatus')).toBe(
       'Der PATH der Login-Shell ließ sich nicht lesen (die Shell endete mit einem Fehler, bevor sie ihre Umgebung ausgab); verwendet wird der PATH der App plus Standardorte. Einstellungen → Shell.',
     );
   });
 
-  it('describes the status without values', () => {
+  it('describes the status without values', async () => {
     const base: LoginEnvStatus = {
       state: 'ok',
       reason: null,
@@ -112,7 +112,7 @@ describe('login PATH texts (design 061 E6b)', () => {
     expect(loginStatusText({ ...base, state: 'off' })).toBe('Login PATH: off (Settings → Shell).');
     expect(loginStatusText({ ...base, state: 'notPosix' })).toContain('not used');
     expect(loginStatusText({ ...base, state: 'running' })).toContain('zsh is still being asked');
-    setLanguage('de');
+    await useLanguage('de');
     expect(
       loginStatusText({
         ...base,

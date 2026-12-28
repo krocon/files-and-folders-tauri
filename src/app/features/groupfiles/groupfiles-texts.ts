@@ -1,10 +1,5 @@
 import { GroupMode } from './group-engine';
 import { translatable } from '../../core/i18n/i18n';
-import { GF_DE } from './groupfiles-texts.de';
-import { GF_ES } from './groupfiles-texts.es';
-import { GF_FR } from './groupfiles-texts.fr';
-import { GF_PL } from './groupfiles-texts.pl';
-import { GF_RU } from './groupfiles-texts.ru';
 
 /** Texts of the group-files dialog (central for prompt 015). */
 export const GF_EN = {
@@ -73,10 +68,4 @@ export const GF_EN = {
   },
 };
 
-export const GF_TEXTS = translatable('groupfiles', GF_EN, {
-  de: GF_DE,
-  fr: GF_FR,
-  es: GF_ES,
-  pl: GF_PL,
-  ru: GF_RU,
-});
+export const GF_TEXTS = translatable('groupfiles', GF_EN);

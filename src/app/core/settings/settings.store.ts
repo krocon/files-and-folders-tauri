@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Language, setLanguage, systemLanguage } from '../i18n/i18n';
+import { Language, systemLanguage, useLanguage } from '../i18n/i18n';
+import { LANGUAGES } from '../i18n/languages';
 import { toFsError } from '../fs/fs-error';
 import { DISPLAY } from './display';
 import { SettingsApi } from './settings-api';
@@ -92,15 +93,16 @@ export class SettingsStore {
       // not read – never overwrite a file we have not seen (review 015 #9)
       this.persist = false;
       this.warnings.set([{ code: 'unreadable', key: null, path: null }]);
+      await this.apply();
       this.loaded.set(true);
-      this.apply();
       return;
     }
     this.persist = loaded.persist;
     this.stored.set(clean(loaded.settings));
     this.warnings.set(loaded.warnings);
+    // the texts first: whoever waits for the settings never shows English for a moment
+    await this.apply();
     this.loaded.set(true);
-    this.apply();
   }
 
   set<K extends SettingKey>(key: K, value: SettingsValues[K]): void {
@@ -150,7 +152,7 @@ export class SettingsStore {
       return;
     }
     this.stored.set(next);
-    this.apply();
+    void this.apply();
     if (!this.persist) {
       return;
     }
@@ -175,10 +177,9 @@ export class SettingsStore {
     }
   }
 
-  /** Pushes the values to the plain-function consumers (language, formats). */
-  private apply(): void {
+  /** Pushes the values to the plain-function consumers (formats, language). */
+  private apply(): Promise<void> {
     const v = this.values();
-    setLanguage(this.language());
     DISPLAY.sizeFormat.set(v['view.sizeFormat']);
     DISPLAY.dateFormat.set(v['view.dateFormat']);
     DISPLAY.sizeBars.set(v['view.sizeBars']);
@@ -186,6 +187,20 @@ export class SettingsStore {
     DISPLAY.folderBrackets.set(v['view.folderBrackets']);
     DISPLAY.hideExtension.set(v['view.hideExtension']);
     DISPLAY.showHidden.set(v['view.showHidden']);
+    return this.speak();
+  }
+
+  /** Never fails: without its texts (server away, a new version there) the old language stays. */
+  private async speak(): Promise<void> {
+    const lang = this.language();
+    try {
+      await useLanguage(lang);
+    } catch {
+      if (this.language() === lang) {
+        const key = LANGUAGES[lang].name;
+        this.warnings.update((w) => [...w, { code: 'language_not_loaded', key, path: null }]);
+      }
+    }
   }
 }
 

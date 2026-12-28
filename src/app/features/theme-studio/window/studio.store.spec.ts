@@ -635,10 +635,14 @@ describe('StudioStore', () => {
     });
   });
 
-  it('follows the language of the main window', () => {
+  it('follows the language of the main window', async () => {
     init(NORTON, { language: 'de' });
-    expect(language()).toBe('de');
+    await vi.waitFor(() => expect(language()).toBe('de'));
     relay.toStudio({ type: 'language', language: 'fr' });
+    await vi.waitFor(() => expect(language()).toBe('fr'));
+    // nothing it knows: it keeps the one it has
+    relay.toStudio({ type: 'language', language: 'toString' });
+    await Promise.resolve();
     expect(language()).toBe('fr');
   });
 

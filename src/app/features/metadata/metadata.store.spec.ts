@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActionService } from '../../core/actions/action.service';
 import { KeymapApi } from '../../core/actions/keymap-api';
 import { Platform } from '../../core/actions/platform';
-import { setLanguage } from '../../core/i18n/i18n';
+import { setLanguage, useLanguage } from '../../core/i18n/i18n';
 import { JobsApi } from '../../core/jobs/jobs-api';
 import { JobState, Summary } from '../../core/jobs/jobs.models';
 import { JobsStore } from '../../core/jobs/jobs.store';
@@ -543,8 +543,8 @@ describe('app-metadata-missing', () => {
     el.remove();
   });
 
-  it('follows the language', () => {
-    setLanguage('de');
+  it('follows the language', async () => {
+    await useLanguage('de');
     expect(render(EXIFTOOL_MISSING).el.textContent).toContain('ExifTool ist nicht installiert.');
   });
 });
