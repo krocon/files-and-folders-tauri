@@ -90,6 +90,8 @@ export const WEB_KEYS: RawBindings = {
   MOVE_TAB_LEFT: ['Alt+Shift+PageUp'],
   MOVE_TAB_RIGHT: ['Alt+Shift+PageDown'],
   QUICK_VIEW: ['Alt+Q'],
+  // free here: the tool `edit` would run on the server
+  OPEN_INTERNAL_EDITOR: ['F4'],
   // Firefox opens a private window with Mod+Shift+P
   OPEN_COMMAND_PALETTE: ['Mod+Shift+P', 'Alt+P'],
   OPEN_CURSOR_IN_LEFT: ['Alt+Shift+ArrowLeft'],

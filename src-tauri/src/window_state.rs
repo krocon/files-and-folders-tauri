@@ -59,7 +59,7 @@ pub fn clamp_size(geom: &WindowGeometry, min: (u32, u32)) -> (u32, u32) {
     (geom.width.max(min.0), geom.height.max(min.1))
 }
 
-/// Pixels per unit of the studio's saved geometry. macOS places windows in points: they
+/// Pixels per unit of the saved geometry of the other windows (colour editor, editor). macOS places windows in points: they
 /// mean the same on every screen, pixels depend on the scale of the screen a window is on.
 fn unit(scale: f64) -> f64 {
     if cfg!(target_os = "macos") {
@@ -78,9 +78,9 @@ fn in_units(m: &MonitorRect, unit: f64) -> MonitorRect {
     }
 }
 
-/// Where the live colour editor's window is (design 084 E20) – often on another screen
-/// than the main window, so in points on macOS.
-pub fn capture_studio<R: Runtime>(window: &WebviewWindow<R>) -> Option<WindowGeometry> {
+/// Where the live colour editor's window (design 084 E20) or an editor window is – often on
+/// another screen than the main window, so in points on macOS.
+pub fn capture_other<R: Runtime>(window: &WebviewWindow<R>) -> Option<WindowGeometry> {
     if window.is_minimized().unwrap_or(false) {
         return None;
     }
@@ -103,8 +103,8 @@ pub fn capture_studio<R: Runtime>(window: &WebviewWindow<R>) -> Option<WindowGeo
     })
 }
 
-/// Puts the studio where it was; `false` if that place is on no screen any more.
-pub fn restore_studio<R: Runtime>(
+/// Puts such a window where it was; `false` if that place is on no screen any more.
+pub fn restore_other<R: Runtime>(
     window: &WebviewWindow<R>,
     geom: &WindowGeometry,
     min: (u32, u32),

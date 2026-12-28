@@ -93,6 +93,7 @@ export const ACTION_LABELS_RU: Readonly<Record<ActionId, string>> = {
   OPEN_METADATA_VIEW: 'Показать метаданные',
   QUICK_VIEW: 'Быстрый просмотр в другой панели',
   OPEN_EDIT_DLG: 'Редактировать',
+  OPEN_INTERNAL_EDITOR: 'Редактировать во встроенном редакторе',
   OPEN_CREATE_FILE_DLG: 'Создать файл…',
   OPEN_COPY_DLG: 'Копировать…',
   OPEN_MOVE_DLG: 'Переместить…',

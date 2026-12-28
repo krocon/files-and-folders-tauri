@@ -61,6 +61,7 @@ const KNOWN_CODES: ReadonlySet<string> = new Set<FsErrorCode>([
   'timed_out',
   'retry_unavailable',
   'server_unreachable',
+  'tab_blocked',
   'update_offline',
   'update_rate_limited',
   'update_no_release',
@@ -101,6 +102,13 @@ const KNOWN_CODES: ReadonlySet<string> = new Set<FsErrorCode>([
   'changed_elsewhere',
   'path_excluded',
   'mixed_disk_and_share',
+  'file_too_large',
+  'not_text',
+  'changed_on_disk',
+  'unmappable_char',
+  'save_interrupted',
+  'save_incomplete',
+  'too_many_editors',
   'window_not_allowed',
   'invalid_message',
   'io',
@@ -130,10 +138,12 @@ export function toFsError(err: unknown): FsError {
 export function errorText(error: FsError): string {
   const d = describeFsError(error);
   const m = error.message.trim();
-  return m && m !== d ? `${d} (${m})` : d;
+  const said = m === d || FS_ERROR_TEXTS[error.code]?.includes('{message}');
+  return m && !said ? `${d} (${m})` : d;
 }
 
 /** Short user-facing description for an error code (translated by code, design 015 E5). */
 export function describeFsError(error: FsError): string {
-  return FS_ERROR_TEXTS[error.code] ?? FS_ERROR_TEXTS.unknown;
+  const text = FS_ERROR_TEXTS[error.code] ?? FS_ERROR_TEXTS.unknown;
+  return text.replace('{message}', () => error.message).replace('{path}', () => error.path ?? '');
 }

@@ -460,6 +460,15 @@ fn parse(text: &str) -> Result<ThemesFile, String> {
 /// Missing file → defaults; broken file (parse/version) → defaults + warning,
 /// kept as `.bad`; unreadable file → defaults + warning, untouched, not saved over.
 pub fn load(file: &Path) -> LoadedThemes {
+    read(file, keep_broken_file)
+}
+
+/// The same for a window that only shows the colours: a broken file stays where it is.
+pub fn look(file: &Path) -> LoadedThemes {
+    read(file, |_| None)
+}
+
+fn read(file: &Path, keep: fn(&Path) -> Option<PathBuf>) -> LoadedThemes {
     let failure = match fs::read_to_string(file) {
         Ok(text) => match parse(&text) {
             Ok(f) => {
@@ -488,7 +497,7 @@ pub fn load(file: &Path) -> LoadedThemes {
             };
         }
     };
-    match keep_broken_file(file) {
+    match keep(file) {
         Some(bad) => LoadedThemes {
             file: ThemesFile::default(),
             warning: Some(format!(
@@ -718,6 +727,9 @@ mod tests {
         assert!(l.warning.is_none() && l.persist);
         for text in ["{", r#"{"version":2}"#, r#"{"version":1,"themes":{}}"#] {
             fs::write(&file, text).unwrap();
+            // a window that only shows the colours leaves it to the main window
+            assert_eq!(look(&file).file, ThemesFile::default());
+            assert_eq!(fs::read_to_string(&file).unwrap(), text);
             let l = load(&file);
             assert!(l.warning.as_deref().unwrap().contains("invalid"), "{text}");
             assert!(l.persist);

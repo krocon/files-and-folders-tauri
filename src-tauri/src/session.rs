@@ -58,9 +58,12 @@ pub struct Session {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub window: Option<WindowGeometry>,
     /// The live colour editor's window (design 084 E20); by Rust only, like `window`.
-    /// On macOS in points, not pixels (see `window_state::capture_studio`).
+    /// On macOS in points, not pixels (see `window_state::capture_other`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub studio_window: Option<WindowGeometry>,
+    /// The built-in editor's window that was closed last (design 090 E2); like `studio_window`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub editor_window: Option<WindowGeometry>,
 }
 
 impl Default for Session {
@@ -76,6 +79,7 @@ impl Default for Session {
             terminal: TerminalSession::default(),
             window: None,
             studio_window: None,
+            editor_window: None,
         }
     }
 }
@@ -539,6 +543,13 @@ mod tests {
             height: 760,
             maximized: false,
         });
+        s.editor_window = Some(WindowGeometry {
+            x: 60,
+            y: 90,
+            width: 1000,
+            height: 720,
+            maximized: false,
+        });
         s.window = Some(WindowGeometry {
             x: -100,
             y: 20,
@@ -569,6 +580,7 @@ mod tests {
         assert_eq!(v["panels"]["left"]["tabs"][0]["hiddenVisible"], false);
         assert_eq!(v["window"]["width"], 1200);
         assert_eq!(v["studioWindow"]["height"], 760);
+        assert_eq!(v["editorWindow"]["width"], 1000);
         assert!(
             serde_json::to_value(Session::default())
                 .unwrap()
@@ -578,15 +590,17 @@ mod tests {
     }
 
     #[test]
-    fn a_file_from_before_the_colour_editor_loads() {
+    fn a_file_from_before_the_other_windows_loads() {
         let dir = tempdir().unwrap();
         let file = dir.path().join("session.json");
         let mut v = serde_json::to_value(sample()).unwrap();
         v.as_object_mut().unwrap().remove("studioWindow");
+        v.as_object_mut().unwrap().remove("editorWindow");
         fs::write(&file, v.to_string()).unwrap();
         let out = load(&file);
         assert_eq!(out.warning, None);
         assert_eq!(out.session.studio_window, None);
+        assert_eq!(out.session.editor_window, None);
         assert_eq!(out.session.window, sample().window);
     }
 

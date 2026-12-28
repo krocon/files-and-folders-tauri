@@ -6,6 +6,7 @@ import { MenuApi } from '../app/core/menu/menu-api';
 import { TauriSettingsApi } from '../app/core/settings/settings-api';
 import { LoadedSettings, sameValue, SettingsWarning } from '../app/core/settings/settings.models';
 import { TauriThemeApi } from '../app/core/theme/theme-api';
+import type { ThemesFile } from '../app/core/theme/theme.models';
 
 /** "Open" in a browser is a download: the file is on the server (design 089 E9). */
 @Injectable()
@@ -49,6 +50,19 @@ export class WebMenuApi extends MenuApi {
   }
 }
 
+/** Between the tabs of one browser: colours or settings are others now (design 090 E8). */
+const LOOK = 'fnf.look';
+
+function lookChanged(): void {
+  const channel = new BroadcastChannel(LOOK);
+  channel.postMessage(null);
+  channel.close(); // what was sent still arrives
+}
+
+export function onLookChanged(run: () => void): void {
+  new BroadcastChannel(LOOK).onmessage = run;
+}
+
 type Values = Readonly<Record<string, unknown>>;
 
 /**
@@ -84,12 +98,18 @@ export class WebSettingsApi extends TauriSettingsApi {
       throw toFsError(err);
     }
     this.known = next;
+    lookChanged();
     return warnings;
   }
 }
 
 @Injectable()
 export class WebThemeApi extends TauriThemeApi {
+  override async save(file: ThemesFile): Promise<void> {
+    await super.save(file);
+    lookChanged();
+  }
+
   /** The colour of the browser around the page (phones and installed pages show it). */
   override async setWindowChrome(color: string): Promise<void> {
     let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');

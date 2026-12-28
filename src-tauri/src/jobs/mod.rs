@@ -719,7 +719,7 @@ impl ConflictDefault {
 
 /// Temporary name of a job's file next to its target. The watcher knows the pattern
 /// (`watch::batch`); the random part: see [`crate::fs_atomic::random_part`].
-fn temp_name(id: &str, seq: u64) -> String {
+pub(crate) fn temp_name(id: &str, seq: u64) -> String {
     format!(".fnf-{id}-{seq}-{}.part", crate::fs_atomic::random_part())
 }
 

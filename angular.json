@@ -28,6 +28,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "*.{js,wasm}",
+                "input": "node_modules/editlicious-editor",
+                "output": "editlicious-editor"
               }
             ],
             "styles": ["node_modules/@xterm/xterm/css/xterm.css", "src/styles.css"]

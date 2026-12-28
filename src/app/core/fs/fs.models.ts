@@ -99,6 +99,7 @@ export type FsErrorCode =
   | 'retry_unavailable'
   /** Update check (design 075 E6). */
   | 'server_unreachable'
+  | 'tab_blocked'
   | 'update_offline'
   | 'update_rate_limited'
   | 'update_no_release'
@@ -146,6 +147,14 @@ export type FsErrorCode =
   | 'changed_elsewhere'
   | 'path_excluded'
   | 'mixed_disk_and_share'
+  /** Editor (design 090); the message of `unmappable_char` is `€ (3:14)`. */
+  | 'file_too_large'
+  | 'not_text'
+  | 'changed_on_disk'
+  | 'unmappable_char'
+  | 'save_interrupted'
+  | 'save_incomplete'
+  | 'too_many_editors'
   | 'window_not_allowed'
   | 'invalid_message'
   /** An external program (tool, terminal, file manager) is not installed. */

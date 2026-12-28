@@ -265,6 +265,17 @@ cursor in the other panel while you move through the list. _Properties_ show tim
 
 ![Quick view: the left panel shows the photo under the cursor of the right panel](docs/screenshots/readme/viewer.png)
 
+### Built-in editor
+
+**Change a text file right where you are.**
+Every file opens in a window of its own, in the colours of your scheme: syntax highlighting, find and replace, several
+carets, undo. Encoding, line ends, permissions and attributes stay as they are – or choose others at the bottom. If
+another program changes the file meanwhile, nothing is overwritten without asking. `F4` still opens your own editor.
+
+`Ctrl+F4` · macOS: `⌘F4` · in the browser version: `F4`, in a browser tab
+
+![The built-in editor in front of the main window in Norton blue: docker-compose.yml with coloured syntax](docs/screenshots/readme/editor.png)
+
 ## Compare files
 
 **Two files side by side, differences in colour.**
@@ -497,6 +508,7 @@ All shortcuts can be changed in **Keyboard shortcuts…** (`Ctrl+Shift+K` / `⌘
 | -------------------------------------------- | ------------------------------------- | --------------------- |
 | View                                         | `F3`                                  | `F3`                  |
 | Edit (tool `edit`)                           | `F4`                                  | `F4`                  |
+| Edit in the built-in editor                  | `Ctrl+F4`                             | `⌘F4`                 |
 | Copy / Move                                  | `F5` / `F6`                           | `F5` / `F6`           |
 | Create folder                                | `F7`                                  | `F7`                  |
 | Delete (trash) / delete permanently          | `F8` / `Shift+F8`                     | `F8`, `⌘⌫` / `⌘⌥⌫`    |

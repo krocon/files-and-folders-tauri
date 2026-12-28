@@ -69,6 +69,7 @@
   "OPEN_METADATA_VIEW": ["Alt+F3"],
   "QUICK_VIEW": ["Mod+Q"],
   "OPEN_EDIT_DLG": ["F4"],
+  "OPEN_INTERNAL_EDITOR": ["Mod+F4"],
   "OPEN_CREATE_FILE_DLG": ["Shift+F4"],
   "OPEN_COPY_DLG": ["F5"],
   "OPEN_MOVE_DLG": ["F6"],

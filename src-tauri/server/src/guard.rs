@@ -350,7 +350,8 @@ pub async fn guard(State(server): State<Arc<Server>>, req: Request, next: Next) 
 }
 
 /// The content security policy: strict as in the desktop app (`'unsafe-inline'` for styles
-/// because of Angular's runtime styles). `script_hashes`: the inline scripts of `index.html`
+/// because of Angular's runtime styles; `'wasm-unsafe-eval'` lets WebAssembly from our own files
+/// run – the editor, design 090 –, not `eval`). `script_hashes`: the inline scripts of `index.html`
 /// (`web::inline_script_hashes`) – they run, nothing else that is not a file of ours.
 pub fn csp(script_hashes: &[String]) -> String {
     let hashes: String = script_hashes
@@ -358,7 +359,7 @@ pub fn csp(script_hashes: &[String]) -> String {
         .map(|h| format!(" 'sha256-{h}'"))
         .collect();
     format!(
-        "default-src 'self'; script-src 'self'{hashes}; style-src 'self' 'unsafe-inline'; \
+        "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'{hashes}; style-src 'self' 'unsafe-inline'; \
          img-src 'self' data:; font-src 'self' data:; connect-src 'self'; \
          frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
     )
@@ -400,15 +401,46 @@ mod tests {
         h
     }
 
+    /// The editor (design 090) is WebAssembly in a worker of our own files – in the desktop app
+    /// and in the browser. That is all: no `eval`, nothing from elsewhere.
+    #[test]
+    fn webassembly_from_our_own_files_may_run_and_nothing_else() {
+        let desktop: serde_json::Value =
+            serde_json::from_str(include_str!("../../tauri.conf.json")).unwrap();
+        let desktop = desktop["app"]["security"]["csp"].as_str().unwrap();
+        let web = csp(&["abc".into()]);
+        for policy in [desktop, web.as_str()] {
+            let part = |name: &str| {
+                policy
+                    .split(';')
+                    .map(str::trim)
+                    .find(|p| p.starts_with(name))
+                    .unwrap_or_default()
+                    .to_owned()
+            };
+            let script = part("script-src ");
+            assert!(
+                script.starts_with("script-src 'self' 'wasm-unsafe-eval'"),
+                "{script}"
+            );
+            assert!(!script.contains("'unsafe-eval'"), "{script}");
+            assert!(!script.contains("blob:"), "{script}");
+            assert!(part("connect-src ").contains("'self'"), "{policy}");
+        }
+        assert!(web.contains(" 'sha256-abc'"));
+    }
+
     #[test]
     fn the_policy_names_the_inline_scripts() {
-        assert!(csp(&[]).contains("script-src 'self'; style-src"));
+        assert!(csp(&[]).contains("script-src 'self' 'wasm-unsafe-eval'; style-src"));
         let with = csp(&["AAA=".into(), "BBB=".into()]);
         assert!(
-            with.contains("script-src 'self' 'sha256-AAA=' 'sha256-BBB='; style-src"),
+            with.contains(
+                "script-src 'self' 'wasm-unsafe-eval' 'sha256-AAA=' 'sha256-BBB='; style-src"
+            ),
             "{with}"
         );
-        assert!(!with.contains("unsafe-eval") && with.contains("frame-ancestors 'none'"));
+        assert!(!with.contains("'unsafe-eval'") && with.contains("frame-ancestors 'none'"));
         assert!(HeaderValue::from_str(&with).is_ok());
     }
 

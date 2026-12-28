@@ -1,6 +1,7 @@
 //! Which window may call which command (design 084 E2). One place, asked for every
 //! IPC call before it reaches a command: the main window may call everything as
-//! before, the colour studio only its own few commands, any other window nothing.
+//! before, the colour studio and the editor windows only their own few commands, any other
+//! window nothing.
 
 use crate::commands::MAIN_WINDOW;
 
@@ -17,16 +18,38 @@ pub const STUDIO_COMMANDS: &[&str] = &[
     "theme_studio_pick_screen_color",
 ];
 
+/// The built-in editor's windows are `editor-1`, `editor-2` … (design 090 E5).
+pub const EDITOR_PREFIX: &str = "editor-";
+
+/// Everything an editor window may call. None of these takes a path: Rust knows which file the
+/// window shows. Settings and colour schemes are only read; the frame is the window's own.
+pub const EDITOR_COMMANDS: &[&str] = &[
+    "editor_subscribe",
+    "editor_load",
+    "editor_save",
+    "editor_check",
+    "editor_state",
+    "editor_close",
+    "load_settings",
+    "load_themes",
+    "set_window_chrome",
+];
+
+pub fn is_editor(window: &str) -> bool {
+    window
+        .strip_prefix(EDITOR_PREFIX)
+        .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+}
+
 pub fn allowed(window: &str, command: &str) -> bool {
-    match window {
-        MAIN_WINDOW => true,
-        STUDIO_WINDOW => {
-            STUDIO_COMMANDS.contains(&command)
-                // debug builds only: the reports of the real-window check
-                || (cfg!(debug_assertions) && command == "debug_report")
-        }
-        _ => false,
-    }
+    let list = match window {
+        MAIN_WINDOW => return true,
+        STUDIO_WINDOW => STUDIO_COMMANDS,
+        w if is_editor(w) => EDITOR_COMMANDS,
+        _ => return false,
+    };
+    // debug builds only: the reports of the real-window check
+    list.contains(&command) || (cfg!(debug_assertions) && command == "debug_report")
 }
 
 #[cfg(test)]
@@ -59,6 +82,28 @@ mod tests {
     }
 
     #[test]
+    fn editors_may_call_only_their_list() {
+        for c in EDITOR_COMMANDS {
+            assert!(allowed("editor-1", c) && allowed("editor-27", c), "{c}");
+        }
+        for c in [
+            "editor_open",
+            "list_directory",
+            "read_preview",
+            "start_job",
+            "run_shell",
+            "save_settings",
+            "save_themes",
+            "theme_studio_send",
+        ] {
+            assert!(!allowed("editor-1", c), "{c}");
+        }
+        for w in ["editor-", "editor", "editor-1x", "editor--1"] {
+            assert!(!allowed(w, "editor_load"), "{w}");
+        }
+    }
+
+    #[test]
     fn unknown_windows_may_call_nothing() {
         for w in ["other", "", "Main", "theme-studio-2"] {
             assert!(!allowed(w, "theme_studio_send"), "{w}");
@@ -69,7 +114,7 @@ mod tests {
     #[test]
     fn every_listed_command_is_registered() {
         let lib = include_str!("lib.rs");
-        for c in STUDIO_COMMANDS {
+        for c in STUDIO_COMMANDS.iter().chain(EDITOR_COMMANDS) {
             assert!(lib.contains(&format!("::{c}")), "{c}");
         }
         // one gate in front of every command

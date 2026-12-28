@@ -66,11 +66,11 @@
 
 ## npm – runtime (in the app bundle)
 
-12 packages.
+13 packages.
 
 | Licence | Count |
 |---|---|
-| MIT | 9 |
+| MIT | 10 |
 | 0BSD | 1 |
 | Apache-2.0 | 1 |
 | Apache-2.0 OR MIT | 1 |
@@ -109,5 +109,5 @@
 
 ## npm – development tooling (not shipped)
 
-351 packages; not purely permissive: 5
+352 packages; not purely permissive: 5
 (build tools only, not part of the distributed app).

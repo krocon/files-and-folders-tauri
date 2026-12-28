@@ -22,6 +22,8 @@ const LICENCE_FILE = /^(licen[cs]e|copying|notice|unlicense|copyright)([-._].*)?
 /** Licence texts that live deeper in a package than its root. */
 const EXTRA_FILES = {
   'unrar-ng-sys': ['vendor/unrar/license.txt'],
+  // compiled into its WASM: syntaxes, fonts, crates
+  'editlicious-editor': ['THIRD-PARTY-NOTICES.txt'],
 };
 
 /** Bundled assets that are no package (relative to scripts/notices/). */

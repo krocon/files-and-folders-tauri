@@ -62,6 +62,19 @@ test('licence files: root names and extra files of a package', () => {
   assert.deepEqual(licenceFiles('/p', 'unrar-ng-sys', fs).at(-1), 'vendor/unrar/license.txt');
 });
 
+test('a package that contains others brings their notices', () => {
+  const files = ['LICENSE', 'README.md', 'THIRD-PARTY-NOTICES.txt'];
+  const fs = {
+    readdirSync: () => files,
+    statSync: () => ({ isFile: () => true }),
+    existsSync: (f) => files.includes(f.slice('/p/'.length)),
+  };
+  assert.deepEqual(licenceFiles('/p', 'editlicious-editor', fs), [
+    'LICENSE',
+    'THIRD-PARTY-NOTICES.txt',
+  ]);
+});
+
 test('equal texts group together, whatever the line ends', () => {
   const { groups, without } = group([
     { label: 'b 1', texts: ['MIT text\r\n'] },

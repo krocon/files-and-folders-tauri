@@ -1,6 +1,7 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { KeymapApi, TauriKeymapApi } from '../app/core/actions/keymap-api';
 import { DiskUsageApi, TauriDiskUsageApi } from '../app/core/diskusage/disk-usage-api';
+import { EditorApi } from '../app/core/editor/editor-api';
 import { FoldersApi, TauriFoldersApi } from '../app/core/folders/folders-api';
 import { FsApi } from '../app/core/fs/fs-api';
 import { HOST } from '../app/core/host/host';
@@ -18,6 +19,7 @@ import { ThemeApi } from '../app/core/theme/theme-api';
 import { TauriThemeStudioApi, ThemeStudioApi } from '../app/core/themestudio/theme-studio-api';
 import { TauriWatchApi, WatchApi } from '../app/core/watch/watch-api';
 import { WebFsApi, WebMenuApi, WebSettingsApi, WebThemeApi } from './web-apis';
+import { WebEditorApi } from './web-editor';
 import { WEB } from './web-host';
 import { WebFolderMemoryApi, WebSessionApi } from './web-storage';
 
@@ -47,5 +49,14 @@ export const webConfig: ApplicationConfig = {
     { provide: ThemeStudioApi, useClass: TauriThemeStudioApi },
     { provide: WatchApi, useClass: TauriWatchApi },
     { provide: SettingsApi, useClass: WebSettingsApi },
+    { provide: EditorApi, useClass: WebEditorApi },
   ],
 };
+
+/** What the tab of the built-in editor has of its own (design 090 E2; the rest: `editor-main.ts`). */
+export const editorHost: ApplicationConfig['providers'] = [
+  { provide: HOST, useValue: WEB },
+  { provide: EditorApi, useClass: WebEditorApi },
+  { provide: SettingsApi, useClass: WebSettingsApi },
+  { provide: ThemeApi, useClass: WebThemeApi },
+];

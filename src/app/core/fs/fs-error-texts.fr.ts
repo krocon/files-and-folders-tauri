@@ -72,6 +72,8 @@ export const FS_ERROR_FR: Translation<typeof FS_ERROR_EN> = {
   timed_out: 'L’opération a expiré (lecteur réseau ou serveur trop lent).',
   retry_unavailable: 'Cette tâche ne peut pas (ou plus) être relancée.',
   server_unreachable: 'Le serveur ne répond pas. Nouvelle tentative de connexion.',
+  tab_blocked:
+    'Le navigateur a bloqué le nouvel onglet. Autorisez les fenêtres surgissantes pour cette page.',
   update_offline: 'GitHub est inaccessible. Vérifiez votre connexion Internet.',
   update_rate_limited: 'GitHub refuse d’autres requêtes pour le moment. Réessayez dans une heure.',
   update_no_release: 'Aucune version publiée n’a été trouvée.',
@@ -120,6 +122,18 @@ export const FS_ERROR_FR: Translation<typeof FS_ERROR_EN> = {
   path_excluded: 'Ce dossier est verrouillé sur le serveur ou géré par le serveur lui-même.',
   mixed_disk_and_share:
     'Un disque seul et les partages utilisateur montrent les mêmes fichiers. Les mélanger peut détruire des fichiers – ouvrez les deux côtés via /mnt/user.',
+  file_too_large:
+    'Le fichier est trop volumineux pour l’éditeur (plus de 32 Mo). F3 l’affiche, un outil externe peut le modifier.',
+  not_text: 'Ce n’est pas un fichier texte.',
+  changed_on_disk:
+    'Le fichier a été modifié ou supprimé par un autre programme. Rien n’a été enregistré.',
+  unmappable_char:
+    'Cet encodage ne connaît pas ce caractère : {message}. Enregistrez le fichier en UTF-8.',
+  save_interrupted:
+    'L’enregistrement a été interrompu et le fichier est incomplet. Le texte entier se trouve dans {path}.',
+  save_incomplete:
+    'L’enregistrement a été interrompu, le fichier est incomplet. Votre texte est encore dans cette fenêtre : enregistrez-le à nouveau avant de la fermer.',
+  too_many_editors: 'Trop de fenêtres d’éditeur sont ouvertes – fermez-en d’abord une.',
   window_not_allowed: 'Cette fenêtre n’est pas autorisée à faire cela.',
   invalid_message:
     'Les deux fenêtres de l’éditeur de couleurs ne se comprennent pas – veuillez le fermer puis le rouvrir.',

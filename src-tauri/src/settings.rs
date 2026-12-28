@@ -215,6 +215,15 @@ fn parse(text: &str) -> Parsed {
 /// Loads `settings.json`. Missing → defaults; broken → defaults + warning, the file
 /// is kept as `settings.json.bad`; newer version → its known values, not written.
 pub fn load(file: &Path) -> LoadedSettings {
+    read(file, keep_broken_file)
+}
+
+/// The same for a window that only follows the settings: a broken file stays where it is.
+pub fn look(file: &Path) -> LoadedSettings {
+    read(file, |_| None)
+}
+
+fn read(file: &Path, keep: fn(&Path) -> Option<PathBuf>) -> LoadedSettings {
     let read = fs::File::open(file).and_then(|f| {
         let mut text = String::new();
         f.take(MAX_FILE_BYTES + 1).read_to_string(&mut text)?;
@@ -258,7 +267,7 @@ pub fn load(file: &Path) -> LoadedSettings {
                 persist: !newer,
             }
         }
-        Parsed::Broken => match keep_broken_file(file) {
+        Parsed::Broken => match keep(file) {
             Some(bad) => LoadedSettings {
                 settings: Map::new(),
                 warnings: vec![SettingsWarning::new("broken", None, Some(&bad))],
@@ -858,6 +867,9 @@ mod tests {
             "\u{feff}nope",
         ] {
             fs::write(&file, text).unwrap();
+            // a window that only follows the settings leaves it to the main window
+            assert!(look(&file).settings.is_empty());
+            assert_eq!(fs::read_to_string(&file).unwrap(), text);
             let loaded = load(&file);
             assert!(loaded.settings.is_empty() && loaded.persist, "{text}");
             assert_eq!(loaded.warnings.len(), 1, "{text}");

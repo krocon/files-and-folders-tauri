@@ -202,6 +202,20 @@ pub enum FsErrorCode {
     PathExcluded,
     /// A single disk and a user share in one task (design 089 E5).
     MixedDiskAndShare,
+    /// Editor (design 090): the file is larger than the editor takes.
+    FileTooLarge,
+    /// The file is no text.
+    NotText,
+    /// The file changed (or went away) since the editor read it – nothing was written.
+    ChangedOnDisk,
+    /// The encoding has no such character; the message is `€ (3:14)`: character, line, column.
+    UnmappableChar,
+    /// Writing into the file broke off; `path` is the file beside it that holds the whole text.
+    SaveInterrupted,
+    /// The same where no file could lie beside it: `path` itself is incomplete now.
+    SaveIncomplete,
+    /// As many editor windows as there may be are open.
+    TooManyEditors,
     /// This window may not call that command (design 084 E2, `window_gate`).
     WindowNotAllowed,
     /// A message between the windows is out of bounds (design 084 §3).

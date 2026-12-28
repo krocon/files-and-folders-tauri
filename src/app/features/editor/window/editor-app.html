@@ -1,0 +1,140 @@
+<header>
+  <span class="path" data-id="path" [title]="store.file()?.path ?? ''">{{
+    store.file()?.path ?? ''
+  }}</span>
+  @if (store.phase() === 'ready' && store.readOnly()) {
+    <span class="badge">{{ t.readOnly }}</span>
+  }
+  <button
+    type="button"
+    class="btn primary"
+    data-id="save"
+    [disabled]="!canSave()"
+    [title]="saveKey()"
+    (click)="saveAndBack()"
+  >
+    {{ store.saving() ? t.saving : t.save }}
+  </button>
+</header>
+
+@if (store.phase() === 'ready') {
+  @if (store.disk() !== 'same') {
+    <div class="banner" role="alert" data-id="disk">
+      <span>{{ store.disk() === 'gone' ? t.gone : t.changed }}</span>
+      <button type="button" class="btn" data-id="keep" (click)="store.keepMine()">
+        {{ t.keepMine }}
+      </button>
+      @if (store.disk() === 'changed') {
+        <button type="button" class="btn" data-id="reload" (click)="store.askReload()">
+          {{ t.reload }}
+        </button>
+      }
+    </div>
+  }
+  @if (store.file()?.lossy) {
+    <div class="banner" role="status" data-id="lossy">
+      <span>{{ t.lossy(encodingName[store.encoding()]) }}</span>
+    </div>
+  }
+  @if (store.saveError(); as e) {
+    <div class="banner error" role="alert" data-id="save-error">
+      <span>{{ errorText(e) }}</span>
+      <button type="button" class="btn" data-id="dismiss" (click)="store.dismiss()">
+        {{ t.dismiss }}
+      </button>
+      @if (e.code === 'unmappable_char') {
+        <button type="button" class="btn" data-id="utf8" (click)="saveAsUtf8()">
+          {{ t.saveAsUtf8 }}
+        </button>
+      }
+    </div>
+  }
+}
+
+<main>
+  <app-editor-area
+    [attr.inert]="store.phase() === 'ready' ? null : ''"
+    [look]="look()"
+    [dark]="dark()"
+    [readOnly]="store.readOnly()"
+    [wordWrap]="wrap()"
+    [language]="language()"
+    [label]="t.text"
+    (changed)="store.changed($event)"
+    (caret)="caret.set($event)"
+  />
+  @if (store.phase() === 'loading') {
+    <p class="wait" role="status">{{ t.opening }}</p>
+  } @else if (store.phase() === 'failed') {
+    <div class="wait" role="alert">
+      @if (store.error(); as e) {
+        <p>{{ errorText(e) }}</p>
+      }
+      <button type="button" class="btn" data-id="retry" (click)="store.reload()">
+        {{ t.retry }}
+      </button>
+    </div>
+  }
+</main>
+
+<footer>
+  <span class="caret">
+    @if (store.phase() === 'ready') {
+      {{ t.position(caret()?.line ?? 1, caret()?.ch ?? 1) }}
+      @if (caret()?.selChars; as n) {
+        <span class="selected">({{ t.selected(n) }})</span>
+      }
+    }
+  </span>
+  <!-- a menu, not a list box: there the first arrow key would already read the file again -->
+  <button
+    #encoding
+    type="button"
+    class="btn"
+    data-id="encoding"
+    aria-haspopup="menu"
+    [attr.aria-expanded]="!!encodingMenu()"
+    [attr.aria-label]="t.encoding(encodingName[store.encoding()])"
+    [disabled]="store.phase() === 'loading' || store.saving()"
+    (click)="toggleEncodings(encoding)"
+  >
+    {{ encodingName[store.encoding()] }} <i class="fa fa-caret-up" aria-hidden="true"></i>
+  </button>
+  @if (encodingMenu(); as at) {
+    <app-context-menu
+      [items]="encodingItems()"
+      [x]="at.x"
+      [y]="at.y"
+      [label]="t.encoding(encodingName[store.encoding()])"
+      [anchor]="encoding"
+      (chosen)="chooseEncoding($event)"
+      (closed)="closeEncodings($event, encoding)"
+    />
+  }
+  <select
+    #eol
+    data-id="eol"
+    [attr.aria-label]="t.lineEnding"
+    [disabled]="store.phase() !== 'ready' || store.readOnly()"
+    (change)="chooseLineEnding(eol)"
+  >
+    <!-- its own entry, so that choosing the more frequent one is a choice -->
+    @if (store.mixedLineEndings()) {
+      <option value="" selected hidden>{{ t.mixed(store.lineEnding().toUpperCase()) }}</option>
+    }
+    @for (e of lineEndings; track e) {
+      <option [value]="e" [selected]="!store.mixedLineEndings() && store.lineEnding() === e">
+        {{ e.toUpperCase() }}
+      </option>
+    }
+  </select>
+  <label class="wrap inline">
+    <input type="checkbox" data-id="wrap" [checked]="wrap()" (change)="wrap.set(!wrap())" />
+    {{ t.wrap }}
+  </label>
+</footer>
+
+<!-- a new dialog for every question: only then it has the focus on its own button -->
+@for (q of questions(); track q) {
+  <app-editor-question [question]="q" />
+}

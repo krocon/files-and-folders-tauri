@@ -101,6 +101,15 @@ describe('the browser version', () => {
     });
   }
 
+  it('edits text files with F4 – there is no other program to do it (design 090 E3)', () => {
+    const s = service(true);
+    expect(s.offered('OPEN_INTERNAL_EDITOR')).toBe(true);
+    for (const platform of ['macos', 'windows', 'linux'] as Platform[]) {
+      s.platform.set(platform);
+      expect(s.keymap().bindings['OPEN_INTERNAL_EDITOR'], platform).toEqual(['F4']);
+    }
+  });
+
   it('says that a double click downloads', () => {
     expect(valueLabel('behavior.doubleClick', 'open', false)).toBe('Open with the default app');
     expect(valueLabel('behavior.doubleClick', 'open', true)).toBe('Download');

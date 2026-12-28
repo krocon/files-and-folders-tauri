@@ -273,6 +273,18 @@ Cursor im anderen Panel, während du durch die Liste gehst. _Eigenschaften_ zeig
 
 ![Schnellansicht: das linke Panel zeigt das Foto unter dem Cursor des rechten Panels](docs/screenshots/readme/viewer.png)
 
+### Eingebauter Editor
+
+**Eine Textdatei gleich hier ändern.**
+Jede Datei öffnet sich in einem eigenen Fenster, in den Farben deines Schemas: Syntaxfarben, Suchen und Ersetzen,
+mehrere Cursor, Rückgängig. Kodierung, Zeilenenden, Rechte und Attribute bleiben, wie sie sind – oder du wählst unten
+andere. Ändert ein anderes Programm die Datei inzwischen, wird nichts ohne Nachfrage überschrieben. `F4` öffnet weiter
+deinen eigenen Editor.
+
+`Strg+F4` · macOS: `⌘F4` · in der Browser-Version: `F4`, in einem Browser-Tab
+
+![Der eingebaute Editor vor dem Hauptfenster in Norton-Blau: docker-compose.yml mit farbiger Syntax](docs/screenshots/readme/editor.png)
+
 ## Dateien vergleichen
 
 **Zwei Dateien nebeneinander, Unterschiede in Farbe.**
@@ -513,6 +525,7 @@ Alle Kürzel lassen sich unter **Tastenkürzel…** (`Strg+Shift+K` / `⌘⇧K`)
 | ----------------------------------------------- | ------------------------------------- | ----------------------- |
 | Ansehen                                         | `F3`                                  | `F3`                    |
 | Bearbeiten (Tool `edit`)                        | `F4`                                  | `F4`                    |
+| Im eingebauten Editor bearbeiten                | `Strg+F4`                             | `⌘F4`                   |
 | Kopieren / Verschieben                          | `F5` / `F6`                           | `F5` / `F6`             |
 | Ordner anlegen                                  | `F7`                                  | `F7`                    |
 | Löschen (Papierkorb) / endgültig löschen        | `F8` / `Shift+F8`                     | `F8`, `⌘⌫` / `⌘⌥⌫`      |

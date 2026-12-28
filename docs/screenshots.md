@@ -48,6 +48,9 @@ Ein Bild der README braucht zwei Fenster und kommt deshalb aus einem anderen Skr
 gezeichneter Titelleiste (084–087). Ohne `--readme` prüft dasselbe Skript beide Fenster im Zusammenspiel und legt Bilder
 zum Ansehen nach `screenshots/theme-studio/`.
 
+Ebenso das Bild des eingebauten Editors (090): `node scripts/editor-picture.mjs --chrome` (nach `pnpm build`) schreibt
+`docs/screenshots/readme/editor.png`.
+
 ## Bilder für die Doku
 
 `pnpm screenshots:docs` erzeugt die eingecheckten Bilder in `docs/screenshots/` neu: die Auswahl aus

@@ -277,6 +277,18 @@ permissions et propriétaire.
 
 ![Aperçu rapide : le panneau gauche affiche la photo sous le curseur du panneau droit](docs/screenshots/readme/viewer.png)
 
+### Éditeur intégré
+
+**Modifiez un fichier texte sans quitter l'application.**
+Chaque fichier s'ouvre dans sa propre fenêtre, aux couleurs de votre thème : coloration syntaxique, rechercher et
+remplacer, plusieurs curseurs, annulation. L'encodage, les fins de ligne, les permissions et les attributs sont
+conservés, ou vous en choisissez d'autres en bas. Si un autre programme modifie le fichier entre-temps, rien n'est
+écrasé sans demander. `F4` ouvre toujours votre propre éditeur.
+
+`Ctrl+F4` · macOS : `⌘F4` · dans la version navigateur : `F4`, dans un onglet du navigateur
+
+![L'éditeur intégré devant la fenêtre principale en bleu Norton : docker-compose.yml avec coloration syntaxique](docs/screenshots/readme/editor.png)
+
 ## Comparer des fichiers
 
 **Deux fichiers côte à côte, les différences en couleur.**
@@ -521,6 +533,7 @@ Tous les raccourcis sont modifiables dans **Raccourcis clavier…** (`Ctrl+Maj+K
 | ------------------------------------------------ | ------------------------------------- | ----------------------- |
 | Voir                                             | `F3`                                  | `F3`                    |
 | Éditer (outil `edit`)                            | `F4`                                  | `F4`                    |
+| Modifier dans l'éditeur intégré                  | `Ctrl+F4`                             | `⌘F4`                   |
 | Copier / Déplacer                                | `F5` / `F6`                           | `F5` / `F6`             |
 | Créer un dossier                                 | `F7`                                  | `F7`                    |
 | Supprimer (corbeille) / supprimer définitivement | `F8` / `Maj+F8`                       | `F8`, `⌘⌫` / `⌘⌥⌫`      |

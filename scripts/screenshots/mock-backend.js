@@ -1743,6 +1743,18 @@
     local_server_stop: () => [],
     local_server_stop_all: () => null,
     // ExifTool (design 083): installed as with Homebrew
+    // the built-in editor (090): its window shows `mock.editorFile`
+    editor_subscribe: () => null,
+    editor_state: () => null,
+    editor_check: () => ({ size: 1, modifiedNs: '1' }),
+    editor_load: () => ({
+      ...cfg.mock.editorFile,
+      encoding: 'utf-8',
+      bom: false,
+      lossy: false,
+      readOnly: false,
+      stamp: { size: 1, modifiedNs: '1' },
+    }),
     metadata_status: () => ({
       tool: {
         state: 'ok',

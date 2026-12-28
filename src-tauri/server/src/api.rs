@@ -19,7 +19,7 @@ use fnf_lib::error::{FsError, FsErrorCode};
 use fnf_lib::jobs::rename::{self, RenameItem};
 use fnf_lib::paths::{DangerCheck, expand_tilde, validate_input_path};
 use fnf_lib::{app, archive, fileops, palette, rename_presets, session, settings, themes};
-use fnf_lib::{buttons, filetypes, keymap};
+use fnf_lib::{buttons, editor_file, filetypes, keymap};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
@@ -313,6 +313,17 @@ fn run(command: &str, mut c: Call) -> Answer {
                 &options.unwrap_or_default(),
             )?)
         }
+        // ---- the built-in editor (design 090) ----
+        "editor_load" => {
+            let (path, encoding): (_, Option<String>) = (c.readable("path")?, c.arg("encoding")?);
+            json(editor_file::load(&path, encoding.as_deref())?)
+        }
+        "editor_save" => {
+            // whether something may be put there, `save` asks right before it does
+            let (path, req) = (c.readable("path")?, c.arg("req")?);
+            json(editor_file::save(&path, &req)?)
+        }
+        "editor_check" => json(editor_file::check(&c.readable("path")?)?),
         "set_archive_password" => {
             let (file, password) = (c.readable("archive")?, c.arg("password")?);
             archive::set_password(&file, password)?;
