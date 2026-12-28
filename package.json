@@ -1,6 +1,6 @@
 {
   "name": "files-and-folders-tauri",
-  "version": "1.19.0",
+  "version": "1.20.0",
   "license": "MIT",
   "scripts": {
     "i": "pnpm i",
