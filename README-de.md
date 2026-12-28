@@ -14,7 +14,7 @@
 <p align="center">
   <img alt="Lizenz: MIT" src="https://img.shields.io/badge/license-MIT-green">
   <img alt="Plattformen: macOS | Windows | Linux" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-blue">
-  <a href="https://github.com/krocon/files-and-folders-tauri/releases"><img alt="Release: v1.18.0" src="https://img.shields.io/github/v/release/krocon/files-and-folders-tauri?label=release"></a>
+  <a href="https://github.com/krocon/files-and-folders-tauri/releases"><img alt="Release: v1.19.0" src="https://img.shields.io/github/v/release/krocon/files-and-folders-tauri?label=release"></a>
 </p>
 
 ![Files and Folders im klassischen Norton-Farbschema: zwei Panels mit Tabs, vier markierten Fotos und der Button-Leiste](docs/screenshots/readme/two-panels.png)
@@ -26,7 +26,7 @@ Verschieben, hunderte Dateien auf einmal umbenennen, Dubletten finden, in Archiv
 ganz ohne Griff zur Maus.
 
 > [!NOTE]
-> **Version 1.18.0 ist verfügbar** – Pakete für macOS, Windows und Linux auf der [GitHub-Releases-Seite](https://github.com/krocon/files-and-folders-tauri/releases)
+> **Version 1.19.0 ist verfügbar** – Pakete für macOS, Windows und Linux auf der [GitHub-Releases-Seite](https://github.com/krocon/files-and-folders-tauri/releases)
 > (siehe [Installation](#installation)).
 > Die automatisierten Tests laufen unter Linux, macOS und Windows, aber einige Plattform-Eigenheiten (Papierkorb je Laufwerk
 > unter Windows, Attribute, Links) brauchen noch Praxistests auf echten macOS- und Windows-Rechnern. Sichere, was dir
@@ -485,7 +485,7 @@ Die vollständige Liste mit allen Details steht in [docs/de/features.md](docs/de
 
 ## Installation
 
-**Version 1.18.0** ist auf der [GitHub-Releases-Seite](https://github.com/krocon/files-and-folders-tauri/releases) verfügbar;
+**Version 1.19.0** ist auf der [GitHub-Releases-Seite](https://github.com/krocon/files-and-folders-tauri/releases) verfügbar;
 du kannst die App auch selbst bauen (siehe [Entwicklung](#entwicklung)):
 
 | OS      | Minimum                                               | Paket                                     |
@@ -500,7 +500,7 @@ Die macOS-App ist mit einer Apple Developer ID signiert und von Apple notarisier
 ### Auf einem Server (Unraid, Docker)
 
 Derselbe Dateimanager für die Shares eines NAS, bedient im Browser: `ghcr.io/krocon/files-and-folders` (amd64, arm64),
-erscheint mit dem nächsten Release. Der System-Share ist gesperrt, einzelne Platten sind ausgeblendet, weitere Ordner
+erscheint mit jedem Release. Der System-Share ist gesperrt, einzelne Platten sind ausgeblendet, weitere Ordner
 lassen sich sperren, Gelöschtes landet in einem `.Recycle.Bin` seines Shares, und ein Passwort ist Pflicht. Anleitung:
 [docs/de/unraid.md](docs/de/unraid.md), alle Einstellungen: [docs/server.md](docs/server.md) (englisch).
 
