@@ -437,6 +437,25 @@ step('look: text, image and the image overview', async () => {
   await a.page.keyboard.press('Escape');
 });
 
+step('buttons: View and Edit are the first two', async () => {
+  put('Dokumente/knopf.txt', 'per Knopf\n');
+  await a.go('left', '~/Dokumente', 'knopf.txt');
+  await a.cursor('left', 'knopf.txt');
+  const button = (i) => a.page.locator('.functions .fbtn').nth(i);
+  check(/F3/.test(await button(0).innerText()), 'View', await button(0).innerText());
+  check(/F4/.test(await button(1).innerText()), 'Edit', await button(1).innerText());
+  await a.shot('buttons');
+  await button(0).click();
+  await a.dialog.getByText('per Knopf').waitFor();
+  check(true, 'View shows the file');
+  await a.page.keyboard.press('Escape');
+  const opened = a.context.waitForEvent('page');
+  await button(1).click();
+  const tab = await opened;
+  check(await until(async () => /^knopf\.txt/.test(await tab.title())), 'Edit opens its tab');
+  await tab.close();
+});
+
 step('edit: a text file in a tab of its own', async () => {
   const path = 'Dokumente/config.yml';
   put(path, 'port: 1\r\nname: Größe\r\n');

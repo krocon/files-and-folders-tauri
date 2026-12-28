@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { ACTION_IDS, ACTIONS, ActionId, shortLabel } from '../../core/actions/action-catalog';
+import { ACTION_IDS, ACTIONS, ActionId } from '../../core/actions/action-catalog';
 import { ActionService } from '../../core/actions/action.service';
 import { badgeFor, HeldModifiers, NO_MODIFIERS } from '../../core/actions/shortcut';
 import { MAX_BUTTON_SLOTS } from '../../core/config/config.models';
@@ -309,7 +309,7 @@ export class ButtonConfigDialog {
     const held = HELD[this.current()];
     this.actions.keymap();
     return this.slots().map((id) => ({
-      label: shortLabel(id),
+      label: this.actions.buttonLabel(id),
       badge: badgeFor(this.actions.shortcuts(id), held, this.platform),
     }));
   });

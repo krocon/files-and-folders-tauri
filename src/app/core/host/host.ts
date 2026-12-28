@@ -1,6 +1,7 @@
 import { InjectionToken } from '@angular/core';
 import type { ActionId } from '../actions/action-catalog';
 import type { RawBindings } from '../actions/keymap';
+import type { ButtonSetsOverride } from '../config/config.models';
 import type { SettingKey } from '../settings/settings.models';
 
 /**
@@ -17,6 +18,10 @@ export interface Host {
   readonly offSettings: ReadonlySet<SettingKey>;
   /** Shortcuts in place of the defaults (a browser keeps some keys to itself). */
   readonly keys: RawBindings;
+  /** Sets of the button bar in place of the built-in ones; the user's own still win. */
+  readonly buttons: ButtonSetsOverride;
+  /** A button of the first action says the short name of the second. */
+  readonly buttonNames: Partial<Record<ActionId, ActionId>>;
   /** ExifTool can be used (design 083). */
   readonly metadata: boolean;
 }
@@ -27,6 +32,8 @@ export const DESKTOP: Host = {
   offActions: new Set(),
   offSettings: new Set(),
   keys: {},
+  buttons: {},
+  buttonNames: {},
   metadata: true,
 };
 

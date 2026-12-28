@@ -344,7 +344,7 @@ export class ButtonBar {
         const shortcut = this.actions.shortcutLabel(id);
         return {
           id,
-          label: shortLabel(id),
+          label: this.actions.buttonLabel(id),
           badge: badgeFor(this.actions.shortcuts(id), held, platform),
           ready: state === 'ready',
           title: this.title(id, state, shortcut),
@@ -457,7 +457,7 @@ export class ButtonBar {
   }
 
   private title(id: ActionId, state: string, shortcut: string): string {
-    const label = shortLabel(id);
+    const label = this.actions.buttonLabel(id);
     if (state === 'unavailable') {
       return `${label} – ${TEXTS.comingIn(ACTIONS[id].availableIn)}`;
     }

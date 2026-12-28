@@ -5,11 +5,14 @@ import { ActionService } from '../app/core/actions/action.service';
 import { KeymapApi } from '../app/core/actions/keymap-api';
 import { DEFAULT_KEYMAPS, hostBindings, resolveKeymap } from '../app/core/actions/keymap';
 import type { Platform } from '../app/core/actions/platform';
+import { ConfigApi } from '../app/core/config/config-api';
 import { HOST } from '../app/core/host/host';
+import { ButtonConfigStore } from '../app/features/config/button-config.store';
 import { MenuItem } from '../app/features/workspace/context-menu';
 import { resolveMenu, resolveMenuBar } from '../app/features/menus/menu-model';
 import { fieldsFor } from '../app/features/attributes/attributes-logic';
 import { SECTIONS, sectionsFor, valueLabel } from '../app/features/settings/settings-logic';
+import { FakeConfigApi } from '../testing/fake-config-api';
 import { FakeKeymapApi } from '../testing/fake-keymap-api';
 import { WEB, WEB_KEYS, WEB_OFF } from './web-host';
 
@@ -108,6 +111,23 @@ describe('the browser version', () => {
       s.platform.set(platform);
       expect(s.keymap().bindings['OPEN_INTERNAL_EDITOR'], platform).toEqual(['F4']);
     }
+  });
+
+  it('has only buttons that work here, View and Edit first', () => {
+    const sets = TestBed.configureTestingModule({
+      providers: [
+        { provide: KeymapApi, useClass: FakeKeymapApi },
+        { provide: ConfigApi, useClass: FakeConfigApi },
+        { provide: HOST, useValue: WEB },
+      ],
+    })
+      .inject(ButtonConfigStore)
+      .sets();
+    expect(sets.default.slice(0, 2)).toEqual(['OPEN_VIEW_DLG', 'OPEN_INTERNAL_EDITOR']);
+    const dead = Object.values(sets)
+      .flat()
+      .filter((id) => WEB.offActions.has(id));
+    expect(dead).toEqual([]);
   });
 
   it('says that a double click downloads', () => {

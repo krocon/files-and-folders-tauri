@@ -8,10 +8,12 @@ import {
   iconColorGroupForEntry,
   iconNameForEntry,
 } from '../../core/file-icon/file-icon.service';
+import { HOST } from '../../core/host/host';
 import { indexFileTypes } from '../../core/file-icon/file-types-logic';
 import { FakeConfigApi } from '../../../testing/fake-config-api';
 import { FakeKeymapApi } from '../../../testing/fake-keymap-api';
 import { entry } from '../../../testing/fs-fixtures';
+import { WEB } from '../../../web/web-host';
 import { BUTTON_SETS } from '../workspace/button-bar/button-config';
 import { ButtonConfigStore } from './button-config.store';
 import { FileTypesStore } from './file-types.store';
@@ -56,6 +58,20 @@ describe('configuration stores (design 022)', () => {
     await store.save(BUTTON_SETS);
     expect(api.savedButtons.at(-1)).toEqual({});
     expect(store.changedCount()).toBe(0);
+  });
+
+  it('buttons: the sets of the host are the built-in ones there', async () => {
+    TestBed.overrideProvider(HOST, { useValue: WEB });
+    const store = TestBed.inject(ButtonConfigStore);
+    await store.init();
+    expect(store.sets().default[0]).toBe('OPEN_VIEW_DLG');
+    expect(store.changedCount()).toBe(0);
+    await store.save(store.sets());
+    expect(api.savedButtons).toEqual([{}]);
+    // what the user chose stays
+    await store.save({ ...store.sets(), default: ['OPEN_COPY_DLG'] });
+    expect(api.savedButtons.at(-1)).toEqual({ default: ['OPEN_COPY_DLG'] });
+    expect(store.sets().default).toEqual(['OPEN_COPY_DLG']);
   });
 
   it('buttons: a failed save keeps the old sets', async () => {

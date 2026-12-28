@@ -59,10 +59,40 @@ describe('ButtonBar', () => {
   });
 
   it('has no buttons for what a browser page cannot do (design 089 E9)', async () => {
-    const { el, labels } = await render(WEB);
-    expect(labels()).toEqual(['F5 Copy', 'F6 Move', 'F7 Create folder', 'F8 Delete']);
+    const { el } = await render(WEB);
     expect(el.querySelector('.terminal-toggle')).toBeNull();
     expect(el.querySelector('.start-toggle')).toBeNull();
+  });
+
+  it('a browser page starts with View and Edit, Edit being the built-in editor', async () => {
+    const { fixture, el, labels, actions, keys } = await render(WEB);
+    expect(labels()).toEqual([
+      'F3 View',
+      'F4 Edit',
+      'F5 Copy',
+      'F6 Move',
+      'F7 Create folder',
+      'F8 Delete',
+    ]);
+    const edit = () => el.querySelectorAll<HTMLButtonElement>('.functions .fbtn')[1];
+    let opened = 0;
+    actions.register({ OPEN_INTERNAL_EDITOR: { run: () => void opened++ } });
+    fixture.detectChanges();
+    expect(edit().title).toBe('Edit (F4)');
+    edit().click();
+    // at once: a browser opens a tab only right in the click
+    expect(opened).toBe(1);
+
+    // no button moves while a key is held
+    for (const held of [{ shift: true }, { mod: true }, { alt: true }]) {
+      keys.held.set({ ...NO_MODIFIERS, ...held });
+      fixture.detectChanges();
+      expect(labels(), JSON.stringify(held)).toHaveLength(6);
+      expect(labels()[0], JSON.stringify(held)).toContain('View');
+    }
+    keys.held.set({ ...NO_MODIFIERS, shift: true });
+    fixture.detectChanges();
+    expect(labels().slice(1, 4)).toEqual(['F4 Create file', 'Copy', 'F6 Rename']);
   });
 
   it('switches the set while Shift is held and shows the badge without Shift', async () => {
