@@ -67,7 +67,6 @@ describe('EditorStore: reading', () => {
     expect(area.language).toBe('config.yml');
     expect(store.dirty()).toBe(false);
     expect(store.lineEnding()).toBe('lf');
-    expect(area.focused).toBe(1);
   });
 
   it('says why a file cannot be shown, and reads it again on request', async () => {

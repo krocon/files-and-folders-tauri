@@ -109,6 +109,7 @@ footer {
 
 .wrap {
   display: flex;
+  flex: none;
   align-items: center;
   gap: var(--spacing-1);
 }

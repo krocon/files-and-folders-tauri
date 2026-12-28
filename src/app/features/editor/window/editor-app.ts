@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -7,6 +8,7 @@ import {
   effect,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import type { EdCaret } from 'editlicious-editor';
@@ -87,6 +89,12 @@ export class EditorApp {
     effect(() => {
       const name = this.store.file()?.name;
       doc.title = `${this.store.dirty() ? '● ' : ''}${name ? `${name} — ` : ''}Files and Folders`;
+    });
+    // only when it is rendered: until then the area is inert and takes no focus
+    afterRenderEffect(() => {
+      if (this.store.phase() === 'ready') {
+        untracked(() => this.area().focus());
+      }
     });
     void this.settings.init();
     void this.themes.init();

@@ -27,6 +27,9 @@ const MAX_NAME: usize = 120;
 #[derive(Default)]
 pub struct EditorState {
     pub windows: Arc<Windows>,
+    /// One window after the other: a second one opened in the same moment has to find the first
+    /// one, or it covers it.
+    building: tauri::async_runtime::Mutex<()>,
 }
 
 struct ChannelSink(Channel<EditorEvent>);
@@ -76,14 +79,16 @@ pub async fn editor_open<R: Runtime>(app: AppHandle<R>, path: String) -> Result<
     let path = super::resolve_input(&app, &path)?;
     let file = path.clone();
     let place = blocking("Opening the editor", move || editor_file::probe(&file)).await?;
-    let windows = app.state::<EditorState>().windows.clone();
+    let state = app.state::<EditorState>();
+    let _one = state.building.lock().await;
+    let windows = state.windows.clone();
     let last = windows.labels().last().cloned();
     let label = match windows.open(&path, &place)? {
         Opened::New(label) => label,
         Opened::There(label) => {
             return match app.get_webview_window(&label) {
                 Some(w) => w.unminimize().and_then(|()| w.set_focus()).map_err(io),
-                None => Ok(()), // it is being built right now
+                None => Ok(()), // it is closing right now
             };
         }
     };

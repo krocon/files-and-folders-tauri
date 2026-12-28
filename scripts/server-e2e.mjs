@@ -432,6 +432,105 @@ step('look: text, image and the image overview', async () => {
   await a.page.keyboard.press('Escape');
 });
 
+step('edit: a text file in a tab of its own', async () => {
+  const path = 'Dokumente/config.yml';
+  put(path, 'port: 1\r\nname: Größe\r\n');
+  await a.go('left', '~/Dokumente', 'config.yml');
+  await a.cursor('left', 'config.yml');
+  const opened = a.context.waitForEvent('page');
+  await a.page.keyboard.press('F4');
+  const tab = await opened;
+  tab.setDefaultTimeout(6000);
+  tab.on('pageerror', (e) => errors.push(String(e)));
+  const bad = [];
+  tab.on('console', (m) => {
+    // 422 is an answer: somebody else changed the file
+    if (m.type() === 'error' && !/status of 422/.test(m.text())) bad.push(m.text());
+  });
+  const el = (x, id) => x.locator(`[data-id="${id}"]`);
+  const written = (x) => x.locator('editlicious-editor').evaluate((e) => e.getValue());
+  const unsaved = (x) => until(() => el(x, 'save').isEnabled());
+  await until(async () => /name/.test(await written(tab).catch(() => '')));
+  check((await written(tab)) === 'port: 1\r\nname: Größe\r\n', 'the text of the file');
+  const drawn = await tab.locator('editlicious-editor').evaluate((e) => {
+    const r = e.getBoundingClientRect();
+    const at = e.shadowRoot.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return at && at !== e ? at.getBoundingClientRect().height : 0;
+  });
+  check(drawn > 300, 'and it is drawn', String(drawn));
+  check(/^config\.yml/.test(await tab.title()), 'the tab has its name', await tab.title());
+  // no click: the caret is there at once
+  await tab.keyboard.type('# äöü');
+  await tab.keyboard.press('Enter');
+  check(await unsaved(tab), 'typing makes it unsaved');
+  await tab.keyboard.press('ControlOrMeta+s');
+  check(
+    await until(() => text(path) === '# äöü\r\nport: 1\r\nname: Größe\r\n'),
+    'Mod+S writes it, with the line endings of the file',
+    JSON.stringify(text(path)),
+  );
+  // ⌘← and Alt+← would leave the page
+  await tab.keyboard.press(MAC ? 'Meta+ArrowLeft' : 'Home');
+  await tab.keyboard.type('x');
+  check(await unsaved(tab), 'a key for the caret stays in the text');
+  await tab.keyboard.press('ControlOrMeta+z');
+  await tab.keyboard.press('ControlOrMeta+s');
+  await until(() => el(tab, 'save').isDisabled());
+  if (out) await tab.screenshot({ path: join(out, 'editor.png') });
+
+  // the same file again: the tab it has, with its unsaved text
+  await tab.keyboard.type('mine ');
+  await unsaved(tab);
+  const count = a.context.pages().length;
+  await a.page.bringToFront();
+  await a.page.keyboard.press('F4');
+  await a.page.waitForTimeout(300);
+  check(a.context.pages().length === count, 'one tab per file');
+  check(/mine /.test(await written(tab)), 'and nothing was loaded again');
+
+  // another browser edits it meanwhile
+  const second = b ?? (await open());
+  const other = await second.context.newPage();
+  await other.goto(tab.url());
+  await until(async () => /name/.test(await written(other).catch(() => '')));
+  await other.locator('editlicious-editor').click();
+  await other.keyboard.type('theirs ');
+  await unsaved(other);
+  await other.keyboard.press('ControlOrMeta+s');
+  await until(() => /theirs /.test(text(path)));
+  await tab.bringToFront();
+  await tab.locator('editlicious-editor').click();
+  await tab.keyboard.press('ControlOrMeta+s');
+  await el(tab, 'overwrite').waitFor();
+  check(/theirs /.test(text(path)), 'what another browser wrote is not overwritten unasked');
+  refused.length = 0; // `changed_on_disk` is an answer here
+  await el(tab, 'stay').click();
+  await el(tab, 'overwrite').waitFor({ state: 'detached' });
+
+  // the colours of the app are changed in the other tab
+  const bg = () =>
+    tab.locator('editlicious-editor').evaluate((e) => e.style.getPropertyValue('--ed-bg'));
+  const before = await bg();
+  await a.page.bringToFront();
+  await a.row('left', 'config.yml').click();
+  await a.page.keyboard.press(MAC ? 'Meta+Control+Alt+t' : 'Control+Alt+Shift+T');
+  check(await until(async () => (await bg()) !== before), 'a new colour scheme reaches the tab');
+
+  // closing it with unsaved text: the browser asks
+  let asked = 0;
+  tab.on('dialog', (d) => ((asked += 1), d.accept()));
+  await tab.close({ runBeforeUnload: true });
+  check(await until(() => tab.isClosed() && asked === 1), 'closing it asks first', String(asked));
+  await other.close();
+  if (!b) await second.context.close();
+  check(!/mine /.test(text(path)), 'and what was not saved is not there');
+  check(bad.length === 0, 'nothing was against the policy of the page', bad.join('\n    '));
+
+  // a locked folder is locked here, too
+  const locked = await call('editor_load', { path: join(user, 'Backup/geheim.txt') });
+  check(locked.code === 'path_excluded', 'a locked file is not opened', JSON.stringify(locked));
+});
+
 step('search and palette: found without an index', async () => {
   await a.go('left', '~', 'Filme');
   await a.page.keyboard.press('Alt+p');

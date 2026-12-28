@@ -22,13 +22,18 @@ fn io_error(path: &Path) -> impl Fn(io::Error) -> FsError + '_ {
 
 /// May the file's content be changed? Asked without opening it: that alone would tell every
 /// program that watches the folder "written".
+///
+/// `AT_EACCESS`: with the rights this process works with. Plain `access` goes by the real user –
+/// for the server, `nobody` who may write the files of others, that is the wrong answer.
 pub fn writable(path: &Path) -> bool {
     #[cfg(unix)]
     {
         use std::os::unix::ffi::OsStrExt;
         std::ffi::CString::new(path.as_os_str().as_bytes())
             // SAFETY: a valid, NUL-terminated path
-            .is_ok_and(|p| unsafe { libc::access(p.as_ptr(), libc::W_OK) } == 0)
+            .is_ok_and(|p| unsafe {
+                libc::faccessat(libc::AT_FDCWD, p.as_ptr(), libc::W_OK, libc::AT_EACCESS) == 0
+            })
     }
     #[cfg(not(unix))]
     fs::metadata(path).is_ok_and(|m| !m.permissions().readonly())

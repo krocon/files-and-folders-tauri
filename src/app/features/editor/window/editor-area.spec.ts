@@ -23,6 +23,9 @@ describe('EditorArea', () => {
     await fixture.componentInstance.load('a: 1\n', 'a.yml');
     expect(element().isConnected).toBe(true);
     expect(element().getAttribute('scheme')).toBe('none');
+    // it lays itself out as a flex box: another `display` and the text has no height
+    expect(element().style.display).toBe('');
+    expect(element().style.height).toBe('100%');
     expect([element().content, element().language]).toEqual(['a: 1\n', 'a.yml']);
     await fixture.componentInstance.load('b', 'a.yml');
     expect(loaded).toHaveBeenCalledOnce();

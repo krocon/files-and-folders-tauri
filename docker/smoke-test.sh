@@ -186,6 +186,26 @@ api rename_entry '{"path":"/mnt/user/Dokumente/privat.txt","newName":"umbenannt.
 api make_dir '{"parent":"/mnt/user/Dokumente","name":"Neu"}' | grep -q Neu || fail "make_dir"
 [ "$(of /data/mnt/user/Dokumente/Neu)" = "99:100 777" ] || fail "new folder: $(of /data/mnt/user/Dokumente/Neu)"
 
+step "the built-in editor: a file of somebody else keeps its owner and its rights"
+file="$(api editor_load '{"path":"/mnt/user/Dokumente/umbenannt.txt","encoding":null}')"
+save="$(printf %s "$file" | python3 -c '
+import json, sys
+f = json.load(sys.stdin)
+assert f["text"] == "privat\n" and f["readOnly"] is False, f
+req = dict(text="größer\n", encoding=f["encoding"], bom=f["bom"], expected=f["stamp"], overwrite=False)
+print(json.dumps(dict(path=f["path"], req=req)))
+')" || fail "editor_load: $file"
+[ "$(api editor_save "$save" | code)" = "-" ] || fail "editor_save"
+[ "$(api editor_save "$save" | code)" = "changed_on_disk" ] || fail "a second page overwrote it"
+in_server '[ "$(cat /data/mnt/user/Dokumente/umbenannt.txt)" = größer ]' || fail "the text is not in the file"
+[ "$(of /data/mnt/user/Dokumente/umbenannt.txt)" = "1000:1000 600" ] ||
+  fail "after editing: $(of /data/mnt/user/Dokumente/umbenannt.txt)"
+in_server '[ -z "$(find /data/mnt/user/Dokumente -name ".fnf-*")" ]' || fail "the editor left a file behind"
+for p in /mnt/user/Backup/geheim.txt /mnt/user/Dokumente/etc/passwd /mnt/user/Filme/Neu/tresor.kdbx; do
+  c="$(api editor_load "{\"path\":\"$p\"}" | code)"
+  [ "$c" = "path_excluded" ] || fail "the editor reads $p: $c"
+done
+
 step "move to another drive: the owner stays"
 [ "$(job '{"kind":"move","sources":["/mnt/user/Dokumente/umbenannt.txt"],"targetDir":"/mnt/user/Fotos"}')" = "done" ] || fail "move"
 [ "$(of /data/mnt/cache/Fotos/umbenannt.txt)" = "1000:1000 600" ] || fail "moved: $(of /data/mnt/cache/Fotos/umbenannt.txt)"

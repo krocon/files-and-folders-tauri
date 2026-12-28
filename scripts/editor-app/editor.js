@@ -4,6 +4,16 @@ drive(async () => {
   const mac = navigator.platform.startsWith('Mac');
   const el = (id) => document.querySelector(`[data-id="${id}"]`);
   const area = () => document.querySelector('editlicious-editor');
+  const deep = () => {
+    let a = document.activeElement;
+    while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
+    return a;
+  };
+  const inside = (el) => {
+    const r = el.getBoundingClientRect();
+    const at = el.shadowRoot?.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return at === el ? null : at;
+  };
   const bad = [];
   document.addEventListener('securitypolicyviolation', (e) =>
     bad.push(`${e.violatedDirective} ${e.blockedURI}`),
@@ -18,19 +28,20 @@ drive(async () => {
     save: el('save').disabled,
     colours: ['--ed-bg', '--ed-text', '--syn-keyword'].map((n) => area().style.getPropertyValue(n)),
     lang: area().uiLanguage,
-    height: area().getBoundingClientRect().height,
+    // what is under the middle of the text: a line, not the bare component
+    drawn: inside(area())?.className,
+    height: inside(area())?.getBoundingClientRect().height,
+    focus: deep()?.tagName,
   });
+  const mod = { metaKey: mac, ctrlKey: !mac, composed: true };
   const refused = (cmd, args) =>
     invoke(cmd, args).then(
       () => 'allowed',
       (e) => e.code ?? String(e),
     );
-  const mod = { metaKey: mac, ctrlKey: !mac, composed: true };
-  const deep = () => {
-    let a = document.activeElement;
-    while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
-    return a;
-  };
+
+  // not the button: it is off while the text is being written, too
+  const saved = () => !document.title.startsWith('●');
 
   if (name === 'a.yml') {
     await report('gate', [
@@ -42,7 +53,7 @@ drive(async () => {
     await area().replaceSelection('ä: 2\r\n');
     await until(() => !el('save').disabled, 'the text is unsaved');
     press(deep(), 's', { code: 'KeyS', ...mod });
-    await until(() => el('save').disabled, 'saved');
+    await until(saved, 'saved');
     // the check writes the file as soon as it hears of this
     const before = (await invoke('editor_check')).modifiedNs;
     await report('saved', { focus: deep()?.tagName });
@@ -56,7 +67,7 @@ drive(async () => {
     await until(() => el('overwrite'), 'the question about the conflict');
     await report('conflict', { focus: deep()?.dataset.id });
     el('overwrite').click();
-    await until(() => !el('overwrite') && el('save').disabled, 'overwritten');
+    await until(() => !el('overwrite') && saved(), 'overwritten');
     await report('overwritten', bad);
     await pause(200);
     press(deep(), 'w', { code: 'KeyW', ...mod });

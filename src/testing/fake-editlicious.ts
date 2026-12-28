@@ -58,8 +58,11 @@ export class FakeEditlicious extends HTMLElement {
     this.jumps.push([line, ch]);
   }
 
+  /** As in a browser (jsdom does not know it): nothing inert takes the focus. */
   override focus(): void {
-    this.focused++;
+    if (!this.closest('[inert]')) {
+      this.focused++;
+    }
   }
 
   /** The user edits. */

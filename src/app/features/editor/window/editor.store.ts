@@ -109,7 +109,6 @@ export class EditorStore {
       this.ignored = null;
       this.error.set(null);
       this.phase.set('ready');
-      this.area!.focus();
     } catch (e) {
       if (mine === this.sequence) {
         this.error.set(toFsError(e));

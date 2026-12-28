@@ -7,6 +7,8 @@ use std::time::{Duration, Instant};
 
 /// Commands only the server has.
 const OWN: &[&str] = &["issue_download", "resolve_session", "change_settings"];
+/// Commands about the file of a window: the app knows which one it is, a page has to say so.
+const OF_A_WINDOW: &[&str] = &["editor_load", "editor_save", "editor_check"];
 
 // ---- the contract with the desktop app ----
 
@@ -111,6 +113,9 @@ fn the_commands_are_those_of_the_app() {
             .iter()
             .find_map(|s| arguments(s, command))
             .unwrap_or_else(|| panic!("{command}"));
+        if OF_A_WINDOW.contains(&command.as_str()) {
+            expected.push("path".into());
+        }
         let mut args = args.clone();
         args.sort();
         args.dedup();
@@ -195,6 +200,99 @@ async fn unknown_commands_and_bad_requests() {
     drop(tx);
 }
 
+// ---- the built-in editor (design 090) ----
+
+fn save_request(text: &str, expected: &Value, overwrite: bool) -> Value {
+    let expected = match expected {
+        Value::Null => json!({ "size": 0, "modifiedNs": null }),
+        stamp => stamp.clone(),
+    };
+    json!({
+        "text": text, "encoding": "utf-8", "bom": false,
+        "expected": expected, "overwrite": overwrite,
+    })
+}
+
+#[tokio::test]
+async fn a_text_file_is_edited() {
+    let t = server();
+    let path = t.at("mnt/user/Filme/b.txt");
+    let load = json!({ "path": path, "encoding": null });
+    let file = t.ok("editor_load", load.clone()).await;
+    assert_eq!(file["text"], "text b", "{file}");
+    assert_eq!(file["path"], path.as_str());
+    assert_eq!(file["readOnly"], false);
+    let save = |text: &str, stamp: &Value, overwrite| json!({ "path": path, "req": save_request(text, stamp, overwrite) });
+    let stamp = t
+        .ok("editor_save", save("größer\n", &file["stamp"], false))
+        .await;
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), "größer\n");
+    assert_eq!(t.ok("editor_check", json!({ "path": path })).await, stamp);
+
+    // the other tab, opened before: nothing is lost without a question
+    let (_, json) = t
+        .call("editor_save", save("alt", &file["stamp"], false))
+        .await;
+    assert_eq!(json["code"], "changed_on_disk", "{json}");
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), "größer\n");
+    t.ok("editor_save", save("alt", &file["stamp"], true)).await;
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), "alt");
+
+    std::fs::remove_file(&path).unwrap();
+    let gone = t.ok("editor_check", json!({ "path": path })).await;
+    assert!(gone.is_null(), "{gone}");
+    let (_, json) = t.call("editor_load", load).await;
+    assert_eq!(json["code"], "not_found", "{json}");
+}
+
+#[tokio::test]
+async fn the_editor_takes_only_text_files() {
+    let t = server();
+    for (path, code) in [
+        ("mnt/user/Filme/Serie", "not_a_file"),
+        ("mnt/user/Filme/packed.zip", "not_text"),
+    ] {
+        let (_, json) = t
+            .call(
+                "editor_load",
+                json!({ "path": t.at(path), "encoding": null }),
+            )
+            .await;
+        assert_eq!(json["code"], code, "{json}");
+    }
+}
+
+/// A link stays one, and leads nowhere a page may not go – also one put there meanwhile.
+#[tokio::test]
+async fn the_editor_and_links() {
+    use std::os::unix::fs::symlink;
+    let t = server();
+    let link = t.at("mnt/user/Filme/kurz.txt");
+    symlink(t.at("mnt/user/Filme/Serie/c.txt"), &link).unwrap();
+    let file = t
+        .ok("editor_load", json!({ "path": link, "encoding": null }))
+        .await;
+    let save = json!({ "path": link, "req": save_request("neu", &file["stamp"], false) });
+    t.ok("editor_save", save).await;
+    assert!(std::fs::symlink_metadata(&link).unwrap().is_symlink());
+    let target = t.at("mnt/user/Filme/Serie/c.txt");
+    assert_eq!(std::fs::read_to_string(target).unwrap(), "neu");
+
+    std::fs::remove_file(&link).unwrap();
+    symlink(t.at("mnt/user/Backup/geheim.txt"), &link).unwrap();
+    let save = json!({ "path": link, "req": save_request("x", &Value::Null, true) });
+    for (command, args) in [
+        ("editor_save", save),
+        ("editor_load", json!({ "path": link, "encoding": null })),
+        ("editor_check", json!({ "path": link })),
+    ] {
+        let (_, json) = t.call(command, args).await;
+        assert_eq!(json["code"], "path_excluded", "{command} {json}");
+    }
+    let locked = std::fs::read(t.at("mnt/user/Backup/geheim.txt")).unwrap();
+    assert_eq!(locked, b"geheim");
+}
+
 // ---- locked folders ----
 
 /// Every command that takes a path, with every way into a locked place. `P` stands for the bad
@@ -249,6 +347,19 @@ async fn no_command_reaches_a_locked_folder() {
             (
                 "diff_files",
                 json!({ "left": "N/b.txt", "right": "P/geheim.txt" }),
+            ),
+            (
+                "editor_load",
+                json!({ "path": "P/geheim.txt", "encoding": null }),
+            ),
+            ("editor_check", json!({ "path": "P/geheim.txt" })),
+            (
+                "editor_save",
+                json!({ "path": "P/geheim.txt", "req": save_request("x", &Value::Null, true) }),
+            ),
+            (
+                "editor_save",
+                json!({ "path": "P/neu.txt", "req": save_request("x", &Value::Null, true) }),
             ),
             (
                 "set_archive_password",

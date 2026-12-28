@@ -96,6 +96,17 @@ describe('the window of the built-in editor', () => {
     expect(document.title).toContain('config.yml');
   });
 
+  it('has the caret in the text at once, also when it was read again', async () => {
+    await start();
+    expect(text().focused).toBe(1);
+    api.touch('b: 2\n');
+    window.dispatchEvent(new Event('focus'));
+    await settle();
+    await press('reload');
+    expect(text().content).toBe('b: 2\n');
+    expect(text().focused).toBe(2);
+  });
+
   it('can be used only when the text is there', async () => {
     FakeEditlicious.mode = 'never-starts';
     await start();

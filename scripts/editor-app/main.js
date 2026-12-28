@@ -17,9 +17,9 @@ drive(async () => {
     row.dispatchEvent(new (type.startsWith('pointer') ? PointerEvent : MouseEvent)(type, at));
   await pause(300);
   const f4 = { code: 'F4', metaKey: mac, ctrlKey: !mac, composed: true };
-  press(document.activeElement ?? document.body, 'F4', f4);
-  await report('pressed', document.activeElement?.tagName);
   const { files } = window.__FNF_CHECK__;
+  // two in the same moment: the second one must not hide the first
+  press(document.activeElement ?? document.body, 'F4', f4);
   await invoke('editor_open', { path: files.b });
   await invoke('editor_open', { path: files.b }); // the same window, not a second one
   for (const key of ['folder', 'binary', 'big'])

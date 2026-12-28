@@ -130,7 +130,7 @@ export class EditorArea implements TextArea {
     await this.define();
     const el = this.host.ownerDocument.createElement('editlicious-editor');
     el.setAttribute('scheme', 'none');
-    el.style.cssText = 'display: block; height: 100%';
+    el.style.height = '100%'; // no `display`: it is a flex box
     el.addEventListener('ed-change', (e) => this.changed.emit(e.detail));
     el.addEventListener('ed-caret', (e) => {
       this.place = { line: e.detail.line, ch: e.detail.ch };

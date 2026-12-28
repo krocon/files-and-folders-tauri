@@ -18,6 +18,10 @@ pub fn debug_report<R: Runtime>(webview: Webview<R>, line: String) {
         .take(MAX_LINE)
         .collect();
     println!("FNF-REPORT {} {line}", webview.label());
+    // a page in WKWebView does not know where its window is
+    if let Ok(at) = webview.window().outer_position() {
+        println!("FNF-PLACE {} {} {}", webview.label(), at.x, at.y);
+    }
 }
 
 pub fn on_page_load<R: Runtime>(webview: &Webview<R>, payload: &PageLoadPayload<'_>) {

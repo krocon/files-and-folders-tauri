@@ -108,8 +108,11 @@ app.stderr.on('data', (d) => (stderr += d));
 // `a.ready` = the report "ready" of the window that shows a.yml
 const got = new Map();
 const nameOf = new Map([['main', 'main']]);
+const places = new Map();
 const wake = new Set();
 createInterface({ input: app.stdout }).on('line', (line) => {
+  const at = /^FNF-PLACE (\S+) (\S+) (\S+)$/.exec(line);
+  if (at) places.set(nameOf.get(at[1]) ?? at[1], [at[2], at[3]]);
   const m = /^FNF-REPORT (\S+) (.*)$/.exec(line);
   if (!m) return;
   const { key, value } = JSON.parse(m[2]);
@@ -122,7 +125,7 @@ app.on('exit', () => wake.forEach((f) => f()));
 const errors = () => [...got.keys()].filter((k) => k.endsWith('.error'));
 
 /** Waits for a report; a script error, the end of the app or `ms` without one end the check. */
-const report = (key, ms = 25000) =>
+const report = (key, ms = 15000) =>
   new Promise((done, fail) => {
     const look = () => {
       if (got.has(key)) return finish(got.get(key));
@@ -148,6 +151,7 @@ try {
   check(/Windows-1252/.test(a?.status) && /CRLF/.test(a?.status), 'it knows how it is written', a);
   check(a?.lang === 'de' && a.colours.every((c) => c.startsWith('#')), 'language and colours', a);
   check(a?.height > 300 && a.save === true, 'the text fills the window, nothing to save', a);
+  check(a?.focus === 'TEXTAREA', 'the caret is in it', a);
   const gate = await report('a.gate');
   check(
     gate?.length === 3 && gate.every((c) => c === 'window_not_allowed'),
@@ -182,6 +186,9 @@ try {
     check(said === code, `no window for: ${key}`, said);
   }
   check(await report('b.unsaved'), 'a second window with unsaved text');
+  // opened in the same moment: a page nobody sees nearly stands still
+  const [one, two] = ['a', 'b'].map((n) => places.get(n));
+  check(one?.[0] !== two?.[0] && one?.[1] !== two?.[1], 'it does not cover the first', [one, two]);
   check([...nameOf.values()].filter((n) => n === 'b').length === 1, 'one window per file');
   writeFileSync(join(files.signals, 'quit'), '');
   const asked = await report('b.asked');
@@ -192,7 +199,7 @@ try {
   const kept = JSON.parse(readFileSync(join(config, 'session.json'), 'utf8')).editorWindow;
   check(kept?.width > 0, 'the place of the window is remembered', kept);
 } catch (e) {
-  check(false, e.message, Object.fromEntries(errors().map((k) => [k, got.get(k)])));
+  check(false, e.message, Object.fromEntries(got));
 } finally {
   awake?.kill();
   if (app.exitCode === null && app.signalCode === null) {
