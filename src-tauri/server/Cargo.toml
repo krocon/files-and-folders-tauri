@@ -1,6 +1,6 @@
 [package]
 name = "files-and-folders-server"
-version = "1.18.0"
+version = "1.19.0"
 description = "Files and Folders without a window: the file manager as an HTTP server for a NAS (Docker, Unraid)"
 authors = ["krocon"]
 license = "MIT"

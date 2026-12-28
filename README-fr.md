@@ -14,7 +14,7 @@
 <p align="center">
   <img alt="Licence : MIT" src="https://img.shields.io/badge/license-MIT-green">
   <img alt="Plateformes : macOS | Windows | Linux" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-blue">
-  <a href="https://github.com/krocon/files-and-folders-tauri/releases"><img alt="Version : v1.18.0" src="https://img.shields.io/github/v/release/krocon/files-and-folders-tauri?label=release"></a>
+  <a href="https://github.com/krocon/files-and-folders-tauri/releases"><img alt="Version : v1.19.0" src="https://img.shields.io/github/v/release/krocon/files-and-folders-tauri?label=release"></a>
 </p>
 
 ![Files and Folders dans le thème classique Norton : deux panneaux avec onglets, quatre photos sélectionnées et la barre de boutons](docs/screenshots/readme/two-panels.png)
@@ -26,7 +26,7 @@ continuez à travailler. Copier, déplacer, renommer des centaines de fichiers d
 des archives et des serveurs – sans jamais toucher la souris.
 
 > [!NOTE]
-> **La version 1.18.0 est disponible** – paquets pour macOS, Windows et Linux sur la [page des versions GitHub](https://github.com/krocon/files-and-folders-tauri/releases)
+> **La version 1.19.0 est disponible** – paquets pour macOS, Windows et Linux sur la [page des versions GitHub](https://github.com/krocon/files-and-folders-tauri/releases)
 > (voir [Installation](#installation)).
 > Les tests automatisés tournent sur Linux, macOS et Windows, mais certaines spécificités de plateforme (corbeille par
 > lecteur sous Windows, attributs, liens) nécessitent encore des tests sur de vraies machines macOS et Windows.
@@ -492,7 +492,7 @@ La liste complète avec tous les détails se trouve dans [docs/fr/features.md](d
 
 ## Installation
 
-**La version 1.18.0** est disponible sur la [page des versions GitHub](https://github.com/krocon/files-and-folders-tauri/releases) ;
+**La version 1.19.0** est disponible sur la [page des versions GitHub](https://github.com/krocon/files-and-folders-tauri/releases) ;
 vous pouvez aussi compiler l'application vous-même (voir [Développement](#développement)) :
 
 | OS      | Minimum                                               | Paquet                                       |
@@ -507,7 +507,7 @@ L'application macOS est signée avec un Apple Developer ID et notarisée par App
 ### Sur un serveur (Unraid, Docker)
 
 Le même gestionnaire de fichiers pour les partages d'un NAS, utilisé dans le navigateur :
-`ghcr.io/krocon/files-and-folders` (amd64, arm64), publié avec la prochaine version. Le partage système est verrouillé,
+`ghcr.io/krocon/files-and-folders` (amd64, arm64), publié avec chaque version. Le partage système est verrouillé,
 les disques individuels sont masqués, d'autres dossiers peuvent être verrouillés, les fichiers supprimés vont dans un
 `.Recycle.Bin` de leur partage et un mot de passe est obligatoire. Guide : [docs/unraid.md](docs/unraid.md), tous les
 réglages : [docs/server.md](docs/server.md) (en anglais).
