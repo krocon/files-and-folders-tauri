@@ -187,7 +187,7 @@ backend **Rust**.
   `{name}`, `{dir}`, `{targetDir}`, `perFile` (max. 50 lancements par appel), `fileLimit`, `shortcut`
   (notation keymap), `workingDir` (absolu après substitution). `program` est un nom nu (recherché dans `PATH`) ou
   un chemin absolu. **Recommandé : `{file}`/`{files}`** (chemins complets) plutôt que `{name}` — `{name}` en début d’argument devient
-  `./-name` s’il commence par `-`. Les outils déléguant à l’application par défaut (`xdg-open`, `open`, `explorer`, … ou
+  `./-name` s’il commence par `-`. Les outils déléguant à l’application par défaut (`xdg-open`, `open` sans `-t`/`-a`, `explorer`, … ou
   `"defaultApp": true`) demandent confirmation pour les exécutables et scripts comme `Entrée`. Les entrées à l’ancien format
   (`cmd`, `para`, `$file`, `$dir`) sont converties au chargement. Les outils figurent dans la palette de commandes, le menu Actions,
   sous **Ouvrir avec un outil…** (`Ctrl/⌘+Maj+X`) et via leur raccourci ; `F4` lance l’outil `edit` (éditeur de texte macOS,

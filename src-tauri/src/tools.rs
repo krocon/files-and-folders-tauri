@@ -66,7 +66,8 @@ pub struct Tool {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub working_dir: Option<String>,
     /// The program hands files to the default app (like `xdg-open`): executables
-    /// need a confirmation. Known launchers count without this flag.
+    /// need a confirmation. Known launchers count without this flag (macOS `open` only
+    /// without a named app).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub default_app: bool,
 }
@@ -823,7 +824,8 @@ pub fn plan(tool: &Tool, ctx: &ResolvedContext) -> Result<Vec<Invocation>, FsErr
     }
 }
 
-/// Does `tool` hand its files to the default app (flag or a known launcher)?
+/// Does `tool` hand its files to the default app (flag or a known launcher)? Not if the
+/// launcher is told which app to use (`open -t`, the `edit` tool of macOS).
 pub fn uses_default_app(tool: &Tool) -> bool {
     if tool.default_app {
         return true;
@@ -834,7 +836,35 @@ pub fn uses_default_app(tool: &Tool) -> bool {
         .next()
         .unwrap_or_default()
         .to_ascii_lowercase();
+    if cfg!(target_os = "macos") && name == "open" && open_names_the_app(&tool.args) {
+        return false;
+    }
     DEFAULT_APP_LAUNCHERS.contains(&name.as_str())
+}
+
+/// macOS `open` with `-t`/`-e` (text editor) or a fixed `-a`/`-b` app: the files go to
+/// that app as documents, like to any other configured program. Everything unclear – no
+/// app before the first file, an app that comes from a placeholder, an option we do not
+/// know – counts as "default app" and is asked about.
+fn open_names_the_app(args: &[String]) -> bool {
+    let mut named = false;
+    let mut args = args.iter();
+    while let Some(a) = args.next() {
+        match a.as_str() {
+            "-t" | "-e" => named = true,
+            "-a" | "-b" => match args.next() {
+                Some(app) if !app.contains('{') => named = true,
+                _ => return false,
+            },
+            "-n" | "-g" | "-F" | "-W" | "-j" => {}
+            // the rest goes to the app, `open` does not read it
+            "--args" => break,
+            option if option.starts_with('-') => return false,
+            _file if !named => return false,
+            _file => {}
+        }
+    }
+    named
 }
 
 /// For default-app tools: every file passes the Enter check (design 003 E2) –
@@ -1191,6 +1221,49 @@ mod tests {
         check_default_app_files(&edit, &[doc.clone(), sub.clone()], false).unwrap();
         // an editor gets the script as text: no question
         check_default_app_files(&editor, std::slice::from_ref(&script), false).unwrap();
+    }
+
+    /// F4 on a script opens it in the editor: `open -t`/`-a` name the app that gets the
+    /// file, nothing runs – so none of the default tools of macOS asks "Run program?".
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn open_with_a_named_app_is_no_default_app_tool() {
+        let dir = tempdir().unwrap();
+        let script = dir.path().join("rename.sh");
+        fs::write(&script, "node rename_movies.js").unwrap();
+        for t in defaults() {
+            check_default_app_files(&t, std::slice::from_ref(&script), false)
+                .unwrap_or_else(|e| panic!("{}: {e:?}", t.id));
+        }
+        let asks = |args: &[&str]| uses_default_app(&tool("x", "X", "open", args, false, 5));
+        for named in [
+            &["-t", "{files}"][..],
+            &["-e", "{file}"],
+            &["-a", "Visual Studio Code", "{files}"],
+            &["-b", "com.apple.TextEdit", "{file}"],
+            &["-n", "-g", "-a", "Zed", "{file}"],
+            &["-a", "Zed", "{file}", "--args", "-x", "{dir}"],
+        ] {
+            assert!(!asks(named), "{named:?}");
+        }
+        for unclear in [
+            &["{files}"][..],
+            &["-g", "{file}"],
+            // the file itself would be the app that starts
+            &["-a", "{file}"],
+            &["-t", "-a", "{file}"],
+            &["-a"],
+            // an option after the file, or one we do not know: ask
+            &["{file}", "-t"],
+            &["-t", "{file}", "-u", "{file}"],
+            &["-u", "{file}", "-t"],
+        ] {
+            assert!(asks(unclear), "{unclear:?}");
+        }
+        // the flag of `tools.json` always wins
+        let mut flagged = tool("x", "X", "open", &["-t", "{file}"], false, 5);
+        flagged.default_app = true;
+        assert!(uses_default_app(&flagged));
     }
 
     /// Review 011 #2: `{name}` at the start of an argument never becomes an option.

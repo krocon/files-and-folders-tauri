@@ -187,7 +187,7 @@ backend en **Rust**.
   `{name}`, `{dir}`, `{targetDir}`, `perFile` (como máximo 50 ejecuciones por invocación), `fileLimit`, `shortcut`
   (notación de mapa de teclas), `workingDir` (absoluto tras la sustitución). `program` es un nombre simple (búsqueda en `PATH`) o
   una ruta absoluta. **Recomendado: `{file}`/`{files}`** (rutas completas) en lugar de `{name}` — `{name}` al principio de un argumento
-  con `-` inicial pasa a `./-name`. Las herramientas que delegan en la aplicación predeterminada (`xdg-open`, `open`, `explorer`, … o
+  con `-` inicial pasa a `./-name`. Las herramientas que delegan en la aplicación predeterminada (`xdg-open`, `open` sin `-t`/`-a`, `explorer`, … o
   `"defaultApp": true`) piden confirmación para programas/scripts igual que `Intro`. Las entradas en el formato antiguo
   (`cmd`, `para`, `$file`, `$dir`) se convierten al cargar. Las herramientas aparecen en la paleta de comandos, en el menú Acciones,
   en **Abrir con herramienta…** (`Ctrl/⌘+Mayús+X`) y en su atajo; `F4` lanza la herramienta `edit` (en macOS
