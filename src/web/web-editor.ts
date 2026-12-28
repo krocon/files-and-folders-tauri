@@ -5,7 +5,6 @@ import type { EditorEvent, EditorFile, SaveRequest, Stamp } from '../app/core/ed
 import { toFsError } from '../app/core/fs/fs-error';
 import type { EncodingId } from '../app/core/preview/preview.models';
 import { onLookChanged } from './web-apis';
-import { WEB_TEXTS } from './web-texts';
 
 const HASH = '#editor=';
 
@@ -39,8 +38,7 @@ export class WebEditorApi extends EditorApi {
     // the name finds the tab this file already has – with its text, nothing is loaded again
     const tab = window.open(editorUrl(path), `fnf-editor:${path}`);
     if (!tab) {
-      const message = WEB_TEXTS.tabBlocked;
-      return Promise.reject(toFsError({ code: 'window_not_allowed', message, path }));
+      return Promise.reject(toFsError({ code: 'tab_blocked', message: '', path }));
     }
     tab.focus();
     return Promise.resolve();

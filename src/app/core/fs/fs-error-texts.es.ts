@@ -73,6 +73,8 @@ export const FS_ERROR_ES: Translation<typeof FS_ERROR_EN> = {
     'Se agotó el tiempo de espera de la operación (unidad de red o servidor demasiado lento).',
   retry_unavailable: 'Esta tarea ya no se puede reintentar.',
   server_unreachable: 'El servidor no responde. Se vuelve a intentar la conexión.',
+  tab_blocked:
+    'El navegador ha bloqueado la pestaña nueva. Permite las ventanas emergentes para esta página.',
   update_offline: 'No se puede acceder a GitHub. Comprueba la conexión a Internet.',
   update_rate_limited:
     'GitHub rechaza más solicitudes por ahora. Inténtalo de nuevo dentro de una hora.',
@@ -129,6 +131,8 @@ export const FS_ERROR_ES: Translation<typeof FS_ERROR_EN> = {
     'Esta codificación no tiene ese carácter: {message}. Guarda el archivo como UTF-8.',
   save_interrupted:
     'El guardado se interrumpió y el archivo está incompleto. El texto completo está en {path}.',
+  save_incomplete:
+    'El guardado se interrumpió y el archivo está incompleto. El texto sigue en esta ventana: guárdalo de nuevo antes de cerrarla.',
   too_many_editors: 'Hay demasiadas ventanas del editor abiertas; cierra una primero.',
   window_not_allowed: 'Esta ventana no puede hacer eso.',
   invalid_message:

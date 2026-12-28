@@ -53,8 +53,9 @@ struct State {
     windows: Vec<Window>,
     last_number: u32,
     focused: Option<String>,
-    /// The app quits as soon as no window holds it back any more.
-    quit: bool,
+    /// The app wants to quit and waits for this window. Only the one that was asked: another
+    /// may have been asked before and hang.
+    quit: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -144,7 +145,7 @@ impl Windows {
         };
         // the user keeps the window: the app stays
         if was != Question::None && w.question == Question::None {
-            s.quit = false;
+            s.quit.take_if(|l| l == label);
         }
         Ok(())
     }
@@ -159,7 +160,7 @@ impl Windows {
     pub fn hold_back_quit(&self) -> Option<String> {
         let labels = self.labels();
         let first = labels.into_iter().find(|label| self.ask(label, true))?;
-        self.lock().quit = true;
+        self.lock().quit = Some(first.clone());
         Some(first)
     }
 
@@ -183,8 +184,11 @@ impl Windows {
     /// Does a quit go on now that a window has closed? (Once.)
     pub fn take_quit(&self) -> bool {
         let mut s = self.lock();
-        let waiting = s.windows.iter().any(|w| w.question != Question::None);
-        !waiting && std::mem::take(&mut s.quit)
+        let gone = s
+            .quit
+            .as_ref()
+            .is_some_and(|l| s.windows.iter().all(|w| w.label != *l));
+        gone && s.quit.take().is_some()
     }
 
     /// The window is gone.

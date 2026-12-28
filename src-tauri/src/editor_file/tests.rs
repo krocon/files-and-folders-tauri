@@ -367,19 +367,69 @@ mod unix {
         assert_eq!(names(&dir).len(), 1);
     }
 
+    /// Replacing fails and the old file is gone (Windows can stop half way): the temporary file
+    /// is the only one left – it stays, and the error names it.
+    #[test]
+    fn the_only_text_left_is_never_deleted() {
+        if root() {
+            return;
+        }
+        let (dir, path) = file(b"one");
+        let saved = save::write(&path, b"two", &|| {
+            fs::remove_file(&path).unwrap();
+            chmod(dir.path(), 0o555);
+            Ok(())
+        });
+        chmod(dir.path(), 0o755);
+        let e = saved.unwrap_err();
+        assert_eq!(e.code, FsErrorCode::SaveInterrupted);
+        assert_eq!(fs::read(e.path.unwrap()).unwrap(), b"two");
+    }
+
     /// Writing over the file itself breaks off (disk full): the whole text lies beside it.
     #[test]
     fn an_interrupted_save_says_where_the_text_is() {
         let (dir, path) = file(b"one");
         let tmp = dir.path().join("whole text");
         fs::write(&tmp, b"two").unwrap();
-        let r = save::overwrite_in_place(&tmp, &path, &|_, _| {
+        let mut from = fs::File::open(&tmp).unwrap();
+        let r = save::overwrite_in_place(&mut from, &tmp, &path, &|_, _| {
             Err(std::io::ErrorKind::StorageFull.into())
         });
         let e = r.unwrap_err();
         assert_eq!(e.code, FsErrorCode::SaveInterrupted);
         assert_eq!(e.path.as_deref(), Some(&*tmp.to_string_lossy()));
         assert_eq!(fs::read(&tmp).unwrap(), b"two");
+    }
+
+    /// No file can lie beside it, and the disk is full: the old content goes back.
+    #[test]
+    fn a_save_without_a_copy_puts_the_old_content_back() {
+        use std::cell::Cell;
+        use std::io::Write;
+        let (_dir, path) = file(b"one one one");
+        let before = stamp_of(&fs::metadata(&path).unwrap());
+        let tries = Cell::new(0);
+        let full = |to: &mut fs::File, bytes: &[u8]| {
+            tries.set(tries.get() + 1);
+            if tries.get() == 1 {
+                to.write_all(&bytes[..2])?;
+                return Err(std::io::ErrorKind::StorageFull.into());
+            }
+            to.write_all(bytes)
+        };
+        let r = save::overwrite_alone(&path, b"two", &full);
+        assert_eq!(code(r), FsErrorCode::DiskFull);
+        assert_eq!(fs::read(&path).unwrap(), b"one one one");
+        // the next save does not take it for another program's file
+        assert_eq!(stamp_of(&fs::metadata(&path).unwrap()), before);
+        // not even that works any more: said so
+        let r = save::overwrite_alone(&path, b"two", &|_, _| {
+            Err(std::io::ErrorKind::StorageFull.into())
+        });
+        assert_eq!(code(r), FsErrorCode::SaveIncomplete);
+        assert!(save::overwrite_alone(&path, b"two", &|to, bytes| to.write_all(bytes)).is_ok());
+        assert_eq!(fs::read(&path).unwrap(), b"two");
     }
 
     /// The name was replaced by a link after it was looked at: nothing is written through it.
@@ -392,8 +442,162 @@ mod unix {
         fs::write(&tmp, b"two").unwrap();
         fs::remove_file(&path).unwrap();
         symlink(&victim, &path).unwrap();
-        assert!(save::overwrite_in_place(&tmp, &path, &|a, b| std::io::copy(a, b)).is_err());
+        let mut from = fs::File::open(&tmp).unwrap();
+        let copy = |a: &mut fs::File, b: &mut fs::File| std::io::copy(a, b);
+        assert!(save::overwrite_in_place(&mut from, &tmp, &path, &copy).is_err());
         assert_eq!(fs::read(&victim).unwrap(), b"keep");
+    }
+
+    /// The temporary file in `dir`, if there is one.
+    fn temp_in(dir: &Path) -> Option<PathBuf> {
+        let mut found = fs::read_dir(dir).unwrap().flatten().map(|e| e.path());
+        found.find(|p| p.to_string_lossy().contains(".fnf-edit-"))
+    }
+
+    /// A private file in a locked folder beside the share a foreign program writes to.
+    fn share_and_secret(dir: &TempDir) -> (PathBuf, PathBuf) {
+        let (locked, share) = (dir.path().join("locked"), dir.path().join("share"));
+        fs::create_dir(&locked).unwrap();
+        fs::create_dir(&share).unwrap();
+        let secret = locked.join("secret");
+        fs::write(&secret, "SECRET").unwrap();
+        chmod(&secret, 0o600);
+        let target = share.join("a.txt");
+        fs::write(&target, "one").unwrap();
+        chmod(&target, 0o666);
+        (target, secret)
+    }
+
+    /// The share belongs to others too: a foreign container puts a link in the place of the
+    /// temporary file. Nothing is read, changed or put in place through it.
+    #[test]
+    fn a_link_in_the_place_of_the_temporary_file_leads_nowhere() {
+        for hard_link in [false, true] {
+            let dir = tempdir().unwrap();
+            let (target, secret) = share_and_secret(&dir);
+            let share = target.parent().unwrap();
+            if hard_link {
+                fs::hard_link(&target, share.join("b.txt")).unwrap();
+            }
+            let saved = save::write(&target, b"mine", &|| {
+                let tmp = temp_in(share).unwrap();
+                fs::remove_file(&tmp).unwrap();
+                symlink(&secret, &tmp).unwrap();
+                Ok(())
+            });
+            assert!(!fs::symlink_metadata(&target).unwrap().is_symlink());
+            let now = fs::read(&target).unwrap();
+            match hard_link {
+                // written from the open file, whatever has its name
+                true => assert_eq!((saved, now), (Ok(()), b"mine".to_vec())),
+                false => assert_eq!((code(saved), now), (FsErrorCode::Io, b"one".to_vec())),
+            }
+            assert_eq!(fs::read(&secret).unwrap(), b"SECRET");
+            assert_eq!(temp_in(share), None);
+        }
+    }
+
+    /// The same as fast as a foreign program can, while the text is being written.
+    #[test]
+    fn a_foreign_program_gets_nothing_by_swapping_the_temporary_file() {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        for hard_link in [false, true] {
+            let dir = tempdir().unwrap();
+            let (target, secret) = share_and_secret(&dir);
+            let share = target.parent().unwrap();
+            if hard_link {
+                fs::hard_link(&target, share.join("b.txt")).unwrap();
+            }
+            let read = load(&target, None).unwrap();
+            let text = "my long work\n".repeat(200_000);
+            let stop = AtomicBool::new(false);
+            let saved = std::thread::scope(|s| {
+                s.spawn(|| {
+                    while !stop.load(Ordering::Relaxed) {
+                        if let Some(tmp) = temp_in(share)
+                            && fs::remove_file(&tmp).is_ok()
+                        {
+                            let _ = symlink(&secret, &tmp);
+                            return;
+                        }
+                    }
+                });
+                let saved = save(&target, &request(&read, &text));
+                stop.store(true, Ordering::Relaxed);
+                saved
+            });
+            assert_eq!(mode(&secret), 0o600, "{saved:?}");
+            assert_eq!(fs::read(&secret).unwrap(), b"SECRET");
+            assert!(!fs::symlink_metadata(&target).unwrap().is_symlink());
+            let expected = if saved.is_ok() { &*text } else { "one" };
+            assert!(fs::read_to_string(&target).unwrap() == expected);
+        }
+    }
+
+    /// A private file was moved into a folder whose access list new files inherit.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn saving_opens_a_private_file_to_nobody() {
+        use std::process::Command;
+        let dir = tempdir().unwrap();
+        let shared = dir.path().join("shared");
+        fs::create_dir(&shared).unwrap();
+        let chmod_acl = Command::new("chmod")
+            .args(["+a", "everyone allow read,file_inherit"])
+            .arg(&shared)
+            .status();
+        assert!(chmod_acl.unwrap().success());
+        let outside = dir.path().join("key");
+        fs::write(&outside, "one").unwrap();
+        chmod(&outside, 0o600);
+        let path = shared.join("key");
+        fs::rename(&outside, &path).unwrap();
+        let acl = || {
+            let ls = Command::new("ls").arg("-le").arg(&path).output().unwrap();
+            String::from_utf8_lossy(&ls.stdout).contains("everyone")
+        };
+        assert!(!acl());
+        let read = load(&path, None).unwrap();
+        save(&path, &request(&read, "two")).unwrap();
+        assert!(!acl());
+        assert_eq!(mode(&path), 0o600);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn saving_opens_a_private_file_to_nobody() {
+        use std::ffi::OsStr;
+        let dir = tempdir().unwrap();
+        let shared = dir.path().join("shared");
+        fs::create_dir(&shared).unwrap();
+        // user::rwx, user:12345:rw-, group::r-x, mask::rwx, other::---
+        let mut acl = vec![2u8, 0, 0, 0];
+        for (tag, perm, id) in [
+            (1u16, 7u16, u32::MAX),
+            (2, 6, 12345),
+            (4, 5, u32::MAX),
+            (0x10, 7, u32::MAX),
+            (0x20, 0, u32::MAX),
+        ] {
+            acl.extend(tag.to_le_bytes());
+            acl.extend(perm.to_le_bytes());
+            acl.extend(id.to_le_bytes());
+        }
+        let default = OsStr::new("system.posix_acl_default");
+        let folder = fs::File::open(&shared).unwrap();
+        if meta::xattr::set(&folder, default, &acl).is_err() {
+            return; // a file system without access lists
+        }
+        let outside = dir.path().join("key");
+        fs::write(&outside, "one").unwrap();
+        chmod(&outside, 0o640);
+        let path = shared.join("key");
+        fs::rename(&outside, &path).unwrap();
+        let read = load(&path, None).unwrap();
+        save(&path, &request(&read, "two")).unwrap();
+        let access = OsStr::new("system.posix_acl_access");
+        assert!(meta::xattr::get(&fs::File::open(&path).unwrap(), access).is_err());
+        assert_eq!(mode(&path), 0o640);
     }
 
     #[cfg(any(target_os = "macos", target_os = "linux"))]
@@ -402,12 +606,13 @@ mod unix {
         use std::ffi::OsStr;
         let (_dir, path) = file(b"one");
         let name = OsStr::new("user.fnf.test");
-        if meta::xattr::set(&path, name, b"\0tag").is_err() {
+        let open = |p: &Path| fs::File::open(p).unwrap();
+        if meta::xattr::set(&open(&path), name, b"\0tag").is_err() {
             return; // a file system without attributes
         }
         let read = load(&path, None).unwrap();
         save(&path, &request(&read, "two")).unwrap();
-        assert_eq!(meta::xattr::get(&path, name).unwrap(), b"\0tag");
+        assert_eq!(meta::xattr::get(&open(&path), name).unwrap(), b"\0tag");
     }
 
     #[cfg(target_os = "macos")]
@@ -491,4 +696,77 @@ fn a_locked_folder_is_neither_read_nor_written() {
         assert_eq!(code(save(&path, &req)), FsErrorCode::PathExcluded);
     }
     assert_eq!(fs::read(locked.join("b.txt")).unwrap(), b"secret");
+}
+
+/// `appdata` lies on one pool only: Unraid makes the share a link to it. A link in there leads
+/// to the pool by its physical name, which is hidden – it is the share all the same.
+#[cfg(unix)]
+#[test]
+fn a_link_in_a_share_with_exclusive_access_can_be_saved() {
+    use crate::access::{Policy, Settings, install};
+    use std::os::unix::fs::symlink;
+    let dir = tempdir().unwrap();
+    let root = fs::canonicalize(dir.path()).unwrap();
+    let pool = root.join("mnt/cache/appdata/nginx");
+    fs::create_dir_all(&pool).unwrap();
+    fs::create_dir_all(root.join("mnt/user/other/x")).unwrap();
+    symlink(
+        root.join("mnt/cache/appdata"),
+        root.join("mnt/user/appdata"),
+    )
+    .unwrap();
+    fs::write(pool.join("real.conf"), "one").unwrap();
+    symlink("real.conf", pool.join("site.conf")).unwrap();
+    let settings = Settings {
+        root: root.clone(),
+        view: root.clone(),
+        exclude: vec![],
+        show: vec![],
+        show_disks: false,
+        own: vec![],
+        private: vec![],
+    };
+    install(Policy::new(settings).unwrap());
+    let link = root.join("mnt/user/appdata/nginx/site.conf");
+    let read = load(&link, None).unwrap();
+    assert!(!read.read_only);
+    save(&link, &request(&read, "two")).unwrap();
+    assert_eq!(fs::read(pool.join("real.conf")).unwrap(), b"two");
+    assert!(fs::symlink_metadata(&link).unwrap().is_symlink());
+}
+
+/// The folder is swapped for a link into a locked one right before the text goes into the file.
+#[cfg(unix)]
+#[test]
+fn a_file_is_not_written_in_place_in_a_locked_folder() {
+    use crate::access::{Policy, Settings, install};
+    use std::os::unix::fs::symlink;
+    let dir = tempdir().unwrap();
+    let root = fs::canonicalize(dir.path()).unwrap();
+    let (sub, locked) = (
+        root.join("mnt/user/Texte/sub"),
+        root.join("mnt/user/Geheim"),
+    );
+    fs::create_dir_all(&sub).unwrap();
+    fs::create_dir_all(&locked).unwrap();
+    fs::write(sub.join("a.txt"), "one").unwrap();
+    fs::hard_link(sub.join("a.txt"), sub.join("b.txt")).unwrap();
+    fs::write(locked.join("a.txt"), "secret").unwrap();
+    let settings = Settings {
+        root: root.clone(),
+        view: root.clone(),
+        exclude: vec!["/mnt/user/Geheim".into()],
+        show: vec![],
+        show_disks: false,
+        own: vec![],
+        private: vec![],
+    };
+    install(Policy::new(settings).unwrap());
+    let saved = save::write(&sub.join("a.txt"), b"mine", &|| {
+        fs::rename(&sub, sub.with_file_name("away")).unwrap();
+        symlink(&locked, &sub).unwrap();
+        Ok(())
+    });
+    assert_eq!(code(saved), FsErrorCode::PathExcluded);
+    assert_eq!(fs::read(locked.join("a.txt")).unwrap(), b"secret");
 }

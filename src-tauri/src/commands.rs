@@ -1099,12 +1099,23 @@ fn themes_file<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, FsError> {
 
 /// The user's colour schemes and the selection (defaults if there is no file).
 #[tauri::command]
-pub async fn load_themes<R: Runtime>(app: AppHandle<R>) -> Result<LoadedThemes, FsError> {
+pub async fn load_themes<R: Runtime>(
+    window: tauri::Window<R>,
+    app: AppHandle<R>,
+) -> Result<LoadedThemes, FsError> {
     let file = themes_file(&app)?;
+    let main = window.label() == MAIN_WINDOW;
     let loaded = blocking("Loading the colour schemes", move || {
-        Ok(themes::load(&file))
+        Ok(if main {
+            themes::load(&file)
+        } else {
+            themes::look(&file)
+        })
     })
     .await?;
+    if !main {
+        return Ok(loaded); // whether the main window may write is none of its business
+    }
     *app.state::<ThemesState>()
         .write_blocked
         .lock()
@@ -1205,13 +1216,22 @@ pub(crate) fn config_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, FsEr
 /// The user's settings (only values that differ from the defaults) and load warnings.
 #[tauri::command]
 pub async fn load_settings<R: Runtime>(
+    window: tauri::Window<R>,
     app: AppHandle<R>,
 ) -> Result<crate::settings::LoadedSettings, FsError> {
     let file = config_dir(&app)?.join(crate::settings::FILE_NAME);
+    let main = window.label() == MAIN_WINDOW;
     let loaded = blocking("Loading the settings", move || {
-        Ok(crate::settings::load(&file))
+        Ok(if main {
+            crate::settings::load(&file)
+        } else {
+            crate::settings::look(&file)
+        })
     })
     .await?;
+    if !main {
+        return Ok(loaded); // whether the main window may write is none of its business
+    }
     *app.state::<SettingsState>()
         .write_blocked
         .lock()

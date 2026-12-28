@@ -90,6 +90,7 @@ describe('the window of the built-in editor', () => {
     expect(q('path')?.textContent).toContain('/data/config.yml');
     expect(el.querySelector('footer')?.textContent).toMatch(/Windows-1252/);
     expect(q<HTMLSelectElement>('eol')?.value).toBe('crlf');
+    expect(q('encoding')?.textContent).toContain('Windows-1252');
     text().caret(2, 7, 3);
     await settle();
     expect(el.querySelector('footer')?.textContent).toMatch(/Ln 2, Col 7.*3 selected/s);
@@ -140,6 +141,26 @@ describe('the window of the built-in editor', () => {
     await press('save');
     expect(api.saves).toHaveLength(2);
     expect(text().focused).toBeGreaterThan(1); // back to the text after the click
+  });
+
+  it('leaves the focus where it is when Mod+S saves – it may be in the find bar', async () => {
+    await start();
+    await type('x');
+    const before = text().focused;
+    expect(await key(S)).toBe(true);
+    expect(api.saves).toHaveLength(1);
+    expect(text().focused).toBe(before);
+  });
+
+  it('gives a question that takes the place of another one focus and keys', async () => {
+    await start();
+    await type('mine');
+    api.touch('theirs');
+    await key(S);
+    expect(document.activeElement).toBe(q('stay'));
+    api.emit({ type: 'closeRequested', quit: true });
+    await settle();
+    expect(document.activeElement).toBe(q('save-close'));
   });
 
   it('closes with Mod+W, Esc does not', async () => {
@@ -230,21 +251,72 @@ describe('the window of the built-in editor', () => {
 
   it('chooses the encoding: read again, or save as', async () => {
     await start();
-    const select = q<HTMLSelectElement>('encoding')!;
     const choose = async (value: string) => {
-      select.value = value;
-      expect(select.value).toBe(value);
-      select.dispatchEvent(new Event('change', { bubbles: true }));
-      await settle();
+      await press('encoding');
+      expect(q('encoding')?.getAttribute('aria-expanded')).toBe('true');
+      expect(document.activeElement?.getAttribute('data-id')).toBe('read:utf-8');
+      await press(value);
+      expect(el.querySelector('[role=menu]')).toBeNull();
     };
     await choose('read:latin-1');
     expect(api.loads).toEqual([null, 'latin-1']);
-    expect(select.selectedOptions[0].textContent).toContain('Latin-1');
+    expect(q('encoding')?.textContent).toContain('Latin-1');
+    const before = text().focused;
     await choose('save:utf-16le');
+    expect(text().focused).toBe(before + 1);
     expect(q<HTMLButtonElement>('save')?.disabled).toBe(false);
-    expect(select.selectedOptions[0].textContent).toContain('UTF-16 LE');
+    expect(q('encoding')?.textContent).toContain('UTF-16 LE');
     await key(S);
     expect(api.saves.at(-1)).toMatchObject({ encoding: 'utf-16le', bom: true });
+  });
+
+  it('does nothing on the way through the encodings; Esc goes back to the button', async () => {
+    await start();
+    await press('encoding');
+    const down = { key: 'ArrowDown', code: 'ArrowDown' };
+    await key(down, document.activeElement!);
+    await key(down, document.activeElement!);
+    expect(api.loads).toEqual([null]);
+    await key({ key: 'Escape', code: 'Escape' }, document.activeElement!);
+    expect(el.querySelector('[role=menu]')).toBeNull();
+    expect(document.activeElement).toBe(q('encoding'));
+  });
+
+  it('does not read the file again while it is being written', async () => {
+    await start();
+    await type('x');
+    let done!: () => void;
+    api.slow = new Promise((r) => (done = r));
+    await key(S);
+    expect(q<HTMLButtonElement>('encoding')?.disabled).toBe(true);
+    done();
+    await settle();
+    expect(q<HTMLButtonElement>('encoding')?.disabled).toBe(false);
+  });
+
+  it('makes a file with mixed line endings uniform in one step', async () => {
+    api.file = { ...api.file, text: 'a\r\nb\nc\n' };
+    await start();
+    const select = q<HTMLSelectElement>('eol')!;
+    expect(select.selectedOptions[0].textContent).toContain('LF (mixed)');
+    expect(select.value).toBe(''); // so that choosing LF is a choice
+    select.value = 'lf';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await settle();
+    expect(text().content).toBe('a\nb\nc\n');
+    expect(select.value).toBe('lf');
+  });
+
+  it('knows of the wrapping that Alt+Z switches', async () => {
+    await start();
+    const inText = vi.fn();
+    text().addEventListener('keydown', inText);
+    expect(await key({ key: 'z', code: 'KeyZ', altKey: true })).toBe(true);
+    expect(q<HTMLInputElement>('wrap')?.checked).toBe(true);
+    expect(text().wordWrap).toBe(true);
+    expect(inText).not.toHaveBeenCalled(); // else the component switches it back
+    await key({ key: 'Ω', code: 'KeyZ', altKey: true });
+    expect(text().wordWrap).toBe(false);
   });
 
   it('does not let a file be saved whose bytes it could not read', async () => {
@@ -253,7 +325,9 @@ describe('the window of the built-in editor', () => {
     expect(el.textContent).toMatch(/Read-only/);
     expect(el.textContent).toMatch(/UTF-8/);
     expect(text().readOnly).toBe(true);
-    expect(q('encoding')?.querySelector('[value^="save:"]')).toBeNull();
+    await press('encoding');
+    expect(q('read:utf-8')).not.toBeNull();
+    expect(q('save:utf-8')).toBeNull();
     expect(q<HTMLSelectElement>('eol')?.disabled).toBe(true);
   });
 

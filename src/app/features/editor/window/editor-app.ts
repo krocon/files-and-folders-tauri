@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   DOCUMENT,
   effect,
   inject,
@@ -21,6 +22,7 @@ import { ENCODINGS, EncodingId } from '../../../core/preview/preview.models';
 import { SettingsStore } from '../../../core/settings/settings.store';
 import { ThemeService } from '../../../core/theme/theme.service';
 import { keepsWebViewMenu } from '../../../shared/webview-menu';
+import { ContextMenu, MenuCloseReason, MenuItem } from '../../workspace/context-menu';
 import { EDITOR_TEXTS } from '../editor-texts';
 import { EditorArea } from './editor-area';
 import { editorLook } from './editor-look';
@@ -39,7 +41,7 @@ const ENCODING_NAMES: Readonly<Record<EncodingId, string>> = {
 /** Root of an editor window – on the desktop and in a browser tab (design 090 E2). */
 @Component({
   selector: 'app-root',
-  imports: [EditorArea, EditorQuestion],
+  imports: [ContextMenu, EditorArea, EditorQuestion],
   templateUrl: './editor-app.html',
   styleUrl: './editor-app.css',
   providers: [EditorStore],
@@ -62,13 +64,28 @@ export class EditorApp {
   protected readonly store = inject(EditorStore);
   protected readonly t = EDITOR_TEXTS;
   protected readonly errorText = errorText;
-  protected readonly encodings = ENCODINGS;
   protected readonly encodingName = ENCODING_NAMES;
   protected readonly lineEndings = LINE_ENDINGS;
   private readonly area = viewChild.required(EditorArea);
 
   protected readonly caret = signal<EdCaret | null>(null);
   protected readonly wrap = signal(false);
+  protected readonly encodingMenu = signal<{ x: number; y: number } | null>(null);
+  protected readonly encodingItems = computed<MenuItem[]>(() => {
+    const group = (what: 'read' | 'save', label: string): MenuItem[] => [
+      { id: what, label, heading: true },
+      ...ENCODINGS.map((e) => ({ id: `${what}:${e}`, label: ENCODING_NAMES[e] })),
+    ];
+    const canWrite = this.store.phase() === 'ready' && !this.store.readOnly();
+    return [
+      ...group('read', EDITOR_TEXTS.readAs),
+      ...(canWrite ? group('save', EDITOR_TEXTS.saveAs) : []),
+    ];
+  });
+  protected readonly questions = computed(() => {
+    const question = this.store.question();
+    return question ? [question] : [];
+  });
   protected readonly language = this.settings.language;
   protected readonly dark = computed(() => this.themes.applied().dark);
   protected readonly look = computed(() => {
@@ -96,6 +113,10 @@ export class EditorApp {
         untracked(() => this.area().focus());
       }
     });
+    // before the component: it would switch only its own wrapping
+    const onWrapKey = (e: KeyboardEvent) => this.onWrapKey(e);
+    doc.addEventListener('keydown', onWrapKey, true);
+    inject(DestroyRef).onDestroy(() => doc.removeEventListener('keydown', onWrapKey, true));
     void this.settings.init();
     void this.themes.init();
     this.api
@@ -111,26 +132,38 @@ export class EditorApp {
     afterNextRender(() => void this.store.open(this.area()));
   }
 
-  protected async save(): Promise<void> {
-    await this.store.save();
-    if (this.store.question() === null) {
-      this.area().focus();
-    }
+  /** From a button: the caret goes back into the text – at once, later it could be elsewhere. */
+  protected saveAndBack(): void {
+    void this.store.save();
+    this.area().focus();
   }
 
-  protected async saveAsUtf8(): Promise<void> {
+  protected saveAsUtf8(): void {
     this.store.saveAs('utf-8');
-    await this.save();
+    this.saveAndBack();
   }
 
-  /** One field, two meanings: `read:<encoding>` or `save:<encoding>`. */
-  protected chooseEncoding(select: HTMLSelectElement): void {
-    const [what, encoding] = select.value.split(':') as ['read' | 'save', EncodingId];
-    select.value = '';
+  protected toggleEncodings(button: HTMLElement): void {
+    const { left: x, bottom: y } = button.getBoundingClientRect();
+    this.encodingMenu.update((open) => (open ? null : { x, y }));
+  }
+
+  /** `read:<encoding>` or `save:<encoding>`. */
+  protected chooseEncoding(id: string): void {
+    const [what, encoding] = id.split(':') as ['read' | 'save', EncodingId];
+    this.encodingMenu.set(null);
+    this.area().focus();
     if (what === 'read') {
       this.store.readAs(encoding);
     } else {
       this.store.saveAs(encoding);
+    }
+  }
+
+  protected closeEncodings(reason: MenuCloseReason, button: HTMLElement): void {
+    this.encodingMenu.set(null);
+    if (reason !== 'outside') {
+      button.focus();
     }
   }
 
@@ -154,12 +187,23 @@ export class EditorApp {
     if (stroke.key === 'S') {
       e.preventDefault();
       if (!e.repeat && this.store.question() === null) {
-        void this.save();
+        void this.store.save(); // the focus stays: it may be in the find bar
       }
     } else if (stroke.key === 'W' && !this.host.web) {
       e.preventDefault();
       if (!e.repeat && this.store.question() === null) {
         void this.store.close();
+      }
+    }
+  }
+
+  private onWrapKey(e: KeyboardEvent): void {
+    const stroke = strokeFromEvent(e, this.platform());
+    if (stroke?.key === 'Z' && stroke.alt && !stroke.mod && !stroke.ctrl && !stroke.shift) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!e.repeat) {
+        this.wrap.update((on) => !on);
       }
     }
   }

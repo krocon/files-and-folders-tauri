@@ -28,6 +28,7 @@ describe('toFsError', () => {
       'changed_on_disk',
       'unmappable_char',
       'save_interrupted',
+      'save_incomplete',
       'too_many_editors',
     ];
     for (const code of editor) {

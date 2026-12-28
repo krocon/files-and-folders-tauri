@@ -70,6 +70,7 @@ export const FS_ERROR_PL: Translation<typeof FS_ERROR_EN> = {
   timed_out: 'Upłynął limit czasu operacji (dysk sieciowy lub serwer jest zbyt wolny).',
   retry_unavailable: 'Tego zadania nie można (już) ponowić.',
   server_unreachable: 'Serwer nie odpowiada. Połączenie jest ponawiane.',
+  tab_blocked: 'Przeglądarka zablokowała nową kartę. Zezwól na wyskakujące okna dla tej strony.',
   update_offline: 'GitHub jest nieosiągalny. Sprawdź połączenie z internetem.',
   update_rate_limited: 'GitHub tymczasowo odrzuca kolejne żądania. Spróbuj ponownie za godzinę.',
   update_no_release: 'Nie znaleziono opublikowanego wydania.',
@@ -122,6 +123,8 @@ export const FS_ERROR_PL: Translation<typeof FS_ERROR_EN> = {
   changed_on_disk: 'Plik został zmieniony lub usunięty przez inny program. Niczego nie zapisano.',
   unmappable_char: 'To kodowanie nie ma takiego znaku: {message}. Zapisz plik jako UTF-8.',
   save_interrupted: 'Zapis został przerwany i plik jest niepełny. Cały tekst jest w {path}.',
+  save_incomplete:
+    'Zapis został przerwany i plik jest niepełny. Tekst jest nadal w tym oknie – zapisz go ponownie przed zamknięciem.',
   too_many_editors: 'Otwarto zbyt wiele okien edytora – zamknij najpierw jedno z nich.',
   window_not_allowed: 'To okno nie może tego zrobić.',
   invalid_message:

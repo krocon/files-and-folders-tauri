@@ -173,8 +173,11 @@ externes Tool.
 ## Fortschritt
 
 Alle Etappen umgesetzt am 28.12.2026. Etappe 0 liegt in editlicious auf dem Branch `fix/clipboard-ohne-https` und wartet
-auf Merge und eine neue npm-Version durch Marc; fnf nutzt bis dahin 1.3.0. Ohne HTTPS (Unraid über `http://tower:8090`)
-geht Kopieren und Einfügen im Browser-Tab erst mit der neuen Version vollständig.
+auf Merge und eine neue npm-Version durch Marc; fnf nutzt bis dahin 1.3.0.
+
+**Vor dem nächsten Release der Server-Version einbinden:** Ohne HTTPS (Unraid über `http://tower:8090`) kopieren
+`Strg+C` und `Strg+X` mit 1.3.0 nichts, und `Strg+X` entfernt den Text trotzdem. Rückgängig holt ihn zurück (im Browser
+geprüft). Mit der neuen Version den Satz dazu in `docs/server.md` streichen.
 
 ### Abweichungen vom Plan
 
@@ -184,7 +187,8 @@ geht Kopieren und Einfügen im Browser-Tab erst mit der neuen Version vollständ
   sehen ist; sonst fragte ein zweites Beenden erneut oder ginge durch.
 - **Zwei Fehlercodes mehr**: `save_interrupted` (Schreiben in die Datei selbst brach ab, der vollständige Text liegt
   daneben) und `too_many_editors` (mehr als 8 Fenster).
-- **Statuszeile ohne Sprachname**; die Kodierungsauswahl hat zwei Gruppen: „Neu lesen als“ und „Speichern als“.
+- **Statuszeile ohne Sprachname**; die Kodierung ist ein Menü mit zwei Gruppen: „Neu lesen als“ und „Speichern als“. Ein
+  Auswahlfeld las schon beim Blättern mit den Pfeiltasten neu.
 - **Fenster werden nacheinander gebaut**: zwei gleichzeitig geöffnete lagen genau übereinander, das verdeckte
   brauchte in einzelnen Läufen 5 bis über 15 Sekunden (WebKit bremst unsichtbare Seiten).
 - **Grenze beim Speichern im Browser**: Die Anfrage darf 64 MiB groß sein; ein Text nahe 32 MB mit sehr vielen
@@ -198,6 +202,24 @@ geht Kopieren und Einfügen im Browser-Tab erst mit der neuen Version vollständ
 - Nach dem Laden war kein Cursor im Text: `focus()` lief, solange die Fläche noch `inert` war.
 - Auf dem Server galten Dateien fremder Besitzer als schreibgeschützt: `access()` fragt nach dem realen Nutzer.
 - `errorText()` verschluckte kurze Meldungen aus Rust.
+
+### Review (zwei frische Prüfer: Oberfläche, Rust und Server)
+
+Alle Befunde sind behoben, jeder zuerst mit einem Test, der scheiterte.
+
+| Befund | Jetzt |
+|---|---|
+| **Server:** Ein fremder Container tauscht die temporäre Datei gegen einen Link; eine gesperrte Datei bekam die Rechte 666 | nur noch über das offene Handle, `still_ours` vor dem Umbenennen; Angriff gegen das Image nachgespielt |
+| Speichern bricht unter Windows zwischen „alte weg“ und „neue da“ ab: der einzige Text wurde gelöscht | die temporäre Datei bleibt, die Meldung nennt sie |
+| Ordner nimmt keine neue Datei: erst gekürzt, dann geschrieben | alter Inhalt kommt zurück, sonst `save_incomplete` |
+| Geerbte Zugriffslisten öffneten private Dateien | werden vor dem Schreiben entfernt |
+| Link in einem Share mit exklusivem Zugriff ließ sich nicht speichern; CIFS/FAT verweigern `chmod` | `access::resolve`; dann in die Datei selbst |
+| Editorfenster schob kaputte `settings.json`/`themes.json` beiseite | liest nur (`look`) |
+| Ein hängendes Fenster hob das Beenden auf | gewartet wird auf genau ein Fenster |
+| Speichern mit offener Suchleiste schickte die nächsten Buchstaben in den Text | der Fokus bleibt, wo er war |
+| Taste und `Mod+S` im selben Moment: die Taste fehlte in der Datei | `settle()` vor Speichern und Schließen |
+| „Meinen Text behalten“ und gelöschte Dateien galten als gespeichert | gelten als ungespeichert |
+| Neu lesen während des Speicherns, Fokus nach Antworten, Zeilenenden nach Rückgängig, Text nach gescheitertem Neu-Lesen | behoben, im Browser geprüft |
 
 ### Gemessen
 

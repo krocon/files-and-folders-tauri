@@ -154,7 +154,9 @@ pub fn check(path: &Path) -> Result<Option<Stamp>, FsError> {
 /// The file behind a link: the link stays, the file is written. A link to nowhere has none.
 fn target_of(path: &Path) -> Result<PathBuf, FsError> {
     match fs::symlink_metadata(path) {
-        Ok(m) if m.is_symlink() => fs::canonicalize(path).map_err(|e| FsError::from_io(&e, path)),
+        Ok(m) if m.is_symlink() => {
+            crate::access::resolve(path).map_err(|e| FsError::from_io(&e, path))
+        }
         _ => Ok(path.to_path_buf()),
     }
 }

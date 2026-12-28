@@ -11,7 +11,7 @@
     data-id="save"
     [disabled]="!canSave()"
     [title]="saveKey()"
-    (click)="save()"
+    (click)="saveAndBack()"
   >
     {{ store.saving() ? t.saving : t.save }}
   </button>
@@ -39,7 +39,7 @@
   @if (store.saveError(); as e) {
     <div class="banner error" role="alert" data-id="save-error">
       <span>{{ errorText(e) }}</span>
-      <button type="button" class="btn" data-id="dismiss" (click)="store.saveError.set(null)">
+      <button type="button" class="btn" data-id="dismiss" (click)="store.dismiss()">
         {{ t.dismiss }}
       </button>
       @if (e.code === 'unmappable_char') {
@@ -86,28 +86,31 @@
       }
     }
   </span>
-  <!-- the first option only shows what is; choosing means one of the two groups -->
-  <select
+  <!-- a menu, not a list box: there the first arrow key would already read the file again -->
+  <button
     #encoding
+    type="button"
+    class="btn"
     data-id="encoding"
+    aria-haspopup="menu"
+    [attr.aria-expanded]="!!encodingMenu()"
     [attr.aria-label]="t.encoding(encodingName[store.encoding()])"
-    [disabled]="store.phase() === 'loading'"
-    (change)="chooseEncoding(encoding)"
+    [disabled]="store.phase() === 'loading' || store.saving()"
+    (click)="toggleEncodings(encoding)"
   >
-    <option value="" selected hidden>{{ encodingName[store.encoding()] }}</option>
-    <optgroup [label]="t.readAs">
-      @for (e of encodings; track e) {
-        <option [value]="'read:' + e">{{ encodingName[e] }}</option>
-      }
-    </optgroup>
-    @if (store.phase() === 'ready' && !store.readOnly()) {
-      <optgroup [label]="t.saveAs">
-        @for (e of encodings; track e) {
-          <option [value]="'save:' + e">{{ encodingName[e] }}</option>
-        }
-      </optgroup>
-    }
-  </select>
+    {{ encodingName[store.encoding()] }} <i class="fa fa-caret-up" aria-hidden="true"></i>
+  </button>
+  @if (encodingMenu(); as at) {
+    <app-context-menu
+      [items]="encodingItems()"
+      [x]="at.x"
+      [y]="at.y"
+      [label]="t.encoding(encodingName[store.encoding()])"
+      [anchor]="encoding"
+      (chosen)="chooseEncoding($event)"
+      (closed)="closeEncodings($event, encoding)"
+    />
+  }
   <select
     #eol
     data-id="eol"
@@ -115,13 +118,13 @@
     [disabled]="store.phase() !== 'ready' || store.readOnly()"
     (change)="chooseLineEnding(eol)"
   >
+    <!-- its own entry, so that choosing the more frequent one is a choice -->
+    @if (store.mixedLineEndings()) {
+      <option value="" selected hidden>{{ t.mixed(store.lineEnding().toUpperCase()) }}</option>
+    }
     @for (e of lineEndings; track e) {
-      <option [value]="e" [selected]="store.lineEnding() === e">
-        {{
-          store.mixedLineEndings() && store.lineEnding() === e
-            ? t.mixed(e.toUpperCase())
-            : e.toUpperCase()
-        }}
+      <option [value]="e" [selected]="!store.mixedLineEndings() && store.lineEnding() === e">
+        {{ e.toUpperCase() }}
       </option>
     }
   </select>
@@ -131,6 +134,7 @@
   </label>
 </footer>
 
-@if (store.question(); as q) {
+<!-- a new dialog for every question: only then it has the focus on its own button -->
+@for (q of questions(); track q) {
   <app-editor-question [question]="q" />
 }

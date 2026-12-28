@@ -1,7 +1,8 @@
 /**
  * Stands in for `<editlicious-editor>` (jsdom has no layout, no worker, no WebAssembly):
  * the methods and events the window uses, with the real one's order – `ed-ready` some time
- * after it is in the page, `ed-change` only from the second state on.
+ * after it is in the page; `ed-change` some time after the edit, but before anything that asks
+ * for the text gets it; revisions start again with every text that is loaded.
  */
 export class FakeEditlicious extends HTMLElement {
   /** How the next elements behave. */
@@ -20,6 +21,7 @@ export class FakeEditlicious extends HTMLElement {
   focused = 0;
   private revision = 0;
   private original = '';
+  private untold = false;
 
   static define(): void {
     if (!customElements.get('editlicious-editor')) {
@@ -39,11 +41,18 @@ export class FakeEditlicious extends HTMLElement {
     if (FakeEditlicious.mode !== 'loses-text') {
       this.content = this.original = text;
     }
+    this.revision = 0;
     this.tell();
   }
 
   async getValue(): Promise<string> {
+    this.tell();
     return this.content;
+  }
+
+  async getRange(): Promise<string> {
+    this.tell();
+    return '';
   }
 
   async runCommand(command: { type: string; lineEnding?: string }): Promise<void> {
@@ -51,6 +60,7 @@ export class FakeEditlicious extends HTMLElement {
     if (command.type === 'setLineEnding') {
       const eol = { lf: '\n', crlf: '\r\n', cr: '\r' }[command.lineEnding ?? ''] ?? '?';
       this.type(this.content.replace(/\r\n|\r|\n/g, eol));
+      this.tell();
     }
   }
 
@@ -68,7 +78,9 @@ export class FakeEditlicious extends HTMLElement {
   /** The user edits. */
   type(content: string): void {
     this.content = content;
-    this.tell();
+    this.revision++;
+    this.untold = true;
+    setTimeout(() => this.untold && this.tell());
   }
 
   caret(line: number, ch: number, selChars = 0): void {
@@ -76,7 +88,7 @@ export class FakeEditlicious extends HTMLElement {
   }
 
   private tell(): void {
-    this.revision++;
+    this.untold = false;
     const detail = { revision: this.revision, dirty: this.content !== this.original };
     this.dispatchEvent(new CustomEvent('ed-change', { detail }));
   }

@@ -108,6 +108,14 @@ export class EditorArea implements TextArea {
     return el.getValue();
   }
 
+  /** The component hands out text only after it has told of every edit before. */
+  async settled(): Promise<void> {
+    if (this.loaded) {
+      const start = { line: 1, ch: 1 };
+      await this.editor()?.getRange(start, start);
+    }
+  }
+
   async setLineEnding(to: LineEnding): Promise<void> {
     await this.editor()?.runCommand({ type: 'setLineEnding', lineEnding: to });
   }
@@ -130,6 +138,7 @@ export class EditorArea implements TextArea {
     await this.define();
     const el = this.host.ownerDocument.createElement('editlicious-editor');
     el.setAttribute('scheme', 'none');
+    el.setAttribute('role', 'group'); // for the name
     el.style.height = '100%'; // no `display`: it is a flex box
     el.addEventListener('ed-change', (e) => this.changed.emit(e.detail));
     el.addEventListener('ed-caret', (e) => {

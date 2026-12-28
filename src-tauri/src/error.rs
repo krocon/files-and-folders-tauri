@@ -212,6 +212,8 @@ pub enum FsErrorCode {
     UnmappableChar,
     /// Writing into the file broke off; `path` is the file beside it that holds the whole text.
     SaveInterrupted,
+    /// The same where no file could lie beside it: `path` itself is incomplete now.
+    SaveIncomplete,
     /// As many editor windows as there may be are open.
     TooManyEditors,
     /// This window may not call that command (design 084 E2, `window_gate`).

@@ -315,6 +315,22 @@ impl Policy {
         })
     }
 
+    /// `real`, where `path` leads, by the name the app may use: a share with exclusive access is
+    /// the share, not the hidden pool it lies on – unless `path` names the pool itself.
+    fn named(&self, path: &Path, real: &Path) -> PathBuf {
+        let host = |p: &Path| self.host(p).map(|h| parts(&h));
+        let on_disk = |h: &[OsString]| class_of(h) == Class::Disk;
+        match (host(path), host(real)) {
+            (Some(given), Some(found)) if on_disk(&found) && !on_disk(&given) => {
+                match self.exclusive(&found) {
+                    Some(user) => user.iter().fold(self.view.clone(), |p, n| p.join(n)),
+                    None => self.in_view(real),
+                }
+            }
+            _ => self.in_view(real),
+        }
+    }
+
     /// Both views of a path: as given and where it physically is, each as host path – the
     /// second one named as a user share where that is what it is.
     fn both(&self, path: &Path, follow: Follow) -> Result<(Vec<OsString>, Vec<OsString>), FsError> {
@@ -518,6 +534,15 @@ fn ruled(path: &Path, f: impl FnOnce(&Policy) -> Result<(), FsError>) -> Result<
         Ruling::Outside => Err(excluded(path)),
         Ruling::Held(p) => f(&p),
     }
+}
+
+/// Where `path` really is, all links resolved – by a name that is admitted, if there is one.
+pub fn resolve(path: &Path) -> io::Result<PathBuf> {
+    let real = fs::canonicalize(path)?;
+    Ok(match ruling(path) {
+        Ruling::Held(p) => p.named(path, &real),
+        _ => real,
+    })
 }
 
 /// May this be looked at?

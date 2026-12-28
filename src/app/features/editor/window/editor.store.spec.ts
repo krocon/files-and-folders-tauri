@@ -5,12 +5,17 @@ import { FakeEditorApi } from '../../../../testing/fake-editor-api';
 import { EditorStore, TextArea } from './editor.store';
 import type { LineEnding } from './line-ending';
 
-/** The text component: every edit is a new revision, as in the real engine – also undo. */
+/**
+ * The text component as the real engine is: every edit is a new revision, also undo; a text that
+ * is loaded starts at 0 again; an edit is told some time later ({@link typeFast}), but before
+ * anything that asks for the text gets it.
+ */
 class FakeArea implements TextArea {
   content = '';
   language = '';
   revision = 0;
   focused = 0;
+  private untold = false;
   /** Typed while the text is being fetched. */
   duringText: (() => void) | null = null;
   private loaded = '';
@@ -19,10 +24,16 @@ class FakeArea implements TextArea {
   async load(text: string, name: string): Promise<void> {
     this.content = this.loaded = text;
     this.language = name;
-    this.revision++;
+    this.revision = 0;
     this.tell();
   }
+  async settled(): Promise<void> {
+    if (this.untold) {
+      this.tell();
+    }
+  }
   async text(): Promise<string> {
+    await this.settled();
     const now = this.content;
     const during = this.duringText;
     this.duringText = null;
@@ -37,11 +48,17 @@ class FakeArea implements TextArea {
     this.focused++;
   }
   type(content: string): void {
-    this.content = content;
-    this.revision++;
+    this.typeFast(content);
     this.tell();
   }
+  /** The next key comes before the component has told of this one. */
+  typeFast(content: string): void {
+    this.content = content;
+    this.revision++;
+    this.untold = true;
+  }
   private tell(): void {
+    this.untold = false;
     this.store().changed({ revision: this.revision, dirty: this.content !== this.loaded });
   }
 }
@@ -60,6 +77,14 @@ beforeEach(async () => {
   await store.open(area);
 });
 
+/** Another window, whose file cannot be read at first. */
+async function openFailing(error: unknown): Promise<void> {
+  store = TestBed.runInInjectionContext(() => new EditorStore());
+  area = new FakeArea(() => store);
+  api.fail.set('load', error);
+  await store.open(area);
+}
+
 describe('EditorStore: reading', () => {
   it('shows the file, named after it so the right grammar colours it', () => {
     expect(store.phase()).toBe('ready');
@@ -70,8 +95,7 @@ describe('EditorStore: reading', () => {
   });
 
   it('says why a file cannot be shown, and reads it again on request', async () => {
-    api.fail.set('load', { code: 'not_text', message: 'binary', path: '/data/a.bin' });
-    await store.reload();
+    await openFailing({ code: 'not_text', message: 'binary', path: '/data/a.bin' });
     expect(store.phase()).toBe('failed');
     expect(store.error()?.code).toBe('not_text');
     await store.reload();
@@ -80,8 +104,7 @@ describe('EditorStore: reading', () => {
   });
 
   it('cannot save what was never shown', async () => {
-    api.fail.set('load', { code: 'io', message: 'x', path: null });
-    await store.reload();
+    await openFailing({ code: 'io', message: 'x', path: null });
     store.changed({ revision: 99, dirty: true });
     expect(await store.save()).toBe(false);
     expect(api.saves).toEqual([]);
@@ -94,6 +117,22 @@ describe('EditorStore: reading', () => {
     store.changed({ revision: 99, dirty: true });
     expect(await store.save()).toBe(false);
     expect(api.saves).toEqual([]);
+    await store.close(); // there is no text to ask about
+    expect(api.closed).toBe(1);
+  });
+
+  it('keeps the text when the file cannot be read again', async () => {
+    area.type('mine');
+    store.readAs('latin-1');
+    api.fail.set('load', { code: 'not_found', message: '', path: null });
+    await store.discard();
+    expect(store.phase()).toBe('ready');
+    expect(store.saveError()?.code).toBe('not_found');
+    expect([area.content, store.encoding(), store.dirty()]).toEqual(['mine', 'utf-8', true]);
+    await store.close();
+    await store.saveAndClose();
+    expect(api.saves.at(-1)?.text).toBe('mine');
+    expect(api.closed).toBe(1);
   });
 
   it('is read-only when saving would lose bytes, until a fitting encoding is chosen', async () => {
@@ -137,6 +176,32 @@ describe('EditorStore: saving', () => {
   it('does not write a file nobody changed', async () => {
     expect(await store.save()).toBe(true);
     expect(api.saves).toEqual([]);
+  });
+
+  it('writes the first edit even when it was not told of yet', async () => {
+    area.typeFast('a: 2\n');
+    expect(store.dirty()).toBe(false);
+    expect(await store.save()).toBe(true);
+    expect(api.saves.map((s) => s.text)).toEqual(['a: 2\n']);
+  });
+
+  it('reads the file again only after a save that still runs', async () => {
+    area.type('a: 2\n');
+    let done!: () => void;
+    api.slow = new Promise((r) => (done = r));
+    const saving = store.save();
+    await vi.waitFor(() => expect(api.saves).toHaveLength(1));
+    const reading = store.reload();
+    await Promise.resolve();
+    expect(api.loads).toEqual([null]);
+    done();
+    await saving;
+    await reading;
+    expect(area.content).toBe('a: 2\n');
+    area.type('a: 3\n'); // the revisions started again: this is the number that was saved
+    expect(store.dirty()).toBe(true);
+    expect(await store.save()).toBe(true);
+    expect(store.question()).toBeNull();
   });
 
   it('knows that undoing back over a save is a change', async () => {
@@ -230,6 +295,17 @@ describe('EditorStore: saving', () => {
     expect(api.saves.at(-1)?.text).toBe('a: 1\r\n');
   });
 
+  it('shows the line endings the text has after undo', async () => {
+    api.touch('a\r\nb\n');
+    await store.reload();
+    expect([store.lineEnding(), store.mixedLineEndings()]).toEqual(['lf', true]);
+    await store.setLineEnding('crlf');
+    expect([store.lineEnding(), store.mixedLineEndings()]).toEqual(['crlf', false]);
+    area.type('a\r\nb\n'); // undo
+    await vi.waitFor(() => expect(store.mixedLineEndings()).toBe(true));
+    expect(store.lineEnding()).toBe('lf');
+  });
+
   it('never writes a read-only file', async () => {
     api.file = { ...api.file, readOnly: true };
     await store.reload();
@@ -301,6 +377,7 @@ describe('EditorStore: another program changed the file', () => {
     await store.look();
     store.keepMine();
     expect(store.disk()).toBe('same');
+    expect(area.focused).toBe(1);
     await store.look();
     expect(store.disk()).toBe('same');
     api.touch('c');
@@ -309,6 +386,40 @@ describe('EditorStore: another program changed the file', () => {
     area.type('mine');
     expect(await store.save()).toBe(false); // the file is still not the one that was read
     expect(store.question()).toBe('conflict');
+  });
+
+  it('counts a text the file does not have as unsaved, also when nothing was typed', async () => {
+    expect(store.dirty()).toBe(false);
+    api.touch('theirs');
+    await store.look();
+    expect(store.dirty()).toBe(false); // not decided yet: theirs is on disk, mine was only read
+    store.keepMine();
+    expect(store.dirty()).toBe(true);
+    await store.close();
+    expect(store.question()).toBe('close');
+    await store.saveAndClose();
+    expect(store.question()).toBe('conflict');
+    await store.overwrite();
+    expect(api.saves.at(-1)).toMatchObject({ text: 'a: 1\n', overwrite: true });
+    expect(api.closed).toBe(1);
+  });
+
+  it('has nothing to save any more when the file is again the one that was read', async () => {
+    const read = api.disk;
+    api.touch('theirs');
+    await store.look();
+    store.keepMine();
+    api.disk = read;
+    await store.look();
+    expect(store.dirty()).toBe(false);
+  });
+
+  it('asks before the only copy of a deleted file is lost', async () => {
+    api.disk = null;
+    await store.look();
+    await store.close();
+    expect(store.question()).toBe('close');
+    expect(api.closed).toBe(0);
   });
 
   it('writes a file that is gone when the text is to be kept', async () => {
@@ -335,6 +446,29 @@ describe('EditorStore: closing', () => {
   it('closes at once when nothing is unsaved', async () => {
     await store.close();
     expect(api.closed).toBe(1);
+  });
+
+  it('asks about an edit that was not told of yet', async () => {
+    area.typeFast('x');
+    await store.close();
+    expect(store.question()).toBe('close');
+    expect(api.closed).toBe(0);
+  });
+
+  it('has the caret in the text after every answer', async () => {
+    area.type('mine');
+    api.touch('theirs');
+    await store.save();
+    await store.overwrite();
+    expect(area.focused).toBe(1);
+    area.type('more');
+    await store.close();
+    api.fail.set('save', { code: 'disk_full', message: '', path: null });
+    await store.saveAndClose();
+    expect(area.focused).toBe(2);
+    store.dismiss();
+    expect(store.saveError()).toBeNull();
+    expect(area.focused).toBe(3);
   });
 
   it('reports unsaved text, so closing the window can be held back', () => {

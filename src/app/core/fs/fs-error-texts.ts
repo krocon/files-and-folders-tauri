@@ -72,6 +72,7 @@ export const FS_ERROR_EN: Readonly<Record<FsErrorCode, string>> = {
   timed_out: 'The operation timed out (network drive or server too slow).',
   retry_unavailable: 'This task cannot be retried (any more).',
   server_unreachable: 'The server does not answer. The connection is tried again.',
+  tab_blocked: 'The browser blocked the new tab. Allow pop-ups for this page.',
   update_offline: 'GitHub cannot be reached. Check the internet connection.',
   update_rate_limited: 'GitHub refuses further requests for now. Try again in an hour.',
   update_no_release: 'No published release was found.',
@@ -124,6 +125,8 @@ export const FS_ERROR_EN: Readonly<Record<FsErrorCode, string>> = {
   changed_on_disk: 'The file was changed or deleted by another program. Nothing was saved.',
   unmappable_char: 'This encoding has no such character: {message}. Save the file as UTF-8.',
   save_interrupted: 'Saving broke off and the file is incomplete. The whole text is in {path}.',
+  save_incomplete:
+    'Saving broke off and the file is incomplete. Your text is still in this window – save it again before you close it.',
   too_many_editors: 'Too many editor windows are open – close one first.',
   window_not_allowed: 'This window may not do that.',
   invalid_message:
@@ -199,6 +202,7 @@ const FS_ERROR_DE: Translation<typeof FS_ERROR_EN> = {
   timed_out: 'Zeitüberschreitung beim Dateizugriff (Netzlaufwerk oder Server zu langsam).',
   retry_unavailable: 'Dieser Task kann (nicht mehr) wiederholt werden.',
   server_unreachable: 'Der Server antwortet nicht. Die Verbindung wird weiter versucht.',
+  tab_blocked: 'Der Browser hat den neuen Tab blockiert. Bitte Pop-ups für diese Seite erlauben.',
   update_offline: 'GitHub ist nicht erreichbar. Bitte die Internetverbindung prüfen.',
   update_rate_limited:
     'GitHub lehnt weitere Anfragen vorerst ab. In einer Stunde erneut versuchen.',
@@ -256,6 +260,8 @@ const FS_ERROR_DE: Translation<typeof FS_ERROR_EN> = {
     'Diese Kodierung kennt das Zeichen nicht: {message}. Die Datei als UTF-8 speichern.',
   save_interrupted:
     'Das Speichern brach ab, die Datei ist unvollständig. Der ganze Text steht in {path}.',
+  save_incomplete:
+    'Das Speichern brach ab, die Datei ist unvollständig. Der Text ist noch in diesem Fenster – vor dem Schließen erneut speichern.',
   too_many_editors: 'Zu viele Editorfenster sind offen – zuerst eines schließen.',
   window_not_allowed: 'Dieses Fenster darf das nicht.',
   invalid_message:

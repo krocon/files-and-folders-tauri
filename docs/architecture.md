@@ -238,14 +238,25 @@ place that is on no screen any more is ignored.
   owner, permissions, extended attributes and access list of the old file, the old file is checked once more, then the
   new one takes its name. A link stays a link. Files with several names (hard links), files whose owner a new file could
   not have and files in a folder that takes no new ones are written themselves; if that breaks off, the complete text
-  stays beside the file and the message names it (`save_interrupted`).
+  stays beside the file and the message names it (`save_interrupted`). Where nothing can lie beside it, the old content
+  goes back; only if that fails too, the file is incomplete and the message says so (`save_incomplete`).
+- **The temporary file is held open, never looked up by its name again.** In a share any other container can put a link
+  to a locked folder in its place at any time: owner, permissions and text would go there. They go through the handle, and
+  before the rename the name must still show the same file (`still_ours`: size and time). An access list inherited from
+  the folder is taken away first (`meta::make_private`) – it would open a private file to others.
+- **A share with exclusive access** lies on a hidden pool; a link in it resolves to `/mnt/<pool>/…`, which is locked.
+  `access::resolve` gives it back its name under `/mnt/user`.
 - **Is it still the same file?** `Stamp` = size and modification time in nanoseconds. No file number: Unraid's user
   shares (FUSE) do not keep it. Asked right before the replacement and whenever the window gets the focus.
 - **Nothing is lost by decoding.** Bytes that mean nothing in the encoding open the file read-only until another encoding
   is chosen; a character the target encoding does not have stops the save with its line and column.
 - **Unsaved** follows from revisions: the component reports `{ revision, dirty }`, the store compares with the revision it
   saved. Rust hears it with `editor_state` (title, quitting). Closing asks in the page; quitting asks every window with
-  unsaved text, one after the other. A page that does not answer holds nothing back a second time.
+  unsaved text, one after the other. A page that does not answer holds nothing back a second time. The component tells of
+  a key only some milliseconds later: before saving and closing the store waits for it (`settle`), and reading and writing
+  take turns (`inTurn`).
+- **Shared files are only looked at.** An editor window reads settings and colour schemes with `look`: a broken file is
+  moved aside by the main window alone.
 - **Windows are built one after the other** (`EditorState.building`): two opened in the same moment lay exactly on top of
   each other, and WebKit nearly stops a page nobody sees.
 - **May this be written?** `faccessat(…, AT_EACCESS)`: the server works with the rights of root for files, but its real

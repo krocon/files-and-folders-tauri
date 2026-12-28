@@ -24,7 +24,7 @@ drive(async () => {
     name,
     ms: Math.round(performance.now()),
     text: await area().getValue(),
-    status: ['encoding', 'eol'].map((id) => el(id).selectedOptions[0].text.trim()).join(' '),
+    status: `${el('encoding').textContent.trim()} ${el('eol').selectedOptions[0].text.trim()}`,
     save: el('save').disabled,
     colours: ['--ed-bg', '--ed-text', '--syn-keyword'].map((n) => area().style.getPropertyValue(n)),
     lang: area().uiLanguage,

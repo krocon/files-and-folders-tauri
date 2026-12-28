@@ -9,7 +9,6 @@ export const WEB_EN = {
   badAnswer: (status: number) => `No connection to the server (HTTP ${status}).`,
   password: 'The server asks for the password again. Reload the page.',
   wait: 'Too many wrong passwords – wait a minute, then try again.',
-  tabBlocked: 'The browser blocked the new tab. Allow pop-ups for this page.',
 };
 
 type Texts = Translation<typeof WEB_EN>;
@@ -22,7 +21,6 @@ const de: Texts = {
   badAnswer: (status: number) => `Keine Verbindung zum Server (HTTP ${status}).`,
   password: 'Der Server fragt erneut nach dem Passwort. Bitte die Seite neu laden.',
   wait: 'Zu viele falsche Passwörter – eine Minute warten, dann erneut versuchen.',
-  tabBlocked: 'Der Browser hat den neuen Tab blockiert. Bitte Pop-ups für diese Seite erlauben.',
 };
 
 const fr: Texts = {
@@ -33,8 +31,6 @@ const fr: Texts = {
   badAnswer: (status: number) => `Pas de connexion au serveur (HTTP ${status}).`,
   password: 'Le serveur redemande le mot de passe. Rechargez la page.',
   wait: 'Trop de mots de passe incorrects – attendez une minute, puis réessayez.',
-  tabBlocked:
-    'Le navigateur a bloqué le nouvel onglet. Autorisez les fenêtres surgissantes pour cette page.',
 };
 
 const es: Texts = {
@@ -45,8 +41,6 @@ const es: Texts = {
   badAnswer: (status: number) => `Sin conexión con el servidor (HTTP ${status}).`,
   password: 'El servidor vuelve a pedir la contraseña. Vuelve a cargar la página.',
   wait: 'Demasiadas contraseñas incorrectas: espera un minuto e inténtalo de nuevo.',
-  tabBlocked:
-    'El navegador ha bloqueado la pestaña nueva. Permite las ventanas emergentes para esta página.',
 };
 
 const pl: Texts = {
@@ -57,7 +51,6 @@ const pl: Texts = {
   badAnswer: (status: number) => `Brak połączenia z serwerem (HTTP ${status}).`,
   password: 'Serwer ponownie prosi o hasło. Wczytaj stronę jeszcze raz.',
   wait: 'Zbyt wiele błędnych haseł – odczekaj minutę i spróbuj ponownie.',
-  tabBlocked: 'Przeglądarka zablokowała nową kartę. Zezwól na wyskakujące okna dla tej strony.',
 };
 
 const ru: Texts = {
@@ -68,7 +61,6 @@ const ru: Texts = {
   badAnswer: (status: number) => `Нет связи с сервером (HTTP ${status}).`,
   password: 'Сервер снова запрашивает пароль. Перезагрузите страницу.',
   wait: 'Слишком много неверных паролей – подождите минуту и попробуйте снова.',
-  tabBlocked: 'Браузер заблокировал новую вкладку. Разрешите всплывающие окна для этой страницы.',
 };
 
 export const WEB_TEXTS = translatable('web', WEB_EN, { de, fr, es, pl, ru });

@@ -532,6 +532,84 @@ step('edit: a text file in a tab of its own', async () => {
   check(locked.code === 'path_excluded', 'a locked file is not opened', JSON.stringify(locked));
 });
 
+step('edit: nothing that was typed is lost', async () => {
+  const path = 'Dokumente/notes.yml';
+  const start = 'port: 80\nport: 81\n';
+  put(path, start);
+  const tab = await a.context.newPage();
+  tab.setDefaultTimeout(6000);
+  tab.on('pageerror', (e) => errors.push(String(e)));
+  await tab.goto(`${new URL(a.page.url()).origin}/#editor=${encodeURIComponent(join(user, path))}`);
+  const el = (id) => tab.locator(`[data-id="${id}"]`);
+  const editor = tab.locator('editlicious-editor');
+  const written = () => editor.evaluate((e) => e.getValue());
+  // which element has the keyboard, also inside the component
+  const focus = () =>
+    tab.evaluate(() => {
+      let at = document.activeElement;
+      while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement;
+      return `${at?.tagName} ${at?.getAttribute('aria-label') ?? ''}`;
+    });
+  await until(async () => (await written().catch(() => '')) === start);
+  await until(async () => /TEXTAREA/.test(await focus()));
+
+  // the component tells of a key only some milliseconds later
+  await tab.keyboard.press('x');
+  await tab.keyboard.press('ControlOrMeta+s');
+  check(await until(() => text(path) === `x${start}`), 'a key and Mod+S at once', text(path));
+
+  // saving while the find bar is open: the next letters still belong to the search
+  await tab.keyboard.press('Enter');
+  const inText = await focus();
+  await tab.keyboard.press('ControlOrMeta+f');
+  await until(async () => (await focus()) !== inText);
+  await tab.keyboard.type('po', { delay: 40 });
+  await tab.keyboard.press('ControlOrMeta+s');
+  await until(() => el('save').isDisabled());
+  await tab.waitForTimeout(150);
+  await tab.keyboard.type('rt', { delay: 40 });
+  await tab.waitForTimeout(150);
+  check((await written()) === `x\n${start}`, 'the find bar keeps the keys', await written());
+  await tab.keyboard.press('Escape');
+
+  // on the way through the menu nothing is read again
+  await el('encoding').focus();
+  await tab.keyboard.press('Enter');
+  await tab.locator('[role=menu]').waitFor();
+  for (let i = 0; i < 4; i++) await tab.keyboard.press('ArrowDown');
+  check(/UTF-8/.test(await el('encoding').innerText()), 'arrow keys choose nothing yet');
+  await tab.keyboard.press('Enter');
+  check(await until(async () => /Latin-1/.test(await el('encoding').innerText())), 'Enter does');
+  await until(async () => (await focus()) === inText);
+
+  // another program changes the file, the user keeps the text shown: it is not on disk
+  put(path, 'theirs\n');
+  await tab.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await el('keep').click();
+  check(await until(() => el('save').isEnabled()), 'a text only this tab has counts as unsaved');
+  await tab.keyboard.press('ControlOrMeta+s');
+  await el('overwrite').click();
+  check(await until(() => text(path) === `x\n${start}`), 'and can be saved', text(path));
+  refused.length = 0; // `changed_on_disk` is an answer here
+  const before = await written();
+  await tab.keyboard.type('more');
+  check(
+    await until(async () => (await written()).length === before.length + 4),
+    'after the answer the keys go into the text again',
+  );
+  await tab.keyboard.press('ControlOrMeta+s');
+  await until(() => /more/.test(text(path)));
+
+  rmSync(join(user, path));
+  await tab.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await el('disk').waitFor();
+  let asked = 0;
+  tab.on('dialog', (d) => ((asked += 1), d.accept().catch(() => undefined)));
+  await tab.close({ runBeforeUnload: true });
+  await until(() => tab.isClosed());
+  check(asked === 1, 'the only copy of a deleted file is not closed unasked', String(asked));
+});
+
 step('search and palette: found without an index', async () => {
   await a.go('left', '~', 'Filme');
   await a.page.keyboard.press('Alt+p');

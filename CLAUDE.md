@@ -628,6 +628,8 @@ prompts/                     Feature-Prompts (s. o.)
 - **Eingebauter Editor (090)**: Ein Editorfenster (`editor-<n>`) nennt nie einen Pfad – Rust merkt sich seine Datei, ein
   Test liest die Signaturen; erlaubt sind ihm nur `window_gate::EDITOR_COMMANDS`. Geschrieben wird nur über
   `editor_file::save` (atomar, `access::*`), nie still über eine Datei, die sich seit dem Lesen geändert hat (`Stamp`),
+  die temporäre Datei nur über ihr offenes Handle, **nie wieder über ihren Namen** (im Share kann ihn jeder Container
+  gegen einen Link in einen gesperrten Ordner tauschen; vor dem Umbenennen `still_ours`),
   und nie, wenn beim Lesen Bytes verloren gingen (dann schreibgeschützt). Ob etwas ungespeichert ist, entscheidet die
   Revision der Component, nicht ein Textvergleich. Fokus erst nach dem Rendern setzen (eine `inert`-Fläche nimmt keinen);
   an der Component nie `display` setzen, sonst wird kein Text gezeichnet – Prüfungen müssen deshalb hinsehen, nicht nur

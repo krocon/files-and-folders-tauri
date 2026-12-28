@@ -164,6 +164,19 @@ fn only_the_asked_window_lets_the_quit_go_on() {
     assert!(w.take_quit());
 }
 
+/// A window hangs: it was asked once and never answers. The quit waits for the next one only.
+#[test]
+fn a_window_that_hangs_does_not_stop_the_quit() {
+    let (w, labels, _) = windows(2);
+    w.report(&labels[0], true, false).unwrap();
+    w.report(&labels[1], true, false).unwrap();
+    assert_eq!(w.hold_back_quit(), Some(labels[0].clone()));
+    assert_eq!(w.hold_back_quit(), Some(labels[1].clone()));
+    w.report(&labels[1], true, true).unwrap();
+    w.closed(&labels[1]);
+    assert!(w.take_quit());
+}
+
 #[test]
 fn a_window_closed_by_itself_quits_nothing() {
     let (w, labels, _) = windows(1);

@@ -107,7 +107,7 @@ Reverse proxy (Nginx Proxy Manager, SWAG): scheme `http`, port `8090`, pass the 
 | Desktop | Browser |
 |---|---|
 | Enter opens a file with its program | Enter downloads it; `F3` views it in the app |
-| `Ctrl+F4` edits a text file in a window of its own | `F4`, in a browser tab of its own (allow pop-ups for the page if the browser blocks it). A file somebody else saved meanwhile – also in another browser – is not overwritten without asking; owner and permissions stay. Closing the tab with unsaved text asks |
+| `Ctrl+F4` edits a text file in a window of its own | `F4`, in a browser tab of its own (allow pop-ups for the page if the browser blocks it). A file somebody else saved meanwhile – also in another browser – is not overwritten without asking; owner and permissions stay. Closing the tab with unsaved text asks. Without HTTPS the browser gives a page no clipboard: `Ctrl+C` and `Ctrl+X` copy nothing there – and `Ctrl+X` still removes the text (`Ctrl+Z` brings it back) |
 | tabs and folder memory are saved | saved in the browser – each device and each browser tab has its own, favourites are common to the tabs of a browser |
 | settings, colour schemes, shortcuts, buttons | on the server – the same for everybody. Another open page shows a change after a reload; shortcuts, colour schemes, buttons, file types and templates changed in two pages at once: the second one is told to reload first |
 | one window | several browsers see the same tasks; a conflict question appears in all, the first answer counts |

@@ -1,4 +1,4 @@
-import { computed, effect, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
 import { EditorApi } from '../../../core/editor/editor-api';
 import type { EditorFile, Stamp } from '../../../core/editor/editor.models';
 import { toFsError } from '../../../core/fs/fs-error';
@@ -11,6 +11,8 @@ export interface TextArea {
   /** Replaces the text; rejects when the component does not run. */
   load(text: string, name: string): Promise<void>;
   text(): Promise<string>;
+  /** Every edit made so far has been told ({@link EditorStore.changed}). */
+  settled(): Promise<void>;
   setLineEnding(to: LineEnding): Promise<void>;
   focus(): void;
 }
@@ -19,6 +21,9 @@ export interface TextArea {
 export type Question = 'close' | 'conflict' | 'reload';
 
 type FileInfo = Omit<EditorFile, 'text'>;
+
+/** So long after an edit the line endings are looked at again. */
+const RECOUNT_MS = 300;
 
 /**
  * One text file in one window (design 090 E4/E6/E7): reading, saving, and every question
@@ -32,7 +37,7 @@ export class EditorStore {
   readonly phase = signal<'loading' | 'ready' | 'failed'>('loading');
   /** Why the file cannot be shown. */
   readonly error = signal<FsError | null>(null);
-  /** Why it was not saved, or the window not closed. */
+  /** Why it was not saved, not read again, or the window not closed. */
   readonly saveError = signal<FsError | null>(null);
   readonly file = signal<FileInfo | null>(null);
   readonly question = signal<Question | null>(null);
@@ -48,9 +53,18 @@ export class EditorStore {
   });
   /** The text differs from the file. */
   private readonly edited = signal(false);
-  readonly dirty = computed(
-    () => this.edited() || (!!this.file() && this.encoding() !== this.file()!.encoding),
-  );
+  /** Another program changed the file and the user decided for the text here. */
+  private readonly kept = signal(false);
+  /** Something is lost when the window goes: edits, or a text the disk no longer has. */
+  readonly dirty = computed(() => {
+    const file = this.file();
+    return (
+      this.phase() !== 'failed' &&
+      (this.edited() ||
+        (!!file && this.encoding() !== file.encoding) ||
+        (!this.readOnly() && (this.kept() || this.disk() === 'gone')))
+    );
+  });
 
   /** The window is about to close: it asks, or saves first. */
   private readonly closing = signal(false);
@@ -66,9 +80,16 @@ export class EditorStore {
   /** The encoding to read with when the user says yes. */
   private wanted: EncodingId | null = null;
   private sequence = 0;
-  private saves: Promise<unknown> = Promise.resolve();
+  /** The component shows the text of {@link file}. */
+  private shown = false;
+  /** Reading and writing one after the other. */
+  private turn: Promise<unknown> = Promise.resolve();
+  /** The line endings were converted: undo brings the old ones back, nobody tells of it. */
+  private converted = false;
+  private recount: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.recount));
     let told = 'false/false';
     effect(() => {
       const [dirty, asking] = [this.dirty(), this.closing()];
@@ -85,23 +106,37 @@ export class EditorStore {
   }
 
   /** Reads the file; unsaved text is gone ({@link askReload} asks before). */
-  async reload(encoding = this.chosen): Promise<void> {
+  reload(encoding = this.chosen): Promise<void> {
     const mine = ++this.sequence;
-    this.chosen = encoding;
     this.question.set(null);
     this.saveError.set(null);
+    return this.inTurn(() => this.read(encoding, mine));
+  }
+
+  private inTurn<T>(run: () => Promise<T>): Promise<T> {
+    const next = this.turn.then(run);
+    this.turn = next;
+    return next;
+  }
+
+  private async read(encoding: EncodingId | null, mine: number): Promise<void> {
+    if (mine !== this.sequence) {
+      return; // the next one reads it
+    }
     this.phase.set('loading');
     try {
       const { text, ...file } = await this.api.load(encoding);
       if (mine !== this.sequence) {
         return;
       }
+      this.chosen = encoding;
+      this.shown = false;
       await this.area!.load(text, file.name);
-      if (mine !== this.sequence) {
-        return;
-      }
+      this.shown = true;
       this.savedRevision = null;
       this.edited.set(false);
+      this.kept.set(false);
+      this.converted = false;
       this.file.set(file);
       this.encoding.set(file.encoding);
       this.noteLineEndings(text);
@@ -110,7 +145,11 @@ export class EditorStore {
       this.error.set(null);
       this.phase.set('ready');
     } catch (e) {
-      if (mine === this.sequence) {
+      if (this.shown) {
+        // the text from before is still there
+        this.saveError.set(toFsError(e));
+        this.phase.set('ready');
+      } else {
         this.error.set(toFsError(e));
         this.phase.set('failed');
       }
@@ -124,23 +163,26 @@ export class EditorStore {
     this.edited.set(
       this.savedRevision === null ? change.dirty : change.revision !== this.savedRevision,
     );
+    if (this.converted) {
+      clearTimeout(this.recount);
+      this.recount = setTimeout(() => void this.lookAtLineEndings(), RECOUNT_MS);
+    }
+  }
+
+  /** Waits for edits that are not told of yet; a component that does not run has none. */
+  private async settle(): Promise<void> {
+    await this.area?.settled().catch(() => undefined);
   }
 
   /** Writes the text if there is anything to write; false = it is not on disk. */
   save(): Promise<boolean> {
-    return this.enqueue(false);
+    return this.inTurn(() => this.write(false));
   }
 
   /** The answer to `conflict`: my text wins. */
   async overwrite(): Promise<void> {
-    this.question.set(null);
-    await this.closeIf(await this.enqueue(true));
-  }
-
-  private enqueue(overwrite: boolean): Promise<boolean> {
-    const next = this.saves.then(() => this.write(overwrite));
-    this.saves = next;
-    return next;
+    this.answered();
+    await this.closeIf(await this.inTurn(() => this.write(true)));
   }
 
   private async write(overwrite: boolean): Promise<boolean> {
@@ -148,6 +190,7 @@ export class EditorStore {
     if (this.phase() !== 'ready' || !file || this.readOnly()) {
       return false;
     }
+    await this.settle();
     if (!overwrite && !this.dirty() && this.disk() === 'same') {
       return true;
     }
@@ -162,6 +205,7 @@ export class EditorStore {
       this.chosen = encoding;
       this.savedRevision = revision;
       this.edited.set(this.revision !== revision);
+      this.kept.set(false);
       this.noteLineEndings(text);
       this.disk.set('same');
       this.ignored = null;
@@ -191,6 +235,17 @@ export class EditorStore {
     }
   }
 
+  private async lookAtLineEndings(): Promise<void> {
+    try {
+      const { text, revision } = await this.snapshot();
+      if (revision === this.revision) {
+        this.noteLineEndings(text);
+      }
+    } catch {
+      // another text is being loaded
+    }
+  }
+
   private noteLineEndings(text: string): void {
     const { kind, mixed } = lineEndingOf(text);
     this.lineEnding.set(kind);
@@ -216,6 +271,7 @@ export class EditorStore {
     if (this.readOnly() || this.phase() !== 'ready') {
       return;
     }
+    this.converted = true;
     await this.area!.setLineEnding(to);
     this.lineEnding.set(to);
     this.mixedLineEndings.set(false);
@@ -239,6 +295,10 @@ export class EditorStore {
       return; // read or written meanwhile
     }
     const same = now !== null && key(now) === key(mine!.stamp);
+    if (same) {
+      this.kept.set(false);
+      this.ignored = null;
+    }
     const quiet = same || key(now) === this.ignored;
     this.disk.set(quiet ? 'same' : now === null ? 'gone' : 'changed');
     this.seen = key(now);
@@ -247,7 +307,15 @@ export class EditorStore {
   /** The banner goes; saving still asks, for the file is not the one that was read. */
   keepMine(): void {
     this.ignored = this.seen;
+    this.kept.set(true);
     this.disk.set('same');
+    this.area?.focus();
+  }
+
+  /** The message was read. */
+  dismiss(): void {
+    this.saveError.set(null);
+    this.area?.focus();
   }
 
   askReload(encoding = this.chosen): void {
@@ -263,6 +331,7 @@ export class EditorStore {
 
   /** The window is to close. */
   async close(): Promise<void> {
+    await this.settle();
     if (this.dirty()) {
       this.closing.set(true);
       this.question.set('close');
@@ -272,7 +341,7 @@ export class EditorStore {
   }
 
   async saveAndClose(): Promise<void> {
-    this.question.set(null);
+    this.answered();
     await this.closeIf(await this.save());
   }
 
@@ -299,8 +368,13 @@ export class EditorStore {
 
   /** Back to the text. */
   stay(): void {
-    this.question.set(null);
     this.closing.set(false);
+    this.answered();
+  }
+
+  /** The dialog goes, and the caret is in the text again – at once: later it could be elsewhere. */
+  private answered(): void {
+    this.question.set(null);
     this.area?.focus();
   }
 

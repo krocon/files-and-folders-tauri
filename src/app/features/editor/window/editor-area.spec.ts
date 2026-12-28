@@ -76,6 +76,17 @@ describe('EditorArea', () => {
     expect(carets.at(-1)).toMatchObject({ line: 2, ch: 1, selChars: 3 });
   });
 
+  it('tells of the last edit before anybody goes on', async () => {
+    await fixture.componentInstance.settled(); // nothing loaded: nothing to wait for
+    const changes: unknown[] = [];
+    fixture.componentInstance.changed.subscribe((c) => changes.push(c));
+    await fixture.componentInstance.load('a', 'a.txt');
+    element().type('b');
+    expect(changes.at(-1)).toMatchObject({ dirty: false });
+    await fixture.componentInstance.settled();
+    expect(changes.at(-1)).toMatchObject({ dirty: true });
+  });
+
   it('stays at the line when the file is read again', async () => {
     await fixture.componentInstance.load('a\nb\nc', 'a.txt');
     expect(element().jumps).toEqual([]);
@@ -89,10 +100,14 @@ describe('EditorArea', () => {
     fixture.componentRef.setInput('dark', true);
     fixture.componentRef.setInput('readOnly', true);
     fixture.componentRef.setInput('language', 'de');
+    fixture.componentRef.setInput('label', 'Dateiinhalt');
     await fixture.componentInstance.load('a', 'a.txt');
     await fixture.whenStable();
     expect(element().style.getPropertyValue('--ed-bg')).toBe('#010203');
     expect(element()).toMatchObject({ colorScheme: 'dark', readOnly: true, uiLanguage: 'de' });
+    // a name needs a role, else nobody hears it
+    expect(element().getAttribute('role')).toBe('group');
+    expect(element().getAttribute('aria-label')).toBe('Dateiinhalt');
     fixture.componentRef.setInput('look', { '--ed-bg': '#ffffff' });
     fixture.componentRef.setInput('wordWrap', true);
     fixture.componentRef.setInput('language', 'pl'); // the component speaks two languages

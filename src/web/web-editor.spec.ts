@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EditorApi } from '../app/core/editor/editor-api';
 import type { EditorEvent, SaveRequest } from '../app/core/editor/editor.models';
+import { errorText } from '../app/core/fs/fs-error';
+import type { FsError } from '../app/core/fs/fs.models';
 import { fakeTauri } from '../testing/fake-tauri';
 import { WebSettingsApi, WebThemeApi } from './web-apis';
 import { editorPath, editorUrl, WebEditorApi } from './web-editor';
@@ -60,9 +62,12 @@ describe('the editor in a browser tab (design 090 E2)', () => {
 
   it('says so when the browser blocked it', async () => {
     vi.spyOn(window, 'open').mockReturnValue(null);
-    await expect(new WebEditorApi().open(PATH)).rejects.toMatchObject({
-      message: expect.stringMatching(/browser/i),
-    });
+    const error = await new WebEditorApi().open(PATH).then(
+      () => null,
+      (e: FsError) => e,
+    );
+    expect(error?.code).toBe('tab_blocked');
+    expect(errorText(error!)).toMatch(/^The browser blocked the new tab[^(]*$/);
   });
 
   it('names the file of its address in every call', async () => {
