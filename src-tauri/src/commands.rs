@@ -6,6 +6,7 @@ pub mod config;
 pub mod disk_access;
 pub mod disk_usage;
 pub mod duplicates;
+pub mod editor;
 pub mod file_actions;
 pub mod image_overview;
 pub mod local_server;
@@ -526,6 +527,7 @@ pub async fn load_session<R: Runtime>(app: AppHandle<R>) -> Result<LoadedSession
         let adjusted = session::resolve_missing_paths(&mut session);
         session.window = None;
         session.studio_window = None;
+        session.editor_window = None;
         LoadedSession {
             session,
             warning,
@@ -593,10 +595,11 @@ fn remember<R: Runtime>(
         .or(previous);
     let studio = app
         .get_webview_window(STUDIO_WINDOW)
-        .and_then(|w| window_state::capture_studio(&w));
+        .and_then(|w| window_state::capture_other(&w));
     let mut inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     // closed meanwhile or before: where it was last
     session.studio_window = studio.or(inner.last.studio_window);
+    session.editor_window = inner.last.editor_window;
     inner.seq += 1;
     inner.last = session.clone();
     (session, inner.file.clone(), inner.seq)
@@ -607,7 +610,7 @@ fn remember<R: Runtime>(
 pub fn remember_studio<R: Runtime>(app: &AppHandle<R>) {
     let geom = app
         .get_webview_window(STUDIO_WINDOW)
-        .and_then(|w| window_state::capture_studio(&w));
+        .and_then(|w| window_state::capture_other(&w));
     if geom.is_some() {
         let state = app.state::<SessionState>();
         let mut inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
@@ -620,6 +623,20 @@ pub fn last_studio_window<R: Runtime>(app: &AppHandle<R>) -> Option<WindowGeomet
     let state = app.state::<SessionState>();
     let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     inner.last.studio_window
+}
+
+/// An editor window is about to close: the next one opens there (design 090 E2).
+pub fn remember_editor<R: Runtime>(app: &AppHandle<R>, geom: WindowGeometry) {
+    let state = app.state::<SessionState>();
+    let mut inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
+    inner.last.editor_window = Some(geom);
+}
+
+/// Where the editor window was that was closed last.
+pub fn last_editor_window<R: Runtime>(app: &AppHandle<R>) -> Option<WindowGeometry> {
+    let state = app.state::<SessionState>();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
+    inner.last.editor_window
 }
 
 fn write<R: Runtime>(
@@ -1114,7 +1131,9 @@ pub async fn save_themes<R: Runtime>(app: AppHandle<R>, file: ThemesFile) -> Res
     blocking("Saving the colour schemes", move || {
         themes::save(&path, file).map_err(|e| FsError::from_io(&e, &path))
     })
-    .await
+    .await?;
+    app.state::<editor::EditorState>().windows.look_changed();
+    Ok(())
 }
 
 /// Reads a colour scheme file (≤ 256 KiB JSON object) for the import.
@@ -1222,10 +1241,12 @@ pub async fn save_settings<R: Runtime>(
             path: Some(path.to_string_lossy().into_owned()),
         }]);
     }
-    blocking("Saving the settings", move || {
+    let warnings = blocking("Saving the settings", move || {
         crate::settings::save(&path, settings).map_err(|e| FsError::from_io(&e, &path))
     })
-    .await
+    .await?;
+    app.state::<editor::EditorState>().windows.look_changed();
+    Ok(warnings)
 }
 
 /// Writes all settings files as one bundle into `dir` (never overwrites); returns the path.
@@ -1260,6 +1281,7 @@ pub async fn import_settings<R: Runtime>(
     })
     .await?;
     unblock_imported(&app, &report.imported);
+    app.state::<editor::EditorState>().windows.look_changed();
     Ok(report)
 }
 
@@ -1407,12 +1429,18 @@ pub fn clear_finished_jobs<R: Runtime>(app: AppHandle<R>) {
     app.state::<JobsState>().manager.clear_finished();
 }
 
+/// Quitting with something unsaved in another window: that window asks. `true` = hold the quit
+/// back; it goes on by itself once the window has closed.
+pub fn hold_back_quit<R: Runtime>(app: &AppHandle<R>) -> bool {
+    theme_studio::hold_back_quit(app) || editor::hold_back_quit(app)
+}
+
 /// The user confirmed quitting: cancel all jobs, wait for them to clean up
 /// their temporary files (max. 5 s), save the session and exit.
 #[tauri::command]
 pub async fn cancel_all_and_quit<R: Runtime>(app: AppHandle<R>) {
-    // unsaved colours first (design 084 E7): no job is cancelled for a quit that is called off
-    if theme_studio::hold_back_quit(&app) {
+    // unsaved colours and texts first (design 084 E7, 090 E7): no job is cancelled for a quit that is called off
+    if hold_back_quit(&app) {
         return;
     }
     let manager = {
@@ -1633,8 +1661,12 @@ pub fn forward_menu_event<R: Runtime>(app: &AppHandle<R>, id: &str) {
         }
         return;
     }
-    let studio = app.state::<theme_studio::ThemeStudioState>();
-    if !theme_studio::menu_event_passes(studio.hub.studio_focused()) {
+    let studio = app
+        .state::<theme_studio::ThemeStudioState>()
+        .hub
+        .studio_focused();
+    let editor = app.state::<editor::EditorState>().windows.focused();
+    if !theme_studio::menu_event_passes(studio || editor) {
         return;
     }
     let state = app.state::<MenuState>();
@@ -1672,7 +1704,8 @@ pub fn close_main_window<R: Runtime>(app: AppHandle<R>) -> Result<(), FsError> {
 /// slow call there freezes the whole window. Only the menu/window commands may.
 #[cfg(test)]
 mod command_rules {
-    const SOURCES: [(&str, &str); 25] = [
+    const SOURCES: [(&str, &str); 26] = [
+        ("commands/editor.rs", include_str!("commands/editor.rs")),
         (
             "commands/web_image.rs",
             include_str!("commands/web_image.rs"),

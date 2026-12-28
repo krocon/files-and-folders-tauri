@@ -67,10 +67,10 @@ fn initial_position(main: Rect, monitor: Rect, size: (f64, f64)) -> (f64, f64) {
     )
 }
 
-/// Design 084 E21: while the studio has the focus, the menu bar (it belongs to the
-/// whole app on macOS) must not run actions in the main window.
-pub fn menu_event_passes(studio_focused: bool) -> bool {
-    !studio_focused
+/// Design 084 E21: while the studio or an editor window has the focus, the menu bar (it belongs
+/// to the whole app on macOS) must not run actions in the main window.
+pub fn menu_event_passes(other_focused: bool) -> bool {
+    !other_focused
 }
 
 /// Height of a title bar with some air, for a window that does not exist yet.
@@ -160,7 +160,7 @@ pub async fn theme_studio_open<R: Runtime>(
     let window = builder.parent(&main).map_err(io)?.build().map_err(io)?;
     if let Some(geom) = last {
         let min = (MIN_SIZE.0 as u32, MIN_SIZE.1 as u32);
-        crate::window_state::restore_studio(&window, &geom, min);
+        crate::window_state::restore_other(&window, &geom, min);
         window.show().map_err(io)?;
         window.set_focus().map_err(io)?;
     }

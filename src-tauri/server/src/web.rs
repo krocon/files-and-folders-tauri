@@ -35,6 +35,7 @@ pub fn mime_of(name: &str) -> &'static str {
         Some("woff2") => "font/woff2",
         Some("woff") => "font/woff",
         Some("ttf") => "font/ttf",
+        Some("wasm") => "application/wasm",
         _ => "application/octet-stream",
     }
 }
@@ -188,6 +189,15 @@ mod tests {
     use axum::http::Request;
 
     #[test]
+    fn webassembly_has_its_type() {
+        // browsers only compile it while it loads with this one
+        assert_eq!(
+            mime_of("editlicious-editor/ed_wasm_bg.wasm"),
+            "application/wasm"
+        );
+    }
+
+    #[test]
     fn only_plain_paths_resolve() {
         let root = Path::new("/app/web");
         assert_eq!(resolve(root, "/"), Some(root.join("index.html")));
@@ -282,7 +292,9 @@ mod tests {
                 .unwrap()
                 .to_owned();
             assert!(
-                csp.contains(&format!("script-src 'self' 'sha256-{hash}';")),
+                csp.contains(&format!(
+                    "script-src 'self' 'wasm-unsafe-eval' 'sha256-{hash}';"
+                )),
                 "{path}: {csp}"
             );
         }
@@ -308,7 +320,7 @@ mod tests {
             index.headers()["content-security-policy"]
                 .to_str()
                 .unwrap()
-                .contains("script-src 'self';")
+                .contains("script-src 'self' 'wasm-unsafe-eval';")
         );
         assert_eq!(index.headers()["content-type"], "text/html; charset=utf-8");
         assert_eq!(index.headers()["cache-control"], "no-cache");

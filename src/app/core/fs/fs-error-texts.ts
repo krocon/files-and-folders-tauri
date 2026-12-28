@@ -118,6 +118,13 @@ export const FS_ERROR_EN: Readonly<Record<FsErrorCode, string>> = {
   path_excluded: 'This folder is locked on the server, or it is managed by the server itself.',
   mixed_disk_and_share:
     'A single disk and the user shares show the same files. Mixing them can destroy files – open both sides through /mnt/user.',
+  file_too_large:
+    'The file is too large for the editor (more than 32 MB). F3 shows it, an external tool can edit it.',
+  not_text: 'This is not a text file.',
+  changed_on_disk: 'The file was changed or deleted by another program. Nothing was saved.',
+  unmappable_char: 'This encoding has no such character: {message}. Save the file as UTF-8.',
+  save_interrupted: 'Saving broke off and the file is incomplete. The whole text is in {path}.',
+  too_many_editors: 'Too many editor windows are open – close one first.',
   window_not_allowed: 'This window may not do that.',
   invalid_message:
     'The two windows of the colour editor do not understand each other – please close and reopen it.',
@@ -240,6 +247,16 @@ const FS_ERROR_DE: Translation<typeof FS_ERROR_EN> = {
   path_excluded: 'Dieser Ordner ist auf dem Server gesperrt oder wird vom Server selbst verwaltet.',
   mixed_disk_and_share:
     'Eine einzelne Platte und die User-Shares zeigen dieselben Dateien. Beides zu mischen kann Dateien zerstören – beide Seiten über /mnt/user öffnen.',
+  file_too_large:
+    'Die Datei ist zu groß für den Editor (mehr als 32 MB). F3 zeigt sie an, ein externes Tool kann sie bearbeiten.',
+  not_text: 'Das ist keine Textdatei.',
+  changed_on_disk:
+    'Die Datei wurde von einem anderen Programm geändert oder gelöscht. Es wurde nichts gespeichert.',
+  unmappable_char:
+    'Diese Kodierung kennt das Zeichen nicht: {message}. Die Datei als UTF-8 speichern.',
+  save_interrupted:
+    'Das Speichern brach ab, die Datei ist unvollständig. Der ganze Text steht in {path}.',
+  too_many_editors: 'Zu viele Editorfenster sind offen – zuerst eines schließen.',
   window_not_allowed: 'Dieses Fenster darf das nicht.',
   invalid_message:
     'Die beiden Fenster des Farbeditors verstehen sich nicht – bitte schließen und neu öffnen.',

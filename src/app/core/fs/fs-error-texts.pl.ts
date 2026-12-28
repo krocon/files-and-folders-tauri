@@ -116,6 +116,13 @@ export const FS_ERROR_PL: Translation<typeof FS_ERROR_EN> = {
   path_excluded: 'Ten folder jest zablokowany na serwerze albo zarządza nim sam serwer.',
   mixed_disk_and_share:
     'Pojedynczy dysk i udziały użytkownika pokazują te same pliki. Mieszanie ich może zniszczyć pliki – otwórz obie strony przez /mnt/user.',
+  file_too_large:
+    'Plik jest za duży dla edytora (ponad 32 MB). F3 go pokaże, a zewnętrzne narzędzie może go edytować.',
+  not_text: 'To nie jest plik tekstowy.',
+  changed_on_disk: 'Plik został zmieniony lub usunięty przez inny program. Niczego nie zapisano.',
+  unmappable_char: 'To kodowanie nie ma takiego znaku: {message}. Zapisz plik jako UTF-8.',
+  save_interrupted: 'Zapis został przerwany i plik jest niepełny. Cały tekst jest w {path}.',
+  too_many_editors: 'Otwarto zbyt wiele okien edytora – zamknij najpierw jedno z nich.',
   window_not_allowed: 'To okno nie może tego zrobić.',
   invalid_message:
     'Oba okna edytora kolorów nie mogą się porozumieć – zamknij go i otwórz ponownie.',

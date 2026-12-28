@@ -146,6 +146,13 @@ export type FsErrorCode =
   | 'changed_elsewhere'
   | 'path_excluded'
   | 'mixed_disk_and_share'
+  /** Editor (design 090); the message of `unmappable_char` is `€ (3:14)`. */
+  | 'file_too_large'
+  | 'not_text'
+  | 'changed_on_disk'
+  | 'unmappable_char'
+  | 'save_interrupted'
+  | 'too_many_editors'
   | 'window_not_allowed'
   | 'invalid_message'
   /** An external program (tool, terminal, file manager) is not installed. */

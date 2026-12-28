@@ -91,7 +91,7 @@ fn extension(path: &Path) -> Option<&str> {
 }
 
 /// Opens a regular file for reading; never blocks on a FIFO swapped in after the check.
-fn open_regular(path: &Path) -> Result<File, FsError> {
+pub(crate) fn open_regular(path: &Path) -> Result<File, FsError> {
     let mut opts = fs::OpenOptions::new();
     opts.read(true);
     #[cfg(unix)]

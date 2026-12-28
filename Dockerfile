@@ -24,7 +24,8 @@ COPY src ./src
 # browsers that take gzip get the `.gz` next to a file – the server compresses nothing at run time
 RUN pnpm build:web \
  && find dist/web/browser -type f -size +1k \
-      \( -name '*.js' -o -name '*.css' -o -name '*.html' -o -name '*.svg' -o -name '*.json' \) \
+      \( -name '*.js' -o -name '*.css' -o -name '*.html' -o -name '*.svg' -o -name '*.json' \
+         -o -name '*.wasm' \) \
       -exec gzip -9 -k {} +
 
 # --- 2. the server: fnf_lib without its `desktop` feature -------------------------------------

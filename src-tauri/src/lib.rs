@@ -40,6 +40,8 @@
 //! - [`url_download`] download from URLs with yt-dlp: URL and template checks, argument array, progress
 //!   lines, finding the programs (design 078)
 //! - [`mcp`]          MCP interface: local socket, tools in three tiers, proposals (design 071)
+//! - [`editor_file`]  reading and writing a text file for the built-in editor (design 090)
+//! - [`editor_window`] the editor's windows: whose file, unsaved text, quitting (design 090)
 //! - [`theme_studio`] live colour editor in a second window: bounded messages, relay (design 084)
 //! - [`web_image`]    a picture dragged from a browser: its address, extension by content, file name
 //!   (design 088)
@@ -73,6 +75,9 @@ pub mod dirsize;
 pub mod disk_access;
 pub mod disk_usage;
 pub mod duplicates;
+pub mod editor_file;
+#[cfg(feature = "desktop")]
+pub mod editor_window;
 pub mod error;
 pub mod file_actions;
 pub mod fileops;
@@ -153,6 +158,13 @@ pub fn run() {
         commands::shell::load_shell_history,
         commands::shell::shell_login_status,
         commands::shell::clear_shell_history,
+        commands::editor::editor_open,
+        commands::editor::editor_subscribe,
+        commands::editor::editor_load,
+        commands::editor::editor_save,
+        commands::editor::editor_check,
+        commands::editor::editor_state,
+        commands::editor::editor_close,
         commands::theme_studio::theme_studio_open,
         commands::theme_studio::theme_studio_subscribe,
         commands::theme_studio::theme_studio_send,
@@ -315,6 +327,7 @@ pub fn run() {
         .manage(commands::shell::ShellState::default())
         .manage(commands::terminal::TerminalState::default())
         .manage(commands::theme_studio::ThemeStudioState::default())
+        .manage(commands::editor::EditorState::default())
         .manage(commands::local_server::LocalServerState::default())
         .manage(commands::mole::MoleState::default())
         .manage(commands::config::ButtonsState::default())
@@ -475,11 +488,15 @@ pub fn run() {
                 }
                 return;
             }
+            if window_gate::is_editor(window.label()) {
+                commands::editor::on_window_event(window, event);
+                return;
+            }
             if window.label() != commands::MAIN_WINDOW {
                 return;
             }
             if let WindowEvent::CloseRequested { api, .. } = event {
-                if commands::theme_studio::hold_back_quit(window.app_handle()) {
+                if commands::hold_back_quit(window.app_handle()) {
                     api.prevent_close();
                     return;
                 }
@@ -492,6 +509,7 @@ pub fn run() {
                 }
                 commands::save_on_close(window.app_handle());
                 commands::theme_studio::destroy_studio(window.app_handle());
+                commands::editor::destroy_all(window.app_handle());
             }
         })
         // the one gate in front of every command (design 084 E2)
@@ -526,7 +544,7 @@ pub fn run() {
             }
             // Cmd+Q / quit from the menu does not send CloseRequested
             if let RunEvent::ExitRequested { api, .. } = event {
-                if commands::theme_studio::hold_back_quit(app) {
+                if commands::hold_back_quit(app) {
                     api.prevent_exit();
                     return;
                 }

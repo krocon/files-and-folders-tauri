@@ -121,6 +121,15 @@ export const FS_ERROR_ES: Translation<typeof FS_ERROR_EN> = {
   path_excluded: 'Esta carpeta está bloqueada en el servidor o la gestiona el propio servidor.',
   mixed_disk_and_share:
     'Un disco individual y los recursos compartidos muestran los mismos archivos. Mezclarlos puede destruir archivos: abre ambos lados desde /mnt/user.',
+  file_too_large:
+    'El archivo es demasiado grande para el editor (más de 32 MB). F3 lo muestra; una herramienta externa puede editarlo.',
+  not_text: 'No es un archivo de texto.',
+  changed_on_disk: 'Otro programa ha modificado o eliminado el archivo. No se ha guardado nada.',
+  unmappable_char:
+    'Esta codificación no tiene ese carácter: {message}. Guarda el archivo como UTF-8.',
+  save_interrupted:
+    'El guardado se interrumpió y el archivo está incompleto. El texto completo está en {path}.',
+  too_many_editors: 'Hay demasiadas ventanas del editor abiertas; cierra una primero.',
   window_not_allowed: 'Esta ventana no puede hacer eso.',
   invalid_message:
     'Las dos ventanas del editor de colores no se entienden: ciérrelo y vuelva a abrirlo.',

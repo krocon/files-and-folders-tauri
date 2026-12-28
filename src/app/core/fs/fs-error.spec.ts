@@ -21,6 +21,24 @@ describe('toFsError', () => {
       'Access denied',
     );
     expect(describeFsError(toFsError('x'))).toBeTruthy();
+    // the editor (design 090): own texts in every language, with what the message names
+    const editor = [
+      'file_too_large',
+      'not_text',
+      'changed_on_disk',
+      'unmappable_char',
+      'save_interrupted',
+      'too_many_editors',
+    ];
+    for (const code of editor) {
+      const e = toFsError({ code, message: '€ (3:14)', path: '/data/.fnf-edit-0-x.part' });
+      expect(e.code).toBe(code);
+      expect(describeFsError(e)).not.toBe(describeFsError(toFsError('x')));
+    }
+    const describe = (code: string) =>
+      describeFsError(toFsError({ code, message: '€ (3:14)', path: '/data/x.part' }));
+    expect(describe('unmappable_char')).toContain('€ (3:14)');
+    expect(describe('save_interrupted')).toContain('/data/x.part');
     // the live colour editor (design 084): own texts, not Rust's technical message
     for (const code of ['window_not_allowed', 'invalid_message']) {
       const e = toFsError({ code, message: 'technical' });

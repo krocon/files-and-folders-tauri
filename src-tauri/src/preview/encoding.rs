@@ -132,6 +132,17 @@ const CP1252_HIGH: [Option<char>; 32] = [
     Some('\u{0178}'),
 ];
 
+/// The byte Windows-1252 has for `c`.
+pub fn cp1252_byte(c: char) -> Option<u8> {
+    match u32::from(c) {
+        n @ (0..=0x7F | 0xA0..=0xFF) => Some(n as u8),
+        _ => CP1252_HIGH
+            .iter()
+            .position(|h| *h == Some(c))
+            .map(|i| 0x80 + i as u8),
+    }
+}
+
 /// Decodes `bytes`; a matching BOM is dropped. Returns the text and whether
 /// invalid bytes were replaced by U+FFFD.
 pub fn decode(bytes: &[u8], enc: Encoding, truncated: bool) -> (String, bool) {
