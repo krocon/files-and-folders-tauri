@@ -1,6 +1,8 @@
 import type { ACT_EN } from '../../features/actions/actions-texts';
 import type { PartialTranslation } from '../../core/i18n/i18n';
-import { entriesGen } from './words';
+import { counted, entriesGen } from './words';
+
+const countShortcuts = counted('спалучэнне', 'спалучэнні', 'спалучэнняў');
 
 /** Texts of the palette, the pattern and shortcut dialogs, the Actions menu (design 015). */
 export const actionsUi: PartialTranslation<typeof ACT_EN> = {
@@ -103,4 +105,52 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   changed: 'зменена',
   reset: 'Скінуць',
   resetFor: (label: string) => `Скінуць «${label}»`,
+  addShortcut: '+ Дадаць',
+  addShortcutFor: (label: string) => `Дадаць спалучэнне клавіш для «${label}»`,
+  removeOne: (shortcut: string, label: string) => `Прыбраць спалучэнне ${shortcut} для «${label}»`,
+  shortcutLimit: (n: number) => `Дзеянне можа мець не больш за ${n} спалучэнняў клавіш.`,
+  systemKeys: 'Клавішы, якія сістэма пакідае за сабой, сюды не даходзяць.',
+  useHere: 'Выкарыстаць тут',
+  alreadyHere: (s: string) => `Гэта дзеянне ўжо мае спалучэнне ${s}.`,
+  reservedSystem: (s: string) => `${s} належыць меню macOS.`,
+  reservedList: (s: string) => `${s} перамяшчае курсор у спісе файлаў.`,
+  reservedBrowser: (s: string) => `Браўзер пакідае ${s} за сабой.`,
+  escapeCancels: (s: string) =>
+    `${s} усюды азначае скасаванне, таму гэту клавішу нельга прызначыць дзеянню.`,
+  startsChord: (s: string, chords: string) =>
+    `${s} – першае націсканне ў ${chords}, таму асобна гэта спалучэнне прызначыць нельга.`,
+  chordOf: (chord: string, action: string) => `${chord} («${action}»)`,
+  startsSearch: (s: string, modifiers: string) =>
+    `${s} без мадыфікатара запускае хуткі пошук у спісе. Трымайце таксама ${modifiers}.`,
+  modifiersMac: '⌘, ⌃ або ⌥',
+  modifiersPc: 'Ctrl або Alt',
+  belongsTo: (s: string, owner: string) => `Спалучэнне ${s} ужо занята: «${owner}».`,
+  keeps: (owner: string, shortcuts: string) => `«${owner}» і далей будзе мець ${shortcuts}.`,
+  keepsNone: (owner: string) => `«${owner}» застанецца без спалучэння клавіш.`,
+  nowRuns: (s: string, action: string) => `${s} цяпер выклікае «${action}».`,
+  extrasGroup: 'Інструменты і меню запуску',
+  changeInTools: 'Змяніць у інструментах…',
+  changeInStarter: 'Змяніць у меню запуску…',
+  shortcutProblems: 'Праблемы са спалучэннямі клавіш',
+  keyboardLabel: 'Клавіятура',
+  showKeyboard: 'Паказаць клавіятуру',
+  hideKeyboard: 'Схаваць клавіятуру',
+  keyboardNoRoom: 'У большым акне тут з’явіцца клавіятура.',
+  modifiersLabel: 'Клавішы-мадыфікатары',
+  noModifier: 'Без мадыфікатара',
+  modifierNames: { ctrl: 'Control', alt: 'Option', shift: 'Shift', mod: 'Command' },
+  layer: (modifiers: string, n: number) => `${modifiers} · ${countShortcuts(n)}`,
+  layoutLabel: 'Раскладка',
+  layoutAuto: (layout: string) => `Аўтаматычна: ${layout}`,
+  keyFree: 'свабодная',
+  legendReserved: 'зарэзерваваная',
+  legendTool: 'інструмент або меню запуску',
+  notOnKeyboard: 'Няма на гэтай клавіятуры:',
+  shortcutsOf: (action: string, shortcuts: string) => `«${action}»: ${shortcuts}`,
+  filterKey: (key: string) => `Клавіша: ${key}`,
+  clearFilter: (key: string) => `Зноў паказаць усе клавішы, а не толькі ${key}`,
+  nothingOnKey: 'Спалучэнняў з гэтай клавішай няма.',
+  usKeyboard: (s: string) => `На амерыканскай клавіятуры: ${s}`,
+  systemKeysMap:
+    'Або пстрыкніце па патрэбнай клавішы на клавіятуры вышэй. Спалучэнні, якія сістэма пакідае за сабой, сюды не даходзяць і працуюць, толькі калі вызваліць іх у сістэме.',
 };

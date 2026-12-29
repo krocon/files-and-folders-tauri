@@ -1,5 +1,6 @@
 import type { ACT_EN } from '../../features/actions/actions-texts';
 import type { PartialTranslation } from '../../core/i18n/i18n';
+import { count } from './words';
 
 export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   cancel: 'Cancelar',
@@ -100,4 +101,51 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   changed: 'alterado',
   reset: 'Repor',
   resetFor: (label: string) => `Repor ${label}`,
+  addShortcut: '+ Adicionar',
+  addShortcutFor: (label: string) => `Adicionar um atalho para “${label}”`,
+  removeOne: (shortcut: string, label: string) => `Remover ${shortcut} de “${label}”`,
+  shortcutLimit: (n: number) => `Uma ação pode ter, no máximo, ${n} atalhos.`,
+  systemKeys: 'As teclas que o sistema reserva para si nunca chegam aqui.',
+  useHere: 'Usar aqui',
+  alreadyHere: (s: string) => `Esta ação já tem o atalho ${s}.`,
+  reservedSystem: (s: string) => `${s} pertence ao menu do macOS.`,
+  reservedList: (s: string) => `${s} move o cursor na lista de ficheiros.`,
+  reservedBrowser: (s: string) => `O navegador reserva ${s} para si.`,
+  escapeCancels: (s: string) => `${s} cancela sempre e não se pode atribuir a nenhuma ação.`,
+  startsChord: (s: string, chords: string) =>
+    `${s} é a primeira tecla de ${chords} e não se pode usar sozinha.`,
+  chordOf: (chord: string, action: string) => `${chord} (“${action}”)`,
+  startsSearch: (s: string, modifiers: string) =>
+    `${s} sem outra tecla inicia a pesquisa rápida da lista. Mantenha também pressionada ${modifiers}.`,
+  modifiersMac: '⌘, ⌃ ou ⌥',
+  modifiersPc: 'Ctrl ou Alt',
+  belongsTo: (s: string, owner: string) => `${s} pertence a “${owner}”.`,
+  keeps: (owner: string, shortcuts: string) => `“${owner}” mantém ${shortcuts}.`,
+  keepsNone: (owner: string) => `“${owner}” fica sem nenhum atalho.`,
+  nowRuns: (s: string, action: string) => `${s} executa agora “${action}”.`,
+  extrasGroup: 'Ferramentas e menu Iniciar',
+  changeInTools: 'Alterar em Ferramentas…',
+  changeInStarter: 'Alterar no menu Iniciar…',
+  shortcutProblems: 'Problemas com os atalhos',
+  keyboardLabel: 'Teclado',
+  showKeyboard: 'Mostrar teclado',
+  hideKeyboard: 'Ocultar teclado',
+  keyboardNoRoom: 'Numa janela maior, é apresentado aqui um teclado.',
+  modifiersLabel: 'Teclas modificadoras',
+  noModifier: 'Sem tecla modificadora',
+  modifierNames: { ctrl: 'Controlo', alt: 'Opção', shift: 'Shift', mod: 'Comando' },
+  layer: (modifiers: string, n: number) => `${modifiers} · ${count(n, 'atalho', 'atalhos')}`,
+  layoutLabel: 'Disposição',
+  layoutAuto: (layout: string) => `Automática: ${layout}`,
+  keyFree: 'livre',
+  legendReserved: 'reservada',
+  legendTool: 'ferramenta ou menu Iniciar',
+  notOnKeyboard: 'Fora deste teclado:',
+  shortcutsOf: (action: string, shortcuts: string) => `“${action}”: ${shortcuts}`,
+  filterKey: (key: string) => `Tecla: ${key}`,
+  clearFilter: (key: string) => `Mostrar novamente todas as teclas, não apenas ${key}`,
+  nothingOnKey: 'Esta tecla não tem nenhum atalho.',
+  usKeyboard: (s: string) => `Num teclado dos EUA: ${s}`,
+  systemKeysMap:
+    'Ou clique na tecla correspondente do teclado acima. Os atalhos que o sistema reserva para si nunca chegam aqui e só funcionam depois de libertados no sistema.',
 };

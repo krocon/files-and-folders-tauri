@@ -4,14 +4,16 @@ import type { PartialTranslation } from '../../core/i18n/i18n';
 export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   defaultKeymap: 'Varsayılan tuş eşlemesi',
   shortcutFile: 'Kısayol dosyası',
-  invalidShortcut: (source: string, raw: string, id: string) =>
-    `${source}: “${raw}” geçerli bir kısayol değil (eylem: ${id}).`,
-  reservedShortcut: (source: string, raw: string, id: string) =>
-    `${source}: “${raw}” ayrılmış bir kısayol, yok sayıldı (eylem: ${id}).`,
-  unknownDefault: (id: string) => `Varsayılan tuş eşlemesi: bilinmeyen eylem ${id}.`,
-  unknownOverride: (id: string) => `Kısayol dosyası: bilinmeyen eylem yok sayıldı: ${id}.`,
-  conflict: (s: string, owner: string, id: string) =>
-    `${s} kısayolunu hem ${owner} hem ${id} kullanıyor; kısayol şu eylemde kalır: ${owner}.`,
+  invalidShortcut: (source: string, raw: string, action: string) =>
+    `${source}: “${raw}” geçerli bir kısayol değil (eylem: “${action}”).`,
+  reservedShortcut: (source: string, shortcut: string, action: string) =>
+    `${source}: ${shortcut} ayrılmış bir kısayol, yok sayıldı (eylem: “${action}”).`,
+  unknownDefault: (id: string) => `Varsayılan tuş eşlemesi: bilinmeyen eylem “${id}”.`,
+  unknownOverride: (id: string) => `Kısayol dosyası: bilinmeyen eylem yok sayıldı: “${id}”.`,
+  conflict: (s: string, owner: string, action: string) =>
+    `${s} kısayolunu hem “${owner}” hem de “${action}” kullanıyor; kısayol şu eylemde kalır: “${owner}”.`,
+  chordWins: (s: string, action: string, chord: string, owner: string) =>
+    `“${action}” eylemi için ${s} kısayolunun etkisi yok: ${chord} (“${owner}”) bu tuşla başlıyor.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: “${shortcut}” kısayolu geçerli değil.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

@@ -4,14 +4,16 @@ import type { PartialTranslation } from '../../core/i18n/i18n';
 export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   defaultKeymap: 'Atallos predeterminados',
   shortcutFile: 'Ficheiro de atallos',
-  invalidShortcut: (source: string, raw: string, id: string) =>
-    `${source}: «${raw}» para ${id} non é un atallo válido.`,
-  reservedShortcut: (source: string, raw: string, id: string) =>
-    `${source}: «${raw}» para ${id} está reservado e ignorouse.`,
-  unknownDefault: (id: string) => `Atallos predeterminados: acción descoñecida ${id}.`,
-  unknownOverride: (id: string) => `Ficheiro de atallos: ignorouse a acción descoñecida ${id}.`,
-  conflict: (s: string, owner: string, id: string) =>
-    `O atallo ${s} úsano ${owner} e ${id}; queda para ${owner}.`,
+  invalidShortcut: (source: string, raw: string, action: string) =>
+    `${source}: «${raw}» para «${action}» non é un atallo válido.`,
+  reservedShortcut: (source: string, shortcut: string, action: string) =>
+    `${source}: o atallo ${shortcut} para «${action}» está reservado e ignorouse.`,
+  unknownDefault: (id: string) => `Atallos predeterminados: acción descoñecida «${id}».`,
+  unknownOverride: (id: string) => `Ficheiro de atallos: ignorouse a acción descoñecida «${id}».`,
+  conflict: (s: string, owner: string, action: string) =>
+    `O atallo ${s} úsano «${owner}» e «${action}»; consérvao «${owner}».`,
+  chordWins: (s: string, action: string, chord: string, owner: string) =>
+    `O atallo ${s} para «${action}» non ten efecto: é o comezo de ${chord} («${owner}»).`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: o atallo «${shortcut}» non é válido.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

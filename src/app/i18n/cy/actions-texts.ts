@@ -1,6 +1,8 @@
 import type { ACT_EN } from '../../features/actions/actions-texts';
 import type { PartialTranslation } from '../../core/i18n/i18n';
-import { entryWord } from './words';
+import { entryWord, form } from './words';
+
+const shortcutWord = (n: number) => form(n, { two: 'lwybr byr', other: 'llwybr byr' });
 
 export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   cancel: 'Canslo',
@@ -103,4 +105,51 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   changed: 'wedi’i newid',
   reset: 'Ailosod',
   resetFor: (label: string) => `Ailosod ${label}`,
+  addShortcut: '+ Ychwanegu',
+  addShortcutFor: (label: string) => `Ychwanegu llwybr byr ar gyfer ${label}`,
+  removeOne: (shortcut: string, label: string) => `Tynnu ${shortcut} o’r weithred ${label}`,
+  shortcutLimit: (n: number) => `Gall gweithred gael ${n} ${shortcutWord(n)} ar y mwyaf.`,
+  systemKeys: 'Nid yw’r bysellau y mae’r system yn eu cadw iddi ei hun byth yn cyrraedd yma.',
+  useHere: 'Defnyddio yma',
+  alreadyHere: (s: string) => `Mae ${s} gan y weithred hon eisoes.`,
+  reservedSystem: (s: string) => `Mae ${s} yn perthyn i ddewislen macOS.`,
+  reservedList: (s: string) => `Mae ${s} yn symud y cyrchwr yn y rhestr ffeiliau.`,
+  reservedBrowser: (s: string) => `Mae’r porwr yn cadw ${s} iddo ei hun.`,
+  escapeCancels: (s: string) => `Mae ${s} yn canslo ym mhobman ac ni ellir ei rhoi i weithred.`,
+  startsChord: (s: string, chords: string) =>
+    `${s} yw bysell gyntaf ${chords} ac ni ellir ei defnyddio ar ei phen ei hun.`,
+  chordOf: (chord: string, action: string) => `${chord} (“${action}”)`,
+  startsSearch: (s: string, modifiers: string) =>
+    `Mae ${s} ar ei phen ei hun yn cychwyn y chwiliad cyflym yn y rhestr. Daliwch ${modifiers} i lawr yr un pryd.`,
+  modifiersMac: '⌘, ⌃ neu ⌥',
+  modifiersPc: 'Ctrl neu Alt',
+  belongsTo: (s: string, owner: string) => `Mae ${s} yn perthyn i “${owner}”.`,
+  keeps: (owner: string, shortcuts: string) => `Mae “${owner}” yn cadw ${shortcuts}.`,
+  keepsNone: (owner: string) => `Bydd “${owner}” heb lwybr byr wedyn.`,
+  nowRuns: (s: string, action: string) => `Mae ${s} bellach yn rhedeg “${action}”.`,
+  extrasGroup: 'Offer a’r ddewislen gychwyn',
+  changeInTools: 'Newid yn yr offer…',
+  changeInStarter: 'Newid yn y ddewislen gychwyn…',
+  shortcutProblems: 'Problemau gyda’r llwybrau byr',
+  keyboardLabel: 'Bysellfwrdd',
+  showKeyboard: 'Dangos y bysellfwrdd',
+  hideKeyboard: 'Cuddio’r bysellfwrdd',
+  keyboardNoRoom: 'Mae ffenestr fwy yn dangos bysellfwrdd yma.',
+  modifiersLabel: 'Bysellau addasu',
+  noModifier: 'Heb fysell addasu',
+  modifierNames: { ctrl: 'Control', alt: 'Option', shift: 'Shift', mod: 'Command' },
+  layer: (modifiers: string, n: number) => `${modifiers} · ${n} ${shortcutWord(n)}`,
+  layoutLabel: 'Cynllun y bysellfwrdd',
+  layoutAuto: (layout: string) => `Awtomatig: ${layout}`,
+  keyFree: 'rhydd',
+  legendReserved: 'neilltuedig',
+  legendTool: 'offeryn neu ddewislen gychwyn',
+  notOnKeyboard: 'Nid ar y bysellfwrdd hwn:',
+  shortcutsOf: (action: string, shortcuts: string) => `“${action}”: ${shortcuts}`,
+  filterKey: (key: string) => `Bysell: ${key}`,
+  clearFilter: (key: string) => `Dangos pob bysell eto, nid ${key} yn unig`,
+  nothingOnKey: 'Nid oes llwybr byr ar y fysell hon.',
+  usKeyboard: (s: string) => `Ar fysellfwrdd Americanaidd: ${s}`,
+  systemKeysMap:
+    'Neu cliciwch y fysell ar y bysellfwrdd uchod. Nid yw’r hyn y mae’r system yn ei gadw iddi ei hun byth yn cyrraedd yma, a dim ond ar ôl ei ryddhau yn y system y bydd yn gweithio.',
 };

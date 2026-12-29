@@ -107,6 +107,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Gjerësia e një pllake në piksele (64–320) në pamjen me miniatura të një skede (Pamja → Pamja me miniatura).',
       keywords: 'miniatura pllaka madhësi imazhe foto pamje paraprake mënyra e pamjes',
     },
+    'keyboard.layout': {
+      label: 'Struktura e tastierës',
+      help: 'Etiketat e tasteve në dialogun „Shkurtoret e tastierës“. Automatik: zbulohet nga tastet që shtypni. Nëse tastiera e vizatuar ka etiketa të gabuara, zgjidhni këtu strukturën tuaj.',
+      keywords: 'tastierë strukturë qwerty qwertz taste etiketa',
+    },
+    'keyboard.showMap': {
+      label: 'Shfaq tastierën në dialogun e shkurtoreve',
+      help: 'Një tastierë e vizatuar mbi listë tregon çfarë bën çdo tast. Kërkon një dritare prej të paktën 1000 × 700 pikselesh.',
+      keywords: 'tastierë vizatim hartë taste shkurtore',
+    },
     'folderMenu.recentOrder': {
       label: 'Dosjet e fundit në menynë e dosjeve ▾',
       help: 'Alfabetike (dosjet e të njëjtit vend qëndrojnë bashkë) ose më të fundit të parat.',
@@ -319,6 +329,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automatik',
     system: 'Sistemi',
     session: 'Rikthe skedat',
     home: 'Dosja personale',

@@ -107,6 +107,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Largura dunha miniatura en píxeles (64–320) na vista de miniaturas dunha lapela (Ver → Miniaturas).',
       keywords: 'miniaturas mosaico tamaño imaxes fotos vista previa modo',
     },
+    'keyboard.layout': {
+      label: 'Disposición do teclado',
+      help: 'Etiquetas das teclas no diálogo «Atallos de teclado». Automática: dedúcese das teclas que vostede preme. Se o teclado debuxado ten etiquetas incorrectas, escolla aquí a súa disposición.',
+      keywords: 'teclado disposición distribución qwerty qwertz teclas etiquetas',
+    },
+    'keyboard.showMap': {
+      label: 'Mostrar o teclado no diálogo de atallos',
+      help: 'Un teclado debuxado enriba da lista mostra o que fai cada tecla. Precisa unha xanela de polo menos 1000 × 700 píxeles.',
+      keywords: 'teclado debuxo mapa teclas atallos',
+    },
     'folderMenu.recentOrder': {
       label: 'Cartafoles recentes no menú de cartafoles ▾',
       help: 'Por orde alfabética (os cartafoles do mesmo lugar quedan xuntos) ou primeiro o máis recente.',
@@ -319,6 +329,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automática',
     system: 'Sistema',
     session: 'Restaurar as lapelas',
     home: 'Cartafol persoal',

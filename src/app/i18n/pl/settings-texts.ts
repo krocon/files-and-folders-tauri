@@ -121,6 +121,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Szerokość kafelka w pikselach (64–320) w widoku miniatur karty (Widok → Miniatury).',
       keywords: 'miniatury kafelki rozmiar obrazy zdjecia podglad widok',
     },
+    'keyboard.layout': {
+      label: 'Układ klawiatury',
+      help: 'Oznaczenia klawiszy w oknie „Skróty klawiszowe”. Automatycznie: układ jest rozpoznawany po naciskanych klawiszach. Jeśli narysowana klawiatura ma niewłaściwe oznaczenia, wybierz tutaj swój układ.',
+      keywords: 'klawiatura uklad qwerty qwertz klawisze oznaczenia',
+    },
+    'keyboard.showMap': {
+      label: 'Pokazuj klawiaturę w oknie skrótów',
+      help: 'Narysowana klawiatura nad listą pokazuje, co robi każdy klawisz. Wymaga okna o rozmiarze co najmniej 1000 × 700 pikseli.',
+      keywords: 'klawiatura rysunek mapa klawisze skroty',
+    },
     'folderMenu.recentOrder': {
       label: 'Ostatnie foldery w menu folderów ▾',
       help: 'Alfabetycznie (foldery z tego samego miejsca są obok siebie) lub ostatnio odwiedzone na początku.',
@@ -333,6 +343,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automatycznie',
     system: 'System',
     session: 'Przywróć karty',
     home: 'Folder domowy',

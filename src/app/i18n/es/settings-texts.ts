@@ -108,6 +108,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Ancho de cada mosaico en píxeles (64–320) en la vista de miniaturas de una pestaña (Vista → Miniaturas).',
       keywords: 'miniaturas mosaicos tamano imagenes fotos vista previa',
     },
+    'keyboard.layout': {
+      label: 'Distribución del teclado',
+      help: 'Etiquetas de las teclas en el diálogo «Atajos de teclado». Automática: se deduce de las teclas que pulsas. Si el teclado dibujado tiene etiquetas incorrectas, elige aquí tu distribución.',
+      keywords: 'teclado distribucion disposicion qwerty qwertz teclas etiquetas',
+    },
+    'keyboard.showMap': {
+      label: 'Mostrar el teclado en el diálogo de atajos',
+      help: 'Un teclado dibujado encima de la lista muestra qué hace cada tecla. Necesita una ventana de al menos 1000 × 700 píxeles.',
+      keywords: 'teclado dibujo mapa teclas atajos',
+    },
     'folderMenu.recentOrder': {
       label: 'Carpetas recientes en el menú de carpetas ▾',
       help: 'Alfabético (las carpetas del mismo lugar aparecen juntas) o las más recientes primero.',
@@ -320,6 +330,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automática',
     system: 'Sistema',
     session: 'Restaurar las pestañas',
     home: 'Carpeta personal',

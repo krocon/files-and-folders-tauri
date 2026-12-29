@@ -1,5 +1,8 @@
 import type { PartialTranslation } from '../../core/i18n/i18n';
 import type { ACT_EN } from '../../features/actions/actions-texts';
+import { forms } from '../../core/i18n/forms';
+
+const form = forms('ru');
 
 const displayedGen = (n: number) =>
   Math.abs(n) % 10 === 1 && Math.abs(n) % 100 !== 11
@@ -103,4 +106,53 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   changed: 'изменено',
   reset: 'Сбросить',
   resetFor: (label) => `Сбросить «${label}»`,
+  addShortcut: '+ Добавить',
+  addShortcutFor: (label) => `Добавить сочетание для «${label}»`,
+  removeOne: (shortcut, label) => `Удалить сочетание ${shortcut} у действия «${label}»`,
+  shortcutLimit: (n) => `У действия может быть не более ${n} сочетаний.`,
+  systemKeys: 'Клавиши, которые система оставляет за собой, сюда не доходят.',
+  useHere: 'Использовать здесь',
+  alreadyHere: (s) => `Сочетание ${s} уже назначено этому действию.`,
+  reservedSystem: (s) => `Сочетание ${s} занято меню macOS.`,
+  reservedList: (s) => `${s} перемещает курсор в списке файлов.`,
+  reservedBrowser: (s) => `Браузер оставляет ${s} за собой.`,
+  escapeCancels: (s) =>
+    `${s} везде означает отмену, поэтому назначить эту клавишу действию нельзя.`,
+  startsChord: (s, chords) =>
+    `${s} — первое нажатие в ${chords}, поэтому отдельно это сочетание назначить нельзя.`,
+  chordOf: (chord, action) => `${chord} («${action}»)`,
+  startsSearch: (s, modifiers) =>
+    `${s} без модификатора запускает быстрый поиск по списку. Удерживайте при этом ${modifiers}.`,
+  modifiersMac: '⌘, ⌃ или ⌥',
+  modifiersPc: 'Ctrl или Alt',
+  belongsTo: (s, owner) => `Сочетание ${s} уже занято: «${owner}».`,
+  keeps: (owner, shortcuts) => `«${owner}» сохранит ${shortcuts}.`,
+  keepsNone: (owner) => `«${owner}» останется без сочетания клавиш.`,
+  nowRuns: (s, action) => `${s} теперь вызывает «${action}».`,
+  extrasGroup: 'Инструменты и стартовое меню',
+  changeInTools: 'Изменить в инструментах…',
+  changeInStarter: 'Изменить в стартовом меню…',
+  shortcutProblems: 'Проблемы с сочетаниями клавиш',
+  keyboardLabel: 'Клавиатура',
+  showKeyboard: 'Показать клавиатуру',
+  hideKeyboard: 'Скрыть клавиатуру',
+  keyboardNoRoom: 'В окне побольше здесь появится клавиатура.',
+  modifiersLabel: 'Клавиши-модификаторы',
+  noModifier: 'Без модификатора',
+  modifierNames: { ctrl: 'Control', alt: 'Option', shift: 'Shift', mod: 'Command' },
+  layer: (modifiers, n) =>
+    `${modifiers} · ${n} ${form(n, { one: 'сочетание', few: 'сочетания', other: 'сочетаний' })}`,
+  layoutLabel: 'Раскладка',
+  layoutAuto: (layout) => `Автоматически: ${layout}`,
+  keyFree: 'свободна',
+  legendReserved: 'зарезервирована',
+  legendTool: 'инструмент или стартовое меню',
+  notOnKeyboard: 'Нет на этой клавиатуре:',
+  shortcutsOf: (action, shortcuts) => `«${action}»: ${shortcuts}`,
+  filterKey: (key) => `Клавиша: ${key}`,
+  clearFilter: (key) => `Снова показать все клавиши, а не только ${key}`,
+  nothingOnKey: 'Сочетаний с этой клавишей нет.',
+  usKeyboard: (s) => `На американской клавиатуре: ${s}`,
+  systemKeysMap:
+    'Или щёлкните нужную клавишу на клавиатуре выше. Сочетания, которые система оставляет за собой, сюда не доходят и работают, только если освободить их в системе.',
 };

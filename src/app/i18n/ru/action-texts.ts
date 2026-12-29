@@ -5,16 +5,18 @@ import type { ACTION_EN } from '../../core/actions/action-texts';
 export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   defaultKeymap: 'Стандартные сочетания',
   shortcutFile: 'Файл сочетаний',
-  invalidShortcut: (source, raw, id) =>
-    `${source}: «${raw}» для ${id} не является допустимым сочетанием клавиш.`,
-  reservedShortcut: (source, raw, id) =>
-    `${source}: «${raw}» для ${id} зарезервировано и было проигнорировано.`,
-  unknownDefault: (id) => `Стандартные сочетания: неизвестное действие ${id}.`,
-  unknownOverride: (id) => `Файл сочетаний: неизвестное действие ${id} было проигнорировано.`,
-  conflict: (s, owner, id) =>
-    `Сочетание ${s} используется для ${owner} и ${id}; оно остаётся за ${owner}.`,
+  invalidShortcut: (source, raw, action) =>
+    `${source}: «${raw}» для действия «${action}» не является допустимым сочетанием клавиш.`,
+  reservedShortcut: (source, shortcut, action) =>
+    `${source}: сочетание ${shortcut} для действия «${action}» зарезервировано и было проигнорировано.`,
+  unknownDefault: (id) => `Стандартные сочетания: неизвестное действие «${id}».`,
+  unknownOverride: (id) => `Файл сочетаний: неизвестное действие «${id}» было проигнорировано.`,
+  conflict: (s, owner, action) =>
+    `Сочетание ${s} назначено действиям «${owner}» и «${action}»; оно остаётся за «${owner}».`,
+  chordWins: (s, action, chord, owner) =>
+    `Сочетание ${s} для действия «${action}» не работает: с него начинается ${chord} («${owner}»).`,
   extraInvalid: (label, shortcut) => `${label}: сочетание «${shortcut}» недопустимо.`,
-  extraTaken: (label, shortcut, owner) => `${label}: сочетание ${shortcut} уже занято «${owner}».`,
+  extraTaken: (label, shortcut, owner) => `${label}: сочетание ${shortcut} уже занято: «${owner}».`,
   comingIn: (label, prompt) => `${label} – появится в промпте ${prompt}.`,
   failed: (label, message) => `${label}: ${message}`,
   loadFailed: (message) => `Не удалось загрузить сочетания клавиш: ${message}`,

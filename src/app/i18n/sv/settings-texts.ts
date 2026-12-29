@@ -108,6 +108,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'En rutas bredd i pixlar (64–320) i en fliks miniatyrvy (Visa → Miniatyrer).',
       keywords: 'miniatyrer rutor storlek bilder foton förhandsgranskning vy läge',
     },
+    'keyboard.layout': {
+      label: 'Tangentbordslayout',
+      help: 'Tecknen på tangenterna i dialogrutan ”Kortkommandon”. Automatiskt: avgörs av tangenterna du trycker på. Om tecknen på det ritade tangentbordet är fel kan du välja din egen layout här.',
+      keywords: 'tangentbord layout qwerty qwertz tangenter tecken',
+    },
+    'keyboard.showMap': {
+      label: 'Visa tangentbordet i dialogrutan för kortkommandon',
+      help: 'Ett ritat tangentbord ovanför listan visar vad varje tangent gör. Fönstret måste vara minst 1000 × 700 pixlar.',
+      keywords: 'tangentbord ritning karta tangenter kortkommandon',
+    },
     'folderMenu.recentOrder': {
       label: 'Senaste mappar i mappmenyn ▾',
       help: 'Alfabetiskt (mappar på samma plats står tillsammans) eller de senaste först.',
@@ -320,6 +330,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automatiskt',
     system: 'System',
     session: 'Återställ flikarna',
     home: 'Hemmapp',

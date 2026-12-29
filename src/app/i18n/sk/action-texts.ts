@@ -5,14 +5,16 @@ import type { PartialTranslation } from '../../core/i18n/i18n';
 export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   defaultKeymap: 'Predvolené klávesové skratky',
   shortcutFile: 'Súbor skratiek',
-  invalidShortcut: (source: string, raw: string, id: string) =>
-    `${source}: „${raw}“ pre ${id} nie je platná skratka.`,
-  reservedShortcut: (source: string, raw: string, id: string) =>
-    `${source}: „${raw}“ pre ${id} je vyhradená skratka a bola ignorovaná.`,
-  unknownDefault: (id: string) => `Predvolené klávesové skratky: neznáma akcia ${id}.`,
-  unknownOverride: (id: string) => `Súbor skratiek: neznáma akcia ${id} bola ignorovaná.`,
-  conflict: (s: string, owner: string, id: string) =>
-    `Skratku ${s} používa ${owner} aj ${id}; ponechá si ju ${owner}.`,
+  invalidShortcut: (source: string, raw: string, action: string) =>
+    `${source}: „${raw}“ pre akciu „${action}“ nie je platná skratka.`,
+  reservedShortcut: (source: string, shortcut: string, action: string) =>
+    `${source}: skratka ${shortcut} pre akciu „${action}“ je vyhradená a bola ignorovaná.`,
+  unknownDefault: (id: string) => `Predvolené klávesové skratky: neznáma akcia „${id}“.`,
+  unknownOverride: (id: string) => `Súbor skratiek: neznáma akcia „${id}“ bola ignorovaná.`,
+  conflict: (s: string, owner: string, action: string) =>
+    `Skratku ${s} používa „${owner}“ aj „${action}“; ponechá si ju „${owner}“.`,
+  chordWins: (s: string, action: string, chord: string, owner: string) =>
+    `Skratka ${s} pre akciu „${action}“ nefunguje: začína sa ňou ${chord} („${owner}“).`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: skratka „${shortcut}“ nie je platná.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

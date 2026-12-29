@@ -151,9 +151,10 @@ type Edit =
                   @if (state?.kind === 'record') {
                     <p class="message">
                       <em>{{ t.pressShortcut }}</em>
-                      {{ drawn() ? t.systemKeysMap : t.systemKeys }}
                       @if (refused()) {
                         <strong>{{ refused() }}</strong>
+                      } @else {
+                        {{ drawn() ? t.systemKeysMap : t.systemKeys }}
                       }
                     </p>
                   } @else if (state?.kind === 'ask') {

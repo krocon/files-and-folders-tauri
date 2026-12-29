@@ -1,5 +1,6 @@
 import type { ACT_EN } from '../../features/actions/actions-texts';
 import type { PartialTranslation } from '../../core/i18n/i18n';
+import { form } from './words';
 
 export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   cancel: 'Отказ',
@@ -102,4 +103,52 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   changed: 'променено',
   reset: 'Нулиране',
   resetFor: (label: string) => `Нулиране на „${label}“`,
+  addShortcut: '+ Добавяне',
+  addShortcutFor: (label: string) => `Добавяне на клавишна комбинация за „${label}“`,
+  removeOne: (shortcut: string, label: string) => `Премахване на ${shortcut} от „${label}“`,
+  shortcutLimit: (n: number) => `Едно действие може да има най-много ${n} клавишни комбинации.`,
+  systemKeys: 'Клавишите, които системата запазва за себе си, не стигат дотук.',
+  useHere: 'Използване тук',
+  alreadyHere: (s: string) => `Това действие вече има комбинацията ${s}.`,
+  reservedSystem: (s: string) => `${s} принадлежи на менюто на macOS.`,
+  reservedList: (s: string) => `${s} мести курсора в списъка с файлове.`,
+  reservedBrowser: (s: string) => `Браузърът запазва ${s} за себе си.`,
+  escapeCancels: (s: string) => `${s} навсякъде означава отказ и не може да се зададе за действие.`,
+  startsChord: (s: string, chords: string) =>
+    `${s} е първият клавиш в ${chords} и не може да се използва самостоятелно.`,
+  chordOf: (chord: string, action: string) => `${chord} („${action}“)`,
+  startsSearch: (s: string, modifiers: string) =>
+    `${s} без модификатор започва бързо търсене в списъка. Задръжте и ${modifiers}.`,
+  modifiersMac: '⌘, ⌃ или ⌥',
+  modifiersPc: 'Ctrl или Alt',
+  belongsTo: (s: string, owner: string) => `${s} принадлежи на „${owner}“.`,
+  keeps: (owner: string, shortcuts: string) => `„${owner}“ запазва ${shortcuts}.`,
+  keepsNone: (owner: string) => `„${owner}“ остава без клавишна комбинация.`,
+  nowRuns: (s: string, action: string) => `${s} вече изпълнява „${action}“.`,
+  extrasGroup: 'Инструменти и стартово меню',
+  changeInTools: 'Промяна в инструментите…',
+  changeInStarter: 'Промяна в стартовото меню…',
+  shortcutProblems: 'Проблеми с клавишните комбинации',
+  keyboardLabel: 'Клавиатура',
+  showKeyboard: 'Показване на клавиатурата',
+  hideKeyboard: 'Скриване на клавиатурата',
+  keyboardNoRoom: 'В по-голям прозорец тук се показва клавиатура.',
+  modifiersLabel: 'Клавиши модификатори',
+  noModifier: 'Без модификатор',
+  modifierNames: { ctrl: 'Control', alt: 'Option', shift: 'Shift', mod: 'Command' },
+  layer: (modifiers: string, n: number) =>
+    `${modifiers} · ${n} ${form(n, { one: 'комбинация', other: 'комбинации' })}`,
+  layoutLabel: 'Подредба',
+  layoutAuto: (layout: string) => `Автоматично: ${layout}`,
+  keyFree: 'свободен',
+  legendReserved: 'запазен',
+  legendTool: 'инструмент или стартово меню',
+  notOnKeyboard: 'Няма ги на тази клавиатура:',
+  shortcutsOf: (action: string, shortcuts: string) => `„${action}“: ${shortcuts}`,
+  filterKey: (key: string) => `Клавиш: ${key}`,
+  clearFilter: (key: string) => `Показване отново на всички клавиши, а не само на ${key}`,
+  nothingOnKey: 'Няма комбинации с този клавиш.',
+  usKeyboard: (s: string) => `На американска клавиатура: ${s}`,
+  systemKeysMap:
+    'Или щракнете върху клавиша по-горе. Това, което системата запазва за себе си, не стига дотук и работи едва след като го освободите там.',
 };

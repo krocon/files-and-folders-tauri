@@ -4,15 +4,17 @@ import type { PartialTranslation } from '../../core/i18n/i18n';
 export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   defaultKeymap: 'Mapa eochracha réamhshocraithe',
   shortcutFile: 'Comhad aicearraí',
-  invalidShortcut: (source: string, raw: string, id: string) =>
-    `${source}: ní aicearra bailí é “${raw}” le haghaidh ${id}.`,
-  reservedShortcut: (source: string, raw: string, id: string) =>
-    `${source}: tá “${raw}” le haghaidh ${id} in áirithe agus rinneadh neamhaird de.`,
-  unknownDefault: (id: string) => `Mapa eochracha réamhshocraithe: gníomh anaithnid ${id}.`,
+  invalidShortcut: (source: string, raw: string, action: string) =>
+    `${source}: ní aicearra bailí é “${raw}” le haghaidh “${action}”.`,
+  reservedShortcut: (source: string, shortcut: string, action: string) =>
+    `${source}: tá ${shortcut} le haghaidh “${action}” in áirithe agus rinneadh neamhaird de.`,
+  unknownDefault: (id: string) => `Mapa eochracha réamhshocraithe: gníomh anaithnid “${id}”.`,
   unknownOverride: (id: string) =>
-    `Comhad aicearraí: rinneadh neamhaird den ghníomh anaithnid ${id}.`,
-  conflict: (s: string, owner: string, id: string) =>
-    `Tá an t-aicearra ${s} in úsáid ag ${owner} agus ag ${id}; coinníonn ${owner} é.`,
+    `Comhad aicearraí: rinneadh neamhaird den ghníomh anaithnid “${id}”.`,
+  conflict: (s: string, owner: string, action: string) =>
+    `Tá an t-aicearra ${s} in úsáid ag “${owner}” agus ag “${action}”; coinníonn “${owner}” é.`,
+  chordWins: (s: string, action: string, chord: string, owner: string) =>
+    `Níl aon éifeacht ag ${s} le haghaidh “${action}”: tosaíonn sé ${chord} (“${owner}”).`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: níl an t-aicearra “${shortcut}” bailí.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

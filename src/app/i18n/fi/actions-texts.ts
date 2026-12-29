@@ -1,5 +1,6 @@
 import type { ACT_EN } from '../../features/actions/actions-texts';
 import type { PartialTranslation } from '../../core/i18n/i18n';
+import { count } from './words';
 
 export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   cancel: 'Peruuta',
@@ -101,4 +102,56 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   changed: 'muutettu',
   reset: 'Palauta',
   resetFor: (label: string) => `Palauta oletus: ${label}`,
+  addShortcut: '+ Lisää',
+  addShortcutFor: (label: string) => `Lisää pikanäppäin toiminnolle ”${label}”`,
+  removeOne: (shortcut: string, label: string) => `Poista ${shortcut} toiminnolta ”${label}”`,
+  shortcutLimit: (n: number) => `Toiminnolla voi olla enintään ${n} pikanäppäintä.`,
+  systemKeys: 'Järjestelmän itselleen varaamat näppäimet eivät tule tänne asti.',
+  useHere: 'Käytä tässä',
+  // why a key is refused
+  alreadyHere: (s: string) => `Tällä toiminnolla on jo pikanäppäin ${s}.`,
+  reservedSystem: (s: string) => `${s} kuuluu macOS:n valikkoriville.`,
+  reservedList: (s: string) => `${s} siirtää kohdistinta tiedostoluettelossa.`,
+  reservedBrowser: (s: string) => `Selain varaa pikanäppäimen ${s} itselleen.`,
+  escapeCancels: (s: string) => `${s} peruuttaa kaikkialla, eikä sitä voi antaa toiminnolle.`,
+  startsChord: (s: string, chords: string) =>
+    `${s} ei voi olla yksinään pikanäppäin, koska sillä alkaa ${chords}.`,
+  chordOf: (chord: string, action: string) => `${chord} (”${action}”)`,
+  startsSearch: (s: string, modifiers: string) =>
+    `Pelkkä ${s} käynnistää luettelon pikahaun. Pidä lisäksi ${modifiers} pohjassa.`,
+  modifiersMac: '⌘, ⌃ tai ⌥',
+  modifiersPc: 'Ctrl tai Alt',
+  // the question before a shortcut moves
+  belongsTo: (s: string, owner: string) => `${s} on jo käytössä: ”${owner}”.`,
+  keeps: (owner: string, shortcuts: string) => `Toiminnolle ”${owner}” jää ${shortcuts}.`,
+  keepsNone: (owner: string) => `”${owner}” jää ilman pikanäppäintä.`,
+  nowRuns: (s: string, action: string) => `${s} suorittaa nyt toiminnon ”${action}”.`,
+  extrasGroup: 'Työkalut ja käynnistysvalikko',
+  changeInTools: 'Muuta työkaluissa…',
+  changeInStarter: 'Muuta käynnistysvalikossa…',
+  shortcutProblems: 'Pikanäppäinten ongelmat',
+  // the drawn keyboard
+  keyboardLabel: 'Näppäimistö',
+  showKeyboard: 'Näytä näppäimistö',
+  hideKeyboard: 'Piilota näppäimistö',
+  keyboardNoRoom: 'Suuremmassa ikkunassa tässä näkyy näppäimistö.',
+  modifiersLabel: 'Muokkausnäppäimet',
+  noModifier: 'Ilman muokkausnäppäintä',
+  // what a screen reader says for ⌃ ⌥ ⇧ ⌘
+  modifierNames: { ctrl: 'Control', alt: 'Optio', shift: 'Vaihto', mod: 'Komento' },
+  layer: (modifiers: string, n: number) =>
+    `${modifiers} · ${count(n, 'pikanäppäin', 'pikanäppäintä')}`,
+  layoutLabel: 'Näppäimistöasettelu',
+  layoutAuto: (layout: string) => `Automaattinen: ${layout}`,
+  keyFree: 'vapaa',
+  legendReserved: 'varattu',
+  legendTool: 'työkalu tai käynnistysvalikko',
+  notOnKeyboard: 'Ei tällä näppäimistöllä:',
+  shortcutsOf: (action: string, shortcuts: string) => `”${action}”: ${shortcuts}`,
+  filterKey: (key: string) => `Näppäin: ${key}`,
+  clearFilter: (key: string) => `Näytä taas kaikki näppäimet, ei vain ${key}`,
+  nothingOnKey: 'Tätä näppäintä ei käytetä missään pikanäppäimessä.',
+  usKeyboard: (s: string) => `Yhdysvaltalaisella näppäimistöllä: ${s}`,
+  systemKeysMap:
+    'Tai napsauta näppäintä yllä olevassa näppäimistössä. Järjestelmän itselleen varaamat näppäimet eivät tule tänne asti, ja ne toimivat vasta, kun ne on vapautettu järjestelmässä.',
 };

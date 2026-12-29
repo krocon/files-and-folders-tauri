@@ -108,6 +108,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Largeur d’une vignette en pixels (64–320) dans la vue miniatures d’un onglet (Affichage → Miniatures).',
       keywords: 'miniatures vignettes taille images photos apercu vue',
     },
+    'keyboard.layout': {
+      label: 'Disposition du clavier',
+      help: 'Libellés des touches dans le dialogue « Raccourcis clavier ». Automatique : déterminée d’après les touches que vous tapez. Si le clavier dessiné ne correspond pas au vôtre, choisissez ici votre disposition.',
+      keywords: 'clavier disposition qwerty qwertz azerty touches libelles',
+    },
+    'keyboard.showMap': {
+      label: 'Afficher le clavier dans le dialogue des raccourcis',
+      help: 'Un clavier dessiné au-dessus de la liste montre ce que fait chaque touche. Il faut une fenêtre d’au moins 1000 × 700 pixels.',
+      keywords: 'clavier dessin carte touches raccourcis',
+    },
     'folderMenu.recentOrder': {
       label: 'Dossiers récents dans le menu des dossiers ▾',
       help: 'Alphabétique (les dossiers d’un même emplacement restent groupés) ou les plus récents d’abord.',
@@ -320,6 +330,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automatique',
     system: 'Système',
     session: 'Restaurer les onglets',
     home: 'Dossier personnel',

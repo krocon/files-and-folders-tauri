@@ -4,14 +4,16 @@ import type { PartialTranslation } from '../../core/i18n/i18n';
 export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   defaultKeymap: 'Numatytieji spartieji klavišai',
   shortcutFile: 'Sparčiųjų klavišų failas',
-  invalidShortcut: (source: string, raw: string, id: string) =>
-    `${source}: „${raw}“ (${id}) nėra tinkamas spartusis klavišas.`,
-  reservedShortcut: (source: string, raw: string, id: string) =>
-    `${source}: „${raw}“ (${id}) yra rezervuotas, todėl jo nepaisyta.`,
-  unknownDefault: (id: string) => `Numatytieji spartieji klavišai: nežinomas veiksmas ${id}.`,
-  unknownOverride: (id: string) => `Sparčiųjų klavišų failas: nežinomo veiksmo ${id} nepaisyta.`,
-  conflict: (s: string, owner: string, id: string) =>
-    `Spartųjį klavišą ${s} naudoja ${owner} ir ${id}; jis lieka ${owner}.`,
+  invalidShortcut: (source: string, raw: string, action: string) =>
+    `${source}: „${raw}“ (veiksmas „${action}“) nėra tinkamas spartusis klavišas.`,
+  reservedShortcut: (source: string, shortcut: string, action: string) =>
+    `${source}: ${shortcut} (veiksmas „${action}“) yra rezervuotas, todėl jo nepaisyta.`,
+  unknownDefault: (id: string) => `Numatytieji spartieji klavišai: nežinomas veiksmas „${id}“.`,
+  unknownOverride: (id: string) => `Sparčiųjų klavišų failas: nežinomo veiksmo „${id}“ nepaisyta.`,
+  conflict: (s: string, owner: string, action: string) =>
+    `Spartųjį klavišą ${s} naudoja „${owner}“ ir „${action}“; jis lieka veiksmui „${owner}“.`,
+  chordWins: (s: string, action: string, chord: string, owner: string) =>
+    `${s} veiksmui „${action}“ neveikia: juo prasideda ${chord} („${owner}“).`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: spartusis klavišas „${shortcut}“ netinkamas.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

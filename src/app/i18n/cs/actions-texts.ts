@@ -1,6 +1,6 @@
 import type { ACT_EN } from '../../features/actions/actions-texts';
 import type { PartialTranslation } from '../../core/i18n/i18n';
-import { entryWordGen } from './words';
+import { entryWordGen, form } from './words';
 
 /** Texty palety, dialogů vzorů a zkratek a nabídky akcí. */
 export const actionsUi: PartialTranslation<typeof ACT_EN> = {
@@ -104,4 +104,52 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   changed: 'změněno',
   reset: 'Obnovit',
   resetFor: (label: string) => `Obnovit výchozí pro ${label}`,
+  addShortcut: '+ Přidat',
+  addShortcutFor: (label: string) => `Přidat zkratku pro akci „${label}“`,
+  removeOne: (shortcut: string, label: string) => `Odebrat zkratku ${shortcut} pro akci „${label}“`,
+  shortcutLimit: (n: number) => `Akce může mít nejvýše ${n} zkratek.`,
+  systemKeys: 'Klávesy, které si systém nechává pro sebe, sem nikdy nedorazí.',
+  useHere: 'Použít zde',
+  alreadyHere: (s: string) => `Tato akce už zkratku ${s} má.`,
+  reservedSystem: (s: string) => `${s} patří do nabídky systému macOS.`,
+  reservedList: (s: string) => `${s} posouvá kurzor v seznamu souborů.`,
+  reservedBrowser: (s: string) => `${s} si prohlížeč nechává pro sebe.`,
+  escapeCancels: (s: string) => `${s} všude slouží ke zrušení a žádné akci přiřadit nejde.`,
+  startsChord: (s: string, chords: string) =>
+    `${s} nemůže být samostatná zkratka: je to první klávesa pro ${chords}.`,
+  chordOf: (chord: string, action: string) => `${chord} („${action}“)`,
+  startsSearch: (s: string, modifiers: string) =>
+    `Samotná klávesa ${s} spouští rychlé hledání v seznamu. Podržte k ní ${modifiers}.`,
+  modifiersMac: '⌘, ⌃ nebo ⌥',
+  modifiersPc: 'Ctrl nebo Alt',
+  belongsTo: (s: string, owner: string) => `Zkratku ${s} používá „${owner}“.`,
+  keeps: (owner: string, shortcuts: string) => `„${owner}“ si ponechá ${shortcuts}.`,
+  keepsNone: (owner: string) => `„${owner}“ zůstane bez zkratky.`,
+  nowRuns: (s: string, action: string) => `${s} teď spouští „${action}“.`,
+  extrasGroup: 'Nástroje a nabídka Start',
+  changeInTools: 'Změnit v nástrojích…',
+  changeInStarter: 'Změnit v nabídce Start…',
+  shortcutProblems: 'Problémy se zkratkami',
+  keyboardLabel: 'Klávesnice',
+  showKeyboard: 'Zobrazit klávesnici',
+  hideKeyboard: 'Skrýt klávesnici',
+  keyboardNoRoom: 'Ve větším okně se zde zobrazí klávesnice.',
+  modifiersLabel: 'Modifikační klávesy',
+  noModifier: 'Bez modifikační klávesy',
+  modifierNames: { ctrl: 'Control', alt: 'Option', shift: 'Shift', mod: 'Command' },
+  layer: (modifiers: string, n: number) =>
+    `${modifiers} · ${n} ${form(n, { one: 'zkratka', few: 'zkratky', other: 'zkratek' })}`,
+  layoutLabel: 'Rozložení',
+  layoutAuto: (layout: string) => `Automaticky: ${layout}`,
+  keyFree: 'volná',
+  legendReserved: 'vyhrazená',
+  legendTool: 'nástroj nebo nabídka Start',
+  notOnKeyboard: 'Není na této klávesnici:',
+  shortcutsOf: (action: string, shortcuts: string) => `„${action}“: ${shortcuts}`,
+  filterKey: (key: string) => `Klávesa: ${key}`,
+  clearFilter: (key: string) => `Zobrazit znovu všechny klávesy, nejen ${key}`,
+  nothingOnKey: 'Tato klávesa nemá žádnou zkratku.',
+  usKeyboard: (s: string) => `Na americké klávesnici: ${s}`,
+  systemKeysMap:
+    'Nebo klikněte na klávesu na klávesnici výše. Klávesy, které si systém nechává pro sebe, sem nikdy nedorazí a fungují až po uvolnění v systému.',
 };

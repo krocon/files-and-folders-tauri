@@ -5,14 +5,16 @@ import type { PartialTranslation } from '../../core/i18n/i18n';
 export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   defaultKeymap: 'Standardkortkommandon',
   shortcutFile: 'Kortkommandofil',
-  invalidShortcut: (source: string, raw: string, id: string) =>
-    `${source}: ”${raw}” för ${id} är inget giltigt kortkommando.`,
-  reservedShortcut: (source: string, raw: string, id: string) =>
-    `${source}: ”${raw}” för ${id} är reserverat och ignorerades.`,
-  unknownDefault: (id: string) => `Standardkortkommandon: okänd åtgärd ${id}.`,
-  unknownOverride: (id: string) => `Kortkommandofil: den okända åtgärden ${id} ignorerades.`,
-  conflict: (s: string, owner: string, id: string) =>
-    `Kortkommandot ${s} används av ${owner} och ${id}; ${owner} behåller det.`,
+  invalidShortcut: (source: string, raw: string, action: string) =>
+    `${source}: ”${raw}” för ”${action}” är inget giltigt kortkommando.`,
+  reservedShortcut: (source: string, shortcut: string, action: string) =>
+    `${source}: ${shortcut} för ”${action}” är reserverat och ignorerades.`,
+  unknownDefault: (id: string) => `Standardkortkommandon: okänd åtgärd ”${id}”.`,
+  unknownOverride: (id: string) => `Kortkommandofil: den okända åtgärden ”${id}” ignorerades.`,
+  conflict: (s: string, owner: string, action: string) =>
+    `Kortkommandot ${s} används av ”${owner}” och ”${action}”; ”${owner}” behåller det.`,
+  chordWins: (s: string, action: string, chord: string, owner: string) =>
+    `Kortkommandot ${s} för ”${action}” har ingen effekt: det inleder ${chord} (”${owner}”).`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: kortkommandot ”${shortcut}” är inte giltigt.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

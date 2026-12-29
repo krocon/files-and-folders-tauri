@@ -108,6 +108,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Larghezza di un riquadro in pixel (64–320) nella vista miniature di una scheda (Vista → Vista miniature).',
       keywords: 'miniature riquadri dimensione immagini foto anteprima vista',
     },
+    'keyboard.layout': {
+      label: 'Layout della tastiera',
+      help: 'Etichette dei tasti nella finestra «Scorciatoie da tastiera». Automatico: riconosciuto dai tasti che premi. Se la tastiera disegnata ha etichette sbagliate, scegli qui il tuo layout.',
+      keywords: 'tastiera layout disposizione qwerty qwertz tasti etichette',
+    },
+    'keyboard.showMap': {
+      label: 'Mostra la tastiera nella finestra delle scorciatoie',
+      help: 'Una tastiera disegnata sopra l’elenco mostra che cosa fa ogni tasto. Serve una finestra di almeno 1000 × 700 pixel.',
+      keywords: 'tastiera disegno mappa tasti scorciatoie',
+    },
     'folderMenu.recentOrder': {
       label: 'Cartelle recenti nel menu cartelle ▾',
       help: 'In ordine alfabetico (le cartelle dello stesso posto stanno insieme) o prima le più recenti.',
@@ -321,6 +331,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automatico',
     system: 'Sistema',
     session: 'Ripristina le schede',
     home: 'Cartella home',

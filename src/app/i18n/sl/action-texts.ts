@@ -4,12 +4,16 @@ import type { PartialTranslation } from '../../core/i18n/i18n';
 export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   defaultKeymap: 'Privzete bližnjice',
   shortcutFile: 'Datoteka z bližnjicami',
-  invalidShortcut: (source, raw, id) => `${source}: »${raw}« za ${id} ni veljavna bližnjica.`,
-  reservedShortcut: (source, raw, id) =>
-    `${source}: »${raw}« za ${id} je rezervirana in je bila prezrta.`,
-  unknownDefault: (id) => `Privzete bližnjice: neznano dejanje ${id}.`,
-  unknownOverride: (id) => `Datoteka z bližnjicami: neznano dejanje ${id} je bilo prezrto.`,
-  conflict: (s, owner, id) => `Bližnjico ${s} uporabljata ${owner} in ${id}; obdrži jo ${owner}.`,
+  invalidShortcut: (source, raw, action) =>
+    `${source}: »${raw}« za dejanje »${action}« ni veljavna bližnjica.`,
+  reservedShortcut: (source, shortcut, action) =>
+    `${source}: bližnjica ${shortcut} za dejanje »${action}« je rezervirana in je bila prezrta.`,
+  unknownDefault: (id) => `Privzete bližnjice: neznano dejanje »${id}«.`,
+  unknownOverride: (id) => `Datoteka z bližnjicami: neznano dejanje »${id}« je bilo prezrto.`,
+  conflict: (s, owner, action) =>
+    `Bližnjico ${s} uporabljata »${owner}« in »${action}«; obdrži jo »${owner}«.`,
+  chordWins: (s, action, chord, owner) =>
+    `Bližnjica ${s} za dejanje »${action}« ne deluje: z njo se začne ${chord} (»${owner}«).`,
   extraInvalid: (label, shortcut) => `${label}: bližnjica »${shortcut}« ni veljavna.`,
   extraTaken: (label, shortcut, owner) =>
     `${label}: bližnjico ${shortcut} že uporablja »${owner}«.`,

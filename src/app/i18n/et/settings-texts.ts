@@ -109,6 +109,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Paani laius pikslites (64–320) vahekaardi pisipiltide vaates (Vaade → Pisipiltide vaade).',
       keywords: 'pisipildid paanid suurus pildid fotod eelvaade vaade režiim',
     },
+    'keyboard.layout': {
+      label: 'Klaviatuuripaigutus',
+      help: 'Klahvide tähised dialoogis „Kiirklahvid”. Automaatne: tuvastatakse klahvide järgi, mida vajutate. Kui joonistatud klaviatuuril on valed tähised, valige siin oma paigutus.',
+      keywords: 'klaviatuur paigutus qwerty qwertz klahvid tähised',
+    },
+    'keyboard.showMap': {
+      label: 'Näita kiirklahvide dialoogis klaviatuuri',
+      help: 'Loendi kohale joonistatud klaviatuur näitab, mida iga klahv teeb. Selleks peab aken olema vähemalt 1000 × 700 pikslit.',
+      keywords: 'klaviatuur joonis kaart klahvid kiirklahvid',
+    },
     'folderMenu.recentOrder': {
       label: 'Hiljutised kaustad kaustamenüüs ▾',
       help: 'Tähestiku järjekorras (sama koha kaustad on kõrvuti) või hiljutisemad eespool.',
@@ -322,6 +332,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automaatne',
     system: 'Süsteem',
     session: 'Taasta vahekaardid',
     home: 'Kodukaust',

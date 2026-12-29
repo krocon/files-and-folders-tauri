@@ -97,4 +97,58 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   changed: 'muudetud',
   reset: 'Lähtesta',
   resetFor: (label: string) => `Lähtesta: ${label}`,
+  addShortcut: '+ Lisa',
+  addShortcutFor: (label: string) => `Lisa kiirklahv toimingule „${label}”`,
+  removeOne: (shortcut: string, label: string) =>
+    `Eemalda kiirklahv ${shortcut} toimingult „${label}”`,
+  shortcutLimit: (n: number) => `Ühel toimingul võib olla kuni ${n} kiirklahvi.`,
+  systemKeys: 'Klahvid, mille süsteem endale jätab, siia ei jõua.',
+  useHere: 'Kasuta siin',
+  // why a key is refused
+  alreadyHere: (s: string) => `Sellel toimingul on juba kiirklahv ${s}.`,
+  reservedSystem: (s: string) => `${s} kuulub macOS-i menüüribale.`,
+  reservedList: (s: string) => `${s} liigutab kursorit faililoendis.`,
+  reservedBrowser: (s: string) => `Brauser jätab kiirklahvi ${s} endale.`,
+  escapeCancels: (s: string) =>
+    `${s} tähendab kõikjal loobumist ja seda ei saa toimingule määrata.`,
+  startsChord: (s: string, chords: string) =>
+    `${s} ei saa olla omaette kiirklahv, sest sellega algab ${chords}.`,
+  chordOf: (chord: string, action: string) => `${chord} („${action}”)`,
+  startsSearch: (s: string, modifiers: string) =>
+    `${s} üksi käivitab loendis kiirotsingu. Hoidke all ka klahvi ${modifiers}.`,
+  modifiersMac: '⌘, ⌃ või ⌥',
+  modifiersPc: 'Ctrl või Alt',
+  // the question before a shortcut moves
+  belongsTo: (s: string, owner: string) => `Kiirklahvi ${s} kasutab „${owner}”.`,
+  keeps: (owner: string, shortcuts: string) => `Toimingule „${owner}” jääb ${shortcuts}.`,
+  keepsNone: (owner: string) => `„${owner}” jääb kiirklahvita.`,
+  nowRuns: (s: string, action: string) => `${s} käivitab nüüd toimingu „${action}”.`,
+  extrasGroup: 'Tööriistad ja käivitusmenüü',
+  changeInTools: 'Muuda tööriistade all…',
+  changeInStarter: 'Muuda käivitusmenüüs…',
+  shortcutProblems: 'Probleemid kiirklahvidega',
+  // the drawn keyboard
+  keyboardLabel: 'Klaviatuur',
+  showKeyboard: 'Näita klaviatuuri',
+  hideKeyboard: 'Peida klaviatuur',
+  keyboardNoRoom: 'Suuremas aknas näidatakse siin klaviatuuri.',
+  modifiersLabel: 'Muuteklahvid',
+  noModifier: 'Ilma muuteklahvita',
+  // what a screen reader says for ⌃ ⌥ ⇧ ⌘
+  modifierNames: { ctrl: 'Control', alt: 'Option', shift: 'Shift', mod: 'Command' },
+  layer: (modifiers: string, n: number) =>
+    `${modifiers} · ${n} ${n === 1 ? 'kiirklahv' : 'kiirklahvi'}`,
+  layoutLabel: 'Klaviatuuripaigutus',
+  layoutAuto: (layout: string) => `Automaatne: ${layout}`,
+  keyFree: 'vaba',
+  legendReserved: 'reserveeritud',
+  legendTool: 'tööriist või käivitusmenüü',
+  notOnKeyboard: 'Pole sellel klaviatuuril:',
+  shortcutsOf: (action: string, shortcuts: string) => `„${action}”: ${shortcuts}`,
+  filterKey: (key: string) => `Klahv: ${key}`,
+  clearFilter: (key: string) => `Näita jälle kõiki klahve, mitte ainult ${key}`,
+  nothingOnKey: 'Selle klahviga pole ühtegi kiirklahvi.',
+  usKeyboard: (s: string) => `USA klaviatuuril: ${s}`,
+  systemKeysMap:
+    'Või klõpsake klahvi ülaloleval klaviatuuril. Klahvid, mille süsteem endale jätab, siia ei jõua ja toimivad alles siis, kui need on süsteemis vabastatud.',
 };

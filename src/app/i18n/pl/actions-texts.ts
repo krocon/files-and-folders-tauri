@@ -1,6 +1,14 @@
 import type { PartialTranslation } from '../../core/i18n/i18n';
 import type { ACT_EN } from '../../features/actions/actions-texts';
 
+function pl(n: number, one: string, few: string, many: string): string {
+  if (n === 1) return `1 ${one}`;
+  const mod10 = Math.abs(n) % 10;
+  const mod100 = Math.abs(n) % 100;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} ${few}`;
+  return `${n} ${many}`;
+}
+
 /** Polskie teksty palety, wzorców, skrótów i menu Akcje (design 015). */
 export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   cancel: 'Anuluj',
@@ -100,4 +108,51 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   changed: 'zmieniono',
   reset: 'Przywróć',
   resetFor: (label) => `Przywróć ${label}`,
+  addShortcut: '+ Dodaj',
+  addShortcutFor: (label) => `Dodaj skrót dla akcji „${label}”`,
+  removeOne: (shortcut, label) => `Usuń skrót ${shortcut} dla akcji „${label}”`,
+  shortcutLimit: (n) => `Akcja może mieć najwyżej ${n} skrótów.`,
+  systemKeys: 'Klawisze, które system zastrzega dla siebie, nigdy tu nie docierają.',
+  useHere: 'Użyj tutaj',
+  alreadyHere: (s) => `Ta akcja ma już skrót ${s}.`,
+  reservedSystem: (s) => `${s} należy do menu systemu macOS.`,
+  reservedList: (s) => `${s} przesuwa kursor na liście plików.`,
+  reservedBrowser: (s) => `Przeglądarka zastrzega ${s} dla siebie.`,
+  escapeCancels: (s) => `${s} wszędzie anuluje i nie może być skrótem akcji.`,
+  startsChord: (s, chords) =>
+    `${s} nie może być samodzielnym skrótem: to pierwszy klawisz sekwencji ${chords}.`,
+  chordOf: (chord, action) => `${chord} („${action}”)`,
+  startsSearch: (s, modifiers) =>
+    `Sam klawisz ${s} uruchamia szybkie wyszukiwanie na liście. Przytrzymaj dodatkowo ${modifiers}.`,
+  modifiersMac: '⌘, ⌃ lub ⌥',
+  modifiersPc: 'Ctrl lub Alt',
+  belongsTo: (s, owner) => `Skrót ${s} należy do „${owner}”.`,
+  keeps: (owner, shortcuts) => `„${owner}” zachowuje ${shortcuts}.`,
+  keepsNone: (owner) => `„${owner}” zostaje bez skrótu.`,
+  nowRuns: (s, action) => `${s} uruchamia teraz „${action}”.`,
+  extrasGroup: 'Narzędzia i menu startowe',
+  changeInTools: 'Zmień w narzędziach…',
+  changeInStarter: 'Zmień w menu startowym…',
+  shortcutProblems: 'Problemy ze skrótami',
+  keyboardLabel: 'Klawiatura',
+  showKeyboard: 'Pokaż klawiaturę',
+  hideKeyboard: 'Ukryj klawiaturę',
+  keyboardNoRoom: 'W większym oknie pojawi się tu klawiatura.',
+  modifiersLabel: 'Klawisze modyfikujące',
+  noModifier: 'Bez modyfikatora',
+  modifierNames: { ctrl: 'Control', alt: 'Option', shift: 'Shift', mod: 'Command' },
+  layer: (modifiers, n) => `${modifiers} · ${pl(n, 'skrót', 'skróty', 'skrótów')}`,
+  layoutLabel: 'Układ',
+  layoutAuto: (layout) => `Automatycznie: ${layout}`,
+  keyFree: 'wolny',
+  legendReserved: 'zastrzeżony',
+  legendTool: 'narzędzie lub menu startowe',
+  notOnKeyboard: 'Brak na tej klawiaturze:',
+  shortcutsOf: (action, shortcuts) => `„${action}”: ${shortcuts}`,
+  filterKey: (key) => `Klawisz: ${key}`,
+  clearFilter: (key) => `Pokaż znowu wszystkie klawisze, nie tylko ${key}`,
+  nothingOnKey: 'Ten klawisz nie ma skrótu.',
+  usKeyboard: (s) => `Na klawiaturze amerykańskiej: ${s}`,
+  systemKeysMap:
+    'Albo kliknij klawisz na klawiaturze powyżej. Klawisze, które system zastrzega dla siebie, nigdy tu nie docierają i działają dopiero po zwolnieniu ich w systemie.',
 };

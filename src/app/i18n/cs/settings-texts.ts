@@ -112,6 +112,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Šířka dlaždice v pixelech (64–320) v zobrazení miniatur na kartě (Zobrazení → Zobrazení miniatur).',
       keywords: 'miniatury dlaždice velikost obrázky fotografie náhled zobrazení režim',
     },
+    'keyboard.layout': {
+      label: 'Rozložení klávesnice',
+      help: 'Popisky kláves v dialogu „Klávesové zkratky“. Automaticky: rozložení se rozpozná podle stisknutých kláves. Pokud popisky na nakreslené klávesnici nesouhlasí, vyberte zde své rozložení.',
+      keywords: 'klávesnice rozložení qwerty qwertz klávesy popisky',
+    },
+    'keyboard.showMap': {
+      label: 'Zobrazovat klávesnici v dialogu zkratek',
+      help: 'Nakreslená klávesnice nad seznamem ukazuje, co která klávesa dělá. Vyžaduje okno o velikosti alespoň 1000 × 700 pixelů.',
+      keywords: 'klávesnice kresba mapa klávesy zkratky',
+    },
     'folderMenu.recentOrder': {
       label: 'Nedávné složky v nabídce složek ▾',
       help: 'Podle abecedy (složky ze stejného místa jsou pohromadě), nebo nejnovější jako první.',
@@ -326,6 +336,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automaticky',
     system: 'Systém',
     session: 'Obnovit karty',
     home: 'Domovská složka',

@@ -1,6 +1,8 @@
 import type { ACT_EN } from '../../features/actions/actions-texts';
 import type { PartialTranslation } from '../../core/i18n/i18n';
-import { entries } from './words';
+import { counted, entries } from './words';
+
+const shortcutCount = counted('scurtătură', 'scurtături');
 
 export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   cancel: 'Anulează',
@@ -99,4 +101,52 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   changed: 'modificată',
   reset: 'Resetează',
   resetFor: (label: string) => `Resetează ${label}`,
+  addShortcut: '+ Adaugă',
+  addShortcutFor: (label: string) => `Adaugă o scurtătură pentru „${label}”`,
+  removeOne: (shortcut: string, label: string) => `Elimină ${shortcut} de la „${label}”`,
+  shortcutLimit: (n: number) => `O acțiune poate avea cel mult ${shortcutCount(n)}.`,
+  systemKeys: 'Tastele pe care sistemul le păstrează pentru sine nu ajung niciodată aici.',
+  useHere: 'Folosește aici',
+  alreadyHere: (s: string) => `Această acțiune are deja scurtătura ${s}.`,
+  reservedSystem: (s: string) => `${s} aparține meniului macOS.`,
+  reservedList: (s: string) => `${s} mută cursorul în lista de fișiere.`,
+  reservedBrowser: (s: string) => `Browserul păstrează ${s} pentru sine.`,
+  escapeCancels: (s: string) =>
+    `${s} anulează peste tot și nu poate fi atribuită niciunei acțiuni.`,
+  startsChord: (s: string, chords: string) =>
+    `${s} este prima tastă din ${chords} și nu poate fi folosită singură.`,
+  chordOf: (chord: string, action: string) => `${chord} („${action}”)`,
+  startsSearch: (s: string, modifiers: string) =>
+    `${s} fără altă tastă pornește căutarea rapidă în listă. Țineți apăsată și tasta ${modifiers}.`,
+  modifiersMac: '⌘, ⌃ sau ⌥',
+  modifiersPc: 'Ctrl sau Alt',
+  belongsTo: (s: string, owner: string) => `${s} aparține de „${owner}”.`,
+  keeps: (owner: string, shortcuts: string) => `„${owner}” păstrează ${shortcuts}.`,
+  keepsNone: (owner: string) => `„${owner}” rămâne fără scurtătură.`,
+  nowRuns: (s: string, action: string) => `${s} execută acum „${action}”.`,
+  extrasGroup: 'Instrumente și meniul Start',
+  changeInTools: 'Modifică în Instrumente…',
+  changeInStarter: 'Modifică în meniul Start…',
+  shortcutProblems: 'Probleme cu scurtăturile',
+  keyboardLabel: 'Tastatură',
+  showKeyboard: 'Afișează tastatura',
+  hideKeyboard: 'Ascunde tastatura',
+  keyboardNoRoom: 'Într-o fereastră mai mare, aici apare o tastatură.',
+  modifiersLabel: 'Taste modificatoare',
+  noModifier: 'Fără modificator',
+  modifierNames: { ctrl: 'Control', alt: 'Option', shift: 'Shift', mod: 'Command' },
+  layer: (modifiers: string, n: number) => `${modifiers} · ${shortcutCount(n)}`,
+  layoutLabel: 'Aranjament',
+  layoutAuto: (layout: string) => `Automat: ${layout}`,
+  keyFree: 'liberă',
+  legendReserved: 'rezervată',
+  legendTool: 'instrument sau meniul Start',
+  notOnKeyboard: 'Nu se află pe această tastatură:',
+  shortcutsOf: (action: string, shortcuts: string) => `„${action}”: ${shortcuts}`,
+  filterKey: (key: string) => `Tasta: ${key}`,
+  clearFilter: (key: string) => `Afișează din nou toate tastele, nu doar ${key}`,
+  nothingOnKey: 'Această tastă nu are nicio scurtătură.',
+  usKeyboard: (s: string) => `Pe o tastatură americană: ${s}`,
+  systemKeysMap:
+    'Sau faceți clic pe tasta corespunzătoare de pe tastatura de mai sus. Scurtăturile pe care sistemul le păstrează pentru sine nu ajung niciodată aici și funcționează doar după ce sunt eliberate în sistem.',
 };

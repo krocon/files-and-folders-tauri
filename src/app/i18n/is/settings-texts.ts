@@ -111,6 +111,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Breidd flísar í dílum (64–320) í smámyndasýn flipa (Skoða → Smámyndasýn).',
       keywords: 'smámyndir flísar stærð myndir ljósmyndir forskoðun sýn',
     },
+    'keyboard.layout': {
+      label: 'Lyklaskipan',
+      help: 'Merkingar lyklanna í samskiptaglugganum „Flýtilyklar“. Sjálfvirkt: fundið út frá lyklunum sem þú ýtir á. Ef merkingarnar á teiknaða lyklaborðinu eru rangar skaltu velja þína lyklaskipan hér.',
+      keywords: 'lyklaborð lyklaskipan uppsetning qwerty qwertz lyklar merkingar',
+    },
+    'keyboard.showMap': {
+      label: 'Sýna lyklaborðið í samskiptaglugga flýtilykla',
+      help: 'Teiknað lyklaborð fyrir ofan listann sýnir hvað hver lykill gerir. Glugginn þarf að vera að minnsta kosti 1000 × 700 dílar.',
+      keywords: 'lyklaborð teikning kort lyklar flýtilyklar',
+    },
     'folderMenu.recentOrder': {
       label: 'Nýlegar möppur í möppuvalmyndinni ▾',
       help: 'Í stafrófsröð (möppur á sama stað standa saman) eða þær nýjustu fyrst.',
@@ -323,6 +333,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Sjálfvirkt',
     system: 'Kerfi',
     session: 'Endurheimta flipana',
     home: 'Heimamappa',

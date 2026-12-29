@@ -1,5 +1,6 @@
 import type { ACT_EN } from '../../features/actions/actions-texts';
 import type { PartialTranslation } from '../../core/i18n/i18n';
+import { form } from './words';
 
 export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   cancel: 'Atšaukti',
@@ -98,4 +99,53 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   changed: 'pakeista',
   reset: 'Atkurti',
   resetFor: (label: string) => `Atkurti: ${label}`,
+  addShortcut: '+ Pridėti',
+  addShortcutFor: (label: string) => `Pridėti spartųjį klavišą veiksmui „${label}“`,
+  removeOne: (shortcut: string, label: string) => `Pašalinti ${shortcut} iš veiksmo „${label}“`,
+  shortcutLimit: (n: number) =>
+    `Veiksmas gali turėti ne daugiau kaip ${n} ${form(n, { one: 'spartųjį klavišą', few: 'sparčiuosius klavišus', other: 'sparčiųjų klavišų' })}.`,
+  systemKeys: 'Klavišai, kuriuos sistema pasilieka sau, čia niekada nepatenka.',
+  useHere: 'Naudoti čia',
+  alreadyHere: (s: string) => `Šis veiksmas jau turi ${s}.`,
+  reservedSystem: (s: string) => `${s} priklauso macOS meniu.`,
+  reservedList: (s: string) => `${s} perkelia žymeklį failų sąraše.`,
+  reservedBrowser: (s: string) => `Naršyklė ${s} pasilieka sau.`,
+  escapeCancels: (s: string) => `${s} visur reiškia „Atšaukti“ ir negali būti priskirtas veiksmui.`,
+  startsChord: (s: string, chords: string) =>
+    `Nuo ${s} prasideda ${chords}, todėl vieno šio klavišo naudoti negalima.`,
+  chordOf: (chord: string, action: string) => `${chord} („${action}“)`,
+  startsSearch: (s: string, modifiers: string) =>
+    `Vien ${s} paleidžia greitąją paiešką sąraše. Kartu laikykite nuspaudę ${modifiers}.`,
+  modifiersMac: '⌘, ⌃ arba ⌥',
+  modifiersPc: 'Ctrl arba Alt',
+  belongsTo: (s: string, owner: string) => `Spartųjį klavišą ${s} naudoja „${owner}“.`,
+  keeps: (owner: string, shortcuts: string) => `Veiksmui „${owner}“ lieka ${shortcuts}.`,
+  keepsNone: (owner: string) => `„${owner}“ lieka be sparčiojo klavišo.`,
+  nowRuns: (s: string, action: string) => `${s} dabar vykdo veiksmą „${action}“.`,
+  extrasGroup: 'Įrankiai ir paleidimo meniu',
+  changeInTools: 'Keisti įrankiuose…',
+  changeInStarter: 'Keisti paleidimo meniu…',
+  shortcutProblems: 'Sparčiųjų klavišų problemos',
+  keyboardLabel: 'Klaviatūra',
+  showKeyboard: 'Rodyti klaviatūrą',
+  hideKeyboard: 'Slėpti klaviatūrą',
+  keyboardNoRoom: 'Didesniame lange čia rodoma klaviatūra.',
+  modifiersLabel: 'Modifikavimo klavišai',
+  noModifier: 'Be modifikavimo klavišo',
+  modifierNames: { ctrl: 'Control', alt: 'Option', shift: 'Shift', mod: 'Command' },
+  layer: (modifiers: string, n: number) =>
+    `${modifiers} · ${n} ${form(n, { one: 'spartusis klavišas', few: 'spartieji klavišai', other: 'sparčiųjų klavišų' })}`,
+  layoutLabel: 'Klaviatūros išdėstymas',
+  layoutAuto: (layout: string) => `Automatiškai: ${layout}`,
+  keyFree: 'laisvas',
+  legendReserved: 'rezervuotas',
+  legendTool: 'įrankis arba paleidimo meniu',
+  notOnKeyboard: 'Šioje klaviatūroje nėra:',
+  shortcutsOf: (action: string, shortcuts: string) => `„${action}“: ${shortcuts}`,
+  filterKey: (key: string) => `Klavišas: ${key}`,
+  clearFilter: (key: string) => `Vėl rodyti visus klavišus, ne tik ${key}`,
+  nothingOnKey: 'Šiam klavišui nepriskirtas joks veiksmas.',
+  usKeyboard: (s: string) => `JAV klaviatūroje: ${s}`,
+  systemKeysMap:
+    'Arba spustelėkite klavišą viršuje esančioje klaviatūroje. Klavišai, kuriuos sistema pasilieka sau, čia niekada nepatenka ir veikia tik tada, kai sistemoje atlaisvinami.',
 };

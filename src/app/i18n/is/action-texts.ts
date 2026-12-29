@@ -5,14 +5,16 @@ import type { PartialTranslation } from '../../core/i18n/i18n';
 export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   defaultKeymap: 'Sjálfgefnir flýtilyklar',
   shortcutFile: 'Flýtilyklaskrá',
-  invalidShortcut: (source: string, raw: string, id: string) =>
-    `${source}: „${raw}“ fyrir ${id} er ekki gildur flýtilykill.`,
-  reservedShortcut: (source: string, raw: string, id: string) =>
-    `${source}: „${raw}“ fyrir ${id} er frátekinn flýtilykill og var hunsaður.`,
-  unknownDefault: (id: string) => `Sjálfgefnir flýtilyklar: óþekkt aðgerð ${id}.`,
-  unknownOverride: (id: string) => `Flýtilyklaskrá: óþekkt aðgerð ${id} var hunsuð.`,
-  conflict: (s: string, owner: string, id: string) =>
-    `Flýtilykillinn ${s} er notaður af ${owner} og ${id}; ${owner} heldur honum.`,
+  invalidShortcut: (source: string, raw: string, action: string) =>
+    `${source}: „${raw}“ fyrir „${action}“ er ekki gildur flýtilykill.`,
+  reservedShortcut: (source: string, shortcut: string, action: string) =>
+    `${source}: ${shortcut} fyrir „${action}“ er frátekinn flýtilykill og var hunsaður.`,
+  unknownDefault: (id: string) => `Sjálfgefnir flýtilyklar: óþekkt aðgerð „${id}“.`,
+  unknownOverride: (id: string) => `Flýtilyklaskrá: óþekkt aðgerð „${id}“ var hunsuð.`,
+  conflict: (s: string, owner: string, action: string) =>
+    `Flýtilykillinn ${s} er notaður af „${owner}“ og „${action}“; „${owner}“ heldur honum.`,
+  chordWins: (s: string, action: string, chord: string, owner: string) =>
+    `Flýtilykillinn ${s} fyrir „${action}“ virkar ekki: með honum hefst ${chord} („${owner}“).`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: flýtilykillinn „${shortcut}“ er ekki gildur.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>
