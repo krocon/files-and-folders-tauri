@@ -7,6 +7,7 @@
   const LINKS = Object.freeze({
     releases: 'https://github.com/krocon/files-and-folders-tauri/releases',
     readme: 'https://github.com/krocon/files-and-folders-tauri#development',
+    server: 'https://github.com/krocon/files-and-folders-tauri/blob/main/docs/unraid.md',
   });
 
   const ALLOWED_TAGS = new Set(['b', 'i', 'code', 'kbd', 'a']);
@@ -142,6 +143,13 @@
         'Text with search, hex and images in the viewer; the quick view shows the file under the cursor in the other panel while you move through the list.',
       'f.viewer.alt': 'Quick view: the left panel shows the photo under the cursor of the right panel',
 
+      'f.editor.title': 'Built-in editor',
+      'f.editor.lead': 'Change a text file right where you are.',
+      'f.editor.body':
+        'Every file opens in a window of its own, in the colours of your scheme: syntax highlighting, find and replace, several carets, undo. Encoding and line ends stay as they are – and if another program changes the file meanwhile, nothing is overwritten without asking. F4 still opens your own editor.',
+      'f.editor.alt':
+        'The built-in editor in front of the main window in Norton blue: docker-compose.yml with coloured syntax',
+
       'f.compare.title': 'Compare files',
       'f.compare.lead': 'Two files side by side, the differences in colour.',
       'f.compare.body':
@@ -168,6 +176,13 @@
       'f.shell.body':
         'Type a command, press Enter, read the output right there. Marked names go into the line with one key, quoted for your shell.',
       'f.shell.alt': 'The shell line with the output of git status',
+
+      'f.terminal.title': 'Terminal',
+      'f.terminal.lead': 'A real terminal below the panels – for everything the shell line cannot do.',
+      'f.terminal.body':
+        'vim, htop, ssh with its password prompt: the terminal runs your shell in the folder of the active panel. Several terminals in tabs, two side by side, search in the output. While you type there, every key goes to the shell.',
+      'f.terminal.alt':
+        'Two terminals side by side below the panels, the search has found README twice',
 
       'f.starter.title': 'Starter menu',
       'f.starter.lead': 'Your own launcher for programs, scripts and folders.',
@@ -260,6 +275,26 @@
         b('Keyboard only'),
         ': every dialog, menu and list works without a mouse. ARIA labels for screen readers are in place, but not yet tested with one.',
       ],
+      'more.17': [
+        b('Metadata'),
+        ': with ExifTool installed, rename photos by the day they were taken and music by artist and title, or group and search by it.',
+      ],
+      'more.18': [
+        b('Image overview'),
+        ': one key turns the window into a grid of thumbnails with a folder tree; a double click shows the image large.',
+      ],
+      'more.19': [
+        b('Download from URLs'),
+        ': paste addresses, pick a folder – yt-dlp (installed separately) does the work, with progress in the task list.',
+      ],
+      'more.20': [
+        b('Clean up the Mac'),
+        ' with Mole (installed separately): see as a table what a cleanup would remove, before anything is removed.',
+      ],
+      'more.21': [
+        b('AI agents (MCP)'),
+        ': a client such as Claude Desktop can look at the panels and propose changes – nothing happens until you confirm it. Off by default.',
+      ],
 
       'keys.title': 'Hands on the keyboard',
       'keys.body':
@@ -319,6 +354,12 @@
         'Yes. The app imports shortcuts, buttons, file types, search patterns, tools and colour schemes of files-and-folders-mr, shows a preview first and keeps a backup of every file it changes.',
       'faq.q6': 'Which languages?',
       'faq.a6': '41 European languages, from English and German to Greek and Ukrainian, switchable while the app runs.',
+      'faq.q7': 'Does it run on a NAS?',
+      'faq.a7': [
+        'Yes. The same file manager comes as a Docker image for Unraid and other servers and is used in the browser: a password is required, and deleted files go to a recycle bin in their share. The steps are in the ',
+        link('server', 'guide'),
+        '.',
+      ],
 
       'footer.source': 'Source on GitHub',
       'footer.issues': 'Report a problem',
@@ -454,6 +495,13 @@
         'Text mit Suche, Hex-Ansicht und Bilder im Betrachter; die Schnellansicht zeigt die Datei unter dem Cursor im gegenüberliegenden Fenster, während du durch die Liste gehst.',
       'f.viewer.alt': 'Schnellansicht: Das linke Fenster zeigt das Foto unter dem Cursor des rechten Fensters',
 
+      'f.editor.title': 'Eingebauter Editor',
+      'f.editor.lead': 'Eine Textdatei ändern, genau dort, wo du gerade bist.',
+      'f.editor.body':
+        'Jede Datei öffnet sich in einem eigenen Fenster, in den Farben deines Schemas: Syntaxfarben, Suchen und Ersetzen, mehrere Cursor, Rückgängig. Zeichensatz und Zeilenenden bleiben, wie sie sind – und ändert ein anderes Programm die Datei inzwischen, wird nichts ohne Rückfrage überschrieben. F4 öffnet weiterhin deinen eigenen Editor.',
+      'f.editor.alt':
+        'Der eingebaute Editor vor dem Hauptfenster in Norton-Blau: docker-compose.yml mit farbiger Syntax',
+
       'f.compare.title': 'Dateien vergleichen',
       'f.compare.lead': 'Zwei Dateien nebeneinander, die Unterschiede farbig markiert.',
       'f.compare.body':
@@ -480,6 +528,13 @@
       'f.shell.body':
         'Befehl eingeben, Enter drücken, Ausgabe direkt dort lesen. Markierte Dateinamen wandern mit einer Taste passend gequotet für deine Shell in die Zeile.',
       'f.shell.alt': 'Die Shell-Zeile mit der Ausgabe von git status',
+
+      'f.terminal.title': 'Terminal',
+      'f.terminal.lead': 'Ein echtes Terminal unter den Fenstern – für alles, was die Shell-Zeile nicht kann.',
+      'f.terminal.body':
+        'vim, htop, ssh mit Passwortabfrage: Das Terminal startet deine Shell im Ordner der aktiven Seite. Mehrere Terminals in Tabs, zwei nebeneinander, Suche in der Ausgabe. Solange du dort tippst, geht jede Taste an die Shell.',
+      'f.terminal.alt':
+        'Zwei Terminals nebeneinander unter den Fenstern, die Suche hat README zweimal gefunden',
 
       'f.starter.title': 'Startermenü',
       'f.starter.lead': 'Dein eigener Starter für Programme, Skripte und Ordner.',
@@ -575,6 +630,26 @@
         b('Rein per Tastatur'),
         ': jeder Dialog, jedes Menü und jede Liste funktioniert ohne Maus. ARIA-Labels für Screenreader sind vorhanden, aber noch nicht damit getestet.',
       ],
+      'more.17': [
+        b('Metadaten'),
+        ': Mit installiertem ExifTool Fotos nach Aufnahmetag und Musik nach Interpret und Titel umbenennen, gruppieren und suchen.',
+      ],
+      'more.18': [
+        b('Bilder-Übersicht'),
+        ': Eine Taste macht aus dem Fenster ein Raster aus Miniaturen mit Ordnerbaum; ein Doppelklick zeigt das Bild groß.',
+      ],
+      'more.19': [
+        b('Download von URLs'),
+        ': Adressen einfügen, Ordner wählen – yt-dlp (separat zu installieren) lädt, der Fortschritt steht in der Task-Liste.',
+      ],
+      'more.20': [
+        b('Mac aufräumen'),
+        ' mit Mole (separat zu installieren): als Tabelle sehen, was entfernt würde, bevor etwas entfernt wird.',
+      ],
+      'more.21': [
+        b('KI-Agenten (MCP)'),
+        ': Ein Client wie Claude Desktop kann die Fenster sehen und Änderungen vorschlagen – nichts geschieht, bevor du es bestätigst. Standardmäßig aus.',
+      ],
 
       'keys.title': 'Hände auf die Tastatur',
       'keys.body':
@@ -634,6 +709,12 @@
         'Ja. Die App importiert Tastenkürzel, Buttons, Dateitypen, Suchmuster, Werkzeuge und Farbschemata aus files-and-folders-mr, zeigt zuerst eine Vorschau und legt von jeder geänderten Datei ein Backup an.',
       'faq.q6': 'Welche Sprachen gibt es?',
       'faq.a6': '41 europäische Sprachen, von Deutsch und Englisch bis Griechisch und Ukrainisch – im laufenden Betrieb umschaltbar.',
+      'faq.q7': 'Läuft es auf einem NAS?',
+      'faq.a7': [
+        'Ja. Denselben Dateimanager gibt es als Docker-Image für Unraid und andere Server, bedient im Browser: Ein Passwort ist Pflicht, und Gelöschtes landet in einem Papierkorb in der jeweiligen Freigabe. Die Schritte stehen in der ',
+        link('server', 'Anleitung'),
+        ' (englisch).',
+      ],
 
       'footer.source': 'Quellcode auf GitHub',
       'footer.issues': 'Problem melden',
@@ -769,6 +850,13 @@
         'Texte avec recherche, affichage hexadécimal et images dans la visionneuse ; l’aperçu rapide affiche le fichier sous le curseur dans l’autre panneau pendant que vous parcourez la liste.',
       'f.viewer.alt': 'Aperçu rapide : le panneau gauche affiche la photo sous le curseur du panneau droit',
 
+      'f.editor.title': 'Éditeur intégré',
+      'f.editor.lead': 'Modifier un fichier texte sans changer de place.',
+      'f.editor.body':
+        'Chaque fichier s’ouvre dans sa propre fenêtre, aux couleurs de votre thème : coloration syntaxique, recherche et remplacement, curseurs multiples, annulation. L’encodage et les fins de ligne restent inchangés – et si un autre programme modifie le fichier entre-temps, rien n’est écrasé sans confirmation. F4 ouvre toujours votre propre éditeur.',
+      'f.editor.alt':
+        'L’éditeur intégré devant la fenêtre principale en bleu Norton : docker-compose.yml avec coloration syntaxique',
+
       'f.compare.title': 'Comparer des fichiers',
       'f.compare.lead': 'Deux fichiers côte à côte, les différences en couleur.',
       'f.compare.body':
@@ -795,6 +883,13 @@
       'f.shell.body':
         'Tapez une commande, appuyez sur Entrée, lisez la sortie juste là. Les noms sélectionnés s’insèrent dans la ligne avec une touche, correctement échappés pour votre shell.',
       'f.shell.alt': 'La ligne de commande avec la sortie de git status',
+
+      'f.terminal.title': 'Terminal',
+      'f.terminal.lead': 'Un vrai terminal sous les panneaux – pour tout ce que la ligne de commande intégrée ne peut pas faire.',
+      'f.terminal.body':
+        'vim, htop, ssh avec sa demande de mot de passe : le terminal lance votre shell dans le dossier du panneau actif. Plusieurs terminaux en onglets, deux côte à côte, recherche dans la sortie. Pendant que vous y tapez, chaque touche va au shell.',
+      'f.terminal.alt':
+        'Deux terminaux côte à côte sous les panneaux, la recherche a trouvé README deux fois',
 
       'f.starter.title': 'Menu de démarrage',
       'f.starter.lead': 'Votre propre lanceur de programmes, scripts et dossiers.',
@@ -890,6 +985,26 @@
         b('Tout au clavier'),
         ' : chaque dialogue, menu et liste fonctionne sans souris. Les libellés ARIA pour lecteurs d’écran sont en place, mais pas encore testés avec un lecteur.',
       ],
+      'more.17': [
+        b('Métadonnées'),
+        ' : avec ExifTool installé, renommez les photos selon la date de prise de vue et la musique selon l’artiste et le titre, ou servez-vous-en pour grouper et chercher.',
+      ],
+      'more.18': [
+        b('Vue d’ensemble des images'),
+        ' : une touche transforme la fenêtre en grille de miniatures avec arborescence ; un double-clic affiche l’image en grand.',
+      ],
+      'more.19': [
+        b('Téléchargement depuis des URL'),
+        ' : collez des adresses, choisissez un dossier – yt-dlp (à installer séparément) s’en charge, avec la progression dans la liste des tâches.',
+      ],
+      'more.20': [
+        b('Nettoyer le Mac'),
+        ' avec Mole (à installer séparément) : voyez dans un tableau ce qui serait supprimé, avant toute suppression.',
+      ],
+      'more.21': [
+        b('Agents IA (MCP)'),
+        ' : un client comme Claude Desktop peut voir les panneaux et proposer des modifications – rien ne se passe avant votre confirmation. Désactivé par défaut.',
+      ],
 
       'keys.title': 'Les mains sur le clavier',
       'keys.body':
@@ -949,6 +1064,12 @@
         'Oui. L’application importe raccourcis, boutons, types de fichiers, modèles de recherche, outils et thèmes de couleurs de files-and-folders-mr, affiche d’abord un aperçu et sauvegarde chaque fichier modifié.',
       'faq.q6': 'Quelles langues sont disponibles ?',
       'faq.a6': '41 langues européennes, du français et de l’anglais au grec et à l’ukrainien, commutables à chaud pendant l’utilisation.',
+      'faq.q7': 'Fonctionne-t-il sur un NAS ?',
+      'faq.a7': [
+        'Oui. Le même gestionnaire de fichiers existe en image Docker pour Unraid et d’autres serveurs et s’utilise dans le navigateur : un mot de passe est obligatoire et les fichiers supprimés vont dans une corbeille de leur partage. Les étapes sont dans le ',
+        link('server', 'guide'),
+        ' (en anglais).',
+      ],
 
       'footer.source': 'Code source sur GitHub',
       'footer.issues': 'Signaler un problème',
@@ -1084,6 +1205,13 @@
         'Texto con búsqueda, vista hexadecimal e imágenes en el visor; la vista rápida muestra en el otro panel el archivo bajo el cursor mientras recorres la lista.',
       'f.viewer.alt': 'Vista rápida: el panel izquierdo muestra la foto bajo el cursor del panel derecho',
 
+      'f.editor.title': 'Editor integrado',
+      'f.editor.lead': 'Cambia un archivo de texto justo donde estás.',
+      'f.editor.body':
+        'Cada archivo se abre en su propia ventana, con los colores de tu esquema: resaltado de sintaxis, buscar y reemplazar, varios cursores, deshacer. La codificación y los finales de línea se conservan, y si otro programa cambia el archivo entretanto, nada se sobrescribe sin preguntar. F4 sigue abriendo tu propio editor.',
+      'f.editor.alt':
+        'El editor integrado delante de la ventana principal en azul Norton: docker-compose.yml con sintaxis en color',
+
       'f.compare.title': 'Comparar archivos',
       'f.compare.lead': 'Dos archivos lado a lado con las diferencias en color.',
       'f.compare.body':
@@ -1110,6 +1238,13 @@
       'f.shell.body':
         'Escribe un comando, pulsa Enter y lee la salida allí mismo. Los nombres marcados entran en la línea con una tecla, entrecomillados para tu shell.',
       'f.shell.alt': 'La línea de shell con la salida de git status',
+
+      'f.terminal.title': 'Terminal',
+      'f.terminal.lead': 'Una terminal de verdad debajo de los paneles, para todo lo que la línea de shell no puede hacer.',
+      'f.terminal.body':
+        'vim, htop, ssh con su petición de contraseña: la terminal ejecuta tu shell en la carpeta del panel activo. Varias terminales en pestañas, dos en paralelo, búsqueda en la salida. Mientras escribes ahí, cada tecla va al shell.',
+      'f.terminal.alt':
+        'Dos terminales en paralelo debajo de los paneles; la búsqueda ha encontrado README dos veces',
 
       'f.starter.title': 'Menú de inicio',
       'f.starter.lead': 'Tu propio lanzador de programas, scripts y carpetas.',
@@ -1205,6 +1340,26 @@
         b('Solo con teclado'),
         ': cada diálogo, menú y lista funciona sin ratón. Las etiquetas ARIA para lectores de pantalla están preparadas, aunque todavía sin probar con uno.',
       ],
+      'more.17': [
+        b('Metadatos'),
+        ': con ExifTool instalado, renombra fotos por el día en que se tomaron y música por artista y título, o agrupa y busca con ellos.',
+      ],
+      'more.18': [
+        b('Vista general de imágenes'),
+        ': una tecla convierte la ventana en una cuadrícula de miniaturas con árbol de carpetas; un doble clic muestra la imagen en grande.',
+      ],
+      'more.19': [
+        b('Descargar desde URL'),
+        ': pega direcciones, elige una carpeta y yt-dlp (se instala aparte) hace el trabajo, con el progreso en la lista de tareas.',
+      ],
+      'more.20': [
+        b('Limpiar el Mac'),
+        ' con Mole (se instala aparte): mira en una tabla qué se eliminaría antes de eliminar nada.',
+      ],
+      'more.21': [
+        b('Agentes de IA (MCP)'),
+        ': un cliente como Claude Desktop puede ver los paneles y proponer cambios; nada ocurre hasta que lo confirmas. Desactivado por defecto.',
+      ],
 
       'keys.title': 'Las manos en el teclado',
       'keys.body':
@@ -1264,6 +1419,12 @@
         'Sí. La aplicación importa atajos, botones, tipos de archivo, patrones de búsqueda, herramientas y esquemas de color de files-and-folders-mr, muestra una vista previa antes y guarda copia de seguridad de cada archivo que modifica.',
       'faq.q6': '¿Qué idiomas incluye?',
       'faq.a6': '41 idiomas europeos, del español y el inglés al griego y el ucraniano, intercambiables en caliente mientras se ejecuta.',
+      'faq.q7': '¿Funciona en un NAS?',
+      'faq.a7': [
+        'Sí. El mismo gestor de archivos existe como imagen de Docker para Unraid y otros servidores y se usa en el navegador: la contraseña es obligatoria y los archivos eliminados van a una papelera en su recurso compartido. Los pasos están en la ',
+        link('server', 'guía'),
+        ' (en inglés).',
+      ],
 
       'footer.source': 'Código en GitHub',
       'footer.issues': 'Informar de un problema',
@@ -1399,6 +1560,13 @@
         'Tekst z wyszukiwaniem, tryb szesnastkowy i obrazy w podglądzie; szybki podgląd wyświetla plik pod kursorem w drugim panelu podczas przeglądania listy.',
       'f.viewer.alt': 'Szybki podgląd: lewy panel pokazuje zdjęcie pod kursorem prawego panelu',
 
+      'f.editor.title': 'Wbudowany edytor',
+      'f.editor.lead': 'Zmień plik tekstowy dokładnie tam, gdzie jesteś.',
+      'f.editor.body':
+        'Każdy plik otwiera się we własnym oknie, w kolorach Twojego motywu: kolorowanie składni, wyszukiwanie i zamiana, wiele kursorów, cofanie. Kodowanie i końce wierszy pozostają bez zmian – a jeśli w międzyczasie plik zmieni inny program, nic nie zostanie nadpisane bez pytania. F4 nadal otwiera Twój własny edytor.',
+      'f.editor.alt':
+        'Wbudowany edytor przed głównym oknem w błękicie Nortona: docker-compose.yml z kolorowaniem składni',
+
       'f.compare.title': 'Porównywanie plików',
       'f.compare.lead': 'Dwa pliki obok siebie, różnice oznaczone kolorami.',
       'f.compare.body':
@@ -1425,6 +1593,13 @@
       'f.shell.body':
         'Wpisz polecenie, naciśnij Enter i odczytaj wynik na miejscu. Zaznaczone nazwy trafiają do wiersza jednym klawiszem, odpowiednio zacytowane dla Twojej powłoki.',
       'f.shell.alt': 'Linia powłoki z wynikiem polecenia git status',
+
+      'f.terminal.title': 'Terminal',
+      'f.terminal.lead': 'Prawdziwy terminal pod panelami – do wszystkiego, czego nie potrafi linia powłoki.',
+      'f.terminal.body':
+        'vim, htop, ssh z pytaniem o hasło: terminal uruchamia Twoją powłokę w folderze aktywnego panelu. Kilka terminali w kartach, dwa obok siebie, wyszukiwanie w wyjściu. Gdy w nim piszesz, każdy klawisz trafia do powłoki.',
+      'f.terminal.alt':
+        'Dwa terminale obok siebie pod panelami, wyszukiwanie znalazło README dwa razy',
 
       'f.starter.title': 'Menu startowe',
       'f.starter.lead': 'Twój własny launcher programów, skryptów i folderów.',
@@ -1520,6 +1695,26 @@
         b('Tylko klawiatura'),
         ': każde okno dialogowe, menu i lista działa bez myszy. Etykiety ARIA dla czytników ekranu są gotowe, ale jeszcze z nimi nie testowane.',
       ],
+      'more.17': [
+        b('Metadane'),
+        ': z zainstalowanym ExifTool zmieniaj nazwy zdjęć według dnia wykonania, a muzyki według wykonawcy i tytułu, albo grupuj i szukaj według nich.',
+      ],
+      'more.18': [
+        b('Przegląd obrazów'),
+        ': jeden klawisz zamienia okno w siatkę miniatur z drzewem folderów; podwójne kliknięcie pokazuje obraz w dużym rozmiarze.',
+      ],
+      'more.19': [
+        b('Pobieranie z adresów URL'),
+        ': wklej adresy, wybierz folder – resztę robi yt-dlp (instalowany osobno), z postępem na liście zadań.',
+      ],
+      'more.20': [
+        b('Czyszczenie Maca'),
+        ' z Mole (instalowanym osobno): zobacz w tabeli, co zostałoby usunięte, zanim cokolwiek zniknie.',
+      ],
+      'more.21': [
+        b('Agenci AI (MCP)'),
+        ': klient taki jak Claude Desktop może widzieć panele i proponować zmiany – nic się nie dzieje, dopóki tego nie potwierdzisz. Domyślnie wyłączone.',
+      ],
 
       'keys.title': 'Ręce na klawiaturze',
       'keys.body':
@@ -1579,6 +1774,12 @@
         'Tak. Aplikacja importuje skróty, przyciski, typy plików, wzorce wyszukiwania, narzędzia i schematy kolorów z files-and-folders-mr, najpierw pokazuje podgląd i zachowuje kopię zapasową każdego zmienianego pliku.',
       'faq.q6': 'Jakie języki są dostępne?',
       'faq.a6': '41 języków europejskich, od polskiego i angielskiego po grecki i ukraiński – przełączane w trakcie działania aplikacji.',
+      'faq.q7': 'Czy działa na serwerze NAS?',
+      'faq.a7': [
+        'Tak. Ten sam menedżer plików jest dostępny jako obraz Dockera dla Unraid i innych serwerów, a obsługuje się go w przeglądarce: hasło jest wymagane, a usunięte pliki trafiają do kosza w swoim udziale. Kroki opisuje ',
+        link('server', 'przewodnik'),
+        ' (po angielsku).',
+      ],
 
       'footer.source': 'Kod na GitHubie',
       'footer.issues': 'Zgłoś problem',
@@ -1714,6 +1915,13 @@
         'Текст с поиском, шестнадцатеричный режим и изображения в просмотрщике; быстрый просмотр показывает файл под курсором в соседней панели по мере движения по списку.',
       'f.viewer.alt': 'Быстрый просмотр: левая панель показывает фотографию под курсором правой панели',
 
+      'f.editor.title': 'Встроенный редактор',
+      'f.editor.lead': 'Измените текстовый файл прямо там, где вы находитесь.',
+      'f.editor.body':
+        'Каждый файл открывается в отдельном окне в цветах вашей схемы: подсветка синтаксиса, поиск и замена, несколько курсоров, отмена. Кодировка и концы строк сохраняются, а если файл тем временем изменит другая программа, ничего не будет перезаписано без вопроса. F4 по-прежнему открывает ваш собственный редактор.',
+      'f.editor.alt':
+        'Встроенный редактор перед главным окном в синих цветах Norton: docker-compose.yml с подсветкой синтаксиса',
+
       'f.compare.title': 'Сравнение файлов',
       'f.compare.lead': 'Два файла рядом, различия выделены цветом.',
       'f.compare.body':
@@ -1740,6 +1948,13 @@
       'f.shell.body':
         'Введите команду, нажмите Enter и читайте вывод здесь же. Отмеченные имена вставляются в строку одной клавишей с правильным экранированием для вашей оболочки.',
       'f.shell.alt': 'Командная строка с выводом git status',
+
+      'f.terminal.title': 'Терминал',
+      'f.terminal.lead': 'Настоящий терминал под панелями – для всего, чего не может командная строка.',
+      'f.terminal.body':
+        'vim, htop, ssh с запросом пароля: терминал запускает вашу оболочку в папке активной панели. Несколько терминалов во вкладках, два рядом, поиск по выводу. Пока вы печатаете в нём, каждая клавиша уходит в оболочку.',
+      'f.terminal.alt':
+        'Два терминала рядом под панелями, поиск нашёл README дважды',
 
       'f.starter.title': 'Меню запуска',
       'f.starter.lead': 'Ваш собственный лаунчер программ, скриптов и папок.',
@@ -1835,6 +2050,26 @@
         b('Только клавиатура'),
         ': каждый диалог, меню и список работает без мыши. Метки ARIA для скринридеров добавлены, но пока с ними не проверялись.',
       ],
+      'more.17': [
+        b('Метаданные'),
+        ': с установленным ExifTool переименовывайте фото по дате съёмки, а музыку по исполнителю и названию, группируйте и ищите по ним.',
+      ],
+      'more.18': [
+        b('Обзор изображений'),
+        ': одна клавиша превращает окно в сетку миниатюр с деревом папок; двойной щелчок показывает изображение крупно.',
+      ],
+      'more.19': [
+        b('Загрузка по URL'),
+        ': вставьте адреса, выберите папку – остальное сделает yt-dlp (устанавливается отдельно), ход загрузки виден в списке задач.',
+      ],
+      'more.20': [
+        b('Очистка Mac'),
+        ' с помощью Mole (устанавливается отдельно): посмотрите в таблице, что будет удалено, прежде чем что-либо удалять.',
+      ],
+      'more.21': [
+        b('ИИ-агенты (MCP)'),
+        ': клиент вроде Claude Desktop может видеть панели и предлагать изменения – ничего не произойдёт, пока вы не подтвердите. По умолчанию выключено.',
+      ],
 
       'keys.title': 'Руки на клавиатуре',
       'keys.body':
@@ -1894,6 +2129,12 @@
         'Да. Приложение импортирует горячие клавиши, кнопки, типы файлов, шаблоны поиска, инструменты и цветовые схемы из files-and-folders-mr, сначала показывает предпросмотр и сохраняет резервную копию каждого изменяемого файла.',
       'faq.q6': 'Какие языки поддерживаются?',
       'faq.a6': '41 европейский язык, от русского и английского до греческого и украинского, – переключаются прямо во время работы.',
+      'faq.q7': 'Работает ли он на NAS?',
+      'faq.a7': [
+        'Да. Тот же файловый менеджер доступен как образ Docker для Unraid и других серверов и работает в браузере: пароль обязателен, а удалённые файлы попадают в корзину своего общего ресурса. Шаги описаны в ',
+        link('server', 'руководстве'),
+        ' (на английском).',
+      ],
 
       'footer.source': 'Исходный код на GitHub',
       'footer.issues': 'Сообщить о проблеме',

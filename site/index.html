@@ -451,6 +451,16 @@
 
         <article class="feature">
           <div class="text">
+            <h3 data-i18n="f.editor.title">Built-in editor</h3>
+            <p class="lead" data-i18n="f.editor.lead">Change a text file right where you are.</p>
+            <p data-i18n="f.editor.body">Every file opens in a window of its own, in the colours of your scheme: syntax highlighting, find and replace, several carets, undo. Encoding and line ends stay as they are – and if another program changes the file meanwhile, nothing is overwritten without asking. F4 still opens your own editor.</p>
+            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+F4</kbd></dd><dt>macOS</dt><dd><kbd>⌘F4</kbd></dd></dl>
+          </div>
+          <figure class="shot"><img src="img/editor.png" width="1440" height="800" loading="lazy" decoding="async" data-i18n-alt="f.editor.alt" alt="The built-in editor in front of the main window in Norton blue: docker-compose.yml with coloured syntax"></figure>
+        </article>
+
+        <article class="feature">
+          <div class="text">
             <h3 data-i18n="f.compare.title">Compare files</h3>
             <p class="lead" data-i18n="f.compare.lead">Two files side by side, the differences in colour.</p>
             <p data-i18n="f.compare.body">Ignore white space or case, show the whole file or only the changes, jump from one difference to the next. Binary files are compared byte by byte.</p>
@@ -491,6 +501,16 @@
 
         <article class="feature">
           <div class="text">
+            <h3 data-i18n="f.terminal.title">Terminal</h3>
+            <p class="lead" data-i18n="f.terminal.lead">A real terminal below the panels – for everything the shell line cannot do.</p>
+            <p data-i18n="f.terminal.body">vim, htop, ssh with its password prompt: the terminal runs your shell in the folder of the active panel. Several terminals in tabs, two side by side, search in the output. While you type there, every key goes to the shell.</p>
+            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+J</kbd></dd><dt>macOS</dt><dd><kbd>⌘J</kbd></dd></dl>
+          </div>
+          <figure class="shot"><img src="img/terminal.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.terminal.alt" alt="Two terminals side by side below the panels, the search has found README twice"></figure>
+        </article>
+
+        <article class="feature">
+          <div class="text">
             <h3 data-i18n="f.starter.title">Starter menu</h3>
             <p class="lead" data-i18n="f.starter.lead">Your own launcher for programs, scripts and folders.</p>
             <p data-i18n="f.starter.body">Submenus, own shortcuts and Total Commander parameters such as %P%N for the file under the cursor. Programs start directly, never through a shell.</p>
@@ -521,6 +541,11 @@
             <li data-i18n="more.14"><b>New files and nested folders</b>: <kbd>F7</kbd> takes <code>a/b/c</code>, and after S01 and S02 it suggests S03.</li>
             <li data-i18n="more.15"><b>Colour scheme follows the system</b>: a light and a dark one of your choice, switched with the appearance of macOS, Windows or Linux.</li>
             <li data-i18n="more.16"><b>Keyboard only</b>: every dialog, menu and list works without a mouse. ARIA labels for screen readers are in place, but not yet tested with one.</li>
+            <li data-i18n="more.17"><b>Metadata</b>: with ExifTool installed, rename photos by the day they were taken and music by artist and title, or group and search by it.</li>
+            <li data-i18n="more.18"><b>Image overview</b>: one key turns the window into a grid of thumbnails with a folder tree; a double click shows the image large.</li>
+            <li data-i18n="more.19"><b>Download from URLs</b>: paste addresses, pick a folder – yt-dlp (installed separately) does the work, with progress in the task list.</li>
+            <li data-i18n="more.20"><b>Clean up the Mac</b> with Mole (installed separately): see as a table what a cleanup would remove, before anything is removed.</li>
+            <li data-i18n="more.21"><b>AI agents (MCP)</b>: a client such as Claude Desktop can look at the panels and propose changes – nothing happens until you confirm it. Off by default.</li>
           </ul>
         </div>
       </section>
@@ -605,6 +630,10 @@
           <details>
             <summary data-i18n="faq.q6">Which languages?</summary>
             <p data-i18n="faq.a6">41 European languages, from English and German to Greek and Ukrainian, switchable while the app runs.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q7">Does it run on a NAS?</summary>
+            <p data-i18n="faq.a7">Yes. The same file manager comes as a Docker image for Unraid and other servers and is used in the browser: a password is required, and deleted files go to a recycle bin in their share. The steps are in the <a href="https://github.com/krocon/files-and-folders-tauri/blob/main/docs/unraid.md">guide</a>.</p>
           </details>
         </div>
       </section>

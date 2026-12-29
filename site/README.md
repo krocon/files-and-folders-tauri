@@ -16,7 +16,7 @@ Den **Inhalt** von `site/dist/` in den Ordner `/products/fnf` des Webspaces kopi
 ```
 /products/fnf/index.html
 /products/fnf/favicon.png
-/products/fnf/img/main.png … (19 Bilder, zusammen ~3,1 MB)
+/products/fnf/img/main.png … (24 Bilder, zusammen ~4,1 MB)
 ```
 
 ## Hinweise
