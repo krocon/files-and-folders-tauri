@@ -118,8 +118,8 @@ export function webReservedKeys(platform: Platform): readonly string[] {
 }
 
 /**
- * The button bar: View and Edit first (the tool `edit` of the built-in sets runs a program).
- * Every set has them in the same place, so no button moves while a key is held.
+ * The button bar: the built-in editor is the only one here (the tool `edit` of the built-in sets
+ * runs a program). The sets for Shift and Ctrl/⌘ are the built-in ones.
  */
 export const WEB_BUTTONS: ButtonSetsOverride = {
   default: [
@@ -127,30 +127,6 @@ export const WEB_BUTTONS: ButtonSetsOverride = {
     'OPEN_INTERNAL_EDITOR',
     'OPEN_COPY_DLG',
     'OPEN_MOVE_DLG',
-    'OPEN_MKDIR_DLG',
-    'OPEN_DELETE_DLG',
-  ],
-  shift: [
-    'OPEN_VIEW_DLG',
-    'OPEN_CREATE_FILE_DLG',
-    'OPEN_COPY_DLG',
-    'OPEN_RENAME_DLG',
-    'OPEN_MKDIR_DLG',
-    'DELETE_PERMANENT',
-  ],
-  cmd: [
-    'OPEN_VIEW_DLG',
-    'OPEN_INTERNAL_EDITOR',
-    'OPEN_COPY_DLG',
-    'OPEN_MULTIRENAME_DLG',
-    'OPEN_MKDIR_DLG',
-    'OPEN_DELETE_DLG',
-  ],
-  ctrl: [
-    'OPEN_VIEW_DLG',
-    'OPEN_INTERNAL_EDITOR',
-    'OPEN_COPY_DLG',
-    'OPEN_MULTIRENAME_DLG',
     'OPEN_MKDIR_DLG',
     'OPEN_DELETE_DLG',
   ],
@@ -162,7 +138,7 @@ export const WEB_BUTTONS: ButtonSetsOverride = {
     'OPEN_MKDIR_DLG',
     'OPEN_DELETE_DLG',
   ],
-} satisfies Record<ModifierSet, readonly ActionId[]>;
+} satisfies Partial<Record<ModifierSet, readonly ActionId[]>>;
 
 export const WEB: Host = {
   web: true,
@@ -172,6 +148,6 @@ export const WEB: Host = {
   reservedKeys: webReservedKeys,
   buttons: WEB_BUTTONS,
   // the only editor here: its button just says "Edit"
-  buttonNames: { OPEN_INTERNAL_EDITOR: 'OPEN_EDIT_DLG' },
+  buttonNames: { OPEN_INTERNAL_EDITOR: { like: 'OPEN_EDIT_DLG', mark: '' } },
   metadata: false,
 };

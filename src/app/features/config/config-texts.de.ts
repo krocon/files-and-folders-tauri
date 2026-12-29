@@ -29,7 +29,7 @@ export const CONFIG_DE: Translation<typeof CONFIG_EN> = {
     ({
       default: 'Ohne Zusatztaste',
       shift: 'Mit Umschalt',
-      ctrl: 'Mit Strg',
+      ctrl: platform === 'macos' ? 'Mit ⌃ Control' : 'Mit Strg',
       alt: platform === 'macos' ? 'Mit ⌥ Wahltaste' : 'Mit Alt',
       cmd: 'Mit ⌘ Befehlstaste',
     })[set],

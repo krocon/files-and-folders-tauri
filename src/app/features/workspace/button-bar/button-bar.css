@@ -74,6 +74,19 @@ app-context-menu {
   color: var(--color-accent);
 }
 
+/* closer together in a narrow window: six function buttons still fit one row at the default width
+   of 1100 px, so the bar does not grow while Shift is held */
+@media (max-width: 1300px) {
+  .functions,
+  .tools {
+    gap: var(--spacing-1);
+  }
+
+  .fbtn {
+    padding-inline: var(--spacing-1);
+  }
+}
+
 .server-group {
   display: inline-flex;
   align-items: stretch;

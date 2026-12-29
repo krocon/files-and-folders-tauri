@@ -67,6 +67,7 @@ describe('configuration dialogs (design 022)', () => {
         o.querySelector('.grow')?.textContent?.trim(),
       );
     expect(options()).toEqual([
+      'View',
       'Create file…',
       'Copy…',
       'Rename…',
@@ -77,25 +78,25 @@ describe('configuration dialogs (design 022)', () => {
     key(list, 'ArrowDown');
     key(list, 'ArrowDown', { altKey: true });
     fixture.detectChanges();
-    expect(options()[2]).toBe('Copy…');
+    expect(options()[2]).toBe('Create file…');
     expect(list.getAttribute('aria-activedescendant')).toBe('fnf-btncfg-slot-2');
     key(list, 'Delete');
     fixture.detectChanges();
-    expect(options()).toHaveLength(4);
+    expect(options()).toHaveLength(5);
     expect(tabs[1].textContent).toContain('changed');
     // combobox: type, choose with ↓/Enter, Enter again adds after the cursor
     const combo = el.querySelector<HTMLInputElement>('input[role="combobox"]')!;
-    type(combo, 'view');
+    type(combo, 'OPEN_MOVE_DLG');
     fixture.detectChanges();
     expect(combo.getAttribute('aria-expanded')).toBe('true');
-    expect(el.querySelector('.popup [role="option"]')?.textContent).toContain('View');
+    expect(el.querySelector('.popup [role="option"]')?.textContent).toContain('Move…');
     key(combo, 'Enter');
     fixture.detectChanges();
     expect(combo.getAttribute('aria-expanded')).toBe('false');
-    expect(combo.value).toBe('View');
+    expect(combo.value).toBe('Move…');
     key(combo, 'Enter');
     fixture.detectChanges();
-    expect(options()).toContain('View');
+    expect(options()).toContain('Move…');
     // Escape closes the suggestions first, not the dialog
     type(combo, 'xyz-nothing');
     fixture.detectChanges();
@@ -107,8 +108,32 @@ describe('configuration dialogs (design 022)', () => {
     button(el, 'Save').click();
     await fixture.whenStable();
     expect(Object.keys(api.savedButtons[0])).toEqual(['shift']);
-    expect(api.savedButtons[0]['shift']).toContain('OPEN_VIEW_DLG');
+    expect(api.savedButtons[0]['shift']).toContain('OPEN_MOVE_DLG');
     expect(TestBed.inject(DialogService).open()).toBeNull();
+  });
+
+  it('buttons: macOS has a set of its own for ⌃, with the badges for it', () => {
+    TestBed.inject(ActionService).platform.set('macos');
+    const fixture = TestBed.createComponent(ButtonConfigDialog);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const tabs = [...el.querySelectorAll<HTMLElement>('[role="tab"]')];
+    expect(tabs.map((t) => t.textContent?.trim())).toEqual([
+      'Without modifier',
+      'With Shift',
+      'With ⌘ Command',
+      'With ⌃ Control',
+      'With ⌥ Option',
+    ]);
+    const preview = () =>
+      [...el.querySelectorAll('.preview-bar .pbtn')].map((b) =>
+        b.textContent?.replace(/\s+/g, ' ').trim(),
+      );
+    for (const i of [2, 3]) {
+      tabs[i].click();
+      fixture.detectChanges();
+      expect(preview()[1], tabs[i].textContent ?? '').toBe('F4 Edit*');
+    }
   });
 
   it('buttons: reset this set brings the built-in buttons back', async () => {
@@ -122,7 +147,7 @@ describe('configuration dialogs (design 022)', () => {
     expect(el.querySelectorAll('.preview-bar .pbtn')).toHaveLength(1);
     button(el, 'Reset this set').click();
     fixture.detectChanges();
-    expect(el.querySelectorAll('.slots [role="option"]')).toHaveLength(5);
+    expect(el.querySelectorAll('.slots [role="option"]')).toHaveLength(6);
     button(el, 'Save').click();
     await fixture.whenStable();
     expect(api.savedButtons).toEqual([{}]);

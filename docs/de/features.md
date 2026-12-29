@@ -379,8 +379,9 @@ Navigation (`↑ ↓ Bild↑ Bild↓ Pos1 Ende`) bleibt bei der Tabelle.
 
 Maus: Doppelklick öffnet, `Strg/⌘+Klick` schaltet die Markierung um, `Shift+Klick` markiert einen Bereich,
 Doppelklick auf einen Spaltenkopf sortiert. Tab-Leiste: `←` `→` `Pos1` `Ende`, `Entf`, `Shift+F10`; Splitter: Ziehen,
-`←` `→` `Pos1` `Ende`, Doppelklick/`Enter` = 50 / 50. Mit gedrückter Shift-/Alt-/⌘- bzw. Strg-Taste zeigt die
-Button-Leiste den passenden Satz (Total-Commander-Prinzip).
+`←` `→` `Pos1` `Ende`, Doppelklick/`Enter` = 50 / 50. Mit gedrückter Shift-, Alt- oder Strg-Taste (macOS: ⌘
+oder ⌃) zeigt die Button-Leiste den passenden Satz (Total-Commander-Prinzip); mit Strg/⌘/⌃ ist **Bearbeiten\*** der
+eingebaute Editor.
 
 ## Installation für Nutzer
 

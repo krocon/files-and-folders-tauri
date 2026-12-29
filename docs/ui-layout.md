@@ -34,7 +34,7 @@ zwei Zeilen über die volle Breite.
 ├───────────────────────────────────────────────────────────────────────────────┤
 │ path> Shell-Befehl …                                     (nur wenn eingeblendet) │  5 Shell-Zeile (optional)
 ├───────────────────────────────────────────────────────────────────────────────┤
-│ [F4 Edit] [F5 Copy] [F6 Move] [F7 MkDir] [F8 Delete] [>_] [Start ▴] [Actions ▴] [Tasks 🐝] [🎨] [⌨] │  6 Button-Leiste
+│ [F3 View] [F4 Edit] [F5 Copy] [F6 Move] [F7 MkDir] [F8 Delete] [>_] [Start ▴] [Actions ▴] [Tasks 🐝] [🎨] [⌨] │  6 Button-Leiste
 └───────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -124,15 +124,19 @@ Design 021 E1 / `CLAUDE.md` §4.
 - **Funktions-Buttons** mit Tastenkürzel-Badge links und Kurzlabel. Der Satz wechselt mit gedrückter Modifier-Taste
   (Total-Commander-Prinzip, Konfiguration wie mr `button/defaults/data.json`):
 
-  | gedrückt            | Buttons                                  |
-  | ------------------- | ---------------------------------------- |
-  | –                   | Edit, Copy, Move, MkDir, Delete          |
-  | Shift               | Create File, Copy, Rename, MkDir, Delete |
-  | ⌘ (macOS) bzw. Strg | View, Copy, Multi Rename, MkDir, Delete  |
-  | Alt/⌥               | View, Copy, Multi Rename, MkDir, Delete  |
+  | gedrückt               | Buttons                                                    |
+  | ---------------------- | ---------------------------------------------------------- |
+  | –                      | View, Edit, Copy, Move, MkDir, Delete                      |
+  | Shift                  | View, Create File, Copy, Rename, MkDir, Delete permanently |
+  | Strg, ⌘ oder ⌃ (macOS) | View, Edit\*, Copy, Multi Rename, MkDir, Delete            |
+  | Alt/⌥                  | View, Edit, Pack, Multi Rename, MkDir, Delete              |
 
-  In der Browser-Version (089) stehen **View** (`F3`) und **Edit** (`F4`, der eingebaute Editor) in jedem Satz vorn;
-  mit Shift steht an zweiter Stelle Create File. Quelle: `WEB_BUTTONS` in `src/web/web-host.ts` (`Host.buttons`).
+  **View** steht in jedem Satz vorn, der Editor an zweiter Stelle: kein Button wandert, solange eine Taste gehalten
+  wird. **Edit\*** ist der eingebaute Editor (`Strg/⌘/⌃+F4`, Badge `F4`; der Tooltip nennt den vollen Namen),
+  **Edit** das Tool `edit` (`F4`). macOS hat je einen Satz für ⌘ (`cmd`) und ⌃ (`ctrl`); ein Klick mit gehaltenem ⌃ ist
+  dort ein Rechtsklick und löst den Button trotzdem aus. In der Browser-Version (089) gibt es nur den eingebauten Editor,
+  sein Button heißt **Edit** (`F4`); Quelle: `WEB_BUTTONS` in `src/web/web-host.ts` (`Host.buttons`). Bis 1300 px
+  Fensterbreite rücken die Buttons enger zusammen.
 
   Das Badge zeigt das Kürzel ohne die gerade gehaltenen Modifier (Shift gehalten → Rename zeigt `F6`). Deaktivierte
   Buttons (z. B. Rename bei Mehrfachauswahl) sind sichtbar, aber gedimmt. Die Freigaberegeln stehen in mr §3

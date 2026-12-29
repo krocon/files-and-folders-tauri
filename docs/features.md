@@ -393,8 +393,8 @@ from 1360; `Ctrl/⌘+K` hides it, the setting stays):
 
 Mouse: double-click opens, `Ctrl/⌘+click` toggles mark, `Shift+click` marks a range, double-click on a column header
 sorts. Tab bar: `←` `→` `Home` `End`, `Delete`, `Shift+F10`; splitter: drag, `←` `→` `Home` `End`,
-double-click/`Enter` = 50 / 50. Holding Shift / Alt / ⌘ or Ctrl shows the corresponding button set in the button bar
-(Total Commander principle).
+double-click/`Enter` = 50 / 50. Holding Shift / Alt / Ctrl (macOS: ⌘ or ⌃) shows the corresponding button set in the
+button bar (Total Commander principle); with Ctrl/⌘/⌃, **Edit\*** is the built-in editor.
 
 ## Installation for users
 
