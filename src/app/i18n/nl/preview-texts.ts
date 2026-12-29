@@ -1,0 +1,103 @@
+import { formatSize, formatCount } from '../../shared/format';
+import type { PV_EN } from '../../features/preview/preview-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+const files = (n: number) => (n === 1 ? '1 bestand' : `${formatCount(n)} bestanden`);
+
+const dirs = (n: number) => (n === 1 ? '1 map' : `${formatCount(n)} mappen`);
+
+export const preview: PartialTranslation<typeof PV_EN> = {
+  viewTitle: (name: string) => `Bekijken – ${name}`,
+  propertiesTitle: (name: string) => `Eigenschappen – ${name}`,
+  position: (i: number, n: number) => `${i} / ${n}`,
+  previous: 'Vorig bestand (←)',
+  next: 'Volgend bestand (→)',
+  encoding: 'Codering',
+  auto: (detected: string | null) => (detected ? `Auto (${detected})` : 'Auto'),
+  mode: 'Tonen als',
+  modes: { auto: 'Automatisch', text: 'Tekst', hex: 'Hex' } as const,
+  wrap: 'Regels afbreken',
+  find: 'Zoeken',
+  findPlaceholder: 'Zoeken in tekst',
+  findPrev: 'Vorige overeenkomst (Shift+Enter)',
+  findNext: 'Volgende overeenkomst (Enter)',
+  matches: (current: number, count: number, capped: boolean) =>
+    count === 0 ? 'Geen overeenkomsten' : `${current} / ${count}${capped ? '+' : ''}`,
+  fit: 'Passend',
+  actual: '100 %',
+  zoomIn: 'Inzoomen (+)',
+  zoomOut: 'Uitzoomen (−)',
+  close: 'Sluiten',
+  copy: 'Kopiëren',
+  copied: 'Gekopieerd naar het klembord.',
+  loading: 'Laden…',
+  noFile: 'Plaats de cursor op een bestand om het te bekijken.',
+  noFolder: 'Mappen kunnen niet worden bekeken – gebruik Eigenschappen (Alt+Enter).',
+  folder: 'Map',
+  other: 'Speciaal bestand (apparaat, pipe of socket) – niet geopend.',
+  quickViewLabel: 'Snelle weergave',
+  quickViewEmpty: 'Geen bestand onder de cursor.',
+  quickViewClose: 'Snelle weergave sluiten',
+  mismatch: (label: string, ext: string | null) =>
+    ext ? `De inhoud is ${label}, hoewel de extensie .${ext} is` : `De inhoud is ${label}`,
+  truncated: (shown: number, total: number) =>
+    `De eerste ${formatSize(shown)} van ${formatSize(total)} worden getoond`,
+  lossy: 'Sommige bytes zijn ongeldig in deze codering (getoond als �).',
+  imageSize: (w: number, h: number) => `${w} × ${h} px`,
+  imageFailed: 'De afbeelding kan niet worden getoond.',
+  metaPane: 'Metagegevens',
+  tabGeneral: 'Algemeen',
+  tabMetadata: 'Metagegevens',
+  metaTable: 'Metagegevens',
+  metaFilter: 'Metagegevens filteren',
+  metaOrderFile: 'Volgorde: zoals in het bestand',
+  metaOrderName: 'Volgorde: tag A–Z',
+  metaGroup: 'Groep',
+  metaTag: 'Tag',
+  metaValue: 'Waarde',
+  metaBinary: '(binair)',
+  metaCut: (value: string) => `${value} … (ingekort)`,
+  metaNone: 'Dit bestand heeft geen metagegevens.',
+  metaUnreadable: 'De metagegevens van dit bestand kunnen niet worden gelezen.',
+  metaUnavailable: 'Metagegevens zijn hier niet beschikbaar.',
+  metaCopyValue: 'Waarde kopiëren',
+  metaCopyPlaceholder: (placeholder: string | null) =>
+    placeholder ? `Kopiëren als plaatsaanduiding: ${placeholder}` : 'Kopiëren als plaatsaanduiding',
+  name: 'Naam',
+  path: 'Pad',
+  type: 'Type',
+  size: 'Grootte',
+  bytes: (n: number) => (n === 1 ? '1 byte' : `${formatCount(n)} bytes`),
+  created: 'Aangemaakt',
+  modified: 'Gewijzigd',
+  accessed: 'Geopend',
+  permissions: 'Rechten',
+  owner: 'Eigenaar',
+  attributes: 'Kenmerken',
+  linkTarget: 'Doel van koppeling',
+  dangling: '(doel ontbreekt)',
+  readonly: 'Alleen-lezen',
+  hidden: 'Verborgen',
+  system: 'Systeem',
+  archive: 'Archief',
+  yes: 'ja',
+  no: 'nee',
+  unknown: '–',
+  calcSize: 'Berekenen',
+  calculating: 'Berekenen…',
+  cancel: 'Annuleren',
+  dirSizeSoFar: (bytes: number, fileCount: number, dirCount: number) =>
+    `${formatSize(bytes)}\nin ${files(fileCount)}, ${dirs(dirCount)} …`,
+  dirSize: (bytes: number, fileCount: number, dirCount: number, unreadable: number) =>
+    `${formatSize(bytes)} (${formatCount(bytes)} ${bytes === 1 ? 'byte' : 'bytes'})\n` +
+    `in ${files(fileCount)}, ${dirs(dirCount)}` +
+    (unreadable ? `, ${formatCount(unreadable)} niet leesbaar` : ''),
+  kinds: {
+    file: 'Bestand',
+    directory: 'Map',
+    symlink: 'Symbolische koppeling',
+    unknown: 'Onbekend',
+  } as const,
+  changeAttributes: 'Wijzigen…',
+  changeAttributesHint: 'Rechten, kenmerken en tijden wijzigen (design 024)',
+};

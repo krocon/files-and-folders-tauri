@@ -1,0 +1,30 @@
+import type { MENU_EN } from '../../features/menus/menu-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const menus: PartialTranslation<typeof MENU_EN> = {
+  appName: 'Files and Folders',
+  file: 'Fájl',
+  edit: 'Szerkesztés',
+  view: 'Nézet',
+  go: 'Ugrás',
+  commands: 'Parancsok',
+  tools: 'Konfiguráció',
+  checksums: 'Ellenőrzőösszegek',
+  colourScheme: 'Színséma',
+  terminal: 'Terminál',
+  shellBar: 'Shell sáv',
+  columns: 'Oszlopok',
+  columnsMenu: 'Oszlopok és nézet',
+  start: 'Start',
+  window: 'Ablak',
+  help: 'Súgó',
+  menuBar: 'Menüsor',
+  copyAs: 'Másolás a vágólapra',
+  openWithTool: 'Megnyitás eszközzel',
+  duplicates: 'Duplikátumok',
+  contextMenu: 'Helyi menü',
+  starterMenu: 'Start menü',
+  starterEmpty: 'Még nincsenek bejegyzések',
+  marked: (n: number) => `${n} kijelölt elem`,
+  comingIn: (prompt: string) => `Később érkezik (${prompt}. prompt)`,
+};

@@ -1,0 +1,30 @@
+import type { MENU_EN } from '../../features/menus/menu-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const menus: PartialTranslation<typeof MENU_EN> = {
+  appName: 'Files and Folders',
+  file: 'Ficheiro',
+  edit: 'Editar',
+  view: 'Ver',
+  go: 'Ir',
+  commands: 'Ordes',
+  tools: 'Configuración',
+  checksums: 'Sumas de verificación',
+  colourScheme: 'Esquema de cores',
+  terminal: 'Terminal',
+  shellBar: 'Barra do shell',
+  columns: 'Columnas',
+  columnsMenu: 'Columnas e vista',
+  start: 'Inicio',
+  window: 'Xanela',
+  help: 'Axuda',
+  menuBar: 'Barra de menús',
+  copyAs: 'Copiar no portapapeis',
+  openWithTool: 'Abrir cunha ferramenta',
+  duplicates: 'Duplicados',
+  contextMenu: 'Menú contextual',
+  starterMenu: 'Menú de inicio',
+  starterEmpty: 'Aínda non hai entradas',
+  marked: (n: number) => (n === 1 ? '1 entrada marcada' : `${n} entradas marcadas`),
+  comingIn: (prompt: string) => `Chegará no prompt ${prompt}`,
+};

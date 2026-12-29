@@ -1,0 +1,103 @@
+import { formatSize, formatCount } from '../../shared/format';
+import type { PV_EN } from '../../features/preview/preview-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+import { form } from './words';
+
+const count = (n: number, one: string, other: string) =>
+  `${formatCount(n)} ${form(n, { one, other })}`;
+
+export const preview: PartialTranslation<typeof PV_EN> = {
+  viewTitle: (name: string) => `Приказ – ${name}`,
+  propertiesTitle: (name: string) => `Својства – ${name}`,
+  position: (i: number, n: number) => `${i} / ${n}`,
+  previous: 'Претходна датотека (←)',
+  next: 'Следна датотека (→)',
+  encoding: 'Кодирање',
+  auto: (detected: string | null) => (detected ? `Автоматски (${detected})` : 'Автоматски'),
+  mode: 'Прикажи како',
+  modes: { auto: 'Автоматски', text: 'Текст', hex: 'Хекс' } as const,
+  wrap: 'Прекршувај редови',
+  find: 'Најди',
+  findPlaceholder: 'Најди во текстот',
+  findPrev: 'Претходно совпаѓање (Shift+Enter)',
+  findNext: 'Следно совпаѓање (Enter)',
+  matches: (current: number, count: number, capped: boolean) =>
+    count === 0 ? 'Нема совпаѓања' : `${current} / ${count}${capped ? '+' : ''}`,
+  fit: 'Вклопи',
+  actual: '100 %',
+  zoomIn: 'Зголеми (+)',
+  zoomOut: 'Намали (−)',
+  close: 'Затвори',
+  copy: 'Копирај',
+  copied: 'Копирано во таблата со исечоци.',
+  loading: 'Се вчитува…',
+  noFile: 'Поставете го курсорот на датотека за да ја прегледате.',
+  noFolder: 'Папките не може да се прегледаат – користете Својства (Alt+Enter).',
+  folder: 'Папка',
+  other: 'Специјална датотека (уред, цевка или сокет) – не е отворена.',
+  quickViewLabel: 'Брз преглед',
+  quickViewEmpty: 'Нема датотека под курсорот.',
+  quickViewClose: 'Затвори го брзиот преглед',
+  mismatch: (label: string, ext: string | null) =>
+    ext ? `Содржината е ${label}, иако наставката е .${ext}` : `Содржината е ${label}`,
+  truncated: (shown: number, total: number) =>
+    `Се прикажуваат првите ${formatSize(shown)} од ${formatSize(total)}`,
+  lossy: 'Некои бајти не се важечки во ова кодирање (прикажани како �).',
+  imageSize: (w: number, h: number) => `${w} × ${h} px`,
+  imageFailed: 'Сликата не можеше да се прикаже.',
+  metaPane: 'Метаподатоци',
+  tabGeneral: 'Општо',
+  tabMetadata: 'Метаподатоци',
+  metaTable: 'Метаподатоци',
+  metaFilter: 'Филтрирај метаподатоци',
+  metaOrderFile: 'Редослед: како во датотеката',
+  metaOrderName: 'Редослед: таг A–Z',
+  metaGroup: 'Група',
+  metaTag: 'Таг',
+  metaValue: 'Вредност',
+  metaBinary: '(бинарно)',
+  metaCut: (value: string) => `${value} … (скратено)`,
+  metaNone: 'Оваа датотека нема метаподатоци.',
+  metaUnreadable: 'Метаподатоците на оваа датотека не можеа да се прочитаат.',
+  metaUnavailable: 'Метаподатоците не се достапни тука.',
+  metaCopyValue: 'Копирај вредност',
+  metaCopyPlaceholder: (placeholder: string | null) =>
+    placeholder ? `Копирај како ознака за место: ${placeholder}` : 'Копирај како ознака за место',
+  name: 'Име',
+  path: 'Патека',
+  type: 'Тип',
+  size: 'Големина',
+  bytes: (n: number) => count(n, 'бајт', 'бајти'),
+  created: 'Создадено',
+  modified: 'Изменето',
+  accessed: 'Пристапено',
+  permissions: 'Дозволи',
+  owner: 'Сопственик',
+  attributes: 'Атрибути',
+  linkTarget: 'Цел на врската',
+  dangling: '(целта недостасува)',
+  readonly: 'Само за читање',
+  hidden: 'Скриено',
+  system: 'Системско',
+  archive: 'Архива',
+  yes: 'да',
+  no: 'не',
+  unknown: '–',
+  calcSize: 'Пресметај',
+  calculating: 'Се пресметува…',
+  cancel: 'Откажи',
+  dirSizeSoFar: (bytes: number, files: number, dirs: number) =>
+    `${formatSize(bytes)}\nво ${count(files, 'датотека', 'датотеки')}, ${count(dirs, 'папка', 'папки')} …`,
+  dirSize: (bytes: number, files: number, dirs: number, unreadable: number) =>
+    `${formatSize(bytes)} (${count(bytes, 'бајт', 'бајти')})\n` +
+    `во ${count(files, 'датотека', 'датотеки')}, ${count(dirs, 'папка', 'папки')}` +
+    (unreadable ? `, ${count(unreadable, 'нечитлива', 'нечитливи')}` : ''),
+  kinds: {
+    file: 'Датотека',
+    directory: 'Папка',
+    symlink: 'Симболична врска',
+    unknown: 'Непознато',
+  } as const,
+  changeAttributes: 'Промени…',
+  changeAttributesHint: 'Промени дозволи, атрибути и времиња (дизајн 024)',
+};

@@ -1,0 +1,138 @@
+import type { ConfigFileId, CONFIG_EN } from '../../features/config/config-texts';
+import type { ModifierSet } from '../../features/workspace/button-bar/button-config';
+import type { Platform } from '../../core/actions/platform';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+import { count } from './words';
+
+export const config: PartialTranslation<typeof CONFIG_EN> = {
+  what: {
+    buttons: 'painikkeiden määritykset',
+    fileTypes: 'tiedostotyypit',
+  } as Readonly<Record<ConfigFileId, string>>,
+  loadFailed: (what: ConfigFileId, reason: string) =>
+    what === 'buttons'
+      ? `Painikkeiden määrityksiä ei voitu ladata: ${reason}`
+      : `Tiedostotyyppejä ei voitu ladata: ${reason}`,
+  brokenKept: (file: string, bad: string) =>
+    `${file} oli virheellinen; käytetään oletuksia. Vanha tiedosto säilytettiin nimellä ${bad}.`,
+  brokenStayed: (file: string) =>
+    `${file} oli virheellinen; käytetään oletuksia, eikä muutoksia tallenneta tässä istunnossa.`,
+  unreadable: (file: string) =>
+    `Tiedostoa ${file} ei voitu lukea; käytetään oletuksia, eikä muutoksia tallenneta tässä istunnossa.`,
+  unknownIds: (ids: string) =>
+    `Tiedostossa buttons.json on tuntemattomia toimintoja; ne jätettiin pois: ${ids}`,
+  saveFailed: (reason: string) => `Tallennus epäonnistui: ${reason}`,
+  fullscreenFailed: (reason: string) => `Koko näytön tilaa ei voitu vaihtaa: ${reason}`,
+  cancel: 'Peruuta',
+  save: 'Tallenna',
+  moveUp: 'Siirrä ylös',
+  moveDown: 'Siirrä alas',
+  remove: 'Poista',
+  add: 'Lisää',
+  // button configuration
+  buttonsTitle: 'Painikkeiden määritykset',
+  buttonsIntro:
+    'Alapalkin toimintopainikkeet, oma sarja kullekin pohjassa pidettävälle muokkausnäppäimelle. Muutoksesi tallennetaan tiedostoon buttons.json.',
+  setsLabel: 'Muokkausnäppäinten sarjat',
+  setName: (set: ModifierSet, platform: Platform) =>
+    ({
+      default: 'Ilman muokkausnäppäintä',
+      shift: 'Shift pohjassa',
+      ctrl: 'Ctrl pohjassa',
+      alt: platform === 'macos' ? '⌥ Optio pohjassa' : 'Alt pohjassa',
+      cmd: '⌘ Komento pohjassa',
+    })[set],
+  changed: 'muutettu',
+  preview: 'Esikatselu',
+  slots: 'Tämän sarjan painikkeet',
+  slotsHelp: 'Nuolinäppäimet valitsevat, Alt+nuoli ylös/alas siirtää, Delete poistaa.',
+  noSlots: 'Tässä sarjassa ei ole painikkeita.',
+  action: 'Toiminto',
+  actionPlaceholder: 'Etsi toimintoa…',
+  noMatch: 'Toimintoa ei löytynyt',
+  replace: 'Korvaa',
+  problemNone: 'Valitse ensin toiminto.',
+  problemFull: (max: number) => `Enintään ${max} painiketta sarjassa.`,
+  problemPresent: 'Tämä toiminto on jo sarjassa.',
+  resetSet: 'Palauta tämä sarja',
+  resetAll: 'Palauta kaikki sarjat',
+  unknownNotice: (ids: string) =>
+    `Tiedoston buttons.json tuntemattomat toiminnot jätettiin pois: ${ids}`,
+  // file types
+  typesTitle: 'Tiedostotyypit',
+  typesIntro:
+    'Tiedostotunnisteiden luokat: kuvake ja väri tiedostoluettelossa sekä esiasetukset tyypin mukaan valitsemiseen. Tunnisteelle pätee ensimmäinen luokka. Muutoksesi tallennetaan tiedostoon filetypes.json.',
+  categories: 'Luokat',
+  categoriesHelp: 'Nuolinäppäimet valitsevat, Alt+nuoli ylös/alas siirtää.',
+  name: 'Nimi',
+  extensions: 'Tunnisteet',
+  extensionsHelp: 'Erotetaan välilyönnein, pilkuin tai rivinvaihdoin, esim. .cbz .cbr',
+  icon: 'Kuvake',
+  color: 'Väri',
+  noColor: 'Ei mitään (tekstin väri)',
+  newType: 'Uusi tyyppi',
+  extensionCount: (n: number) => count(n, 'tunniste', 'tunnistetta'),
+  labelMissing: 'Nimi puuttuu.',
+  labelTooLong: (max: number) => `Nimi on liian pitkä (enintään ${max} merkkiä).`,
+  labelTaken: 'Toisella luokalla on jo tämä nimi.',
+  tooManyExtensions: (max: number) => `Liian monta tunnistetta (enintään ${max}).`,
+  invalidExtensions: (list: string) => `Ei kelpaa tunnisteeksi: ${list}`,
+  fixProblems: 'Korjaa ensin merkityt luokat.',
+  resetDefaults: 'Palauta oletukset',
+  everything: 'Kaikki',
+  builtInLabels: {
+    movies: 'Elokuvat',
+    audio: 'Ääni',
+    images: 'Kuvat',
+    documents: 'Asiakirjat',
+    archives: 'Arkistot',
+    code: 'Lähdekoodi',
+    executables: 'Ohjelmat',
+    fonts: 'Fontit',
+    ebooks: 'E-kirjat',
+    design: 'Suunnittelutiedostot',
+    '3d': '3D-mallit',
+  } as Readonly<Record<string, string>>,
+  colorNames: {
+    folder: 'Kansio',
+    document: 'Asiakirja',
+    image: 'Kuva',
+    video: 'Video',
+    audio: 'Musiikki',
+    archive: 'Arkisto',
+    code: 'Lähdekoodi',
+    executable: 'Ohjelma',
+  } as Readonly<Record<string, string>>,
+  iconNames: {
+    'fa-file-o': 'Tiedosto',
+    'fa-file-text-o': 'Tekstitiedosto',
+    'fa-file-video-o': 'Videotiedosto',
+    'fa-file-audio-o': 'Äänitiedosto',
+    'fa-file-image-o': 'Kuvatiedosto',
+    'fa-file-archive-o': 'Arkistotiedosto',
+    'fa-file-code-o': 'Kooditiedosto',
+    'fa-file-pdf-o': 'PDF-tiedosto',
+    'fa-file-word-o': 'Word-tiedosto',
+    'fa-file-excel-o': 'Laskentataulukko',
+    'fa-file-powerpoint-o': 'Esitys',
+    'fa-cogs': 'Hammasrattaat',
+    'fa-font': 'Fontti',
+    'fa-book': 'Kirja',
+    'fa-paint-brush': 'Sivellin',
+    'fa-cube': 'Kuutio',
+    'fa-database': 'Tietokanta',
+    'fa-music': 'Nuotti',
+    'fa-film': 'Filminauha',
+    'fa-picture-o': 'Kuva',
+    'fa-terminal': 'Pääte',
+    'fa-envelope-o': 'Kirjekuori',
+    'fa-globe': 'Maapallo',
+    'fa-lock': 'Lukko',
+    'fa-gamepad': 'Peliohjain',
+    'fa-camera': 'Kamera',
+    'fa-table': 'Taulukko',
+    'fa-key': 'Avain',
+    'fa-calendar-o': 'Kalenteri',
+    'fa-certificate': 'Sinetti',
+  } as Readonly<Record<string, string>>,
+};

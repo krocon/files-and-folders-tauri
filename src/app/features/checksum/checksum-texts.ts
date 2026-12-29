@@ -1,9 +1,4 @@
 import { translatable } from '../../core/i18n/i18n';
-import { CS_DE } from './checksum-texts.de';
-import { CS_ES } from './checksum-texts.es';
-import { CS_FR } from './checksum-texts.fr';
-import { CS_PL } from './checksum-texts.pl';
-import { CS_RU } from './checksum-texts.ru';
 
 /** Texts of the checksum dialogs and reports (design 039). */
 export const CS_EN = {
@@ -51,10 +46,4 @@ export const CS_EN = {
   cancelled: 'Checking the checksums was cancelled',
 };
 
-export const CS_TEXTS = translatable('checksum', CS_EN, {
-  de: CS_DE,
-  fr: CS_FR,
-  es: CS_ES,
-  pl: CS_PL,
-  ru: CS_RU,
-});
+export const CS_TEXTS = translatable('checksum', CS_EN);

@@ -1,0 +1,72 @@
+import type { GroupMode } from '../../features/groupfiles/group-engine';
+import type { GF_EN } from '../../features/groupfiles/groupfiles-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+const entries = (n: number) => (n === 1 ? '1 kirje' : `${n} kirjet`);
+const groupCount = (n: number) => (n === 1 ? '1 rühm' : `${n} rühma`);
+
+export const groupfiles: PartialTranslation<typeof GF_EN> = {
+  title: (n: number, groups: number) =>
+    `Failide rühmitamine – ${entries(n)} → ${groupCount(groups)}`,
+  mode: 'Viis',
+  modes: {
+    runningNumber: 'Jooksev number',
+    newFolder: 'Uus kaust (käsitsi)',
+    minusSeparator: 'Miinusmärk eraldajana',
+    firstWord: 'Esimene sõna',
+    firstLetter: 'Esimene täht',
+    firstLetterLower: 'Esimene täht väiketähena',
+    firstLetterUpper: 'Esimene täht suurtähena',
+    twoLetters: 'Kaks tähte',
+    twoLettersLower: 'Kaks tähte väiketähtedena',
+    twoLettersUpper: 'Kaks tähte suurtähtedena',
+    metadata: 'Metaandmete järgi',
+  } satisfies Record<GroupMode, string>,
+  newFolder: 'Uus kaust',
+  minSize: 'Rühma min suurus',
+  minSizeNone: 'puudub',
+  ignoreBrackets: 'Eira [ ] ja ( )',
+  useSourceDir: 'Lähtekaust juurkaustana',
+  root: 'Juurkaust',
+  noOtherPanel: '(teine pool ei näita ühtegi kausta)',
+  preview: 'Eelvaade',
+  colNr: 'Nr',
+  colName: 'Allikas',
+  colGroup: 'Rühm',
+  colInfo: 'Teave',
+  infoOk: 'OK',
+  infoNone: 'rühm puudub',
+  infoSmall: (min: number) => `rühm on väiksem kui ${min}`,
+  summary: (groups: number, ok: number, rest: number) =>
+    `${groupCount(groups)} · rühmitada: ${ok} · rühmata: ${rest}`,
+  cancel: 'Loobu',
+  copy: 'Kopeeri',
+  move: 'Teisalda',
+  noFolder: 'See pool ei näita ühtegi kausta',
+  nothingSelected: 'Selles kaustas pole midagi rühmitada',
+  failed: (msg: string) => `Rühmitamine nurjus: ${msg}`,
+  withErrors: (n: number) => `Rühmitamine lõppes – nurjus ${entries(n)}`,
+  done: (n: number) => `Rühmitatud: ${entries(n)}`,
+  nameInvalid: 'ei ole kehtiv kausta nimi',
+  nameChars: 'sisaldab märke / \\ : * ? " < > | või juhtmärke',
+  nameEnd: 'lõpeb punkti või tühikuga',
+  nameLong: 'liiga pikk',
+  pattern: 'Kausta nime muster',
+  insert: 'Lisa…',
+  insertLabel: 'Lisa kohatäide',
+  year: 'aasta',
+  yearMonth: 'aasta-kuu',
+  day: 'päev',
+  patternEmpty: 'Sisestage muster',
+  patternNoPlaceholder: 'Mustris peab olema kohatäide, näiteks [=@taken;YM]',
+  patternUnknown: (token: string) => `Tundmatu kohatäide: ${token}`,
+  progress: (done: number, total: number) => `Metaandmed: loetud ${done} / ${total}`,
+  retry: 'Proovi uuesti',
+  metaReasons: {
+    unreadable: 'metaandmed pole loetavad',
+    noValue: 'väärtus puudub',
+    reading: 'lugemine…',
+    needsTool: 'vajab ExifTooli',
+    notRead: 'metaandmeid pole loetud',
+  },
+};

@@ -1,0 +1,120 @@
+import { formatCount } from '../../shared/format';
+import type { SEARCH_EN } from '../../features/search/search-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+import { counted, filesLoc, folders, foldersAcc, foldersGen, foldersLoc, hits } from './words';
+
+/** Texts of the search (design 009), in one place for prompt 015 (i18n). */
+export const search: PartialTranslation<typeof SEARCH_EN> = {
+  header: (label: string) => `Пошук: «${label}»`,
+  headerTitle: 'Подвійне клацання: змінити пошук',
+  inRoots: (roots: readonly string[]) =>
+    roots.length === 1 ? `у ${roots[0]}` : `у ${foldersLoc(roots.length)}`,
+  hits: (n: number) => hits(n, formatCount(n)),
+  searching: 'Пошук…',
+  scanned: (dirs: number, ms: number) =>
+    `${folders(dirs, formatCount(dirs))} · ${(ms / 1000).toFixed(1)} с`,
+  truncated: (n: number) =>
+    `зупинено після ${counted('результату', 'результатів', 'результатів')(n, formatCount(n))}`,
+  unreadable: (n: number) => `не вдалося прочитати ${foldersAcc(n)}`,
+  cancelled: 'зупинено',
+  stop: 'Зупинити',
+  again: 'Шукати ще раз',
+  gotoFile: 'Перейти до файлу',
+  finished: (found: number, unreadable: number) =>
+    `Пошук завершено: ${hits(found)}` +
+    (unreadable > 0 ? `, не вдалося прочитати ${foldersAcc(unreadable)}` : ''),
+  failed: (msg: string) => `Пошук не вдався: ${msg}`,
+  // find dialog
+  title: 'Пошук файлів',
+  searchIn: 'Шукати в',
+  currentFolder: 'Поточна папка',
+  markedFolders: (n: number) =>
+    counted('позначена папка', 'позначені папки', 'позначених папок')(n),
+  name: 'Назва',
+  namePlaceholder: '*.mp3;*.flac  (порожньо = усі)',
+  mode: 'Вид маски',
+  modes: { glob: 'Glob', regex: 'Регулярний вираз', text: 'Текст' } as Record<string, string>,
+  template: 'Шаблон',
+  templateNone: '– шаблон –',
+  caseSensitive: 'Зважати на регістр',
+  wholeName: 'Уся назва',
+  kinds: 'Види',
+  files: 'Файли',
+  folders: 'Папки',
+  links: 'Посилання',
+  size: 'Розмір',
+  min: 'мін',
+  max: 'макс',
+  modified: 'Змінено',
+  anyTime: 'будь-коли',
+  lastDays: 'за останні',
+  days: 'днів',
+  between: 'між',
+  and: 'і',
+  content: 'Містить текст',
+  contentPlaceholder: 'текст у файлі (необов’язково)',
+  maxFileSize: 'макс. розмір файлу (МБ)',
+  hidden: 'Приховані елементи',
+  followLinks: 'Переходити за посиланнями',
+  depth: 'Макс. глибина',
+  depthPlaceholder: 'усі',
+  excludes: 'Виключити',
+  maxHits: 'Макс. результатів',
+  newTab: 'Відкрити в новій вкладці',
+  saveTemplate: 'Зберегти як шаблон…',
+  templateName: 'Назва шаблону',
+  deleteTemplate: (label: string) => `Видалити шаблон «${label}»`,
+  templatesFull: (max: number) =>
+    `Щонайбільше ${counted('власний шаблон', 'власні шаблони', 'власних шаблонів')(max)} – спочатку видаліть один.`,
+  templateSaved: (label: string) => `Шаблон «${label}» збережено.`,
+  recent: 'Недавні пошуки',
+  find: 'Знайти',
+  cancel: 'Скасувати',
+  noFolder: 'Немає папки, у якій можна шукати.',
+  tooManyTabs: 'Відкрито забагато вкладок – спочатку закрийте кілька.',
+  invalidNumber: 'Введіть число.',
+  tooLarge: (max: number) => `Щонайбільше ${formatCount(max)}.`,
+  noKind: 'Виберіть принаймні один вид.',
+  // folder finder
+  finderTitle: (root: string) => `Знайти папку – ${root}`,
+  filter: 'Фільтр',
+  filterPlaceholder: 'введіть текст для фільтра (нечіткий)',
+  folderColumn: 'Папка',
+  open: 'Відкрити',
+  finderCount: (shown: number, all: number) =>
+    shown === all
+      ? folders(all, formatCount(all))
+      : `${formatCount(shown)} з ${foldersGen(all, formatCount(all))}`,
+  depthAll: '∞',
+  own: 'Власні',
+  metaSection: 'Метадані (ExifTool)',
+  metaTag: 'Тег',
+  metaOperator: 'Оператор',
+  metaValue: 'Значення',
+  metaOperators: {
+    exists: 'наявний',
+    missing: 'відсутній',
+    equals: 'дорівнює',
+    contains: 'містить',
+    regex: 'відповідає (регулярний вираз)',
+    gt: 'більше за',
+    lt: 'менше за',
+    before: 'до',
+    after: 'після',
+  } as Record<string, string>,
+  metaDatePlaceholder: 'РРРР-ММ-ДД',
+  metaHelp: 'Збігатися можуть лише файли. Рядок без тегу не враховується.',
+  metaBlocked: 'Для цих умов потрібен ExifTool. Встановіть його або вилучіть умови.',
+  metaClear: 'Вилучити умови',
+  metaSeeSection: 'Див. «Метадані (ExifTool)» вище.',
+  metaProblems: {
+    invalidKey: 'Введіть тег, як-от Artist, EXIF:Model або @taken.',
+    barredGroup: 'Цю групу не можна використовувати в умові.',
+    emptyValue: 'Введіть значення.',
+    metaNumber: 'Введіть число.',
+    invalidDate: 'Введіть дійсну дату у форматі РРРР-ММ-ДД.',
+  },
+  metaChecked: (n: number) => `метадані перевірено у ${filesLoc(n, formatCount(n))}`,
+  metaLimit: (max: number) =>
+    `зупинено після перевірки метаданих у ${filesLoc(max, formatCount(max))} – звузьте пошук`,
+};

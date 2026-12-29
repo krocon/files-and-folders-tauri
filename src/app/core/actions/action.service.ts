@@ -1,7 +1,7 @@
 import { expireNotices } from '../../shared/expire-notices';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { errorText, toFsError } from '../fs/fs-error';
-import { ACTIONS, ActionId, isActionId } from './action-catalog';
+import { ACTIONS, ActionId, isActionId, shortLabel } from './action-catalog';
 import { ACTION_TEXTS } from './action-texts';
 import { KeymapApi } from './keymap-api';
 import { HOST } from '../host/host';
@@ -233,6 +233,11 @@ export class ActionService {
   /** This host has the action (design 089 E9); the others are listed nowhere. */
   offered(id: ActionId): boolean {
     return !this.host.offActions.has(id);
+  }
+
+  /** The words on a button: without "…", and the host's shorter name if it has one. */
+  buttonLabel(id: ActionId): string {
+    return shortLabel(this.host.buttonNames[id] ?? id);
   }
 
   state(id: ActionId): ActionState {

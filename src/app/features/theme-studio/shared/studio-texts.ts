@@ -1,9 +1,4 @@
 import { translatable } from '../../../core/i18n/i18n';
-import { STUDIO_DE } from './studio-texts.de';
-import { STUDIO_FR } from './studio-texts.fr';
-import { STUDIO_ES } from './studio-texts.es';
-import { STUDIO_PL } from './studio-texts.pl';
-import { STUDIO_RU } from './studio-texts.ru';
 
 /** Texts of the live colour editor: its window, the pointer's callout, messages (design 084). */
 export const STUDIO_EN = {
@@ -125,10 +120,4 @@ export const STUDIO_EN = {
   hostCountdown: (seconds: number) => `Colour pointer in ${seconds} …`,
 };
 
-export const STUDIO_TEXTS = translatable('themeStudio', STUDIO_EN, {
-  de: STUDIO_DE,
-  fr: STUDIO_FR,
-  es: STUDIO_ES,
-  pl: STUDIO_PL,
-  ru: STUDIO_RU,
-});
+export const STUDIO_TEXTS = translatable('themeStudio', STUDIO_EN);

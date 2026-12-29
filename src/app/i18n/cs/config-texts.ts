@@ -1,0 +1,142 @@
+import {
+  type ConfigFileId,
+  CONFIG_TEXTS,
+  type CONFIG_EN,
+} from '../../features/config/config-texts';
+import type { ModifierSet } from '../../features/workspace/button-bar/button-config';
+import type { Platform } from '../../core/actions/platform';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+import { form } from './words';
+
+/** Texty konfigurace tlačítek a typů souborů. */
+export const config: PartialTranslation<typeof CONFIG_EN> = {
+  // accusative: only used in `loadFailed`
+  what: {
+    buttons: 'konfiguraci tlačítek',
+    fileTypes: 'typy souborů',
+  } as Readonly<Record<ConfigFileId, string>>,
+  loadFailed: (what: ConfigFileId, reason: string) =>
+    `Nepodařilo se načíst ${CONFIG_TEXTS.what[what]}: ${reason}`,
+  brokenKept: (file: string, bad: string) =>
+    `${file}: soubor byl neplatný, používají se výchozí hodnoty. Starý soubor zůstal uložen jako ${bad}.`,
+  brokenStayed: (file: string) =>
+    `${file}: soubor byl neplatný, používají se výchozí hodnoty a změny se v této relaci neukládají.`,
+  unreadable: (file: string) =>
+    `${file}: soubor se nepodařilo přečíst, používají se výchozí hodnoty a změny se v této relaci neukládají.`,
+  unknownIds: (ids: string) => `buttons.json obsahuje neznámé akce; byly vynechány: ${ids}`,
+  saveFailed: (reason: string) => `Uložení se nezdařilo: ${reason}`,
+  fullscreenFailed: (reason: string) => `Celou obrazovku se nepodařilo přepnout: ${reason}`,
+  cancel: 'Zrušit',
+  save: 'Uložit',
+  moveUp: 'Posunout nahoru',
+  moveDown: 'Posunout dolů',
+  remove: 'Odebrat',
+  add: 'Přidat',
+  // button configuration
+  buttonsTitle: 'Konfigurace tlačítek',
+  buttonsIntro:
+    'Funkční tlačítka dolní lišty, jedna sada pro každou drženou modifikační klávesu. Vaše změny se ukládají do buttons.json.',
+  setsLabel: 'Sady podle modifikační klávesy',
+  setName: (set: ModifierSet, platform: Platform) =>
+    ({
+      default: 'Bez modifikační klávesy',
+      shift: 'S klávesou Shift',
+      ctrl: 'S klávesou Ctrl',
+      alt: platform === 'macos' ? 'S klávesou ⌥ Option' : 'S klávesou Alt',
+      cmd: 'S klávesou ⌘ Command',
+    })[set],
+  changed: 'změněno',
+  preview: 'Náhled',
+  slots: 'Tlačítka této sady',
+  slotsHelp: 'Šipky vybírají, Alt+šipka nahoru/dolů přesouvá, Delete odebírá.',
+  noSlots: 'V této sadě nejsou žádná tlačítka.',
+  action: 'Akce',
+  actionPlaceholder: 'Hledat akci…',
+  noMatch: 'Žádná akce nenalezena',
+  replace: 'Nahradit',
+  problemNone: 'Nejprve vyberte akci.',
+  problemFull: (max: number) =>
+    `Nejvýše ${max} ${form(max, { one: 'tlačítko', few: 'tlačítka', other: 'tlačítek' })} v sadě.`,
+  problemPresent: 'Tato akce už v sadě je.',
+  resetSet: 'Obnovit tuto sadu',
+  resetAll: 'Obnovit všechny sady',
+  unknownNotice: (ids: string) => `Neznámé akce v buttons.json byly vynechány: ${ids}`,
+  // file types
+  typesTitle: 'Typy souborů',
+  typesIntro:
+    'Kategorie přípon souborů: ikona a barva v seznamu souborů a předvolby pro označování podle typu. Pro příponu platí první kategorie. Vaše změny se ukládají do filetypes.json.',
+  categories: 'Kategorie',
+  categoriesHelp: 'Šipky vybírají, Alt+šipka nahoru/dolů přesouvá.',
+  name: 'Název',
+  extensions: 'Přípony',
+  extensionsHelp: 'Oddělené mezerami, čárkami nebo řádky, např. .cbz .cbr',
+  icon: 'Ikona',
+  color: 'Barva',
+  noColor: 'Žádná (barva textu)',
+  newType: 'Nový typ',
+  extensionCount: (n: number) =>
+    `${n} ${form(n, { one: 'přípona', few: 'přípony', other: 'přípon' })}`,
+  labelMissing: 'Chybí název.',
+  labelTooLong: (max: number) => `Název je příliš dlouhý (max. znaků: ${max}).`,
+  labelTaken: 'Tento název už má jiná kategorie.',
+  tooManyExtensions: (max: number) => `Příliš mnoho přípon (max. ${max}).`,
+  invalidExtensions: (list: string) => `Není přípona: ${list}`,
+  fixProblems: 'Nejprve opravte vyznačené kategorie.',
+  resetDefaults: 'Obnovit výchozí',
+  everything: 'Vše',
+  builtInLabels: {
+    movies: 'Filmy',
+    audio: 'Zvuk',
+    images: 'Obrázky',
+    documents: 'Dokumenty',
+    archives: 'Archivy',
+    code: 'Zdrojový kód',
+    executables: 'Programy',
+    fonts: 'Písma',
+    ebooks: 'E-knihy',
+    design: 'Grafické návrhy',
+    '3d': '3D modely',
+  } as Readonly<Record<string, string>>,
+  colorNames: {
+    folder: 'Složka',
+    document: 'Dokument',
+    image: 'Obrázek',
+    video: 'Video',
+    audio: 'Hudba',
+    archive: 'Archiv',
+    code: 'Zdrojový kód',
+    executable: 'Program',
+  } as Readonly<Record<string, string>>,
+  iconNames: {
+    'fa-file-o': 'Soubor',
+    'fa-file-text-o': 'Textový soubor',
+    'fa-file-video-o': 'Videosoubor',
+    'fa-file-audio-o': 'Zvukový soubor',
+    'fa-file-image-o': 'Soubor obrázku',
+    'fa-file-archive-o': 'Soubor archivu',
+    'fa-file-code-o': 'Soubor kódu',
+    'fa-file-pdf-o': 'Soubor PDF',
+    'fa-file-word-o': 'Soubor Word',
+    'fa-file-excel-o': 'Tabulkový sešit',
+    'fa-file-powerpoint-o': 'Prezentace',
+    'fa-cogs': 'Ozubená kola',
+    'fa-font': 'Písmo',
+    'fa-book': 'Kniha',
+    'fa-paint-brush': 'Štětec',
+    'fa-cube': 'Krychle',
+    'fa-database': 'Databáze',
+    'fa-music': 'Nota',
+    'fa-film': 'Filmový pás',
+    'fa-picture-o': 'Obrázek',
+    'fa-terminal': 'Terminál',
+    'fa-envelope-o': 'Obálka',
+    'fa-globe': 'Zeměkoule',
+    'fa-lock': 'Zámek',
+    'fa-gamepad': 'Gamepad',
+    'fa-camera': 'Fotoaparát',
+    'fa-table': 'Tabulka',
+    'fa-key': 'Klíč',
+    'fa-calendar-o': 'Kalendář',
+    'fa-certificate': 'Certifikát',
+  } as Readonly<Record<string, string>>,
+};

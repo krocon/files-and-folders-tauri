@@ -1,9 +1,4 @@
 import { translatable } from '../../core/i18n/i18n';
-import { SYNC_DE } from './sync-texts.de';
-import { SYNC_ES } from './sync-texts.es';
-import { SYNC_FR } from './sync-texts.fr';
-import { SYNC_PL } from './sync-texts.pl';
-import { SYNC_RU } from './sync-texts.ru';
 
 const files = (n: number) => (n === 1 ? '1 entry' : `${n} entries`);
 
@@ -70,7 +65,7 @@ export const SYNC_EN = {
   confirmCopyRight: (n: number, bytes: string) => `Copy ${files(n)} (${bytes}) to the right`,
   confirmCopyLeft: (n: number, bytes: string) => `Copy ${files(n)} (${bytes}) to the left`,
   confirmDelete: (n: number, side: 'left' | 'right', trash: boolean) =>
-    `Delete ${files(n)} on the ${side} ${trash ? '(to the trash)' : 'permanently'}`,
+    `Delete ${files(n)} on the ${side === 'left' ? 'left' : 'right'} ${trash ? '(to the trash)' : 'permanently'}`,
   confirmNothing: 'Nothing to do.',
   confirmDeleted: 'These entries will be deleted:',
   confirmMore: (n: number) => `… and ${n} more`,
@@ -101,10 +96,4 @@ export const SYNC_EN = {
   compareFailed: (reason: string) => `Comparing failed: ${reason}`,
 };
 
-export const SYNC_TEXTS = translatable('sync', SYNC_EN, {
-  de: SYNC_DE,
-  fr: SYNC_FR,
-  es: SYNC_ES,
-  pl: SYNC_PL,
-  ru: SYNC_RU,
-});
+export const SYNC_TEXTS = translatable('sync', SYNC_EN);

@@ -489,8 +489,12 @@ Y las herramientas mayores:
 - **Configurable** – barra de botones, tipos de archivo, atajos por SO; diálogo de configuración con búsqueda,
   exportación e importación
 - **Importar desde la versión anterior** (_files-and-folders-mr_): atajos, botones, esquemas de colores, herramientas…
-- **Seis idiomas** – inglés (`en`), alemán (`de`), francés (`fr`), español (`es`), polaco (`pl`) y ruso (`ru`), con
-  detección automática del idioma del sistema (`system`) y cambio instantáneo en ejecución
+- **41 idiomas** – Bosanski, Català, Čeština, Crnogorski, Cymraeg, Dansk, Deutsch, Eesti, English, Español, Euskara,
+  Français, Gaeilge, Galego, Hrvatski, Íslenska, Italiano, Latviešu, Lëtzebuergesch, Lietuvių, Magyar, Malti,
+  Nederlands, Norsk, Polski, Português, Română, Shqip, Slovenčina, Slovenščina, Srpski, Suomi, Svenska, Türkçe,
+  Ελληνικά, Беларуская, Български, Македонски, Русский, Српски, Українська. La aplicación sigue el idioma del sistema
+  o el elegido en los ajustes y cambia al instante. La mayoría son traducciones automáticas que aún no han revisado
+  hablantes nativos: las correcciones son bienvenidas
 - Ágil con **unidades lentas y de red** (caché de listados, nada bloquea la ventana)
 
 La lista completa con todos los detalles está en [docs/es/features.md](docs/es/features.md).

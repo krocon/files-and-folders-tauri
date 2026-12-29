@@ -3,6 +3,7 @@ import { ActionService } from '../../core/actions/action.service';
 import { ConfigApi } from '../../core/config/config-api';
 import { ButtonSetsOverride } from '../../core/config/config.models';
 import { errorText, toFsError } from '../../core/fs/fs-error';
+import { HOST } from '../../core/host/host';
 import { BUTTON_SETS } from '../workspace/button-bar/button-config';
 import { ButtonSets, minimalOverride, resolveButtonSets } from './button-config-logic';
 import { CONFIG_TEXTS, describeConfigWarning } from './config-texts';
@@ -16,7 +17,8 @@ export class ButtonConfigStore {
   private readonly api = inject(ConfigApi);
   private readonly actions = inject(ActionService);
 
-  readonly builtIn: ButtonSets = BUTTON_SETS;
+  /** What "reset" means here: the built-in sets, or those of the host (design 089 E9). */
+  readonly builtIn: ButtonSets = resolveButtonSets(BUTTON_SETS, inject(HOST).buttons).sets;
   /** The sets of the user file as loaded/saved. */
   readonly override = signal<ButtonSetsOverride>({});
   private readonly resolved = computed(() => resolveButtonSets(this.builtIn, this.override()));

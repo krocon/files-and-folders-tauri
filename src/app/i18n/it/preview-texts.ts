@@ -1,0 +1,103 @@
+import { formatSize, formatCount } from '../../shared/format';
+import type { PV_EN } from '../../features/preview/preview-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+const dirs = (n: number) => `${formatCount(n)} ${n === 1 ? 'cartella' : 'cartelle'}`;
+
+export const preview: PartialTranslation<typeof PV_EN> = {
+  viewTitle: (name: string) => `Visualizza – ${name}`,
+  propertiesTitle: (name: string) => `Proprietà – ${name}`,
+  position: (i: number, n: number) => `${i} / ${n}`,
+  previous: 'File precedente (←)',
+  next: 'File successivo (→)',
+  encoding: 'Codifica',
+  auto: (detected: string | null) => (detected ? `Auto (${detected})` : 'Auto'),
+  mode: 'Mostra come',
+  modes: { auto: 'Automatico', text: 'Testo', hex: 'Hex' } as const,
+  wrap: 'A capo automatico',
+  find: 'Trova',
+  findPlaceholder: 'Trova nel testo',
+  findPrev: 'Corrispondenza precedente (Shift+Invio)',
+  findNext: 'Corrispondenza successiva (Invio)',
+  matches: (current: number, count: number, capped: boolean) =>
+    count === 0 ? 'Nessuna corrispondenza' : `${current} / ${count}${capped ? '+' : ''}`,
+  fit: 'Adatta',
+  actual: '100 %',
+  zoomIn: 'Ingrandisci (+)',
+  zoomOut: 'Riduci (−)',
+  close: 'Chiudi',
+  copy: 'Copia',
+  copied: 'Copiato negli appunti.',
+  loading: 'Caricamento…',
+  noFile: 'Posiziona il cursore su un file per visualizzarlo.',
+  noFolder: 'Le cartelle non si possono visualizzare – usa Proprietà (Alt+Invio).',
+  folder: 'Cartella',
+  other: 'File speciale (dispositivo, pipe o socket) – non aperto.',
+  quickViewLabel: 'Vista rapida',
+  quickViewEmpty: 'Nessun file sotto il cursore.',
+  quickViewClose: 'Chiudi vista rapida',
+  mismatch: (label: string, ext: string | null) =>
+    ext ? `Il contenuto è ${label}, anche se l’estensione è .${ext}` : `Il contenuto è ${label}`,
+  truncated: (shown: number, total: number) =>
+    `Mostrati i primi ${formatSize(shown)} di ${formatSize(total)}`,
+  lossy: 'Alcuni byte non sono validi in questa codifica (mostrati come �).',
+  imageSize: (w: number, h: number) => `${w} × ${h} px`,
+  imageFailed: 'Impossibile mostrare l’immagine.',
+  // metadata (design 083 E-m)
+  metaPane: 'Metadati',
+  tabGeneral: 'Generale',
+  tabMetadata: 'Metadati',
+  metaTable: 'Metadati',
+  metaFilter: 'Filtra metadati',
+  metaOrderFile: 'Ordine: come nel file',
+  metaOrderName: 'Ordine: tag A–Z',
+  metaGroup: 'Gruppo',
+  metaTag: 'Tag',
+  metaValue: 'Valore',
+  metaBinary: '(binario)',
+  metaCut: (value: string) => `${value} … (abbreviato)`,
+  metaNone: 'Questo file non ha metadati.',
+  metaUnreadable: 'Non è stato possibile leggere i metadati di questo file.',
+  metaUnavailable: 'I metadati non sono disponibili qui.',
+  metaCopyValue: 'Copia valore',
+  metaCopyPlaceholder: (placeholder: string | null) =>
+    placeholder ? `Copia come segnaposto: ${placeholder}` : 'Copia come segnaposto',
+  // properties
+  name: 'Nome',
+  path: 'Percorso',
+  type: 'Tipo',
+  size: 'Dimensione',
+  bytes: (n: number) => `${formatCount(n)} byte`,
+  created: 'Creazione',
+  modified: 'Ultima modifica',
+  accessed: 'Ultimo accesso',
+  permissions: 'Permessi',
+  owner: 'Proprietario',
+  attributes: 'Attributi',
+  linkTarget: 'Destinazione del collegamento',
+  dangling: '(destinazione mancante)',
+  readonly: 'Sola lettura',
+  hidden: 'Nascosto',
+  system: 'Sistema',
+  archive: 'Archivio',
+  yes: 'sì',
+  no: 'no',
+  unknown: '–',
+  calcSize: 'Calcola',
+  calculating: 'Calcolo…',
+  cancel: 'Annulla',
+  dirSizeSoFar: (bytes: number, files: number, folders: number) =>
+    `${formatSize(bytes)}\nin ${formatCount(files)} file, ${dirs(folders)} …`,
+  dirSize: (bytes: number, files: number, folders: number, unreadable: number) =>
+    `${formatSize(bytes)} (${formatCount(bytes)} byte)\n` +
+    `in ${formatCount(files)} file, ${dirs(folders)}` +
+    (unreadable ? `, ${formatCount(unreadable)} non leggibili` : ''),
+  kinds: {
+    file: 'File',
+    directory: 'Cartella',
+    symlink: 'Collegamento simbolico',
+    unknown: 'Sconosciuto',
+  } as const,
+  changeAttributes: 'Cambia…',
+  changeAttributesHint: 'Cambia permessi, attributi e date',
+};

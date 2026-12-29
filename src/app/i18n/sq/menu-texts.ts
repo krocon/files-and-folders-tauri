@@ -1,0 +1,30 @@
+import type { MENU_EN } from '../../features/menus/menu-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const menus: PartialTranslation<typeof MENU_EN> = {
+  appName: 'Files and Folders',
+  file: 'Skedari',
+  edit: 'Redakto',
+  view: 'Pamja',
+  go: 'Shko',
+  commands: 'Komandat',
+  tools: 'Konfigurimi',
+  checksums: 'Shumat e kontrollit',
+  colourScheme: 'Skema e ngjyrave',
+  terminal: 'Terminali',
+  shellBar: 'Shiriti i shell-it',
+  columns: 'Kolonat',
+  columnsMenu: 'Kolonat dhe pamja',
+  start: 'Nisja',
+  window: 'Dritarja',
+  help: 'Ndihma',
+  menuBar: 'Shiriti i menysë',
+  copyAs: 'Kopjo në kujtesën e fragmenteve',
+  openWithTool: 'Hap me mjetin',
+  duplicates: 'Dublikatat',
+  contextMenu: 'Menyja e kontekstit',
+  starterMenu: 'Menyja e nisjes',
+  starterEmpty: 'Ende nuk ka zëra',
+  marked: (n: number) => (n === 1 ? '1 element i shënuar' : `${n} elemente të shënuara`),
+  comingIn: (prompt: string) => `Vjen me prompt-in ${prompt}`,
+};

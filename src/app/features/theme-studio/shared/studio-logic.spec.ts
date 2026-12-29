@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { setLanguage } from '../../../core/i18n/i18n';
+import { setLanguage, useLanguage } from '../../../core/i18n/i18n';
 import { DARK, LIGHT } from '../../../core/theme/builtin-themes';
 import { TOKENS } from '../../../core/theme/tokens';
 import { Scheme } from '../../../core/themestudio/theme-studio.models';
@@ -113,7 +113,7 @@ describe('colour list', () => {
     expect(tokenRows(draft, base, '', 'all')[0].label).toBe('General');
   });
 
-  it('finds by label, token, value and group – in the language of the user and in English', () => {
+  it('finds by label, token, value and group – in the language of the user and in English', async () => {
     expect(names('selected tab background')).toEqual(
       expect.arrayContaining(['--color-tab-selected-bg', '--color-active-panel-tab-bg']),
     );
@@ -123,7 +123,7 @@ describe('colour list', () => {
     // a resolved value finds the colours that only follow it
     expect(names('#FFFFFF')).toContain('--color-tab-selected-bg');
     expect(names('dialogs button').length).toBeGreaterThan(3);
-    setLanguage('de');
+    await useLanguage('de');
     expect(names('spaltenkopf').length).toBeGreaterThan(0);
     expect(names('column header')).toEqual(expect.arrayContaining(['--color-list-header-bg']));
     expect(names('no such colour')).toEqual([]);

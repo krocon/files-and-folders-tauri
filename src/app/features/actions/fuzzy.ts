@@ -5,16 +5,33 @@ export interface FuzzyMatch {
 }
 
 /**
- * Subsequence match, case-insensitive: every character of the query must
- * appear in order. Higher score for consecutive characters, word starts and an
- * early first match. `null` = no match; empty query matches everything with 0.
+ * Lower case (the Turkish `İ` and `ı` are `i`), without the accents if `bare`. Every
+ * character stays on its place: the positions are marked in the text.
+ */
+function lower(text: string, bare: boolean): string {
+  let out = '';
+  for (const ch of text) {
+    const small = ch === 'İ' || ch === 'ı' ? 'i' : ch.toLowerCase();
+    // most characters are plain (file paths): only the others are taken apart
+    const c = bare && ch >= '\u0080' ? small.normalize('NFD').replace(/\p{M}/gu, '') : small;
+    out += c.length === ch.length ? c : ch;
+  }
+  return out;
+}
+
+/**
+ * Subsequence match, case-insensitive: every character of the query must appear in
+ * order. `s` finds `š`, too; `š` finds only itself. Higher score for consecutive
+ * characters, word starts and an early first match. `null` = no match; empty query
+ * matches everything with 0.
  */
 export function fuzzyMatch(query: string, text: string): FuzzyMatch | null {
-  const q = query.trim().toLowerCase();
+  const q = lower(query.trim(), false);
   if (!q) {
     return { score: 0, positions: [] };
   }
-  const t = text.toLowerCase();
+  const t = lower(text, false);
+  const bare = lower(text, true);
   const positions: number[] = [];
   let score = 0;
   let from = 0;
@@ -22,7 +39,7 @@ export function fuzzyMatch(query: string, text: string): FuzzyMatch | null {
     if (ch === ' ') {
       continue;
     }
-    const i = t.indexOf(ch, from);
+    const i = (lower(ch, true) === ch ? bare : t).indexOf(ch, from);
     if (i < 0) {
       return null;
     }

@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   effect,
+  ElementRef,
+  inject,
   input,
   OnInit,
   output,
@@ -35,10 +37,24 @@ const px = (v: number) => new Size(v, 'px');
 export interface GridColumn {
   readonly property: string;
   readonly label: string;
+  /** At least so wide: a longer label or one of `words` in another language widens the column. */
   readonly width: number | null;
+  /** The few words the cells show ("goes", "stays"), so that none of them is cut. */
+  readonly words?: readonly string[];
   readonly align?: 'start' | 'end';
   /** The cells carry their full text as `data-tip` (shown by `[appTips]` around the grid). */
   readonly tooltip?: boolean;
+}
+
+/** Padding of a cell on both sides and its border (ge-table-theme.css). */
+const CELL_SPACE = 22;
+
+/** Width of a fixed column: `width`, or what its label and words need (design 091). */
+export function fixedWidth(column: GridColumn, measure: (text: string) => number): number {
+  const needed = [column.label, ...(column.words ?? [])]
+    .filter((text) => text !== '')
+    .map((text) => Math.ceil(measure(text)) + CELL_SPACE);
+  return Math.max(column.width ?? 0, ...needed);
 }
 
 /** Row class per row (e.g. `fnf-mr-error`, `fnf-mr-unchanged` from the table theme). */
@@ -155,6 +171,7 @@ export class PreviewGrid<T extends object> implements OnInit {
   /** Click on a body row (displayed index) and the `property` of the clicked column. */
   readonly rowClick = output<{ index: number; clickCount: number; column: string | null }>();
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected options: TableOptionsIf = new TableOptions();
   protected model: TableModelIf | null = null;
   /** Set by `<guiexpert-table-signal>`; `undefined` before the table exists and after it is gone. */
@@ -202,14 +219,27 @@ export class PreviewGrid<T extends object> implements OnInit {
     });
   }
 
+  /** Text width in the font of the cells; 0 without a canvas (tests): the fixed widths stay. */
+  private measureText(): (text: string) => number {
+    const ctx = document.createElement('canvas').getContext?.('2d');
+    if (!ctx) {
+      return () => 0;
+    }
+    const style = getComputedStyle(this.host.nativeElement);
+    // the header is semi-bold: measured like that, a cell always fits too
+    ctx.font = `600 ${style.fontSize} ${style.fontFamily}`;
+    return (text) => ctx.measureText(text).width;
+  }
+
   /** Inputs are set now – the model is built once, before the first render. */
   ngOnInit(): void {
+    const measure = this.measureText();
     const columnDefs = this.columns().map((c) => {
       const align = [c.align === 'end' ? 'ge-table-text-align-end' : 'ge-table-text-align-start'];
       return ColumnDef.create({
         property: c.property,
         headerLabel: c.label,
-        width: c.width === null ? new Size(1, 'weight') : px(c.width),
+        width: c.width === null ? new Size(1, 'weight') : px(fixedWidth(c, measure)),
         minWidth: c.width === null ? px(140) : undefined,
         headerClasses: align,
         bodyClasses: align,

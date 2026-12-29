@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { setLanguage } from '../../core/i18n/i18n';
+import { setLanguage, useLanguage } from '../../core/i18n/i18n';
 import { SETTING_KEYS } from '../../core/settings/settings.models';
 import { describeSettingsWarning } from './settings-warnings';
 import { fold, hitCount, matches, searchSettings, SECTIONS } from './settings-logic';
@@ -19,14 +19,14 @@ describe('settings dialog logic', () => {
     expect(matches('date xyz', 'Date format')).toBe(false);
   });
 
-  it('searches labels, help, keywords and values in the current language', () => {
+  it('searches labels, help, keywords and values in the current language', async () => {
     expect(searchSettings('')).toEqual([]);
     const hits = searchSettings('trash');
     expect(hits.map((h) => h.id)).toEqual(['behavior']);
     expect(hits[0].keys).toContain('behavior.deleteToTrash');
     expect(searchSettings('kB').flatMap((h) => h.keys)).toContain('view.sizeFormat');
     expect(searchSettings('export').map((h) => h.id)).toEqual(['data']);
-    setLanguage('de');
+    await useLanguage('de');
     expect(searchSettings('papierkorb').flatMap((h) => h.keys)).toContain('behavior.confirmTrash');
     expect(hitCount(searchSettings('kürzel'))).toBeGreaterThan(0);
   });
@@ -35,11 +35,11 @@ describe('settings dialog logic', () => {
     expect(searchSettings('menu bar', new Set(['view.menuBar']))).toEqual([]);
   });
 
-  it('translates warning codes', () => {
+  it('translates warning codes', async () => {
     expect(
       describeSettingsWarning({ code: 'broken', key: null, path: '/c/settings.json.bad' }),
     ).toContain('settings.json.bad');
-    setLanguage('de');
+    await useLanguage('de');
     expect(describeSettingsWarning({ code: 'newer_version', key: null, path: null })).toContain(
       'neueren',
     );

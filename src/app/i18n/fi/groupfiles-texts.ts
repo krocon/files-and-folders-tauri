@@ -1,0 +1,72 @@
+import type { GroupMode } from '../../features/groupfiles/group-engine';
+import type { GF_EN } from '../../features/groupfiles/groupfiles-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+import { count, entries } from './words';
+
+const groupCount = (n: number) => count(n, 'ryhmä', 'ryhmää');
+
+export const groupfiles: PartialTranslation<typeof GF_EN> = {
+  title: (n: number, groups: number) =>
+    `Ryhmittele tiedostot – ${entries(n)} → ${groupCount(groups)}`,
+  mode: 'Tapa',
+  modes: {
+    runningNumber: 'Juokseva numero',
+    newFolder: 'Uusi kansio (käsin)',
+    minusSeparator: 'Erottimena miinus',
+    firstWord: 'Ensimmäinen sana',
+    firstLetter: 'Ensimmäinen kirjain',
+    firstLetterLower: 'Ensimmäinen kirjain pienenä',
+    firstLetterUpper: 'Ensimmäinen kirjain isona',
+    twoLetters: 'Kaksi kirjainta',
+    twoLettersLower: 'Kaksi kirjainta pieninä',
+    twoLettersUpper: 'Kaksi kirjainta isoina',
+    metadata: 'Metatietojen mukaan',
+  } satisfies Record<GroupMode, string>,
+  newFolder: 'Uusi kansio',
+  minSize: 'Ryhmän vähimmäiskoko',
+  minSizeNone: 'ei mitään',
+  ignoreBrackets: 'Ohita [ ] ja ( )',
+  useSourceDir: 'Lähdekansio juurena',
+  root: 'Juuri',
+  noOtherPanel: '(toisessa paneelissa ei ole kansiota)',
+  preview: 'Esikatselu',
+  colNr: 'Nro',
+  colName: 'Lähde',
+  colGroup: 'Ryhmä',
+  colInfo: 'Tiedot',
+  infoOk: 'OK',
+  infoNone: 'ei ryhmää',
+  infoSmall: (min: number) => `ryhmässä alle ${min}`,
+  summary: (groups: number, ok: number, rest: number) =>
+    `${groupCount(groups)} · ryhmitellään ${ok} · ilman ryhmää ${rest}`,
+  cancel: 'Peruuta',
+  copy: 'Kopioi',
+  move: 'Siirrä',
+  noFolder: 'Tässä paneelissa ei ole kansiota',
+  nothingSelected: 'Tässä kansiossa ei ole ryhmiteltävää',
+  failed: (msg: string) => `Ryhmittely epäonnistui: ${msg}`,
+  withErrors: (n: number) => `Ryhmittely valmis – epäonnistui: ${entries(n)}`,
+  done: (n: number) => `Ryhmitelty ${entries(n)}`,
+  nameInvalid: 'ei kelpaa kansion nimeksi',
+  nameChars: 'sisältää merkkejä / \\ : * ? " < > | tai ohjausmerkkejä',
+  nameEnd: 'päättyy pisteeseen tai välilyöntiin',
+  nameLong: 'liian pitkä',
+  pattern: 'Kansion nimen kaava',
+  insert: 'Lisää…',
+  insertLabel: 'Lisää paikkamerkki',
+  year: 'vuosi',
+  yearMonth: 'vuosi-kuukausi',
+  day: 'päivä',
+  patternEmpty: 'Anna kaava',
+  patternNoPlaceholder: 'Kaavassa täytyy olla paikkamerkki, esimerkiksi [=@taken;YM]',
+  patternUnknown: (token: string) => `Tuntematon paikkamerkki: ${token}`,
+  progress: (done: number, total: number) => `Metatiedot: luettu ${done}/${total}`,
+  retry: 'Yritä uudelleen',
+  metaReasons: {
+    unreadable: 'metatietoja ei voi lukea',
+    noValue: 'ei arvoa',
+    reading: 'luetaan…',
+    needsTool: 'tarvitsee ExifToolin',
+    notRead: 'metatietoja ei luettu',
+  },
+};

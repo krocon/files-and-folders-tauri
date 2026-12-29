@@ -483,8 +483,12 @@ Oraz większe narzędzia:
 - **Konfigurowalne** – pasek przycisków, typy plików, skróty dla każdego systemu; okno ustawień z wyszukiwaniem,
   eksportem i importem
 - **Import z poprzedniej wersji** (_files-and-folders-mr_): skróty, przyciski, schematy kolorów, narzędzia…
-- **Sześć języków** – angielski (`en`), niemiecki (`de`), francuski (`fr`), hiszpański (`es`), polski (`pl`) i rosyjski
-  (`ru`), z automatycznym wykrywaniem języka systemu (`system`) i natychmiastowym przełączaniem w trakcie pracy
+- **41 języków** – Bosanski, Català, Čeština, Crnogorski, Cymraeg, Dansk, Deutsch, Eesti, English, Español, Euskara,
+  Français, Gaeilge, Galego, Hrvatski, Íslenska, Italiano, Latviešu, Lëtzebuergesch, Lietuvių, Magyar, Malti,
+  Nederlands, Norsk, Polski, Português, Română, Shqip, Slovenčina, Slovenščina, Srpski, Suomi, Svenska, Türkçe,
+  Ελληνικά, Беларуская, Български, Македонски, Русский, Српски, Українська. Aplikacja używa języka systemu albo
+  wybranego w ustawieniach i przełącza się od razu. Większość to tłumaczenia maszynowe, jeszcze niesprawdzone przez
+  rodzimych użytkowników – poprawki są mile widziane
 - Sprawna praca z **wolnymi i sieciowymi dyskami** (pamięć podręczna list, nic nie blokuje okna)
 
 Pełna lista ze wszystkimi szczegółami znajduje się w [docs/pl/features.md](docs/pl/features.md).

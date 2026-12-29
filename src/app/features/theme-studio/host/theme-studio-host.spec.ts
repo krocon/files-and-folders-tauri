@@ -5,7 +5,7 @@ import { FakeThemeApi } from '../../../../testing/fake-theme-api';
 import { FakeStudioRelay } from '../../../../testing/fake-theme-studio-api';
 import { ActionService } from '../../../core/actions/action.service';
 import { KeymapApi } from '../../../core/actions/keymap-api';
-import { setLanguage } from '../../../core/i18n/i18n';
+import { setLanguage, useLanguage } from '../../../core/i18n/i18n';
 import { parseColor } from '../../../core/theme/color';
 import { ThemeApi } from '../../../core/theme/theme-api';
 import { ThemeService } from '../../../core/theme/theme.service';
@@ -535,7 +535,7 @@ describe('ThemeStudioHost', () => {
   it('tells the studio about a new language', async () => {
     await start();
     expect(last('language')).toBeUndefined();
-    setLanguage('de');
+    await useLanguage('de');
     TestBed.tick();
     expect(last('language')).toEqual({ type: 'language', language: 'de' });
   });

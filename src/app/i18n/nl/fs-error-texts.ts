@@ -1,0 +1,138 @@
+import type { FS_ERROR_EN } from '../../core/fs/fs-error-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const fsErrors: PartialTranslation<typeof FS_ERROR_EN> = {
+  not_found: 'Het bestand of de map bestaat niet (meer).',
+  permission_denied: 'Toegang geweigerd – je hebt geen rechten om deze map te lezen.',
+  not_a_directory: 'Dit is geen map.',
+  not_a_file: 'Dit is een map, geen bestand.',
+  executable: 'Dit bestand is een programma.',
+  target_inside_source: 'De doelmap ligt in de bronmap.',
+  same_source_target: 'Bronmap en doelmap zijn dezelfde.',
+  disk_full: 'De schijf is vol.',
+  already_exists: 'Er bestaat al een bestand of map met deze naam.',
+  invalid_name: 'Deze naam is niet toegestaan.',
+  dangerous_path: 'Dit is een schijf, je thuismap of een systeemmap.',
+  trash_failed: 'Het item kan niet naar de prullenbak worden verplaatst.',
+  no_trash:
+    'Deze schijf heeft geen prullenbak (netwerkschijf of verwisselbare schijf). Er is niets verwijderd – kies in plaats daarvan definitief verwijderen.',
+  duplicate_target: 'Een ander geselecteerd item krijgt dezelfde naam.',
+  undo_unavailable: 'Er is niets om ongedaan te maken.',
+  program_not_found: 'Het programma is niet gevonden – is het geïnstalleerd? (tools.json)',
+  unknown_tool: 'Dit hulpprogramma is niet (meer) geconfigureerd.',
+  too_many_files: 'Te veel items voor dit hulpprogramma.',
+  too_many: 'Te veel items tegelijk.',
+  invalid_pattern: 'Het zoekpatroon is ongeldig.',
+  archive_error: 'Het archief is beschadigd of gebruikt een niet-ondersteunde functie.',
+  unsafe_entry:
+    'Een item in het archief zou buiten de doelmap terechtkomen of is een koppeling – niet uitgepakt.',
+  archive_too_large: 'Het archief overschrijdt de veiligheidslimieten (grootte, aantal items).',
+  archive_password_required: 'Het archief is versleuteld – er is een wachtwoord nodig.',
+  archive_password_wrong: 'Onjuist wachtwoord.',
+  archive_read_only:
+    'Dit archief kan niet worden gewijzigd (dat kan alleen bij ZIP, TAR en TAR.GZ).',
+  archive_busy: 'Een andere taak wijzigt dit archief op dit moment.',
+  invalid_menu: 'Het menu kan niet worden opgebouwd.',
+  invalid_settings: 'Dit bestand is geen export van de instellingen van Files and Folders.',
+  shell_disabled: 'De shellbalk is uitgeschakeld in de instellingen.',
+  shell_busy: 'Er wordt nog een opdracht uitgevoerd – Esc annuleert die.',
+  changed_since_listing: 'Gewijzigd sinds de map is ingelezen – ongemoeid gelaten.',
+  invalid_command: 'De opdracht moet uit één niet-lege regel bestaan.',
+  unquotable_name:
+    'Een naam kan voor deze shell niet veilig worden ingevoegd (besturingstekens, of % en ! bij cmd.exe).',
+  drag_not_held: 'De muisknop is losgelaten voordat het slepen het venster kon verlaten.',
+  link_not_permitted:
+    'Het systeem staat hier geen symbolische koppelingen toe (Windows: schakel de ontwikkelaarsmodus in; FAT/exFAT-schijven kennen geen koppelingen).',
+  relative_link_impossible:
+    'Een relatieve koppeling zou niet naar de bron verwijzen (andere schijf of een gekoppelde map onderweg) – maak een absolute koppeling.',
+  symlink_skipped: 'Dit is een koppeling – koppelingen blijven ongewijzigd.',
+  scan_not_found: 'Deze scan van het schijfgebruik is niet meer beschikbaar – scan opnieuw.',
+  scan_busy: 'Dit deel van de scan wordt bijgewerkt – probeer het zo opnieuw.',
+  remote_not_connected: 'De server is niet verbonden.',
+  remote_auth_failed:
+    'De server heeft de aanmelding geweigerd (gebruikersnaam, wachtwoord of sleutel).',
+  remote_unreachable: 'De server is niet bereikbaar (naam, poort of netwerk).',
+  remote_timeout: 'De server heeft niet op tijd geantwoord.',
+  remote_connection_lost: 'De verbinding met de server is verbroken.',
+  remote_host_key_changed:
+    'De hostsleutel van de server is gewijzigd – de verbinding is geweigerd (het kan een aanval zijn).',
+  remote_protocol: 'De server meldde een fout.',
+  remote_unsupported: 'Dit is op een server niet mogelijk.',
+  keychain_unavailable: 'De sleutelhanger van het systeem is niet beschikbaar.',
+  invalid_profile: 'De verbindingsinstellingen zijn ongeldig.',
+  invalid_url: 'Het serveradres kan niet worden gelezen.',
+  unknown_profile: 'Deze verbinding bestaat niet (meer).',
+  unsupported_image: 'De afbeelding kan niet worden gelezen (indeling, beschadigd of te groot).',
+  duplicate_changed: 'Gewijzigd sinds het zoeken naar duplicaten – ongemoeid gelaten.',
+  invalid_path: 'Het pad is ongeldig.',
+  no_home_directory: 'Je thuismap kan niet worden bepaald.',
+  no_backend: 'De desktop-backend is niet beschikbaar. Start de app met “pnpm tauri dev”.',
+  timed_out: 'De bewerking duurde te lang (netwerkschijf of server te traag).',
+  retry_unavailable: 'Deze taak kan niet (meer) opnieuw worden uitgevoerd.',
+  server_unreachable: 'De server antwoordt niet. Er wordt opnieuw geprobeerd verbinding te maken.',
+  tab_blocked: 'De browser heeft het nieuwe tabblad geblokkeerd. Sta pop-ups toe voor deze pagina.',
+  update_offline: 'GitHub is niet bereikbaar. Controleer de internetverbinding.',
+  update_rate_limited:
+    'GitHub weigert voorlopig verdere verzoeken. Probeer het over een uur opnieuw.',
+  update_no_release: 'Er is geen gepubliceerde release gevonden.',
+  update_invalid_response: 'Het antwoord van GitHub kan niet worden gelezen.',
+  update_http: 'GitHub antwoordde met een fout.',
+  download_tool_missing: 'Een programma voor de download is niet gevonden (yt-dlp of ffmpeg).',
+  download_target_unsupported:
+    'yt-dlp kan niet naar deze map downloaden: het pad bevat “$”, “%” of spaties aan het begin of einde. Kies een andere map.',
+  download_invalid_url: 'Alleen gewone http(s)-adressen kunnen worden gedownload.',
+  download_invalid_template: 'Het sjabloon voor de bestandsnaam is niet toegestaan.',
+  download_invalid_options: 'De downloadopties zijn niet geldig.',
+  download_failed: 'yt-dlp meldde een fout.',
+  download_sign_in_required:
+    'De site vraagt om aanmelding. Kies in het downloadvenster onder “Cookies uit browser” de browser waarin je bent aangemeld en probeer het opnieuw.',
+  fetch_failed:
+    'De afbeelding kan niet worden geladen: geen verbinding, of de server antwoordt niet.',
+  fetch_http: 'De server weigerde de afbeelding af te geven.',
+  fetch_not_image:
+    'Het adres leverde geen afbeelding op – misschien wil de site een aanmelding of staat die niet toe dat afbeeldingen van buitenaf worden geladen.',
+  fetch_too_large: 'De afbeelding is te groot (meer dan 256 MB).',
+  terminal_disabled: 'De terminal is uitgeschakeld in de instellingen.',
+  terminal_profile: 'Deze shell is niet geïnstalleerd.',
+  terminal_too_many: 'Er zijn te veel terminals geopend – sluit er eerst een.',
+  terminal_closed: 'Deze terminal is beëindigd.',
+  terminal_spawn_failed: 'De shell kan niet worden gestart.',
+  terminal_invalid_input: 'De terminal weigerde deze invoer.',
+  mole_missing: 'Mole is niet geïnstalleerd.',
+  mole_too_old: 'Deze versie van Mole is te oud (1.53.0 of nieuwer is nodig).',
+  mole_busy: 'Mole is al bezig.',
+  mole_no_preview: 'Maak eerst een voorvertoning.',
+  mole_admin_session:
+    'Mole heeft op deze Mac mogelijk beheerderstoegang (sudo zonder wachtwoord). Het zou dan ook systeemcaches opschonen – dat doet Files and Folders niet. Voer in plaats daarvan “mo clean” uit in een terminal.',
+  mole_failed: 'Mole meldde een fout.',
+  mole_not_protectable: 'Mole kan dit pad niet als afzonderlijk item beschermen.',
+  mole_unsupported: 'Mole is alleen beschikbaar op macOS.',
+  brew_missing: 'Homebrew is niet gevonden.',
+  brew_failed: 'Homebrew meldde een fout.',
+  brew_busy: 'Homebrew is bezig: er loopt een installatie of een opschoning met Mole.',
+  metadata_tool_missing: 'ExifTool is niet gevonden.',
+  metadata_tool_too_old: 'Deze versie van ExifTool is te oud (12.38 of nieuwer is nodig).',
+  metadata_unsupported: 'Metagegevens zijn hier niet beschikbaar.',
+  metadata_failed: 'ExifTool kan niet worden uitgevoerd.',
+  changed_elsewhere:
+    'Dit is intussen in een ander browservenster gewijzigd. Laad de pagina opnieuw en breng de wijziging daarna nog eens aan.',
+  path_excluded: 'Deze map is op de server vergrendeld of wordt door de server zelf beheerd.',
+  mixed_disk_and_share:
+    'Een afzonderlijke schijf en de user shares tonen dezelfde bestanden. Ze door elkaar gebruiken kan bestanden vernietigen – open beide panelen via /mnt/user.',
+  file_too_large:
+    'Het bestand is te groot voor de editor (meer dan 32 MB). F3 toont het, een extern hulpprogramma kan het bewerken.',
+  not_text: 'Dit is geen tekstbestand.',
+  changed_on_disk:
+    'Het bestand is door een ander programma gewijzigd of verwijderd. Er is niets opgeslagen.',
+  unmappable_char: 'Deze codering kent dit teken niet: {message}. Sla het bestand op als UTF-8.',
+  save_interrupted:
+    'Het opslaan is afgebroken en het bestand is onvolledig. De hele tekst staat in {path}.',
+  save_incomplete:
+    'Het opslaan is afgebroken en het bestand is onvolledig. Je tekst staat nog in dit venster – sla hem opnieuw op voordat je het sluit.',
+  too_many_editors: 'Er zijn te veel editorvensters geopend – sluit er eerst een.',
+  window_not_allowed: 'Dit venster mag dat niet doen.',
+  invalid_message:
+    'De twee vensters van de kleureneditor begrijpen elkaar niet – sluit de editor en open hem opnieuw.',
+  io: 'Lees- of schrijffout.',
+  unknown: 'Lees- of schrijffout.',
+};

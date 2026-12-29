@@ -437,6 +437,25 @@ step('look: text, image and the image overview', async () => {
   await a.page.keyboard.press('Escape');
 });
 
+step('buttons: View and Edit are the first two', async () => {
+  put('Dokumente/knopf.txt', 'per Knopf\n');
+  await a.go('left', '~/Dokumente', 'knopf.txt');
+  await a.cursor('left', 'knopf.txt');
+  const button = (i) => a.page.locator('.functions .fbtn').nth(i);
+  check(/F3/.test(await button(0).innerText()), 'View', await button(0).innerText());
+  check(/F4/.test(await button(1).innerText()), 'Edit', await button(1).innerText());
+  await a.shot('buttons');
+  await button(0).click();
+  await a.dialog.getByText('per Knopf').waitFor();
+  check(true, 'View shows the file');
+  await a.page.keyboard.press('Escape');
+  const opened = a.context.waitForEvent('page');
+  await button(1).click();
+  const tab = await opened;
+  check(await until(async () => /^knopf\.txt/.test(await tab.title())), 'Edit opens its tab');
+  await tab.close();
+});
+
 step('edit: a text file in a tab of its own', async () => {
   const path = 'Dokumente/config.yml';
   put(path, 'port: 1\r\nname: Größe\r\n');
@@ -729,6 +748,41 @@ step('keys: tabs without the keys of the browser', async () => {
   check(await until(async () => (await tabs()) === before + 1), 'Alt+T: a new tab');
   await a.page.keyboard.press('Alt+w');
   check(await until(async () => (await tabs()) === before), 'Alt+W closes it');
+});
+
+step('language: each one comes from the server when it is chosen', async () => {
+  const packs = [];
+  const loaded = (r) => r.url().endsWith('.js') && packs.push(r.status());
+  a.page.on('response', loaded);
+  const speaks = (lang, word) =>
+    until(async () => {
+      const [html, buttons] = await Promise.all([
+        a.page.evaluate(() => document.documentElement.lang),
+        a.page.locator('app-button-bar').innerText(),
+      ]);
+      return html === lang && buttons.includes(word);
+    });
+  const choose = async (lang) => {
+    await a.page.keyboard.press('ControlOrMeta+,');
+    await a.dialog.waitFor();
+    // the dialog opens where it was left; "General" is the first section in every language
+    await a.dialog.getByRole('tab').first().click();
+    await a.dialog.locator(`select:has(option[lang="${lang}"])`).selectOption(lang);
+    await a.page.keyboard.press('Escape');
+    await a.dialog.waitFor({ state: 'hidden' });
+  };
+  await choose('el');
+  check(await speaks('el', 'Διαγραφή'), 'Greek, without loading the page again');
+  await a.shot('language');
+  check(packs.length > 0 && packs.every((s) => s === 200), 'its texts were loaded', packs.join());
+  // the settings are stored with a delay
+  const stored = async () => (await call('load_settings')).settings['general.language'];
+  await until(async () => (await stored()) === 'el');
+  await a.page.reload();
+  check(await speaks('el', 'Διαγραφή'), 'and it stays', await stored());
+  await choose('en');
+  check(await speaks('en', 'Delete'), 'back to English');
+  a.page.off('response', loaded);
 });
 
 step('restart: the page comes back by itself, where it was', async () => {

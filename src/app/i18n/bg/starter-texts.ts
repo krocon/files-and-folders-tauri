@@ -1,0 +1,78 @@
+import type { StarterKind, StarterProblemCode } from '../../core/starter/starter.models';
+import type { STARTER_EN } from '../../features/starter/starter-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+import { form } from './words';
+
+export const starter: PartialTranslation<typeof STARTER_EN> = {
+  category: 'Стартово меню',
+  title: 'Промяна на стартовото меню',
+  intro:
+    'Вашето собствено меню за бързо стартиране (меню „Старт“, Alt+S): програми и скриптове с параметри, папки за бърз преход, подменюта. Нищо не минава през обвивка – всяка дума от параметрите е един аргумент.',
+  entries: 'Елементи',
+  noEntries: 'Още няма елементи – добавете с бутоните по-долу.',
+  listHelp: 'Alt+↑/↓ премества, Alt+→/← – във / извън горното подменю, Delete премахва.',
+  kinds: {
+    program: 'Програма',
+    folder: 'Папка',
+    submenu: 'Подменю',
+    separator: 'Разделител',
+  } as Readonly<Record<StarterKind, string>>,
+  addFolder: 'Папка',
+  addSubmenu: 'Подменю',
+  addSeparator: 'Разделител',
+  addCurrentFolder: 'Текущата папка',
+  addCursorFile: 'Файлът под курсора',
+  addGroup: 'Добавяне',
+  arrangeGroup: 'Подреждане',
+  moveUp: 'Нагоре',
+  moveDown: 'Надолу',
+  indent: 'В подменю',
+  outdent: 'Извън подменюто',
+  remove: 'Премахване',
+  details: 'Елемент',
+  noSelection: 'Изберете елемент отляво или добавете нов.',
+  label: 'Заглавие',
+  program: 'Команда (програма или скрипт)',
+  programHelp:
+    'Име на програма, която се намира в PATH (code, notepad.exe), или абсолютен път; ~ е домашната ви папка. В macOS също .app.',
+  params: 'Параметри',
+  paramsHelp:
+    '%P%N файл под курсора (пълен път) · %N името му · %O име без разширение · %E разширение · %P / %T папка на активния / другия панел · %S всички маркирани елементи · %% знак за процент. Кавичките групират думи.',
+  workingDir: 'Начална папка',
+  workingDirHelp: 'Празно = папката на активния панел. Позволени са %P, %T и ~.',
+  terminal: 'Изпълнение в терминален прозорец',
+  terminalHelp: 'Показва изхода; прозорецът остава отворен след това.',
+  folder: 'Папка',
+  folderHelp: 'Абсолютен път или ~/… – активният панел отива там.',
+  shortcut: 'Клавишна комбинация',
+  shortcutHelp: 'По желание, запис като Alt+Shift+1 или Mod+Shift+E.',
+  shortcutInvalid: 'Това не е валидна клавишна комбинация.',
+  shortcutTaken: (owner: string) => `Вече се използва от „${owner}“.`,
+  separatorInfo: 'Разделителна линия между елементите.',
+  submenuInfo: 'Елементите под него с по-голям отстъп принадлежат към това подменю.',
+  newProgram: 'Нова програма',
+  newFolder: 'Нова папка',
+  newSubmenu: 'Ново подменю',
+  problems: {
+    label: 'Заглавието е празно.',
+    program: 'Командата трябва да е име на програма или абсолютен път, без заместители.',
+    folder: 'Папката трябва да е абсолютен път (или да започва с ~).',
+    params_quote: 'В параметрите има незатворена кавичка.',
+    params_files: '%S трябва да е отделна дума в параметрите.',
+    working_dir: 'Началната папка трябва да е абсолютен път (или да започва с %P, %T или ~).',
+    too_deep: 'Твърде много вложени подменюта.',
+    too_long: 'Твърде много параметри.',
+  } as Readonly<Record<StarterProblemCode, string>>,
+  problemCount: (n: number) =>
+    `${n} ${form(n, { one: 'елемент трябва да се поправи', other: 'елемента трябва да се поправят' })} преди записването.`,
+  file: (path: string) => `Записано в ${path}`,
+  cancel: 'Отказ',
+  save: 'Записване',
+  saveFailed: (reason: string) => `Записването е неуспешно: ${reason}`,
+  loadFailed: (reason: string) => `Стартовото меню не можа да се зареди: ${reason}`,
+  invalidEntry: (label: string, problem: string) => `${label}: ${problem}`,
+  started: (label: string, n: number) =>
+    n === 1 ? `${label}: стартирано` : `${label}: стартирано ${n} пъти`,
+  noFolder: 'В активния панел няма папка.',
+  tooMany: (max: number) => `Най-много ${max} елемента.`,
+};

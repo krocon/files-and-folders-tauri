@@ -1,0 +1,30 @@
+import type { MENU_EN } from '../../features/menus/menu-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const menus: PartialTranslation<typeof MENU_EN> = {
+  appName: 'Files and Folders',
+  file: 'Fail',
+  edit: 'Redigeerimine',
+  view: 'Vaade',
+  go: 'Liikumine',
+  commands: 'Käsud',
+  tools: 'Seadistus',
+  checksums: 'Kontrollsummad',
+  colourScheme: 'Värviskeem',
+  terminal: 'Terminal',
+  shellBar: 'Kestarida',
+  columns: 'Veerud',
+  columnsMenu: 'Veerud ja vaade',
+  start: 'Käivitus',
+  window: 'Aken',
+  help: 'Spikker',
+  menuBar: 'Menüüriba',
+  copyAs: 'Kopeeri lõikelauale',
+  openWithTool: 'Ava tööriistaga',
+  duplicates: 'Duplikaadid',
+  contextMenu: 'Kontekstimenüü',
+  starterMenu: 'Käivitusmenüü',
+  starterEmpty: 'Kirjeid veel pole',
+  marked: (n: number) => `${n} märgitud ${n === 1 ? 'kirje' : 'kirjet'}`,
+  comingIn: (prompt: string) => `Tulekul (viip ${prompt})`,
+};

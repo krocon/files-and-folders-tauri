@@ -1,7 +1,9 @@
 import type { ActionId } from '../app/core/actions/action-catalog';
 import type { RawBindings } from '../app/core/actions/keymap';
+import type { ButtonSetsOverride } from '../app/core/config/config.models';
 import type { Host } from '../app/core/host/host';
 import type { SettingKey } from '../app/core/settings/settings.models';
+import type { ModifierSet } from '../app/features/workspace/button-bar/button-config';
 
 /**
  * What the browser version does not have (design 089 E9). Three reasons: it would run a program
@@ -98,10 +100,60 @@ export const WEB_KEYS: RawBindings = {
   OPEN_CURSOR_IN_RIGHT: ['Alt+Shift+ArrowRight'],
 } satisfies Partial<Record<ActionId, readonly string[]>>;
 
+/**
+ * The button bar: View and Edit first (the tool `edit` of the built-in sets runs a program).
+ * Every set has them in the same place, so no button moves while a key is held.
+ */
+export const WEB_BUTTONS: ButtonSetsOverride = {
+  default: [
+    'OPEN_VIEW_DLG',
+    'OPEN_INTERNAL_EDITOR',
+    'OPEN_COPY_DLG',
+    'OPEN_MOVE_DLG',
+    'OPEN_MKDIR_DLG',
+    'OPEN_DELETE_DLG',
+  ],
+  shift: [
+    'OPEN_VIEW_DLG',
+    'OPEN_CREATE_FILE_DLG',
+    'OPEN_COPY_DLG',
+    'OPEN_RENAME_DLG',
+    'OPEN_MKDIR_DLG',
+    'DELETE_PERMANENT',
+  ],
+  cmd: [
+    'OPEN_VIEW_DLG',
+    'OPEN_INTERNAL_EDITOR',
+    'OPEN_COPY_DLG',
+    'OPEN_MULTIRENAME_DLG',
+    'OPEN_MKDIR_DLG',
+    'OPEN_DELETE_DLG',
+  ],
+  ctrl: [
+    'OPEN_VIEW_DLG',
+    'OPEN_INTERNAL_EDITOR',
+    'OPEN_COPY_DLG',
+    'OPEN_MULTIRENAME_DLG',
+    'OPEN_MKDIR_DLG',
+    'OPEN_DELETE_DLG',
+  ],
+  alt: [
+    'OPEN_VIEW_DLG',
+    'OPEN_INTERNAL_EDITOR',
+    'OPEN_PACK_DLG',
+    'OPEN_MULTIRENAME_DLG',
+    'OPEN_MKDIR_DLG',
+    'OPEN_DELETE_DLG',
+  ],
+} satisfies Record<ModifierSet, readonly ActionId[]>;
+
 export const WEB: Host = {
   web: true,
   offActions: new Set(WEB_OFF),
   offSettings: new Set(WEB_OFF_SETTINGS),
   keys: WEB_KEYS,
+  buttons: WEB_BUTTONS,
+  // the only editor here: its button just says "Edit"
+  buttonNames: { OPEN_INTERNAL_EDITOR: 'OPEN_EDIT_DLG' },
   metadata: false,
 };

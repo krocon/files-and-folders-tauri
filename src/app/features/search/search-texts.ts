@@ -1,10 +1,5 @@
 import { formatCount } from '../../shared/format';
 import { translatable } from '../../core/i18n/i18n';
-import { SEARCH_DE } from './search-texts.de';
-import { SEARCH_ES } from './search-texts.es';
-import { SEARCH_FR } from './search-texts.fr';
-import { SEARCH_PL } from './search-texts.pl';
-import { SEARCH_RU } from './search-texts.ru';
 
 /** Texts of the search (design 009), in one place for prompt 015 (i18n). */
 export const SEARCH_EN = {
@@ -120,10 +115,4 @@ export const SEARCH_EN = {
     `stopped after ${formatCount(max)} files checked for metadata – narrow the search`,
 };
 
-export const SEARCH_TEXTS = translatable('search', SEARCH_EN, {
-  de: SEARCH_DE,
-  fr: SEARCH_FR,
-  es: SEARCH_ES,
-  pl: SEARCH_PL,
-  ru: SEARCH_RU,
-});
+export const SEARCH_TEXTS = translatable('search', SEARCH_EN);

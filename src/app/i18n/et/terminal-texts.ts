@@ -1,0 +1,40 @@
+import type { TERMINAL_EN } from '../../features/terminal/terminal-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const terminal: PartialTranslation<typeof TERMINAL_EN> = {
+  region: 'Terminal',
+  fallbackTab: 'Terminal',
+  tabs: 'Terminalid',
+  newTab: 'Uus terminal',
+  newTabWith: 'Uus terminal kestaga…',
+  closeTab: (name: string) => `Sule ${name}`,
+  split: 'Poolita',
+  find: 'Otsi väljundist',
+  cdHere: 'Mine aktiivse paneeli kausta',
+  hide: 'Peida terminal',
+  resize: 'Terminali kõrgus',
+  screen: (name: string) => `Terminal ${name}`,
+  empty: 'Ükski terminal ei tööta.',
+  start: 'Käivita terminal',
+  starting: 'Käivitamine…',
+  exited: (code: number | null) =>
+    code === null ? 'Kest on lõpetanud.' : `Kest on lõpetanud (väljumiskood ${code}).`,
+  closePane: 'Sule',
+  restart: 'Käivita uuesti',
+  failed: (reason: string) => `Terminali ei saanud käivitada. ${reason}`,
+  findLabel: 'Otsi',
+  findPlaceholder: 'Otsi väljundist',
+  findNext: 'Järgmine vaste',
+  findPrev: 'Eelmine vaste',
+  findClose: 'Sule otsing',
+  findCount: (index: number, count: number) =>
+    count === 0 ? 'Vasteid pole' : `${index} / ${count}`,
+  tooMany: 'Avatud on liiga palju terminale – sulgege kõigepealt mõni.',
+  cdBusy: 'Selles terminalis töötab täisekraaniprogramm.',
+  pasteAsk: (lines: number) => `Kas kleepida ${lines} rida? See kest käivitab iga rea kohe.`,
+  paste: 'Kleebi',
+  pasteCancel: 'Loobu',
+  noFolder: 'See paneel ei näita kohalikku kausta.',
+  announceOpen: 'Terminal on nähtav',
+  announceHidden: 'Terminal on peidetud',
+};

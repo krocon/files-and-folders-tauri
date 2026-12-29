@@ -473,7 +473,7 @@ And the bigger helpers:
 - **External tools** and _Open terminal here_ / _Show in Finder/Explorer_ – started without a shell
 - **Configurable** button bar, file types, shortcuts per OS; settings dialog with search, export and import
 - **Import from the previous version** (_files-and-folders-mr_): shortcuts, buttons, colour schemes, tools …
-- **Six languages** – English (`en`), German (`de`), French (`fr`), Spanish (`es`), Polish (`pl`) and Russian (`ru`), with automatic system language detection (`system`) and instant switching at runtime
+- **41 languages** – Bosanski, Català, Čeština, Crnogorski, Cymraeg, Dansk, Deutsch, Eesti, English, Español, Euskara, Français, Gaeilge, Galego, Hrvatski, Íslenska, Italiano, Latviešu, Lëtzebuergesch, Lietuvių, Magyar, Malti, Nederlands, Norsk, Polski, Português, Română, Shqip, Slovenčina, Slovenščina, Srpski, Suomi, Svenska, Türkçe, Ελληνικά, Беларуская, Български, Македонски, Русский, Српски, Українська. The app follows the language of your system or your choice in the settings and switches instantly. Most of them were translated by machine and not yet checked by native speakers – corrections are welcome
 - Responsive with **slow and network drives** (listing cache, nothing blocks the window)
 
 The complete list with all details is in [docs/features.md](docs/features.md).

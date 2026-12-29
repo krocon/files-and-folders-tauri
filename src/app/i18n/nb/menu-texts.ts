@@ -1,0 +1,30 @@
+import type { MENU_EN } from '../../features/menus/menu-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const menus: PartialTranslation<typeof MENU_EN> = {
+  appName: 'Files and Folders',
+  file: 'Fil',
+  edit: 'Rediger',
+  view: 'Vis',
+  go: 'Gå',
+  commands: 'Kommandoer',
+  tools: 'Konfigurasjon',
+  checksums: 'Kontrollsummer',
+  colourScheme: 'Fargetema',
+  terminal: 'Terminal',
+  shellBar: 'Kommandolinje',
+  columns: 'Kolonner',
+  columnsMenu: 'Kolonner og visning',
+  start: 'Start',
+  window: 'Vindu',
+  help: 'Hjelp',
+  menuBar: 'Menylinje',
+  copyAs: 'Kopier til utklippstavlen',
+  openWithTool: 'Åpne med verktøy',
+  duplicates: 'Duplikater',
+  contextMenu: 'Kontekstmeny',
+  starterMenu: 'Startmeny',
+  starterEmpty: 'Ingen elementer ennå',
+  marked: (n: number) => (n === 1 ? '1 merket element' : `${n} merkede elementer`),
+  comingIn: (prompt: string) => `Kommer i prompt ${prompt}`,
+};

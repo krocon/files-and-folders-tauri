@@ -1,6 +1,6 @@
 import { afterEach } from 'vitest';
 import { DISPLAY } from '../core/settings/display';
-import { setLanguage } from '../core/i18n/i18n';
+import { setLanguage, useLanguage } from '../core/i18n/i18n';
 import { formatModified, formatSize, isoDateTime } from './format';
 
 describe('formatSize', () => {
@@ -25,13 +25,13 @@ describe('formats follow the settings and the locale', () => {
     setLanguage('en');
   });
 
-  it('decimal, bytes and the German decimal comma', () => {
+  it('decimal, bytes and the German decimal comma', async () => {
     DISPLAY.sizeFormat.set('decimal');
     expect(formatSize(1500)).toBe('1.5 kB');
     expect(formatSize(999)).toBe('999 B');
     DISPLAY.sizeFormat.set('bytes');
     expect(formatSize(1234567)).toBe('1,234,567 B');
-    setLanguage('de');
+    await useLanguage('de');
     expect(formatSize(1234567)).toBe('1.234.567 B');
     DISPLAY.sizeFormat.set('binary');
     expect(formatSize(1536)).toBe('1,5 KB');

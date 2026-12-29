@@ -1,9 +1,4 @@
 import { translatable } from '../../core/i18n/i18n';
-import { MR_DE } from './multirename-texts.de';
-import { MR_ES } from './multirename-texts.es';
-import { MR_FR } from './multirename-texts.fr';
-import { MR_PL } from './multirename-texts.pl';
-import { MR_RU } from './multirename-texts.ru';
 /** Texts of the multi-rename dialog (central for prompt 015). */
 export const MR_EN = {
   title: (n: number) => (n === 1 ? 'Multi rename – 1 entry' : `Multi rename – ${n} entries`),
@@ -120,10 +115,4 @@ export const MR_EN = {
   } as Readonly<Record<string, string>>,
 } as const;
 
-export const MR_TEXTS = translatable('multirename', MR_EN, {
-  de: MR_DE,
-  fr: MR_FR,
-  es: MR_ES,
-  pl: MR_PL,
-  ru: MR_RU,
-});
+export const MR_TEXTS = translatable('multirename', MR_EN);

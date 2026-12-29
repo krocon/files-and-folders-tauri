@@ -1,0 +1,40 @@
+import type { TERMINAL_EN } from '../../features/terminal/terminal-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const terminal: PartialTranslation<typeof TERMINAL_EN> = {
+  region: 'Terminál',
+  fallbackTab: 'Terminál',
+  tabs: 'Terminálok',
+  newTab: 'Új terminál',
+  newTabWith: 'Új terminál ezzel…',
+  closeTab: (name: string) => `Bezárás: ${name}`,
+  split: 'Felosztás',
+  find: 'Keresés a kimenetben',
+  cdHere: 'Ugrás az aktív panel mappájába',
+  hide: 'Terminál elrejtése',
+  resize: 'A terminál magassága',
+  screen: (name: string) => `Terminál: ${name}`,
+  empty: 'Nem fut terminál.',
+  start: 'Terminál indítása',
+  starting: 'Indítás…',
+  exited: (code: number | null) =>
+    code === null ? 'A shell leállt.' : `A shell leállt (kilépési kód: ${code}).`,
+  closePane: 'Bezárás',
+  restart: 'Indítás újra',
+  failed: (reason: string) => `A terminált nem sikerült elindítani. ${reason}`,
+  findLabel: 'Keresés',
+  findPlaceholder: 'Keresés a kimenetben',
+  findNext: 'Következő találat',
+  findPrev: 'Előző találat',
+  findClose: 'Keresés bezárása',
+  findCount: (index: number, count: number) =>
+    count === 0 ? 'Nincs találat' : `${index} / ${count}`,
+  tooMany: 'Túl sok terminál van nyitva – előbb zárjon be egyet.',
+  cdBusy: 'Ebben a terminálban teljes képernyős program fut.',
+  pasteAsk: (lines: number) => `Beilleszt ${lines} sort? Ez a shell minden sort azonnal lefuttat.`,
+  paste: 'Beillesztés',
+  pasteCancel: 'Mégse',
+  noFolder: 'Ez a panel nem mutat helyi mappát.',
+  announceOpen: 'Terminál megjelenítve',
+  announceHidden: 'Terminál elrejtve',
+};

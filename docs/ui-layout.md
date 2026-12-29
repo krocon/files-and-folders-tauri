@@ -131,6 +131,9 @@ Design 021 E1 / `CLAUDE.md` §4.
   | ⌘ (macOS) bzw. Strg | View, Copy, Multi Rename, MkDir, Delete  |
   | Alt/⌥               | View, Copy, Multi Rename, MkDir, Delete  |
 
+  In der Browser-Version (089) stehen **View** (`F3`) und **Edit** (`F4`, der eingebaute Editor) in jedem Satz vorn;
+  mit Shift steht an zweiter Stelle Create File. Quelle: `WEB_BUTTONS` in `src/web/web-host.ts` (`Host.buttons`).
+
   Das Badge zeigt das Kürzel ohne die gerade gehaltenen Modifier (Shift gehalten → Rename zeigt `F6`). Deaktivierte
   Buttons (z. B. Rename bei Mehrfachauswahl) sind sichtbar, aber gedimmt. Die Freigaberegeln stehen in mr §3
   („Button enable states“).

@@ -18,6 +18,7 @@ import { formatShortcut, strokeFromEvent } from '../../../core/actions/shortcut'
 import { EditorApi } from '../../../core/editor/editor-api';
 import { errorText } from '../../../core/fs/fs-error';
 import { HOST } from '../../../core/host/host';
+import { language } from '../../../core/i18n/i18n';
 import { ENCODINGS, EncodingId } from '../../../core/preview/preview.models';
 import { SettingsStore } from '../../../core/settings/settings.store';
 import { ThemeService } from '../../../core/theme/theme.service';
@@ -86,7 +87,7 @@ export class EditorApp {
     const question = this.store.question();
     return question ? [question] : [];
   });
-  protected readonly language = this.settings.language;
+  protected readonly language = language;
   protected readonly dark = computed(() => this.themes.applied().dark);
   protected readonly look = computed(() => {
     const { tokens, dark } = this.themes.applied();

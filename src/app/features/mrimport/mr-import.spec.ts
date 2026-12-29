@@ -4,7 +4,7 @@ import { ActionService } from '../../core/actions/action.service';
 import { KeymapApi } from '../../core/actions/keymap-api';
 import { ConfigApi } from '../../core/config/config-api';
 import { FsApi } from '../../core/fs/fs-api';
-import { setLanguage } from '../../core/i18n/i18n';
+import { setLanguage, useLanguage } from '../../core/i18n/i18n';
 import { JobsApi } from '../../core/jobs/jobs-api';
 import { MrImportApi } from '../../core/mrimport/mr-import-api';
 import { MrApply, MrApplyReport } from '../../core/mrimport/mr-import.models';
@@ -271,7 +271,7 @@ describe('mr import (design 026)', () => {
 
   it('dialog: folder field, areas as checkboxes with summary and details, German texts', async () => {
     const store = await setup();
-    setLanguage('de');
+    await useLanguage('de');
     api.result = emptyScan({
       shortcuts: area([sc('OPEN_COMMAND_PALETTE', 'Mod+F')], {
         unchanged: 4,

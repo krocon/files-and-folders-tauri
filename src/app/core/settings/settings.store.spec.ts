@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fakeLanguage } from '../../../testing/fake-language';
 import { FakeSettingsApi } from '../../../testing/fake-settings-api';
 import { language, setLanguage } from '../i18n/i18n';
 import { DISPLAY } from './display';
@@ -112,9 +113,43 @@ describe('SettingsStore', () => {
     await store.init();
     for (const lang of ['de', 'fr', 'es', 'pl', 'ru', 'en'] as const) {
       store.set('general.language', lang);
-      expect(language()).toBe(lang);
+      await vi.waitFor(() => expect(language()).toBe(lang));
       expect(document.documentElement.lang).toBe(lang);
     }
+  });
+
+  it('is loaded only when the texts are there: English never flashes (design 091)', async () => {
+    api.loaded = { settings: { 'general.language': 'it' }, warnings: [], persist: true };
+    const seen: string[] = [];
+    fakeLanguage('it', async () => {
+      seen.push(`loaded: ${store.loaded()}`);
+      return { default: {} };
+    });
+    await store.init();
+    expect(seen).toEqual(['loaded: false']);
+    expect(store.loaded()).toBe(true);
+    expect(language()).toBe('it');
+  });
+
+  it('a language that cannot be loaded: the old one stays, the user is told', async () => {
+    await store.init();
+    const gone = () => Promise.reject(new Error('gone'));
+    fakeLanguage('sv', gone);
+    store.set('general.language', 'sv');
+    await vi.waitFor(() =>
+      expect(store.warnings()).toEqual([
+        { code: 'language_not_loaded', key: 'Svenska', path: null },
+      ]),
+    );
+    expect(language()).toBe('en');
+    // the choice is kept: the next start tries again
+    expect(store.get('general.language')).toBe('sv');
+
+    // at the start: the app comes up all the same
+    api.loaded = { settings: { 'general.language': 'lt' }, warnings: [], persist: true };
+    fakeLanguage('lt', gone);
+    await store.load();
+    expect(store.loaded()).toBe(true);
   });
 
   it('does not write when the file must not be overwritten', async () => {

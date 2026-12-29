@@ -1,0 +1,72 @@
+import type { GroupMode } from '../../features/groupfiles/group-engine';
+import type { GF_EN } from '../../features/groupfiles/groupfiles-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+const entries = (n: number) => (n === 1 ? 'sarrera 1' : `${n} sarrera`);
+const groupsOf = (n: number) => (n === 1 ? 'talde 1' : `${n} talde`);
+
+export const groupfiles: PartialTranslation<typeof GF_EN> = {
+  title: (n: number, groups: number) =>
+    `Taldekatu fitxategiak – ${entries(n)} → ${groupsOf(groups)}`,
+  mode: 'Modua',
+  modes: {
+    runningNumber: 'Zenbaki korrelatiboa',
+    newFolder: 'Karpeta berria (eskuz)',
+    minusSeparator: 'Marratxoa bereizle gisa',
+    firstWord: 'Lehen hitza',
+    firstLetter: 'Lehen letra',
+    firstLetterLower: 'Lehen letra minuskulaz',
+    firstLetterUpper: 'Lehen letra maiuskulaz',
+    twoLetters: 'Bi letra',
+    twoLettersLower: 'Bi letra minuskulaz',
+    twoLettersUpper: 'Bi letra maiuskulaz',
+    metadata: 'Metadatuen arabera',
+  } satisfies Record<GroupMode, string>,
+  newFolder: 'Karpeta berria',
+  minSize: 'Taldearen gutxieneko tamaina',
+  minSizeNone: 'bat ere ez',
+  ignoreBrackets: 'Ez hartu [ ] eta ( ) kontuan',
+  useSourceDir: 'Iturburu-karpeta erro gisa',
+  root: 'Erroa',
+  noOtherPanel: '(beste aldeak ez du karpetarik erakusten)',
+  preview: 'Aurrebista',
+  colNr: 'Zk.',
+  colName: 'Iturburua',
+  colGroup: 'Taldea',
+  colInfo: 'Informazioa',
+  infoOk: 'Ondo',
+  infoNone: 'talderik gabe',
+  infoSmall: (min: number) => `taldea txikiegia da (gutxienekoa: ${min})`,
+  summary: (groups: number, ok: number, rest: number) =>
+    `${groupsOf(groups)} · taldekatzeko: ${ok} · talderik gabe: ${rest}`,
+  cancel: 'Utzi',
+  copy: 'Kopiatu',
+  move: 'Eraman',
+  noFolder: 'Panel honek ez du karpetarik erakusten',
+  nothingSelected: 'Ez dago ezer taldekatzeko karpeta honetan',
+  failed: (msg: string) => `Taldekatzeak huts egin du: ${msg}`,
+  withErrors: (n: number) => `Taldekatzea amaitu da – huts egin duten sarrerak: ${n}`,
+  done: (n: number) => `Taldekatuta: ${entries(n)}`,
+  nameInvalid: 'ez da baliozko karpeta-izena',
+  nameChars: '/ \\ : * ? " < > | edo kontrol-karaktereak ditu',
+  nameEnd: 'puntu edo zuriune batez amaitzen da',
+  nameLong: 'luzeegia',
+  pattern: 'Karpeta-izenaren eredua',
+  insert: 'Txertatu…',
+  insertLabel: 'Txertatu leku-marka bat',
+  year: 'urtea',
+  yearMonth: 'urtea-hilabetea',
+  day: 'eguna',
+  patternEmpty: 'Idatzi eredu bat',
+  patternNoPlaceholder: 'Ereduak leku-marka bat behar du, adibidez [=@taken;YM]',
+  patternUnknown: (token: string) => `Leku-marka ezezaguna: ${token}`,
+  progress: (done: number, total: number) => `Metadatuak: ${done} / ${total} irakurrita`,
+  retry: 'Saiatu berriro',
+  metaReasons: {
+    unreadable: 'ezin dira metadatuak irakurri',
+    noValue: 'baliorik gabe',
+    reading: 'irakurtzen…',
+    needsTool: 'ExifTool behar du',
+    notRead: 'metadatuak irakurri gabe',
+  },
+};

@@ -27,6 +27,10 @@ export const EDITLICIOUS = new InjectionToken<() => Promise<unknown>>('EDITLICIO
   },
 });
 
+/** The languages the component speaks; it has its own texts (find bar, menus). */
+const SPOKEN = ['en', 'de', 'fr', 'es', 'pl', 'ru'] as const;
+const componentLanguage = (lang: Language) => SPOKEN.find((l) => l === lang) ?? 'en';
+
 /**
  * The text component in the page (design 090 E1). It fails loudly: a component that does not
  * run, or shows another text than it was given, must never look like an empty file – saving
@@ -80,7 +84,7 @@ export class EditorArea implements TextArea {
       if (el) {
         el.readOnly = this.readOnly();
         el.wordWrap = this.wordWrap();
-        el.uiLanguage = this.language();
+        el.uiLanguage = componentLanguage(this.language());
         el.setAttribute('aria-label', this.label());
       }
     });

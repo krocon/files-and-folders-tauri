@@ -1,9 +1,4 @@
 import { translatable } from '../../core/i18n/i18n';
-import { LOCAL_SERVER_DE } from './local-server-texts.de';
-import { LOCAL_SERVER_ES } from './local-server-texts.es';
-import { LOCAL_SERVER_FR } from './local-server-texts.fr';
-import { LOCAL_SERVER_PL } from './local-server-texts.pl';
-import { LOCAL_SERVER_RU } from './local-server-texts.ru';
 
 /** Texts of the local static web server indicator, menu and status announcements. */
 export const LOCAL_SERVER_EN = {
@@ -27,10 +22,4 @@ export const LOCAL_SERVER_EN = {
   copiedUrl: (url: string) => `Copied ${url}`,
 };
 
-export const LOCAL_SERVER_TEXTS = translatable('localServer', LOCAL_SERVER_EN, {
-  de: LOCAL_SERVER_DE,
-  fr: LOCAL_SERVER_FR,
-  es: LOCAL_SERVER_ES,
-  pl: LOCAL_SERVER_PL,
-  ru: LOCAL_SERVER_RU,
-});
+export const LOCAL_SERVER_TEXTS = translatable('localServer', LOCAL_SERVER_EN);

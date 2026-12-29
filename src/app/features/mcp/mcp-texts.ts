@@ -1,9 +1,4 @@
 import { translatable } from '../../core/i18n/i18n';
-import { MCP_DE } from './mcp-texts.de';
-import { MCP_ES } from './mcp-texts.es';
-import { MCP_FR } from './mcp-texts.fr';
-import { MCP_PL } from './mcp-texts.pl';
-import { MCP_RU } from './mcp-texts.ru';
 
 /** Texts of the MCP interface (071); German in `mcp-texts.de.ts`. */
 export const MCP_EN = {
@@ -68,10 +63,4 @@ export const MCP_EN = {
   mkdirList: 'The names are given by the proposal.',
 };
 
-export const MCP_TEXTS = translatable('mcp', MCP_EN, {
-  de: MCP_DE,
-  fr: MCP_FR,
-  es: MCP_ES,
-  pl: MCP_PL,
-  ru: MCP_RU,
-});
+export const MCP_TEXTS = translatable('mcp', MCP_EN);

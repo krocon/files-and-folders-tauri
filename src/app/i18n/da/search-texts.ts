@@ -1,0 +1,120 @@
+import { formatCount } from '../../shared/format';
+import type { SEARCH_EN } from '../../features/search/search-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const search: PartialTranslation<typeof SEARCH_EN> = {
+  header: (label: string) => `Søgning: ”${label}”`,
+  headerTitle: 'Dobbeltklik: redigér søgningen',
+  inRoots: (roots: readonly string[]) =>
+    roots.length === 1 ? `i ${roots[0]}` : `i ${roots.length} mapper`,
+  hits: (n: number) => (n === 1 ? '1 resultat' : `${formatCount(n)} resultater`),
+  searching: 'Søger…',
+  scanned: (dirs: number, ms: number) =>
+    `${formatCount(dirs)} ${dirs === 1 ? 'mappe' : 'mapper'} · ${(ms / 1000).toFixed(1).replace('.', ',')} s`,
+  truncated: (n: number) => `stoppet ved ${formatCount(n)} resultater`,
+  unreadable: (n: number) => (n === 1 ? '1 mappe kan ikke læses' : `${n} mapper kan ikke læses`),
+  cancelled: 'stoppet',
+  stop: 'Stop',
+  again: 'Søg igen',
+  gotoFile: 'Gå til fil',
+  finished: (hits: number, unreadable: number) =>
+    `Søgning færdig: ${hits === 1 ? '1 resultat' : `${hits} resultater`}` +
+    (unreadable > 0
+      ? `, ${unreadable} ${unreadable === 1 ? 'mappe' : 'mapper'} kan ikke læses`
+      : ''),
+  failed: (msg: string) => `Søgningen mislykkedes: ${msg}`,
+  // find dialog
+  title: 'Find filer',
+  searchIn: 'Søg i',
+  currentFolder: 'Aktuel mappe',
+  markedFolders: (n: number) => (n === 1 ? '1 markeret mappe' : `${n} markerede mapper`),
+  name: 'Navn',
+  namePlaceholder: '*.mp3;*.flac  (tom = alle)',
+  mode: 'Mønster',
+  modes: { glob: 'Glob', regex: 'Regex', text: 'Tekst' } as Record<string, string>,
+  template: 'Skabelon',
+  templateNone: '– skabelon –',
+  caseSensitive: 'Forskel på store/små bogstaver',
+  wholeName: 'Hele navnet',
+  kinds: 'Typer',
+  files: 'Filer',
+  folders: 'Mapper',
+  links: 'Links',
+  size: 'Størrelse',
+  min: 'min.',
+  max: 'maks.',
+  modified: 'Ændret',
+  anyTime: 'når som helst',
+  lastDays: 'inden for de seneste',
+  days: 'dage',
+  between: 'mellem',
+  and: 'og',
+  content: 'Indeholder teksten',
+  contentPlaceholder: 'tekst i filen (valgfrit)',
+  maxFileSize: 'maks. filstørrelse (MB)',
+  hidden: 'Skjulte elementer',
+  followLinks: 'Følg links',
+  depth: 'Maks. dybde',
+  depthPlaceholder: 'alle',
+  excludes: 'Udeluk',
+  maxHits: 'Maks. resultater',
+  newTab: 'Åbn i en ny fane',
+  saveTemplate: 'Gem som skabelon…',
+  templateName: 'Skabelonens navn',
+  deleteTemplate: (label: string) => `Slet skabelonen ”${label}”`,
+  templatesFull: (max: number) => `Højst ${max} egne skabeloner – slet en først.`,
+  templateSaved: (label: string) => `Skabelonen ”${label}” er gemt.`,
+  recent: 'Seneste søgninger',
+  find: 'Find',
+  cancel: 'Annullér',
+  noFolder: 'Der er ingen mappe at søge i.',
+  tooManyTabs: 'For mange faner er åbne – luk nogle først.',
+  invalidNumber: 'Angiv et tal.',
+  tooLarge: (max: number) => `Højst ${formatCount(max)}.`,
+  noKind: 'Vælg mindst én type.',
+  // folder finder
+  finderTitle: (root: string) => `Find mappe – ${root}`,
+  filter: 'Filter',
+  filterPlaceholder: 'skriv for at filtrere (omtrentlig søgning)',
+  folderColumn: 'Mappe',
+  open: 'Åbn',
+  finderCount: (shown: number, all: number) =>
+    shown === all
+      ? `${formatCount(all)} mapper`
+      : `${formatCount(shown)} af ${formatCount(all)} mapper`,
+  depthAll: '∞',
+  own: 'Egne',
+  metaSection: 'Metadata (ExifTool)',
+  metaTag: 'Tag',
+  metaOperator: 'Operator',
+  metaValue: 'Værdi',
+  metaOperators: {
+    exists: 'findes',
+    missing: 'mangler',
+    equals: 'er lig med',
+    contains: 'indeholder',
+    regex: 'passer til (regulært udtryk)',
+    gt: 'større end',
+    lt: 'mindre end',
+    before: 'før',
+    after: 'efter',
+  } as Record<string, string>,
+  metaDatePlaceholder: 'ÅÅÅÅ-MM-DD',
+  metaHelp: 'Kun filer kan passe. En række uden tag bruges ikke.',
+  metaBlocked: 'Disse betingelser kræver ExifTool. Installér det, eller fjern dem.',
+  metaClear: 'Fjern betingelser',
+  metaSeeSection: 'Se ”Metadata (ExifTool)” ovenfor.',
+  metaProblems: {
+    invalidKey: 'Angiv et tag som Artist, EXIF:Model eller @taken.',
+    barredGroup: 'Denne gruppe kan ikke bruges i en betingelse.',
+    emptyValue: 'Angiv en værdi.',
+    metaNumber: 'Angiv et tal.',
+    invalidDate: 'Angiv en gyldig dato som ÅÅÅÅ-MM-DD.',
+  },
+  metaChecked: (n: number) =>
+    n === 1
+      ? '1 fil kontrolleret for metadata'
+      : `${formatCount(n)} filer kontrolleret for metadata`,
+  metaLimit: (max: number) =>
+    `stoppet efter ${formatCount(max)} filer kontrolleret for metadata – indsnævr søgningen`,
+};

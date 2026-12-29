@@ -1,0 +1,198 @@
+import type { SI_EN } from '../../features/selectif/select-if-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+import { entries, entryWordGen, files, form } from './words';
+
+const willBeMarked = (n: number) =>
+  form(n, { one: 'Označí sa', few: 'Označia sa', other: 'Označí sa' });
+
+export const selectIf: PartialTranslation<typeof SI_EN> = {
+  title: 'Označiť, ak…',
+  template: 'Šablóna',
+  templatePlaceholder: 'Vyberte predvoľbu alebo uloženú šablónu…',
+  builtInPresets: 'Rýchle predvoľby',
+  ownTemplates: 'Uložené šablóny',
+  saveTemplate: 'Uložiť šablónu…',
+  templateName: 'Názov šablóny',
+  saveTemplateConfirm: 'Uložiť',
+  deleteTemplate: (name: string) => `Odstrániť „${name}“`,
+  templateSaved: (name: string) => `Šablóna „${name}“ uložená.`,
+  templatesFull: (max: number) =>
+    `Uložiť možno najviac ${max} ${form(max, { one: 'šablónu', few: 'šablóny', other: 'šablón' })}.`,
+  presets: {
+    moviesWithCover: 'Filmy s obrázkom obalu (vrátane obalu)',
+    moviesWithoutCover: 'Filmy bez obrázka obalu',
+    moviesWithSubtitles: 'Filmy s titulkami (vrátane titulkov)',
+    orphanedImages: 'Osamotené obrázky bez filmu',
+    rawWithoutJpeg: 'Fotografie RAW bez JPEG',
+    missingInOtherPanel: 'Chýbajúce v druhom paneli',
+    emptyFiles: 'Prázdne súbory (0 B)',
+    photosWithoutDate: 'Fotografie bez dátumu nasnímania',
+    photosWithGps: 'Fotografie s GPS',
+  },
+  checkSection: 'Kontrolovať',
+  entryKind: 'Položky',
+  entryKinds: {
+    files: 'Súbory',
+    dirs: 'Priečinky',
+    both: 'Súbory a priečinky',
+  },
+  matcherKind: 'Filter',
+  matcherKinds: {
+    any: 'Všetko',
+    category: 'Kategória',
+    glob: 'Vzor (glob)',
+    regex: 'Regulárny výraz',
+  },
+  categoryLabel: 'Kategória typu súboru',
+  patternLabel: 'Vzor',
+  globPlaceholder: '*.mkv *.mp4 -*sample*',
+  regexPlaceholder: '\\(19\\d\\d\\)',
+  whenSection: 'Kedy',
+  matchModeLegend: 'Spojenie podmienok',
+  matchModes: {
+    all: 'Platia všetky (A)',
+    any: 'Platí aspoň jedna (ALEBO)',
+  },
+  addCondition: '+ Podmienka',
+  removeCondition: (nr: number) => `Odobrať podmienku ${nr}`,
+  conditionType: 'Kritérium',
+  conditionKinds: {
+    companion: 'Sprievodný súbor v tom istom priečinku',
+    otherPanel: 'Druhý panel',
+    size: 'Veľkosť',
+    modified: 'Dátum zmeny / vek',
+    name: 'Vzor názvu',
+    metadata: 'Metaúdaje',
+  },
+  existenceOperators: {
+    exists: 'existuje',
+    missing: 'chýba',
+  },
+  partnerKind: 'Typ sprievodného súboru',
+  partnerFilter: 'Filter sprievodného súboru',
+  stemMatchLabel: 'Základný názov',
+  stemMatches: {
+    exact: 'Presne (Film.mkv ↔ Film.jpg)',
+    prefix: 'Začiatok (vrátane .de.srt, -poster)',
+  },
+  includeCompanions: 'Označiť aj zodpovedajúce sprievodné súbory',
+  otherPanelCompareLabel: 'Porovnať podľa',
+  otherPanelCompares: {
+    sameName: 'Rovnaký názov',
+    sameStem: 'Rovnaký základný názov',
+    sameNameAndSize: 'Rovnaký názov a veľkosť',
+    newer: 'Rovnaký názov, táto strana novšia',
+    older: 'Rovnaký názov, táto strana staršia',
+  },
+  noOtherPanelHint: 'Druhý panel momentálne nezobrazuje žiadne položky.',
+  sizeOperators: {
+    gt: 'väčšia ako (>)',
+    lt: 'menšia ako (<)',
+    between: 'medzi',
+    empty: 'prázdny (0 B)',
+  },
+  sizeValue: 'Hodnota veľkosti',
+  sizeMax: 'Horná hranica',
+  sizeUnit: 'Jednotka veľkosti',
+  rangeTo: 'až',
+  modifiedOperators: {
+    withinLast: 'za posledných',
+    olderThan: 'staršie ako',
+    after: 'od (vrátane)',
+    before: 'pred',
+    between: 'medzi dátumami',
+  },
+  ageAmount: 'Trvanie',
+  ageUnits: {
+    hours: 'hodín',
+    days: 'dní',
+  },
+  dateFrom: 'Od dátumu (RRRR-MM-DD)',
+  dateTo: 'Do dátumu (RRRR-MM-DD)',
+  datePlaceholder: 'RRRR-MM-DD',
+  nameOperators: {
+    matches: 'zodpovedá',
+    notMatches: 'nezodpovedá',
+  },
+  nameModes: {
+    glob: 'Glob',
+    regex: 'Regulárny výraz',
+  },
+  metaKey: 'Značka',
+  metaOperator: 'Operátor',
+  metaValue: 'Hodnota',
+  metaOperators: {
+    exists: 'existuje',
+    missing: 'chýba',
+    equals: 'rovná sa',
+    contains: 'obsahuje',
+    regex: 'zodpovedá (regulárny výraz)',
+    gt: 'väčšie ako',
+    lt: 'menšie ako',
+    before: 'pred',
+    after: 'po',
+  },
+  metaExistsHelp:
+    '„existuje“ znamená: má použiteľnú hodnotu. Binárna alebo prázdna hodnota či nulový dátum sa počíta ako chýbajúca.',
+  metaUnavailable: 'Metaúdaje tu nie sú dostupné.',
+  metaProgress: (done: number, total: number) => `Metaúdaje: načítané ${done} z ${total}`,
+  metaRetry: 'Skúsiť znova',
+  metaUnreadable: (n: number) => `${files(n)} sa nepodarilo prečítať`,
+  effectLegend: 'Vplyv na aktuálne označenie',
+  combineModes: {
+    replace: 'Nahradiť',
+    add: 'Pridať',
+    remove: 'Zrušiť označenie',
+    intersect: 'Prienik',
+  },
+  preview: 'Náhľad',
+  showExcluded: 'Zobraziť nevyhovujúcich kandidátov',
+  colNr: 'Č.',
+  colName: 'Názov',
+  colFolder: 'Podpriečinok',
+  colRole: 'Úloha',
+  colSize: 'Veľkosť',
+  roles: {
+    primary: 'Hlavná zhoda',
+    companion: 'Sprievodný súbor',
+    excluded: 'Vylúčený kandidát',
+    unmarkPrimary: 'Zrušiť označenie (hlavný)',
+    unmarkCompanion: 'Zrušiť označenie (sprievodný)',
+  },
+  summaryReplace: (
+    marked: number,
+    total: number,
+    primary: number,
+    companions: number,
+    sizeText: string,
+  ) =>
+    `${willBeMarked(marked)} ${marked} z ${total} ${entryWordGen(total)}` +
+    (companions > 0
+      ? ` (${primary} ${form(primary, { one: 'hlavná', few: 'hlavné', other: 'hlavných' })} + ${companions} ${form(
+          companions,
+          { one: 'sprievodná', few: 'sprievodné', other: 'sprievodných' },
+        )} · ${sizeText})`
+      : ` (${sizeText})`),
+  summaryAdd: (added: number, resulting: number, total: number, sizeText: string) =>
+    `Novo označené: ${added} → označené ${resulting} z ${total} ${entryWordGen(total)} (${sizeText})`,
+  summaryRemove: (removed: number, remaining: number, total: number) =>
+    `Označenie sa zruší: ${entries(removed)} (označené zostanú: ${remaining} z ${total})`,
+  summaryIntersect: (kept: number, total: number, sizeText: string) =>
+    `Po prieniku zostanú označené: ${kept} z ${total} ${entryWordGen(total)} (${sizeText})`,
+  problems: {
+    unknownCategory: (cat: string) =>
+      `Kategória typu súboru „${cat}“ už neexistuje. Vyberte dostupnú kategóriu alebo vzor.`,
+    emptyPattern: 'Zadajte vzor.',
+    invalidRegex: (detail: string) => `Neplatný regulárny výraz: ${detail}`,
+    invalidNumber: 'Zadajte platné kladné číslo.',
+    invalidDate: 'Zadajte platný dátum v tvare RRRR-MM-DD.',
+    invalidRange: 'Najmenšia hodnota nesmie byť väčšia ako najväčšia.',
+    invalidKey: 'Zadajte značku, napríklad Artist, EXIF:Model alebo @taken.',
+    barredGroup: 'Túto skupinu nemožno v podmienke použiť.',
+    emptyValue: 'Zadajte hodnotu.',
+    metaNumber: 'Zadajte číslo.',
+    noConditions: 'Pridajte aspoň jednu podmienku.',
+  },
+  cancel: 'Zrušiť',
+  apply: 'Označiť',
+};

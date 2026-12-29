@@ -1,0 +1,31 @@
+import type { MM_EN } from '../../features/multimkdir/multimkdir-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const multimkdir: PartialTranslation<typeof MM_EN> = {
+  title: (n: number) => `Krijo disa dosje – ${n} dosje`,
+  template: 'Emri i dosjes',
+  templateHelp: '[C] numërues · [L] shkronjë (a, b, …) · [P] [Q] [R] dosjet mëmë',
+  start: 'Nga',
+  end: 'Deri në',
+  step: 'Hapi',
+  digits: 'Shifra',
+  letterCase: 'Shkronjat',
+  cases: { none: 'pa ndryshim', upper: 'TË MËDHA', lower: 'të vogla' },
+  preview: 'Pamja paraprake',
+  colNr: 'Nr.',
+  colName: 'Emri',
+  colInfo: 'Info',
+  ok: 'OK',
+  inFolder: 'Në',
+  cancel: 'Anulo',
+  create: 'Krijo',
+  noFolder: 'Kjo anë nuk shfaq asnjë dosje',
+  notCreated: (list: string) => `Nuk u krijuan: ${list}`,
+  created: (n: number) => (n === 1 ? 'U krijua 1 dosje' : `U krijuan ${n} dosje`),
+  errWhole: 'Fillimi, fundi, hapi dhe shifrat duhet të jenë numra të plotë, hapi > 0',
+  errEnd: 'Fundi është më i vogël se fillimi',
+  errMax: (max: number) => `Të shumtën ${max} dosje njëherësh`,
+  errToken: 'Për më shumë se një dosje modeli duhet të ketë [C] ose [L]',
+  errEmpty: 'emër bosh',
+  errTwice: 'dy herë në listë',
+};

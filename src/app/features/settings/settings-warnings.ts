@@ -17,6 +17,8 @@ export function describeSettingsWarning(w: SettingsWarning): string {
       return t.unknown_dropped(w.key);
     case 'not_saved':
       return t.not_saved();
+    case 'language_not_loaded':
+      return t.language_not_loaded(w.key);
     default:
       return t.other(w.code);
   }

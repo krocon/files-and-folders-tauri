@@ -1,0 +1,63 @@
+import type { MCP_EN } from '../../features/mcp/mcp-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+import { counted, entries } from './words';
+
+export const mcp: PartialTranslation<typeof MCP_EN> = {
+  pairTitle: 'Acces prin MCP',
+  pairQuestion: (client: string) => `„${client}” dorește să lucreze cu Files and Folders.`,
+  pairWhat:
+    'Poate vedea dosarele deschise, filele și fișierele selectate, poate căuta și compara în dosarele permise, poate comanda vizualizarea și poate propune operații cu fișiere. Nimic nu se copiază, nu se mută, nu se redenumește și nu se șterge fără confirmarea dvs. în această fereastră.',
+  pairName:
+    'Numele vine chiar de la program și nu poate fi verificat. Refuzați dacă nu l-ați pornit dvs.',
+  pairContentOn: 'Conținutul fișierelor poate fi citit (Setări → MCP).',
+  pairContentOff: 'Conținutul fișierelor nu poate fi citit (Setări → MCP).',
+  deny: 'Refuză',
+  once: 'Permite o dată',
+  always: 'Permite întotdeauna',
+  indicator: (client: string) => `MCP: ${client}`,
+  indicatorMany: (n: number) => `MCP: ${counted('client', 'clienți')(n)}`,
+  indicatorTitle: (clients: string) => `Conectat prin MCP: ${clients} – faceți clic pentru jurnal`,
+  logTitle: 'MCP',
+  off: 'MCP este dezactivat. Nu se acceptă nicio conexiune. Activați-l în Setări → MCP.',
+  listening:
+    'MCP este activat. Se pot conecta doar programe ale contului dvs. de utilizator de pe acest computer.',
+  notListening: (reason: string) => `MCP este activat, dar nu acceptă conexiuni: ${reason}`,
+  reasons: {
+    unsupported: 'nu este încă disponibil pe această platformă.',
+    in_use: 'o altă instanță Files and Folders pornită oferă deja MCP.',
+    socket_path_too_long: 'calea socketului este prea lungă pentru acest sistem.',
+    io: 'socketul nu a putut fi creat.',
+    not_available: 'dosarul personal este necunoscut.',
+  } as Readonly<Record<string, string>>,
+  unknownReason: 'motiv necunoscut.',
+  clients: 'Conectați',
+  noClients: 'Niciun client conectat.',
+  since: (time: string) => `din ${time}`,
+  calls: (n: number) => counted('apel', 'apeluri')(n),
+  notPaired: 'nepermis încă',
+  disconnect: 'Deconectează',
+  disconnectAll: 'Deconectează tot',
+  log: 'Apelurile din această sesiune',
+  logNote: 'Se păstrează doar în memorie – fără căi, nume sau conținut.',
+  noCalls: 'Niciun apel încă.',
+  colTime: 'Ora',
+  colClient: 'Client',
+  colTool: 'Instrument',
+  colCount: 'Elemente',
+  colOutcome: 'Rezultat',
+  close: 'Închide',
+  proposalFrom: (client: string) => `Propunere de la „${client}”.`,
+  proposalCheck: 'Verificați-o înainte de a confirma – până atunci nu se întâmplă nimic.',
+  proposalKeys: 'Confirmați cu un clic sau cu Ctrl/⌘+Enter; Enter singur nu face nimic aici.',
+  proposalLocked: 'Citiți mai întâi propunerea.',
+  changedBy: (client: string) => `„${client}” a schimbat selecția sau destinația prin MCP.`,
+  changedCheck: 'Înainte de a confirma, verificați ce ar face această fereastră.',
+  viewLocked: 'un client MCP tocmai a schimbat vizualizarea – așteptați puțin',
+  indicatorChanged: (client: string) => `MCP: ${client} a schimbat vizualizarea`,
+  indicatorChangedTitle: (client: string) =>
+    `„${client}” a schimbat selecția, cursorul sau dosarul prin MCP. Până când le schimbați chiar dvs., Copiază, Mută și Șterge cer confirmare ca pentru o propunere. Faceți clic pentru jurnal.`,
+  pairKeys: 'Permiterea necesită un clic. Esc refuză.',
+  allEntries: (n: number) => (n === 1 ? '1 element:' : `Toate cele ${entries(n)}:`),
+  renameList: 'Numele sunt date de propunere; regulile nu se aplică.',
+  mkdirList: 'Numele sunt date de propunere.',
+};

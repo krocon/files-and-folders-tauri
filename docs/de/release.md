@@ -31,6 +31,8 @@ Zwischenablage.
 2. `pnpm version:set X.Y.Z`, die Versionsangabe im Text nachziehen (`README.md`: Alt-Text des Release-Badges,
    „Version X.Y.Z is available“ oben und unter „Installation“; `site/index.html`: zweimal „Version X.Y.Z“ – suchen
    mit `grep -n "Version [0-9]\|Release: v" README.md site/index.html`), `pnpm check`, Commit `chore: release X.Y.Z`.
+   Davor `pnpm i18n:missing`: Texte, die seit der letzten Übersetzung neu oder geändert sind (fehlende erscheinen auf
+   Englisch); nach dem Übersetzen `pnpm i18n:sr-latn` und `pnpm i18n:done`.
 3. Release Notes: `pnpm release:notes` (Conventional Commits seit dem letzten Tag, gruppiert: Breaking, Features,
    Fixes, Performance, Doku; `chore`/`test`/`ci` ausgeblendet).
 4. Tag `vX.Y.Z` pushen **oder** Actions → Release → Run workflow. Der Workflow legt einen **Entwurf** an.

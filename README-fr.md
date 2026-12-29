@@ -496,8 +496,12 @@ Et les outils plus conséquents :
 - **Personnalisable** – barre de boutons, types de fichiers, raccourcis par OS ; fenêtre de paramètres avec recherche,
   export et import
 - **Import depuis la version précédente** (_files-and-folders-mr_) : raccourcis, boutons, thèmes de couleurs, outils …
-- **Six langues** – anglais (`en`), allemand (`de`), français (`fr`), espagnol (`es`), polonais (`pl`) et russe (`ru`),
-  avec détection automatique de la langue du système (`system`) et changement instantané à chaud
+- **41 langues** – Bosanski, Català, Čeština, Crnogorski, Cymraeg, Dansk, Deutsch, Eesti, English, Español, Euskara,
+  Français, Gaeilge, Galego, Hrvatski, Íslenska, Italiano, Latviešu, Lëtzebuergesch, Lietuvių, Magyar, Malti,
+  Nederlands, Norsk, Polski, Português, Română, Shqip, Slovenčina, Slovenščina, Srpski, Suomi, Svenska, Türkçe,
+  Ελληνικά, Беларуская, Български, Македонски, Русский, Српски, Українська. L’application suit la langue du système ou
+  celle choisie dans les réglages et change aussitôt. La plupart sont des traductions automatiques, pas encore relues
+  par des locuteurs natifs – les corrections sont les bienvenues
 - Réactif avec les **lecteurs lents et réseau** (cache de listage, rien ne bloque la fenêtre)
 
 La liste complète avec tous les détails se trouve dans [docs/fr/features.md](docs/fr/features.md).

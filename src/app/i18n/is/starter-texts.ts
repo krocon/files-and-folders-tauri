@@ -1,0 +1,78 @@
+import type { StarterKind, StarterProblemCode } from '../../core/starter/starter.models';
+import type { STARTER_EN } from '../../features/starter/starter-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+import { form } from './words';
+
+/** Texts of the starter menu (design 032). */
+export const starter: PartialTranslation<typeof STARTER_EN> = {
+  category: 'Ræsivalmynd',
+  title: 'Breyta ræsivalmynd',
+  intro:
+    'Þín eigin valmynd til að ræsa hluti hratt (valmyndin Ræsa, Alt+S): forrit og skriftur með færibreytum, möppur til að fara í, undirvalmyndir. Ekkert er keyrt í gegnum skel – hvert orð í færibreytunum er eitt viðfang.',
+  entries: 'Atriði',
+  noEntries: 'Engin atriði enn – bættu við með hnöppunum hér fyrir neðan.',
+  listHelp: 'Alt+↑/↓ færir, Alt+→/← inn í / út úr undirvalmyndinni fyrir ofan, Delete fjarlægir.',
+  kinds: {
+    program: 'Forrit',
+    folder: 'Mappa',
+    submenu: 'Undirvalmynd',
+    separator: 'Skillína',
+  } as Readonly<Record<StarterKind, string>>,
+  addFolder: 'Mappa',
+  addSubmenu: 'Undirvalmynd',
+  addSeparator: 'Skillína',
+  addCurrentFolder: 'Núverandi mappa',
+  addCursorFile: 'Skrá undir bendli',
+  addGroup: 'Bæta við',
+  arrangeGroup: 'Raða',
+  moveUp: 'Upp',
+  moveDown: 'Niður',
+  indent: 'Inn í undirvalmynd',
+  outdent: 'Út úr undirvalmynd',
+  remove: 'Fjarlægja',
+  details: 'Atriði',
+  noSelection: 'Veldu atriði vinstra megin eða bættu við nýju.',
+  label: 'Titill',
+  program: 'Skipun (forrit eða skrifta)',
+  programHelp:
+    'Heiti forrits sem finnst í PATH (code, notepad.exe) eða algild slóð; ~ er heimamappan þín. Á macOS líka .app.',
+  params: 'Færibreytur',
+  paramsHelp:
+    '%P%N skráin undir bendlinum (full slóð) · %N heiti hennar · %O heiti án endingar · %E ending · %P / %T mappa virka / hins spjaldsins · %S öll merkt atriði · %% prósentumerki. Gæsalappir halda orðum saman.',
+  workingDir: 'Upphafsmappa',
+  workingDirHelp: 'Autt = mappa virka spjaldsins. %P, %T og ~ eru leyfð.',
+  terminal: 'Keyra í útstöðvarglugga',
+  terminalHelp: 'Sýnir úttakið; glugginn er áfram opinn á eftir.',
+  folder: 'Mappa',
+  folderHelp: 'Algild slóð eða ~/… – virka spjaldið fer þangað.',
+  shortcut: 'Flýtilykill',
+  shortcutHelp: 'Valfrjálst, ritað eins og Alt+Shift+1 eða Mod+Shift+E.',
+  shortcutInvalid: 'Þetta er ekki gildur flýtilykill.',
+  shortcutTaken: (owner: string) => `Þegar notað af „${owner}“.`,
+  separatorInfo: 'Lína sem skilur að atriði.',
+  submenuInfo: 'Atriði fyrir neðan með meiri inndrætti tilheyra þessari undirvalmynd.',
+  newProgram: 'Nýtt forrit',
+  newFolder: 'Ný mappa',
+  newSubmenu: 'Ný undirvalmynd',
+  problems: {
+    label: 'Titillinn er tómur.',
+    program: 'Skipunin verður að vera heiti forrits eða algild slóð, án staðgengla.',
+    folder: 'Mappan verður að vera algild slóð (eða byrja á ~).',
+    params_quote: 'Gæsalöpp í færibreytunum er ekki lokað.',
+    params_files: '%S verður að vera sérstakt orð í færibreytunum.',
+    working_dir: 'Upphafsmappan verður að vera algild (eða byrja á %P, %T eða ~).',
+    too_deep: 'Of margar undirvalmyndir hver inni í annarri.',
+    too_long: 'Of margar færibreytur.',
+  } as Readonly<Record<StarterProblemCode, string>>,
+  problemCount: (n: number) => `Lagfæra þarf ${n} atriði áður en hægt er að vista.`,
+  file: (path: string) => `Vistað í ${path}`,
+  cancel: 'Hætta við',
+  save: 'Vista',
+  saveFailed: (reason: string) => `Vistun mistókst: ${reason}`,
+  loadFailed: (reason: string) => `Ekki tókst að hlaða inn ræsivalmyndinni: ${reason}`,
+  invalidEntry: (label: string, problem: string) => `${label}: ${problem}`,
+  started: (label: string, n: number) =>
+    n === 1 ? `${label} ræst` : `${label} ræst ${n} ${form(n, { one: 'sinni', other: 'sinnum' })}`,
+  noFolder: 'Engin mappa er í virka spjaldinu.',
+  tooMany: (max: number) => `Að hámarki ${max} atriði.`,
+};

@@ -1,0 +1,70 @@
+import type { THEME_EN } from '../../features/themes/theme-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const themes: PartialTranslation<typeof THEME_EN> = {
+  heading: 'Renk şemaları',
+  followSystem: 'Sistemi izle',
+  lightScheme: 'Sistem açıkken',
+  darkScheme: 'Sistem koyuyken',
+  schemes: 'Şemalar',
+  builtIn: 'yerleşik',
+  name: 'Ad',
+  dark: 'Koyu şema',
+  more: 'Diğer (bu sürümün bilmedikleri)',
+  pickColor: (label: string) => `${label}: renk seç`,
+  valueOf: (label: string) => `${label}: değer`,
+  invalidValue: 'Geçerli bir değer değil – uygulanmıyor.',
+  contrastOk: 'Tüm kontrast denetimleri başarılı (WCAG AA).',
+  contrastProblems: (n: number) => `${n} kontrast sorunu (WCAG AA):`,
+  ratio: (label: string, ratio: number | null, min: number) =>
+    ratio === null
+      ? `${label}: renk çözümlenemiyor`
+      : `${label}: ${(Math.floor(ratio * 10) / 10).toFixed(1).replace('.', ',')}:1 (en az ${String(min).replace('.', ',')}:1)`,
+  lowContrast: 'Düşük kontrast – en üstteki listeye bakın',
+  save: 'Kaydet',
+  saveAs: 'Yeni olarak kaydet',
+  delete: 'Sil',
+  reset: 'Sıfırla',
+  import: 'İçe aktar',
+  export: 'Dışa aktar',
+  exportLegacy: 'Dışa aktar (eski biçim)',
+  close: 'Kapat',
+  importHelp:
+    'İçe aktarma, imlecin altındaki dosyayı okur (eski *.json şemaları da olur); dışa aktarma, etkin panelin klasörüne yazar.',
+  unsavedFirst: 'Önce değişikliklerinizi kaydedin veya sıfırlayın.',
+  builtInReadOnly: 'Yerleşik şemalar salt okunurdur – “Yeni olarak kaydet” seçeneğini kullanın.',
+  saved: (name: string) => `“${name}” kaydedildi.`,
+  deleted: (name: string) => `“${name}” silindi.`,
+  noFile: 'İçe aktarmak için imleci bir şema dosyasına (*.json) getirin.',
+  noFolder: 'Etkin panel, dışa aktarılabilecek bir klasör göstermiyor.',
+  imported: (name: string, unknown: number, dropped: number) =>
+    `“${name}” içe aktarıldı.` +
+    (unknown ? ` Bu sürümün bilmediği ${unknown} değişken korundu.` : '') +
+    (dropped ? ` ${dropped} değer reddedildi.` : ''),
+  adjusted: (n: number) => `${n} renk, kontrast için biraz ayarlandı (WCAG AA).`,
+  notSelected: (n: number) =>
+    `Şema seçilmedi: ${n} kontrast sorunu – değerleri düzeltip kaydedin (Kaydet şemayı da seçer).`,
+  noPicker: 'Saydam – değiştirmek için bir renk yazın',
+  exported: (path: string) => `Dışa aktarıldı: ${path}`,
+  menuLabel: 'Renk şeması',
+  menuEdit: 'Renk şemalarını düzenle…',
+  menuEditLive: 'Canlı düzenle…',
+  menuFollow: 'Sistemi izle',
+  paletteEntry: (name: string) => `Renk şeması: ${name}`,
+  pickerTitle: 'Renk şeması',
+  pickerOpen: 'Renk şeması…',
+  pickerFilter: 'Filtre',
+  pickerFilterPlaceholder: 'Ad, açık, koyu …',
+  pickerList: 'Renk şemaları',
+  pickerHint: 'Ok tuşları bir şemayı dener, Enter onu korur, Esc geri döner.',
+  pickerCountOf: (n: number, total: number) => `${n} / ${total} şema`,
+  pickerClear: 'Filtreyi temizle',
+  pickerNone: 'Filtreyle eşleşen şema yok.',
+  groupOwn: 'Kendi şemalarım',
+  groupBuiltIn: 'Yerleşik',
+  groupClassic: 'Eski sürümün tasarımları',
+  wordLight: 'açık',
+  wordDark: 'koyu',
+  ok: 'Tamam',
+  cancel: 'İptal',
+};

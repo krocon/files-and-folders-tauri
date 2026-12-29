@@ -1,0 +1,31 @@
+import type { MM_EN } from '../../features/multimkdir/multimkdir-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const multimkdir: PartialTranslation<typeof MM_EN> = {
+  title: (n: number) => `Crear varios cartafoles – ${n === 1 ? '1 cartafol' : `${n} cartafoles`}`,
+  template: 'Nome do cartafol',
+  templateHelp: '[C] contador · [L] letra (a, b, …) · [P] [Q] [R] cartafoles superiores',
+  start: 'Desde',
+  end: 'Ata',
+  step: 'Paso',
+  digits: 'Díxitos',
+  letterCase: 'Maiúsc./minúsc.',
+  cases: { none: 'sen cambios', upper: 'MAIÚSCULAS', lower: 'minúsculas' },
+  preview: 'Vista previa',
+  colNr: 'Núm.',
+  colName: 'Nome',
+  colInfo: 'Info',
+  ok: 'Correcto',
+  inFolder: 'En',
+  cancel: 'Cancelar',
+  create: 'Crear',
+  noFolder: 'Este lado non mostra ningún cartafol',
+  notCreated: (list: string) => `Non creados: ${list}`,
+  created: (n: number) => (n === 1 ? 'Creouse 1 cartafol' : `Creáronse ${n} cartafoles`),
+  errWhole: 'O inicio, o final, o paso e os díxitos teñen que ser números enteiros, paso > 0',
+  errEnd: 'O final é menor ca o inicio',
+  errMax: (max: number) => `Como máximo ${max} cartafoles á vez`,
+  errToken: 'O modelo precisa [C] ou [L] para máis dun cartafol',
+  errEmpty: 'nome baleiro',
+  errTwice: 'dúas veces na lista',
+};

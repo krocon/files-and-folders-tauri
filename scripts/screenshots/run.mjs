@@ -16,18 +16,11 @@
 //                                                   Norton) → docs/screenshots/readme, compressed
 //
 // Options: --theme a,b  --scene a,b  --out <dir>  --flat  --platform linux|windows|macos
-//          --lang en|de  --width 1280 --height 760  --scale 1|2  --jobs 4
+//          --lang en|de|… (every language of the app)  --width 1280 --height 760  --scale 1|2  --jobs 4
 //          --no-build (use the existing dist/)  --headed  --chrome (installed Google Chrome)
 //          --list (print schemes and scenes)  --verbose (browser console)  --docs  --readme
 import { spawnSync } from 'node:child_process';
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  statSync,
-} from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -73,7 +66,10 @@ try {
 const platform = args.platform ?? 'linux';
 if (!['linux', 'windows', 'macos'].includes(platform)) fail(`unknown platform "${platform}"`);
 const lang = args.lang ?? 'en';
-if (!['en', 'de'].includes(lang)) fail(`unknown language "${lang}"`);
+const LANGUAGES = JSON.parse(
+  readFileSync(join(ROOT, 'src/app/core/settings/settings-schema.json'), 'utf8'),
+)['general.language'].values.filter((l) => l !== 'system');
+if (!LANGUAGES.includes(lang)) fail(`unknown language "${lang}"`);
 const width = Number(args.width ?? 1280);
 const height = Number(args.height ?? 760);
 const scale = Number(args.scale ?? 1);
@@ -152,7 +148,7 @@ async function capture(browser, theme, scene, target) {
   const context = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: scale,
-    locale: lang === 'de' ? 'de-DE' : 'en-US',
+    locale: lang === 'en' ? 'en-US' : lang === 'de' ? 'de-DE' : lang,
     timezoneId: 'UTC',
     colorScheme: 'light',
   });

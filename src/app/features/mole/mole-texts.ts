@@ -1,9 +1,4 @@
 import { translatable } from '../../core/i18n/i18n';
-import { MOLE_DE } from './mole-texts.de';
-import { MOLE_ES } from './mole-texts.es';
-import { MOLE_FR } from './mole-texts.fr';
-import { MOLE_PL } from './mole-texts.pl';
-import { MOLE_RU } from './mole-texts.ru';
 
 /**
  * Texts of the Mole dialog (design 082). What Mole itself prints (areas, notes, sizes)
@@ -74,10 +69,4 @@ export const MOLE_EN = {
   confirmClean: 'Clean up',
 };
 
-export const MOLE_TEXTS = translatable('mole', MOLE_EN, {
-  de: MOLE_DE,
-  fr: MOLE_FR,
-  es: MOLE_ES,
-  pl: MOLE_PL,
-  ru: MOLE_RU,
-});
+export const MOLE_TEXTS = translatable('mole', MOLE_EN);

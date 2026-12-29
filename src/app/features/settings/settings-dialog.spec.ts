@@ -120,20 +120,22 @@ describe('SettingsDialog', () => {
     el.querySelector<HTMLElement>('[data-section="general"]')!.click();
     fixture.detectChanges();
     const select = el.querySelector<HTMLSelectElement>('[data-key="general.language"] select')!;
-    expect(select.options.length).toBe(7);
-    select.value = 'de';
-    select.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-    expect(el.querySelector('h2')?.textContent).toContain('Einstellungen');
+    expect(select.options.length).toBe(42);
+    expect([...select.options].map((o) => o.textContent?.trim())).toEqual(
+      expect.arrayContaining(['System', 'Bosanski', 'Srpski', 'Српски', 'Українська']),
+    );
+    const choose = async (lang: string, title: string) => {
+      select.value = lang;
+      select.dispatchEvent(new Event('change'));
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(el.querySelector('h2')?.textContent).toContain(title);
+      });
+    };
+    await choose('de', 'Einstellungen');
     expect(el.querySelector('[data-section="view"]')?.textContent?.trim()).toBe('Ansicht');
-    select.value = 'fr';
-    select.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-    expect(el.querySelector('h2')?.textContent).toContain('Paramètres');
-    select.value = 'ru';
-    select.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-    expect(el.querySelector('h2')?.textContent).toContain('Настройки');
+    await choose('fr', 'Paramètres');
+    await choose('ru', 'Настройки');
   });
 
   it('searches across the sections', async () => {

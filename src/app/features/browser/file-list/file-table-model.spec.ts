@@ -1,6 +1,6 @@
 import { computed } from '@angular/core';
 import { afterEach } from 'vitest';
-import { setLanguage } from '../../../core/i18n/i18n';
+import { setLanguage, useLanguage } from '../../../core/i18n/i18n';
 import { SelectionModel } from '@guiexpert/table';
 import { dir, entry } from '../../../../testing/fs-fixtures';
 import { arrivingRow, DirEntry, parentRow } from '../../../core/fs/fs.models';
@@ -127,10 +127,10 @@ describe('FileBodyModel.replaceRows (review 012 #5)', () => {
 describe('createFileTable and the language (design 015)', () => {
   afterEach(() => setLanguage('en'));
 
-  it('reads no signal: a language switch must not re-create the table (titles change in place)', () => {
+  it('reads no signal: a language switch must not re-create the table (titles change in place)', async () => {
     const table = computed(() => createFileTable('label'));
     const first = table();
-    setLanguage('de');
+    await useLanguage('de');
     expect(table()).toBe(first);
   });
 });

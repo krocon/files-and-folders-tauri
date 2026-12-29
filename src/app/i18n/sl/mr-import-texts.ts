@@ -1,0 +1,98 @@
+import type { MR_IMPORT_EN } from '../../features/mrimport/mr-import-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+import { conflicts, counted } from './words';
+
+export const mrImport: PartialTranslation<typeof MR_IMPORT_EN> = {
+  title: 'Uvoz iz programa Files and Folders (stara različica)',
+  intro:
+    'Prevzame, kar ste spremenili v stari različici (files-and-folders-mr): bližnjice, gumbe, vrste datotek, iskalne vzorce, orodja, barvne sheme in dve nastavitvi.',
+  folder: 'Mapa stare namestitve',
+  folderHelp: 'Mapa repozitorija, apps/fnf-api/src/assets ali njena mapa assets.',
+  search: 'Išči',
+  searching: 'Iskanje…',
+  found: (root) => `Najdeno: ${root}`,
+  notFound: (path) => `V ${path} ni konfiguracije stare različice.`,
+  areasLegend: 'Kaj uvoziti',
+  areaNames: {
+    shortcuts: 'Bližnjice na tipkovnici',
+    buttons: 'Gumbi',
+    fileTypes: 'Vrste datotek',
+    search: 'Iskalni vzorci',
+    tools: 'Orodja',
+    colors: 'Barvne sheme',
+    setup: 'Nastavitve',
+  },
+  osNames: { osx: 'macOS', windows: 'Windows', linux: 'Linux' },
+  shortcutsOf: (os) => `Bližnjice na tipkovnici (${os})`,
+  toImport: (n) => `za uvoz: ${n}`,
+  conflicts: (n) => conflicts(n),
+  skipped: (n) => `ni preneseno: ${n}`,
+  unchanged: (n) => `nespremenjeno: ${n}`,
+  nothingNew: 'nič novega',
+  notFoundArea: 'ni najdeno',
+  details: 'Podrobnosti',
+  conflictsHeading: 'Spori',
+  skippedHeading: 'Ni preneseno',
+  shortcutConflict: (shortcut, from, to) => `${shortcut}: ${from} → ${to}`,
+  replaced: (name) => `${name} – vaš vnos se zamenja`,
+  copied: (name) => `${name} – že obstaja, dodano kot kopija`,
+  changedSetting: (name) => `${name} – vaša vrednost se zamenja`,
+  reasons: {
+    table_navigation: 'tipke za krmarjenje zdaj pripadajo seznamu datotek',
+    no_equivalent: 'ta funkcija ne obstaja več',
+    unknown_action: 'neznano dejanje',
+    never_fired: 'v stari različici ni nikoli delovalo',
+    meta_key: 'uporablja tipko Windows',
+    unknown_key: 'neznana tipka',
+    removed: 'odstranjeno v stari različici – ostane, kot je',
+    too_many: 'preveč vnosov',
+    old_script: 'uporablja skript stare različice',
+    invalid: 'neveljaven vnos',
+    not_applicable: 'ni potrebno – pogovorna okna se odprejo v glavnem oknu',
+    too_big: 'datoteka je prevelika',
+    broken: 'datoteka ni veljavna',
+    unreadable: 'datoteke ni bilo mogoče prebrati',
+    invalid_shortcut: 'neveljavna bližnjica',
+    reserved: 'rezervirana bližnjica',
+  },
+  toolsWarning: 'Orodja zaganjajo programe – po uvozu jih preverite.',
+  modeLegend: 'Ob sporih',
+  merge: 'Združi – prednost ima uvoz',
+  replace: 'Zamenjaj moje vnose v izbranih področjih',
+  modeHelp: 'Barvne sheme se vedno dodajo. Orodja: pri zamenjavi se nastavitev terminala ohrani.',
+  backupsNote: 'Ob vsaki spremenjeni datoteki se ohrani varnostna kopija (.bak).',
+  importButton: 'Uvozi',
+  close: 'Zapri',
+  confirmTitle: 'Želite uvoziti staro konfiguracijo?',
+  confirmConflicts: (n) =>
+    `${counted({
+      one: 'obstoječi vnos se spremeni',
+      two: 'obstoječa vnosa se spremenita',
+      few: 'obstoječi vnosi se spremenijo',
+      other: 'obstoječih vnosov se spremeni',
+    })(n)} (glejte »Podrobnosti«). Varnostne kopije se ohranijo ob datotekah.`,
+  confirmReplace:
+    'Zamenjava: vaši vnosi v izbranih področjih se odstranijo. Varnostne kopije se ohranijo ob datotekah.',
+  importing: 'Uvažanje…',
+  done: (areas) => `Uvoženo: ${areas}.`,
+  doneNothing: 'Nič ni bilo uvoženo.',
+  backups: (n) =>
+    `${counted({
+      one: 'varnostna kopija ustvarjena',
+      two: 'varnostni kopiji ustvarjeni',
+      few: 'varnostne kopije ustvarjene',
+      other: 'varnostnih kopij ustvarjenih',
+    })(n)}.`,
+  partFailed: (part, path) => `${part}: zapisovanje ni uspelo (${path}).`,
+  partSkipped: (part) =>
+    `${part}: preskočeno, ker obstoječe datoteke ni bilo mogoče prebrati ali pa pripada novejši različici.`,
+  sourceChanged:
+    'Orodja niso bila uvožena: datoteka stare različice se je po predogledu spremenila – iščite znova.',
+  tooManyTools: 'Orodja niso bila uvožena: orodij bi bilo preveč (največ 200).',
+  valueRefused: (key) =>
+    `${key}: ni bilo spremenjeno, ker je uvožena vrednost prevelika ali neveljavna.`,
+  toolShortcut: (tool, shortcut, owner) =>
+    `${tool}: bližnjica ${shortcut} že pripada dejanju ${owner} – orodje ostane brez bližnjice`,
+  colorFailed: (name, reason) => `${name}: ${reason}`,
+  failed: (reason) => `Uvoz ni uspel: ${reason}`,
+};

@@ -13,7 +13,12 @@ pub const MAX_TAKEN_NAMES: usize = 200;
 pub const MAX_DELAY_MS: u32 = 10_000;
 pub const MAX_MESSAGE_LEN: usize = 300;
 pub const MAX_SHORTCUT_LEN: usize = 40;
-const LANGUAGES: [&str; 6] = ["en", "de", "fr", "es", "pl", "ru"];
+/// Same codes as `core/i18n/languages.ts` and the setting `general.language`.
+const LANGUAGES: [&str; 41] = [
+    "bs", "ca", "cs", "cnr", "cy", "da", "de", "et", "en", "es", "eu", "fr", "ga", "gl", "hr",
+    "is", "it", "lv", "lb", "lt", "hu", "mt", "nl", "nb", "pl", "pt", "ro", "sq", "sk", "sl",
+    "sr-Latn", "fi", "sv", "tr", "el", "be", "bg", "mk", "ru", "sr", "uk",
+];
 const PLATFORMS: [&str; 3] = ["macos", "windows", "linux"];
 
 /// `Token`: point at an area to find its colour of the scheme; `Color`: take the
@@ -396,6 +401,17 @@ mod tests {
     }
 
     #[test]
+    fn knows_the_languages_of_the_setting() {
+        let Some(crate::settings::Spec::Enum { values, .. }) =
+            crate::settings::SCHEMA.get("general.language")
+        else {
+            panic!("general.language is a choice");
+        };
+        assert_eq!(values[0], "system");
+        assert_eq!(values[1..], LANGUAGES);
+    }
+
+    #[test]
     fn bounds_what_the_host_says() {
         let init = |key: &str, value: Value| {
             let mut v = fixture()["host"][0].clone();
@@ -429,7 +445,7 @@ mod tests {
         );
         refused(init("takenNames", json!(vec!["n"; 201])), "201 names");
         refused(init("takenNames", json!(["x".repeat(101)])), "taken name");
-        refused(init("language", json!("it")), "language");
+        refused(init("language", json!("ja")), "language");
         refused(init("platform", json!("beos")), "platform");
         refused(init("pickShortcut", json!("x".repeat(41))), "shortcut");
         refused(init("pickShortcut", json!("a\u{7}")), "shortcut control");

@@ -1,0 +1,63 @@
+import type { MCP_EN } from '../../features/mcp/mcp-texts';
+import type { PartialTranslation } from '../../core/i18n/i18n';
+
+export const mcp: PartialTranslation<typeof MCP_EN> = {
+  pairTitle: 'Accés per MCP',
+  pairQuestion: (client: string) => `«${client}» vol treballar amb Files and Folders.`,
+  pairWhat:
+    'Podrà veure les carpetes i pestanyes obertes i els fitxers marcats, cercar i comparar dins de les carpetes permeses, controlar la vista i proposar operacions amb fitxers. No es copia, mou ni suprimeix res, ni se li canvia el nom, sense la vostra confirmació en aquesta finestra.',
+  pairName:
+    'El nom el dona el mateix programa i no es pot verificar. Denegueu l’accés si no l’heu iniciat vós.',
+  pairContentOn: 'Es pot llegir el contingut dels fitxers (Preferències → MCP).',
+  pairContentOff: 'No es pot llegir el contingut dels fitxers (Preferències → MCP).',
+  deny: 'Denega',
+  once: 'Permet un cop',
+  always: 'Permet sempre',
+  indicator: (client: string) => `MCP: ${client}`,
+  indicatorMany: (n: number) => (n === 1 ? 'MCP: 1 client' : `MCP: ${n} clients`),
+  indicatorTitle: (clients: string) =>
+    `Connectat per MCP: ${clients} – feu clic per a veure el registre`,
+  logTitle: 'MCP',
+  off: 'MCP està desactivat. No hi ha res a l’escolta. Activeu-lo a Preferències → MCP.',
+  listening:
+    'MCP està activat. Només s’hi poden connectar programes del vostre compte d’usuari en aquest ordinador.',
+  notListening: (reason: string) => `MCP està activat però no escolta: ${reason}`,
+  reasons: {
+    unsupported: 'encara no està disponible en aquesta plataforma.',
+    in_use: 'un altre Files and Folders en execució ja ofereix MCP.',
+    socket_path_too_long: 'el camí del sòcol és massa llarg per a aquest sistema.',
+    io: 'no s’ha pogut crear el sòcol.',
+    not_available: 'es desconeix la carpeta personal.',
+  } as Readonly<Record<string, string>>,
+  unknownReason: 'motiu desconegut.',
+  clients: 'Connectats',
+  noClients: 'No hi ha cap client connectat.',
+  since: (time: string) => `des de: ${time}`,
+  calls: (n: number) => (n === 1 ? '1 crida' : `${n} crides`),
+  notPaired: 'encara no està permès',
+  disconnect: 'Desconnecta',
+  disconnectAll: 'Desconnecta’ls tots',
+  log: 'Crides d’aquesta sessió',
+  logNote: 'Només es guarda a la memòria, sense camins, noms ni continguts.',
+  noCalls: 'Encara no hi ha cap crida.',
+  colTime: 'Hora',
+  colClient: 'Client',
+  colTool: 'Eina',
+  colCount: 'Elements',
+  colOutcome: 'Resultat',
+  close: 'Tanca',
+  proposalFrom: (client: string) => `Proposta de «${client}».`,
+  proposalCheck: 'Reviseu-la abans de confirmar: fins llavors no passa res.',
+  proposalKeys: 'Confirmeu amb un clic o amb Ctrl/⌘+Enter; aquí Enter sol no fa res.',
+  proposalLocked: 'Mireu primer la proposta.',
+  changedBy: (client: string) => `«${client}» ha canviat la selecció o la destinació per MCP.`,
+  changedCheck: 'Comproveu què faria aquest diàleg abans de confirmar.',
+  viewLocked: 'un client MCP acaba de canviar la vista: espereu un moment',
+  indicatorChanged: (client: string) => `MCP: ${client} ha canviat la vista`,
+  indicatorChangedTitle: (client: string) =>
+    `«${client}» ha canviat les marques, el cursor o la carpeta per MCP. Fins que no els canvieu vós mateix, Copia, Mou i Suprimeix pregunten com si fos una proposta. Feu clic per a veure el registre.`,
+  pairKeys: 'Per a permetre-ho cal un clic. Esc ho denega.',
+  allEntries: (n: number) => (n === 1 ? '1 element:' : `Tots els ${n} elements:`),
+  renameList: 'Els noms els dona la proposta; les regles no s’apliquen.',
+  mkdirList: 'Els noms els dona la proposta.',
+};
