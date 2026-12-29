@@ -37,6 +37,11 @@ describe('about rows', () => {
     expect(aboutText(INFO)).toContain('Author: Marc Kronberg (https://krocon.de)');
   });
 
+  it('groups the rows: app, author, project, parts', () => {
+    const starts = aboutRows(INFO).filter((r) => r.group);
+    expect(starts.map((r) => r.label)).toEqual(['Author', 'Website', 'File list']);
+  });
+
   it('flags drifted versions', () => {
     expect(aboutRows({ ...INFO, crateVersion: '0.0.9' })[0].value).toContain('0.0.9');
   });

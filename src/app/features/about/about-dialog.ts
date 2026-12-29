@@ -24,6 +24,8 @@ export interface AboutRow {
   readonly value: string;
   /** A web page after the value. */
   readonly link?: AboutLink;
+  /** Starts a new group: more space above. */
+  readonly group?: true;
 }
 
 /** Rows of the About dialog (pure; tested). */
@@ -37,10 +39,10 @@ export function aboutRows(info: AppInfo): AboutRow[] {
     { label: t.version, value: version },
     { label: t.build, value: info.debug ? t.buildDebug : t.buildRelease },
     { label: t.platform, value: `${t.os[info.os] ?? info.os} · ${info.arch}` },
-    { label: t.author, value: t.authorValue, link: 'author' },
-    { label: t.website, value: '', link: 'website' },
+    { label: t.author, value: t.authorValue, link: 'author', group: true },
+    { label: t.website, value: '', link: 'website', group: true },
     { label: t.source, value: '', link: 'source' },
-    { label: t.credits, value: t.creditsValue, link: 'table' },
+    { label: t.credits, value: t.creditsValue, link: 'table', group: true },
     { label: t.editor, value: t.editorValue },
   ];
 }
@@ -74,8 +76,8 @@ export function aboutText(info: AppInfo): string {
       @if (info(); as i) {
         <dl class="rows">
           @for (r of rows(); track r.label) {
-            <dt>{{ r.label }}</dt>
-            <dd>
+            <dt [class.group]="r.group">{{ r.label }}</dt>
+            <dd [class.group]="r.group">
               @if (r.value) {
                 <span>{{ r.value }}</span>
               }
@@ -162,6 +164,9 @@ export function aboutText(info: AppInfo): string {
       margin: 0;
       overflow-wrap: anywhere;
       user-select: text;
+    }
+    .group {
+      margin-top: var(--spacing-4);
     }
     a {
       color: var(--color-accent);
