@@ -71,7 +71,7 @@ const ALIASES: Readonly<Record<string, string>> = {
   minus: '-',
 };
 /** Punctuation by physical key (US layout names) – used when Shift/Alt change `key`. */
-const CODE_PUNCTUATION: Readonly<Record<string, string>> = {
+export const CODE_PUNCTUATION: Readonly<Record<string, string>> = {
   Period: '.',
   Comma: ',',
   Slash: '/',
@@ -84,6 +84,13 @@ const CODE_PUNCTUATION: Readonly<Record<string, string>> = {
   Equal: '=',
   Backquote: '`',
 };
+/**
+ * What the key next to the left Shift of an ISO keyboard types. It is told by its characters, as
+ * WebKit on macOS swaps its code (`IntlBackslash`) with the one of the key above Tab (`Backquote`).
+ */
+const ISO_KEY = '<>≤≥|';
+/** The names older versions gave these two keys, depending on the modifiers (design 092 M7). */
+const OLD_NAMES: Readonly<Record<string, string>> = { '^': '`', '°': '`', '>': '<', '|': '<' };
 const MODIFIER_KEYS = new Set([
   'Shift',
   'Control',
@@ -98,7 +105,7 @@ const MODIFIER_KEYS = new Set([
 /** Canonical key name for a token from a keymap string, `null` if unknown. */
 export function canonicalKey(token: string): string | null {
   if (token.length === 1) {
-    return /[a-z]/i.test(token) ? token.toUpperCase() : token;
+    return /[a-z]/i.test(token) ? token.toUpperCase() : (OLD_NAMES[token] ?? token);
   }
   const lower = token.toLowerCase();
   if (/^f([1-9]|1[0-9]|2[0-4])$/.test(lower)) {
@@ -207,7 +214,10 @@ export function modifiersAfter(
  * Key name of an event (rules of D2), `null` for a lone modifier and for a key without a name:
  * every name returned here can be read back by `parseStroke`, or it could be saved but never work.
  */
-export function eventKey(evt: Pick<KeyboardEvent, 'key' | 'code'>): string | null {
+export function eventKey(
+  evt: Pick<KeyboardEvent, 'key' | 'code'>,
+  platform?: Platform,
+): string | null {
   const { key, code } = evt;
   if (MODIFIER_KEYS.has(key) || (key === 'Dead' && !code)) {
     return null;
@@ -224,6 +234,12 @@ export function eventKey(evt: Pick<KeyboardEvent, 'key' | 'code'>): string | nul
   if (code.startsWith('Key') && code.length === 4) {
     return code.slice(3); // macOS ⌥ / dead keys change `key`
   }
+  if ((code === 'IntlBackslash' || code === 'Backquote') && ISO_KEY.includes(key)) {
+    return '<';
+  }
+  if (code === 'IntlBackslash' && key !== '\\') {
+    return platform === 'macos' ? '`' : '<';
+  }
   if (CODE_PUNCTUATION[code]) {
     return CODE_PUNCTUATION[code];
   }
@@ -234,7 +250,7 @@ export function eventKey(evt: Pick<KeyboardEvent, 'key' | 'code'>): string | nul
 }
 
 export function strokeFromEvent(evt: KeyEventLike, platform: Platform): Stroke | null {
-  const key = eventKey(evt);
+  const key = eventKey(evt, platform);
   if (key === null) {
     return null;
   }
@@ -289,7 +305,7 @@ const KEY_LABELS: Readonly<Record<string, string>> = {
   NumpadDecimal: 'Num.',
 };
 
-function keyLabel(key: string, platform: Platform): string {
+export function keyLabel(key: string, platform: Platform): string {
   if (platform === 'macos' && MAC_KEY_SYMBOLS[key]) {
     return MAC_KEY_SYMBOLS[key];
   }

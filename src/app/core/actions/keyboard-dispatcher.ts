@@ -2,6 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { DialogService } from '../../shared/dialog/dialog.service';
 import { ActionId } from './action-catalog';
 import { ActionService } from './action.service';
+import { KeyboardLayoutStore } from './keyboard-layout.store';
 import {
   hasCommandModifier,
   HeldModifiers,
@@ -66,6 +67,7 @@ export interface DispatchEvent extends KeyEventLike {
 export class KeyboardDispatcher {
   private readonly actions = inject(ActionService);
   private readonly dialogs = inject(DialogService);
+  private readonly layouts = inject(KeyboardLayoutStore);
   private chord: { first: string; timer: ReturnType<typeof setTimeout> } | null = null;
 
   /** Modifiers held right now (button bar sets). */
@@ -74,6 +76,7 @@ export class KeyboardDispatcher {
   attach(doc: Document): () => void {
     const down = (e: KeyboardEvent) => {
       this.updateHeld(e);
+      this.layouts.observe(e);
       this.handle(e);
     };
     const up = (e: KeyboardEvent) =>

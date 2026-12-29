@@ -108,6 +108,16 @@ export const SETTINGS_DE: Translation<typeof SETTINGS_EN> = {
       help: 'Breite einer Kachel in Pixeln (64–320) in der Miniaturansicht eines Tabs (Ansicht → Miniaturen).',
       keywords: 'miniaturen kacheln größe bilder fotos vorschau ansicht',
     },
+    'keyboard.layout': {
+      label: 'Tastaturlayout',
+      help: 'Beschriftung der Tasten im Dialog „Tastenkürzel“. Automatisch: erkannt an den Tasten, die Sie tippen. Stimmt die gezeichnete Tastatur nicht mit Ihrer überein, wählen Sie hier Ihre aus.',
+      keywords: 'tastatur layout belegung qwertz qwerty tasten beschriftung',
+    },
+    'keyboard.showMap': {
+      label: 'Tastatur im Kürzel-Dialog zeigen',
+      help: 'Eine gezeichnete Tastatur über der Liste zeigt, was jede Taste tut. Sie braucht ein Fenster von mindestens 1000 × 700 Pixeln.',
+      keywords: 'tastatur zeichnung tasten kürzel karte',
+    },
     'folderMenu.recentOrder': {
       label: 'Zuletzt besuchte Ordner im Ordnermenü ▾',
       help: 'Alphabetisch (Ordner am selben Ort stehen beieinander) oder die zuletzt besuchten zuerst.',
@@ -321,6 +331,7 @@ export const SETTINGS_DE: Translation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automatisch',
     system: 'System',
     session: 'Tabs wiederherstellen',
     home: 'Home-Ordner',

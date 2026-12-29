@@ -75,6 +75,8 @@
     "maxBytes": 1024
   },
   "view.thumbnailSize": { "type": "int", "min": 64, "max": 320, "default": 128 },
+  "keyboard.layout": { "type": "enum", "values": ["auto", "de", "us"], "default": "auto" },
+  "keyboard.showMap": { "type": "bool", "default": true },
   "folderMenu.recentOrder": { "type": "enum", "values": ["alpha", "recent"], "default": "alpha" },
   "behavior.deleteToTrash": { "type": "bool", "default": true },
   "behavior.confirmTrash": { "type": "bool", "default": true },

@@ -289,6 +289,20 @@ function keyboardMap(ctx: CheckContext, layout, layer: HeldModifiers, parts: { n
 Abschnitt „Keyboard“ des Einstellungsdialogs. Rust liest das Schema ein, Rust-Code ändert sich nicht. Beide werden mit
 exportiert: Sie sind harmlos, ein falsches Layout sieht man sofort, und `auto` löst jeder Rechner selbst auf.
 
+### 4.5 Abweichungen bei der Umsetzung
+
+- **⌥ auf dem Mac (gemessen am 29.12.2026, deutsche Belegung):** Mit ⌥ und ⌥⌘ schreibt macOS auf der mit Z beschrifteten
+  Taste `Ω`, `eventKey` hat dann nur den Code und nennt sie `Y`; mit ⌃⌥ kommt wieder `z`. `keyName` fragt deshalb nach
+  den Zusatztasten, sonst speicherte ein Klick auf „Z“ ein Kürzel, das nie auslöst. Die Beschriftung im Dialog nennt die
+  Taste, die man drücken muss (`Alt+Y` = ⌥Z). Der Rest der App zeigt dort weiter ⌥Y; kein Default ist betroffen.
+- **`^` und `<` haben jetzt je einen Namen.** Gemessen: `^` kam je nach Zusatztaste als `^`, `°`, `„` oder gar nicht, `<` als
+  `<`, `>` oder `≤`. `eventKey` nennt sie `` ` `` und `<`, erkannt am Zeichen, weil WebKit unter macOS die Codes
+  vertauscht. Alte Einträge mit `^`, `°`, `>` und `|` werden beim Lesen übersetzt. Nur ein altes ⌘< vom Mac
+  (gespeichert als ``Mod+` ``) liegt danach auf `^`.
+- **Layout-Beweis nur aus A–Z auf Buchstabentasten.** `ü` auf `BracketLeft` gibt es auch auf Estnisch, `ö` auf
+  `Semicolon` auch auf Schwedisch, beide mit QWERTY.
+- Das Layout einer weiteren Sprache ist eine Datei plus ein Wert in `settings-schema.json` und `LAYOUTS`.
+
 ## 5. Tests
 
 | Ebene | Fälle |
