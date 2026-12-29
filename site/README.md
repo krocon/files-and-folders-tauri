@@ -1,13 +1,24 @@
 # Werbeseite krocon.de/products/fnf
 
-Eine statische Seite in sechs Sprachen (Prompt 044): `index.html` auf Englisch mit CSS inline, dazu `i18n.js` mit den
-Texten für en, de, fr, es, pl und ru. **Keine Webfonts, keine Tracker, keine Anfragen an fremde Server**; ohne
-JavaScript bleibt die Seite auf Englisch vollständig lesbar. Die Bilder liegen in `img/` neben der Seite.
+Eine statische Seite in sechs Sprachen (Prompt 044), ohne Build und ohne Bibliotheken:
+
+| Datei        | Inhalt                                                                                                                   |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `index.html` | alle Texte auf Englisch, CSS inline – ohne JavaScript bleibt die Seite vollständig lesbar                                |
+| `i18n.js`    | die Texte für en, de, fr, es, pl und ru, Sprachwahl                                                                      |
+| `page.js`    | alles, was sich bewegt: Schriftzug, Dateimanager zum Ausprobieren, Umbenennen, Palette, Funktions-Tour, Farben, Tastatur |
+| `themes.js`  | die Farben aller Schemata, **erzeugt** aus der App (`scripts/site-themes.mjs`)                                           |
+| `img/`       | Bilder, Ordner für `pnpm site`                                                                                           |
+
+**Keine Webfonts, keine Tracker, keine Anfragen an fremde Server.** Wer „weniger Bewegung“ eingestellt hat, sieht
+überall gleich den Endzustand. Szenen laufen nur, solange sie im Bild sind, und hören auf, sobald jemand selbst
+etwas anfasst. Der Dateimanager auf der Seite ist nachgebaut (Dateien nur im Speicher), seine Beschriftung englisch
+wie auf den Bildern.
 
 ## Hochladen
 
 ```bash
-pnpm site                  # baut site/dist/: index.html, i18n.js, favicon.png, img/*.png
+pnpm site                  # baut site/dist/: index.html, i18n.js, themes.js, page.js, favicon.png, img/
 ```
 
 Danach den Inhalt von `site/dist/` ins Astro-Projekt von krocon.de kopieren (`CLAUDE.md` §10) – oder direkt in den
@@ -19,7 +30,7 @@ Ordner `/products/fnf` des Webspaces. Serverlogik gibt es keine.
 - **Panel „New in the app“** (`news.*`): Version und Text je Zeile; die älteste Zeile fällt unten heraus.
 - **Docker-Abschnitt** (`#server`): was nur die Desktop-App kann (`server.not`), der Hinweis „neu, zuerst mit einer
   Test-Freigabe“ (`server.new`) und die Befehle müssen zu `docs/unraid.md` und `docs/server.md` passen.
-- **Zahlen:** Sprachen, Farbschemata.
+- **Zahlen:** Sprachen, Farbschemata (neues Schema: `themes.js` neu erzeugen, der Test zählt mit).
 
 ## Texte ändern
 
@@ -27,21 +38,22 @@ Jeder Text steht zweimal auf Englisch: in `index.html` (`data-i18n="schlüssel"`
 Test (`node --test scripts/site.test.mjs`) vergleicht beide und verlangt jeden Schlüssel in allen sechs Sprachen. Was die
 Seite verspricht, muss der Stand halten (Signierung, Plattformen, Funktionen) – gleiche Aussagen wie in der README.
 
-## Bilder erneuern
+## Bilder und Farben erneuern
 
-`site/img/` ist die einzige Quelle; `pnpm site` macht keine Bilder. Alle zeigen das Design Norton, Linux, Englisch.
+`site/img/` ist die einzige Quelle; `pnpm site` macht keine Bilder. Alle zeigen das Design Norton, Linux, Englisch, in
+doppelter Auflösung. Alles nach `pnpm build`:
 
 ```bash
-pnpm screenshots --chrome --theme classic-norton --flat --out screenshots/site             # die Szenen, 1280 × 760
-pnpm screenshots --chrome --theme classic-norton --flat --out screenshots/site-2x --scale 2 --scene main,actions-menu
-pnpm build:web && node scripts/server-picture.mjs --chrome                                 # server, image-overview (Docker nötig)
+pnpm screenshots --chrome --theme classic-norton --flat --out screenshots/site-2x --scale 2   # die Szenen
+node scripts/editor-picture.mjs --chrome --site                                               # editor
+node scripts/theme-studio-e2e.mjs --readme --site --chrome --no-build                         # live-colour-editor
+pnpm build:web && node scripts/server-picture.mjs --chrome                                    # server, image-overview (Docker nötig)
+node scripts/site-themes.mjs --chrome                                                         # themes.js
 ```
 
-- Dateiname = Szene; `terminal.png` ist die Szene `terminal-split`.
-- `editor.png` und `live-colour-editor.png` sind Kopien aus `docs/screenshots/readme/`, `colour-schemes-overview.png` aus
-  `docs/screenshots/` (`docs/screenshots.md`).
-- Vor dem Ablegen auf 256 Farben verkleinern, zum Beispiel mit ImageMagick:
-  `magick in.png -strip -dither None -colors 256 -define png:compression-level=9 PNG8:out.png` (alle 30 zusammen ~2,6 MB).
+- Dateiname = Szene. Umwandeln: `cwebp -near_lossless 60 -z 7 in.png -o out.webp` (alle zusammen ~2,7 MB).
+- `main.png` bleibt PNG: Es ist auch das Vorschaubild beim Teilen (`og:image`). Es und `colour-schemes-overview.png` (aus
+  `docs/screenshots/`) sieht auf der Seite nur, wer kein JavaScript hat – sonst stehen dort die Live-Szenen.
 - Der Test verlangt jedes Bild der Seite in `img/` und dort keines, das die Seite nicht zeigt.
 
 ## Hinweise

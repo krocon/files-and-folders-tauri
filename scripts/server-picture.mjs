@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Pictures of the server version (design 089) for the landing page: the real container with the
 // pages of this checkout and a made-up Unraid server in a temporary folder. Writes
-// site/img/server.png (two shares side by side) and site/img/image-overview.png.
+// screenshots/site-2x/server.png (two shares side by side) and image-overview.png (site/README.md).
 //
 //   node scripts/server-picture.mjs --chrome    (--image <name>, --out <dir>)
 //
@@ -19,7 +19,9 @@ import { parseArgs } from './screenshots/lib.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = parseArgs(process.argv.slice(2));
-const out = typeof args.out === 'string' ? resolve(ROOT, args.out) : join(ROOT, 'site/img');
+const out =
+  typeof args.out === 'string' ? resolve(ROOT, args.out) : join(ROOT, 'screenshots/site-2x');
+mkdirSync(out, { recursive: true });
 const PASSWORD = 'only for the picture';
 const MB = 1024 * 1024;
 const GB = 1024 * MB;

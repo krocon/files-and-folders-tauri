@@ -44,6 +44,34 @@
       'hero.imgAlt':
         'Files and Folders in the classic Norton colour scheme: the project folder on the left, holiday photos on the right with four of them marked, the function-key bar at the bottom',
 
+      'demo.aria': 'File manager to try out: two panels with demo files',
+      'demo.hint': [
+        'Your turn: ',
+        kbd('↑'),
+        ' ',
+        kbd('↓'),
+        ' move, ',
+        kbd('Space'),
+        ' marks, ',
+        kbd('F5'),
+        ' copies, ',
+        kbd('←'),
+        ' ',
+        kbd('→'),
+        ' change the panel, ',
+        kbd('Enter'),
+        ' opens a folder.',
+      ],
+      'demo.again': 'Play it again',
+      'demo.stop': 'Stop',
+      'rename.pattern': 'Pattern – type your own',
+      'rename.old': 'Old name',
+      'rename.new': 'New name',
+      'palette.field': 'Search a few demo files – type your own words',
+      'code.copy': 'Copy',
+      'code.copied': 'Copied',
+      'colours.pick': 'Pick a scheme, the whole page section wears it.',
+
       'nav.ariaLabel': 'Sections',
       'nav.features': 'Features',
       'nav.keys': 'Keys',
@@ -64,8 +92,6 @@
       'news.mole': 'Clean up the Mac with Mole',
       'news.terminal': 'Terminal below the panels',
 
-      'get.title': 'Get it',
-      'get.other': 'Other servers',
       'get.source': 'Source code',
       'get.notes': 'All versions',
 
@@ -82,20 +108,13 @@
       'f.panels.alt':
         'Two panels with tabs; the folder menu of the right panel lists Home, three drives with free space, servers, favourites and recent folders',
 
-      'f.keyboard.title': 'Keyboard first',
-      'f.keyboard.lead':
-        'Every function is an action with a name and a shortcut – type a few letters, press Enter.',
       'f.keyboard.body':
         'The Command Palette finds any action and shows its key, so you learn the shortcuts on the way. The classic keys are where you expect them: F3 view, F5 copy, F6 move, F7 new folder, F8 delete.',
-      'f.keyboard.alt':
-        'The Command Palette: typing co lists Copy, Connect to server, Colour schemes and more, each with its shortcut',
 
       'f.palette.title': 'Find anything from the Command Palette',
       'f.palette.lead': 'Type invoice 2025 – files from all your folders, actions and folders in one list.',
       'f.palette.body':
         'A name index built in the background (names, sizes and dates only, in memory only) answers in a few milliseconds, your tabs and recent folders are searched directly. Narrow it down with ext:pdf, in:Projects, size>10m or modified:2025. On a hit the keys you know work: Enter opens, F3 previews, F5 and F6 copy or move it to the other side, Tab shows more – go to its location, find similar files, analyse the folder.',
-      'f.palette.alt':
-        'The Command Palette for invoice 2025: five files from Downloads, Documents and Projects with the words highlighted',
 
       'f.jobs.title': 'Jobs in the background',
       'f.jobs.lead': 'Start a big copy and keep working – the window never freezes.',
@@ -117,8 +136,6 @@
       'f.multirename.lead': 'Rename hundreds of files in one go – and see every new name first.',
       'f.multirename.body':
         'Name, extension, counter and date macros, case rules, search and replace with regular expressions, presets. Problems show up in the preview, and a finished rename can be undone.',
-      'f.multirename.alt':
-        'Multi rename: the pattern Italy 2026 - [C].[E] turns four photos into Italy 2026 - 0001.jpg and so on',
 
       'f.search.title': 'Search into a tab',
       'f.search.lead': 'Results land in a tab you work with like a folder.',
@@ -224,8 +241,6 @@
         code('[=Artist] - [=Title]'),
         ' take values from inside the files. The same values group files into folders, find them and fill a table. FnF only reads metadata, it never changes it.',
       ],
-      'f.metadata.alt':
-        'Multi rename with the pattern [=@taken]_[C].[E]: four photos get names made of the date they were taken and a counter',
 
       'f.images.title': 'Image overview',
       'f.images.lead': 'Find a picture by looking at it.',
@@ -441,7 +456,6 @@
       'keys.findFolder': 'Find folder',
       'keys.packUnpack': 'Pack, unpack',
       'keys.palette': 'Command Palette',
-      'keys.alt': 'The Actions menu: every action grouped in four columns with its shortcut',
 
       'colours.title': 'Norton blue, paper white or your own',
       'colours.body':
@@ -529,6 +543,34 @@
       'hero.imgAlt':
         'Files and Folders im klassischen Norton-Farbschema: links der Projektordner, rechts Urlaubsfotos mit vier markierten Einträgen, unten die Funktionstastenleiste',
 
+      'demo.aria': 'Dateimanager zum Ausprobieren: zwei Fenster mit Beispieldateien',
+      'demo.hint': [
+        'Jetzt du: ',
+        kbd('↑'),
+        ' ',
+        kbd('↓'),
+        ' bewegen, ',
+        kbd('Space'),
+        ' markiert, ',
+        kbd('F5'),
+        ' kopiert, ',
+        kbd('←'),
+        ' ',
+        kbd('→'),
+        ' wechseln das Fenster, ',
+        kbd('Enter'),
+        ' öffnet einen Ordner.',
+      ],
+      'demo.again': 'Noch einmal zeigen',
+      'demo.stop': 'Anhalten',
+      'rename.pattern': 'Muster – tipp dein eigenes',
+      'rename.old': 'Alter Name',
+      'rename.new': 'Neuer Name',
+      'palette.field': 'Durchsuche ein paar Beispieldateien – tipp eigene Wörter',
+      'code.copy': 'Kopieren',
+      'code.copied': 'Kopiert',
+      'colours.pick': 'Wähl ein Schema, der ganze Abschnitt zieht es an.',
+
       'nav.ariaLabel': 'Abschnitte',
       'nav.features': 'Funktionen',
       'nav.keys': 'Tasten',
@@ -549,8 +591,6 @@
       'news.mole': 'Mac aufräumen mit Mole',
       'news.terminal': 'Terminal unter den Fenstern',
 
-      'get.title': 'Herunterladen',
-      'get.other': 'Andere Server',
       'get.source': 'Quellcode',
       'get.notes': 'Alle Versionen',
 
@@ -567,21 +607,14 @@
       'f.panels.alt':
         'Zwei Fenster mit Tabs; das Ordnermenü rechts zeigt Home, drei Laufwerke mit freiem Speicherplatz, Server, Favoriten und zuletzt besuchte Ordner',
 
-      'f.keyboard.title': 'Tastatur zuerst',
-      'f.keyboard.lead':
-        'Jede Funktion ist eine Aktion mit Namen und Tastenkürzel – ein paar Buchstaben tippen, Enter drücken.',
       'f.keyboard.body':
         'Die Befehlspalette findet jede Aktion und zeigt ihr Kürzel an, sodass du die Tasten nebenbei lernst. Die Klassiker liegen dort, wo du sie erwartest: F3 ansehen, F5 kopieren, F6 verschieben, F7 neuer Ordner, F8 löschen.',
-      'f.keyboard.alt':
-        'Die Befehlspalette: Die Eingabe „co“ listet Kopieren, Mit Server verbinden, Farbschemata und weitere Aktionen samt Kürzel auf',
 
       'f.palette.title': 'Alles aus der Befehlspalette finden',
       'f.palette.lead':
         'Tippe invoice 2025 – Dateien aus all deinen Ordnern, Aktionen und Ordner in einer Liste.',
       'f.palette.body':
         'Ein im Hintergrund aufgebauter Namensindex (nur Namen, Größen und Daten, nur im Arbeitsspeicher) antwortet in wenigen Millisekunden; offene Tabs und letzte Ordner werden direkt durchsucht. Grenze die Treffer mit ext:pdf, in:Projects, size>10m oder modified:2025 ein. Auf jedem Treffer funktionieren die gewohnten Tasten: Enter öffnet, F3 zeigt die Vorschau, F5 und F6 kopieren oder verschieben auf die andere Seite, Tab zeigt mehr – zum Speicherort springen, ähnliche Dateien finden, Ordner analysieren.',
-      'f.palette.alt':
-        'Die Befehlspalette für „invoice 2025“: fünf Dateien aus Downloads, Documents und Projects mit hervorgehobenen Treffern',
 
       'f.jobs.title': 'Aufgaben im Hintergrund',
       'f.jobs.lead': 'Starte einen großen Kopiervorgang und arbeite weiter – das Fenster friert nie ein.',
@@ -604,8 +637,6 @@
         'Benenne Hunderte Dateien in einem Rutsch um – und sieh jeden neuen Namen vorher.',
       'f.multirename.body':
         'Makros für Name, Erweiterung, Zähler und Datum, Groß-/Kleinschreibung, Suchen und Ersetzen mit regulären Ausdrücken sowie Vorlagen. Konflikte fallen schon in der Vorschau auf, und ein abgeschlossenes Umbenennen lässt sich rückgängig machen.',
-      'f.multirename.alt':
-        'Multi-Rename: Das Muster Italy 2026 - [C].[E] macht aus vier Fotos Italy 2026 - 0001.jpg und folgende',
 
       'f.search.title': 'Suche direkt in einen Tab',
       'f.search.lead': 'Treffer landen in einem Tab, mit dem du wie mit einem Ordner arbeitest.',
@@ -711,8 +742,6 @@
         code('[=Artist] - [=Title]'),
         ' Werte aus den Dateien selbst. Dieselben Werte gruppieren Dateien in Ordner, finden sie und füllen eine Tabelle. FnF liest Metadaten nur, geändert werden sie nie.',
       ],
-      'f.metadata.alt':
-        'Mehrfach-Umbenennen mit dem Muster [=@taken]_[C].[E]: Vier Fotos bekommen Namen aus Aufnahmedatum und Zähler',
 
       'f.images.title': 'Bilder-Übersicht',
       'f.images.lead': 'Ein Bild finden, indem man es sieht.',
@@ -940,7 +969,6 @@
       'keys.findFolder': 'Ordner finden',
       'keys.packUnpack': 'Packen, entpacken',
       'keys.palette': 'Befehlspalette',
-      'keys.alt': 'Das Actions-Menü: alle Aktionen gruppiert in vier Spalten mit ihren Tastenkürzeln',
 
       'colours.title': 'Norton-Blau, Papierweiß oder dein eigenes Schema',
       'colours.body':
@@ -1028,6 +1056,34 @@
       'hero.imgAlt':
         'Files and Folders dans le thème classique Norton : le dossier de projet à gauche, des photos de vacances à droite dont quatre sélectionnées, la barre des touches de fonction en bas',
 
+      'demo.aria': 'Gestionnaire de fichiers à essayer : deux panneaux avec des fichiers d’exemple',
+      'demo.hint': [
+        'À vous : ',
+        kbd('↑'),
+        ' ',
+        kbd('↓'),
+        ' déplacent, ',
+        kbd('Space'),
+        ' marque, ',
+        kbd('F5'),
+        ' copie, ',
+        kbd('←'),
+        ' ',
+        kbd('→'),
+        ' changent de panneau, ',
+        kbd('Enter'),
+        ' ouvre un dossier.',
+      ],
+      'demo.again': 'Revoir',
+      'demo.stop': 'Arrêter',
+      'rename.pattern': 'Motif – saisissez le vôtre',
+      'rename.old': 'Ancien nom',
+      'rename.new': 'Nouveau nom',
+      'palette.field': 'Cherchez parmi quelques fichiers d’exemple – saisissez vos mots',
+      'code.copy': 'Copier',
+      'code.copied': 'Copié',
+      'colours.pick': 'Choisissez un thème, toute la section le porte.',
+
       'nav.ariaLabel': 'Sections',
       'nav.features': 'Fonctions',
       'nav.keys': 'Touches',
@@ -1048,8 +1104,6 @@
       'news.mole': 'Nettoyer le Mac avec Mole',
       'news.terminal': 'Terminal sous les panneaux',
 
-      'get.title': 'Obtenir FnF',
-      'get.other': 'Autres serveurs',
       'get.source': 'Code source',
       'get.notes': 'Toutes les versions',
 
@@ -1066,21 +1120,14 @@
       'f.panels.alt':
         'Deux panneaux avec onglets ; le menu des dossiers du panneau droit liste Accueil, trois lecteurs avec leur espace libre, serveurs, favoris et dossiers récents',
 
-      'f.keyboard.title': 'Le clavier d’abord',
-      'f.keyboard.lead':
-        'Chaque fonction est une action avec un nom et un raccourci – tapez quelques lettres, appuyez sur Entrée.',
       'f.keyboard.body':
         'La palette de commandes trouve n’importe quelle action et affiche sa touche, afin d’apprendre les raccourcis en pratiquant. Les touches classiques sont là où vous les attendez : F3 afficher, F5 copier, F6 déplacer, F7 nouveau dossier, F8 supprimer.',
-      'f.keyboard.alt':
-        'La palette de commandes : saisir « co » liste Copier, Se connecter au serveur, Thèmes de couleurs et d’autres actions avec leur raccourci',
 
       'f.palette.title': 'Tout trouver depuis la palette de commandes',
       'f.palette.lead':
         'Tapez invoice 2025 – fichiers de tous vos dossiers, actions et dossiers dans une seule liste.',
       'f.palette.body':
         'Un index de noms construit en arrière-plan (noms, tailles et dates uniquement, en mémoire uniquement) répond en quelques millisecondes ; vos onglets et dossiers récents sont parcourus directement. Affinez avec ext:pdf, in:Projects, size>10m ou modified:2025. Sur un résultat, vos touches habituelles fonctionnent : Entrée ouvre, F3 prévisualise, F5 et F6 copient ou déplacent vers l’autre côté, Tab en montre plus – aller à l’emplacement, trouver des fichiers similaires, analyser le dossier.',
-      'f.palette.alt':
-        'La palette de commandes pour « invoice 2025 » : cinq fichiers issus de Downloads, Documents et Projects avec les termes mis en évidence',
 
       'f.jobs.title': 'Tâches en arrière-plan',
       'f.jobs.lead': 'Lancez une grosse copie et continuez à travailler – la fenêtre ne se fige jamais.',
@@ -1103,8 +1150,6 @@
         'Renommez des centaines de fichiers d’un seul coup – en voyant d’abord chaque nouveau nom.',
       'f.multirename.body':
         'Macros de nom, d’extension, de compteur et de date, règles de casse, rechercher-remplacer par expressions régulières, préréglages. Les problèmes apparaissent dès l’aperçu, et un renommage terminé peut être annulé.',
-      'f.multirename.alt':
-        'Renommage multiple : le modèle Italy 2026 - [C].[E] transforme quatre photos en Italy 2026 - 0001.jpg et ainsi de suite',
 
       'f.search.title': 'Rechercher dans un onglet',
       'f.search.lead': 'Les résultats arrivent dans un onglet qui se manipule comme un dossier.',
@@ -1210,8 +1255,6 @@
         code('[=Artist] - [=Title]'),
         ' reprennent des valeurs contenues dans les fichiers. Ces mêmes valeurs groupent les fichiers en dossiers, les retrouvent et remplissent un tableau. FnF se contente de lire les métadonnées, il ne les modifie jamais.',
       ],
-      'f.metadata.alt':
-        'Renommage multiple avec le motif [=@taken]_[C].[E] : quatre photos reçoivent un nom composé de la date de prise de vue et d’un compteur',
 
       'f.images.title': 'Vue d’ensemble des images',
       'f.images.lead': 'Trouver une image en la voyant.',
@@ -1439,7 +1482,6 @@
       'keys.findFolder': 'Trouver un dossier',
       'keys.packUnpack': 'Compresser, extraire',
       'keys.palette': 'Palette de commandes',
-      'keys.alt': 'Le menu Actions : chaque action regroupée sur quatre colonnes avec son raccourci',
 
       'colours.title': 'Bleu Norton, blanc papier ou vos propres couleurs',
       'colours.body':
@@ -1528,6 +1570,34 @@
       'hero.imgAlt':
         'Files and Folders con el esquema clásico Norton: la carpeta del proyecto a la izquierda, fotos de vacaciones a la derecha con cuatro marcadas y la barra de teclas de función abajo',
 
+      'demo.aria': 'Gestor de archivos para probar: dos paneles con archivos de ejemplo',
+      'demo.hint': [
+        'Te toca: ',
+        kbd('↑'),
+        ' ',
+        kbd('↓'),
+        ' mueven, ',
+        kbd('Space'),
+        ' marca, ',
+        kbd('F5'),
+        ' copia, ',
+        kbd('←'),
+        ' ',
+        kbd('→'),
+        ' cambian de panel, ',
+        kbd('Enter'),
+        ' abre una carpeta.',
+      ],
+      'demo.again': 'Ver otra vez',
+      'demo.stop': 'Parar',
+      'rename.pattern': 'Patrón – escribe el tuyo',
+      'rename.old': 'Nombre anterior',
+      'rename.new': 'Nombre nuevo',
+      'palette.field': 'Busca entre unos archivos de ejemplo – escribe tus palabras',
+      'code.copy': 'Copiar',
+      'code.copied': 'Copiado',
+      'colours.pick': 'Elige un esquema y toda la sección se lo pone.',
+
       'nav.ariaLabel': 'Secciones',
       'nav.features': 'Funciones',
       'nav.keys': 'Teclas',
@@ -1548,8 +1618,6 @@
       'news.mole': 'Limpiar el Mac con Mole',
       'news.terminal': 'Terminal bajo los paneles',
 
-      'get.title': 'Consíguelo',
-      'get.other': 'Otros servidores',
       'get.source': 'Código fuente',
       'get.notes': 'Todas las versiones',
 
@@ -1566,21 +1634,14 @@
       'f.panels.alt':
         'Dos paneles con pestañas; el menú de carpetas del panel derecho muestra Inicio, tres unidades con espacio libre, servidores, favoritos y carpetas recientes',
 
-      'f.keyboard.title': 'El teclado primero',
-      'f.keyboard.lead':
-        'Cada función es una acción con nombre y atajo – escribe unas letras y pulsa Enter.',
       'f.keyboard.body':
         'La paleta de comandos encuentra cualquier acción y muestra su tecla, así aprendes los atajos sobre la marcha. Las teclas clásicas están donde esperas: F3 ver, F5 copiar, F6 mover, F7 nueva carpeta, F8 eliminar.',
-      'f.keyboard.alt':
-        'La paleta de comandos: al escribir «co» aparecen Copiar, Conectar al servidor, Esquemas de color y más, cada uno con su atajo',
 
       'f.palette.title': 'Encuentra cualquier cosa desde la paleta de comandos',
       'f.palette.lead':
         'Escribe invoice 2025 – archivos de todas tus carpetas, acciones y carpetas en una sola lista.',
       'f.palette.body':
         'Un índice de nombres creado en segundo plano (solo nombres, tamaños y fechas, solo en memoria) responde en pocos milisegundos; tus pestañas y carpetas recientes se buscan directamente. Filtra con ext:pdf, in:Projects, size>10m o modified:2025. Sobre un resultado funcionan las teclas habituales: Enter abre, F3 previsualiza, F5 y F6 copian o mueven al otro lado, Tab muestra más opciones – ir a su ubicación, buscar archivos similares, analizar la carpeta.',
-      'f.palette.alt':
-        'La paleta de comandos para «invoice 2025»: cinco archivos de Downloads, Documents y Projects con las palabras resaltadas',
 
       'f.jobs.title': 'Tareas en segundo plano',
       'f.jobs.lead': 'Lanza una copia grande y sigue trabajando – la ventana nunca se congela.',
@@ -1603,8 +1664,6 @@
         'Renombra cientos de archivos de una vez – viendo antes cada nuevo nombre.',
       'f.multirename.body':
         'Macros de nombre, extensión, contador y fecha, reglas de mayúsculas y minúsculas, buscar y reemplazar con expresiones regulares y preajustes. Los problemas se detectan en la vista previa y un renombrado terminado puede deshacerse.',
-      'f.multirename.alt':
-        'Renombrado múltiple: el patrón Italy 2026 - [C].[E] convierte cuatro fotos en Italy 2026 - 0001.jpg y sucesivas',
 
       'f.search.title': 'Buscar en una pestaña',
       'f.search.lead': 'Los resultados llegan a una pestaña con la que trabajas como si fuera una carpeta.',
@@ -1710,8 +1769,6 @@
         code('[=Artist] - [=Title]'),
         ' toman valores del interior de los archivos. Esos mismos valores agrupan archivos en carpetas, los encuentran y llenan una tabla. FnF solo lee los metadatos, nunca los cambia.',
       ],
-      'f.metadata.alt':
-        'Renombrado múltiple con el patrón [=@taken]_[C].[E]: cuatro fotos reciben un nombre con la fecha de la toma y un contador',
 
       'f.images.title': 'Vista general de imágenes',
       'f.images.lead': 'Encontrar una imagen viéndola.',
@@ -1940,7 +1997,6 @@
       'keys.findFolder': 'Buscar carpeta',
       'keys.packUnpack': 'Comprimir, descomprimir',
       'keys.palette': 'Paleta de comandos',
-      'keys.alt': 'El menú Acciones: todas las acciones agrupadas en cuatro columnas con su atajo',
 
       'colours.title': 'Azul Norton, blanco papel o tu propio tema',
       'colours.body':
@@ -2028,6 +2084,34 @@
       'hero.imgAlt':
         'Files and Folders w klasycznym schemacie kolorów Norton: po lewej folder projektu, po prawej zdjęcia z wakacji z czterema zaznaczonymi, na dole pasek klawiszy funkcyjnych',
 
+      'demo.aria': 'Menedżer plików do wypróbowania: dwa panele z przykładowymi plikami',
+      'demo.hint': [
+        'Twoja kolej: ',
+        kbd('↑'),
+        ' ',
+        kbd('↓'),
+        ' poruszają, ',
+        kbd('Space'),
+        ' zaznacza, ',
+        kbd('F5'),
+        ' kopiuje, ',
+        kbd('←'),
+        ' ',
+        kbd('→'),
+        ' zmieniają panel, ',
+        kbd('Enter'),
+        ' otwiera folder.',
+      ],
+      'demo.again': 'Pokaż jeszcze raz',
+      'demo.stop': 'Zatrzymaj',
+      'rename.pattern': 'Wzorzec – wpisz własny',
+      'rename.old': 'Stara nazwa',
+      'rename.new': 'Nowa nazwa',
+      'palette.field': 'Przeszukaj kilka przykładowych plików – wpisz własne słowa',
+      'code.copy': 'Kopiuj',
+      'code.copied': 'Skopiowano',
+      'colours.pick': 'Wybierz schemat, a cała sekcja go założy.',
+
       'nav.ariaLabel': 'Sekcje',
       'nav.features': 'Funkcje',
       'nav.keys': 'Klawisze',
@@ -2048,8 +2132,6 @@
       'news.mole': 'Czyszczenie Maca z Mole',
       'news.terminal': 'Terminal pod panelami',
 
-      'get.title': 'Pobierz',
-      'get.other': 'Inne serwery',
       'get.source': 'Kod źródłowy',
       'get.notes': 'Wszystkie wersje',
 
@@ -2066,21 +2148,14 @@
       'f.panels.alt':
         'Dwa panele z kartami; menu folderów prawego panelu pokazuje Katalog domowy, trzy dyski z wolnym miejscem, serwery, ulubione i ostatnie foldery',
 
-      'f.keyboard.title': 'Przede wszystkim klawiatura',
-      'f.keyboard.lead':
-        'Każda funkcja to akcja z nazwą i skrótem – wpisz kilka liter i naciśnij Enter.',
       'f.keyboard.body':
         'Paleta poleceń znajduje dowolną akcję i pokazuje jej skrót, więc uczysz się klawiszy przy okazji. Klasyczne klawisze są tam, gdzie ich oczekujesz: F3 podgląd, F5 kopiowanie, F6 przenoszenie, F7 nowy folder, F8 usuwanie.',
-      'f.keyboard.alt':
-        'Paleta poleceń: wpisanie „co” wyświetla Kopiuj, Połącz z serwerem, Schematy kolorów i inne akcje wraz ze skrótami',
 
       'f.palette.title': 'Znajdź wszystko z palety poleceń',
       'f.palette.lead':
         'Wpisz invoice 2025 – pliki ze wszystkich folderów, akcje i katalogi na jednej liście.',
       'f.palette.body':
         'Indeks nazw budowany w tle (tylko nazwy, rozmiary i daty, wyłącznie w pamięci) odpowiada w kilka milisekund, a otwarte karty i ostatnie foldery są przeszukiwane bezpośrednio. Zawężaj wyniki przez ext:pdf, in:Projects, size>10m lub modified:2025. Na trafieniu działają znane klawisze: Enter otwiera, F3 pokazuje podgląd, F5 i F6 kopiują lub przenoszą na drugą stronę, Tab daje więcej – przejdź do lokalizacji, znajdź podobne pliki, przeanalizuj folder.',
-      'f.palette.alt':
-        'Paleta poleceń dla „invoice 2025”: pięć plików z Downloads, Documents i Projects z podświetlonymi słowami',
 
       'f.jobs.title': 'Zadania w tle',
       'f.jobs.lead': 'Uruchom duże kopiowanie i pracuj dalej – okno nigdy nie zastyga.',
@@ -2103,8 +2178,6 @@
         'Zmień nazwy setek plików naraz – i zobacz każdą nową nazwę z góry.',
       'f.multirename.body':
         'Makra nazwy, rozszerzenia, licznika i daty, reguły wielkości liter, znajdź i zamień z wyrażeniami regularnymi oraz zestawy ustawień. Problemy widać od razu w podglądzie, a wykonaną zmianę nazw można cofnąć.',
-      'f.multirename.alt':
-        'Wielokrotna zmiana nazw: wzór Italy 2026 - [C].[E] zamienia cztery zdjęcia w Italy 2026 - 0001.jpg i kolejne',
 
       'f.search.title': 'Wyszukiwanie do karty',
       'f.search.lead': 'Wyniki trafiają do karty, na której pracujesz jak w zwykłym folderze.',
@@ -2210,8 +2283,6 @@
         code('[=Artist] - [=Title]'),
         ' pobierają wartości z wnętrza plików. Te same wartości grupują pliki w foldery, pomagają je znaleźć i wypełniają tabelę. FnF tylko odczytuje metadane, nigdy ich nie zmienia.',
       ],
-      'f.metadata.alt':
-        'Zmiana wielu nazw ze wzorcem [=@taken]_[C].[E]: cztery zdjęcia dostają nazwy z daty wykonania i licznika',
 
       'f.images.title': 'Przegląd obrazów',
       'f.images.lead': 'Znajdź obraz, po prostu na niego patrząc.',
@@ -2439,7 +2510,6 @@
       'keys.findFolder': 'Znajdź folder',
       'keys.packUnpack': 'Spakuj, rozpakuj',
       'keys.palette': 'Paleta poleceń',
-      'keys.alt': 'Menu Akcje: wszystkie akcje pogrupowane w czterech kolumnach wraz ze skrótami',
 
       'colours.title': 'Niebieski Norton, biały papier albo Twój własny',
       'colours.body':
@@ -2527,6 +2597,34 @@
       'hero.imgAlt':
         'Files and Folders в классической цветовой схеме Norton: слева папка проекта, справа фотографии из отпуска с четырьмя отмеченными файлами, внизу панель функциональных клавиш',
 
+      'demo.aria': 'Файловый менеджер на пробу: две панели с примерами файлов',
+      'demo.hint': [
+        'Ваш ход: ',
+        kbd('↑'),
+        ' ',
+        kbd('↓'),
+        ' перемещают, ',
+        kbd('Space'),
+        ' отмечает, ',
+        kbd('F5'),
+        ' копирует, ',
+        kbd('←'),
+        ' ',
+        kbd('→'),
+        ' меняют панель, ',
+        kbd('Enter'),
+        ' открывает папку.',
+      ],
+      'demo.again': 'Показать ещё раз',
+      'demo.stop': 'Остановить',
+      'rename.pattern': 'Шаблон – введите свой',
+      'rename.old': 'Старое имя',
+      'rename.new': 'Новое имя',
+      'palette.field': 'Поищите среди нескольких примеров – введите свои слова',
+      'code.copy': 'Копировать',
+      'code.copied': 'Скопировано',
+      'colours.pick': 'Выберите схему, и весь раздел её наденет.',
+
       'nav.ariaLabel': 'Разделы',
       'nav.features': 'Функции',
       'nav.keys': 'Клавиши',
@@ -2547,8 +2645,6 @@
       'news.mole': 'Очистка Mac с помощью Mole',
       'news.terminal': 'Терминал под панелями',
 
-      'get.title': 'Скачать',
-      'get.other': 'Другие серверы',
       'get.source': 'Исходный код',
       'get.notes': 'Все версии',
 
@@ -2565,21 +2661,14 @@
       'f.panels.alt':
         'Две панели с вкладками; меню папок правой панели показывает Домашнюю папку, три диска со свободным местом, серверы, избранное и недавние папки',
 
-      'f.keyboard.title': 'Клавиатура на первом месте',
-      'f.keyboard.lead':
-        'Каждая функция – это действие с названием и сочетанием клавиш: введите пару букв и нажмите Enter.',
       'f.keyboard.body':
         'Палитра команд находит любое действие и сразу показывает его клавишу, так что горячие клавиши запоминаются сами. Классические клавиши на привычных местах: F3 просмотр, F5 копирование, F6 перемещение, F7 новая папка, F8 удаление.',
-      'f.keyboard.alt':
-        'Палитра команд: ввод «co» показывает Копировать, Подключиться к серверу, Цветовые схемы и другие действия с их горячими клавишами',
 
       'f.palette.title': 'Находите всё из палитры команд',
       'f.palette.lead':
         'Введите invoice 2025 – файлы из всех папок, действия и каталоги в одном списке.',
       'f.palette.body':
         'Индекс имён, собираемый в фоне (только имена, размеры и даты, только в памяти), отвечает за считанные миллисекунды, а открытые вкладки и недавние папки ищутся напрямую. Уточняйте поиск через ext:pdf, in:Projects, size>10m или modified:2025. На найденном работают привычные клавиши: Enter открывает, F3 показывает предпросмотр, F5 и F6 копируют или перемещают на другую сторону, Tab открывает больше действий – перейти к папке, найти похожие файлы, проанализировать каталог.',
-      'f.palette.alt':
-        'Палитра команд по запросу «invoice 2025»: пять файлов из Downloads, Documents и Projects с подсветкой совпадений',
 
       'f.jobs.title': 'Задачи в фоне',
       'f.jobs.lead': 'Запустите большое копирование и работайте дальше – окно никогда не подвисает.',
@@ -2602,8 +2691,6 @@
         'Переименуйте сотни файлов за раз – и заранее посмотрите каждое новое имя.',
       'f.multirename.body':
         'Макросы имени, расширения, счётчика и даты, правила регистра, поиск и замена с регулярными выражениями, пресеты. Конфликты видны уже в предпросмотре, а завершённое переименование можно отменить.',
-      'f.multirename.alt':
-        'Групповое переименование: шаблон Italy 2026 - [C].[E] превращает четыре фотографии в Italy 2026 - 0001.jpg и далее',
 
       'f.search.title': 'Поиск во вкладку',
       'f.search.lead': 'Результаты попадают во вкладку, с которой можно работать как с обычной папкой.',
@@ -2709,8 +2796,6 @@
         code('[=Artist] - [=Title]'),
         ' берут значения из самих файлов. По этим же значениям файлы группируются в папки, находятся поиском и выводятся таблицей. FnF только читает метаданные и никогда их не меняет.',
       ],
-      'f.metadata.alt':
-        'Групповое переименование по шаблону [=@taken]_[C].[E]: четыре фото получают имена из даты съёмки и счётчика',
 
       'f.images.title': 'Обзор изображений',
       'f.images.lead': 'Найти картинку, просто увидев её.',
@@ -2938,7 +3023,6 @@
       'keys.findFolder': 'Найти папку',
       'keys.packUnpack': 'Упаковать, распаковать',
       'keys.palette': 'Палитра команд',
-      'keys.alt': 'Меню «Действия»: все действия сгруппированы в четыре столбца с их сочетаниями клавиш',
 
       'colours.title': 'Синий Norton, бумажный белый или ваша собственная схема',
       'colours.body':

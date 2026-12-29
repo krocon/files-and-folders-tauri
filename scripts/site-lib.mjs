@@ -16,6 +16,11 @@ export function siteImages(html) {
   return [...new Set(names)];
 }
 
+/** The scripts of the page, in order: `<script src="i18n.js" defer></script>`. */
+export function siteScripts(html) {
+  return [...html.matchAll(/<script\b[^>]*?\bsrc="([^"]+)"/g)].map((m) => m[1]);
+}
+
 /** Picture paths of a Markdown text: `![alt](path)` and `<img src="path">`. */
 export function markdownImages(md) {
   // alt texts may contain [brackets] (multi rename macros)

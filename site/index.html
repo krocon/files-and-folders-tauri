@@ -1,9 +1,9 @@
 <!doctype html>
 <!--
   Files and Folders (FnF) – single page for https://krocon.de/products/fnf (prompt 044).
-  Static English HTML with inline CSS and local i18n.js (6 languages), no web fonts, no trackers, no external requests.
-  Pictures: img/<feature>.png next to this file – `pnpm site` builds site/dist/ (this page + i18n.js + img/ + favicon)
-  from screenshots/classic-norton/. Upload the content of site/dist/ to /products/fnf. See site/README.md.
+  Static English HTML with inline CSS. Local scripts: i18n.js (6 languages), themes.js (the colours of all schemes),
+  page.js (the moving scenes) – no web fonts, no trackers, no external requests. Without JavaScript the page is complete.
+  `pnpm site` puts everything together in site/dist/. How the pictures are made: site/README.md.
   IMG_BASE: img/
 -->
 <html lang="en">
@@ -23,375 +23,533 @@
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/png" href="favicon.png">
     <style>
+      /* The sixteen colours of text mode, one per screen. Every section sets --bg/--fg/--hi. */
       :root {
-        --nc-blue: #0000a8;
-        --nc-cyan: #00a8a8;
-        --nc-yellow: #ffff55;
-        --nc-white: #ffffff;
-        --nc-black: #000000;
+        --blue: #0000a8;
+        --night: #000054;
+        --cyan: #00a8a8;
+        --aqua: #54ffff;
+        --yellow: #ffff54;
+        --white: #ffffff;
+        --black: #000000;
 
-        --bg: #f2f4fb;
-        --text: #10104a;
-        --muted: #3c3f6b;
-        --link: #0000a8;
-        --frame: #0000a8;
-        --code-bg: #e2e6f6;
-        --rule: #c6cbe6;
+        --paper: var(--white);
+        --ink: var(--night);
 
-        --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace;
+        --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace;
         --sans: system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, Cantarell, 'Noto Sans', sans-serif;
-        --measure: 64ch;
-        --gutter: clamp(16px, 4vw, 40px);
+        --gutter: clamp(18px, 4.4vw, 112px);
+        --bar: 2.9rem;
+        --gap: clamp(72px, 9vw, 208px);
+        --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
       }
       @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #00006e;
-          --text: #e9ecff;
-          --muted: #b9bfeb;
-          --link: #ffff55;
-          --frame: #00a8a8;
-          --code-bg: #000050;
-          --rule: #2a2a9a;
-        }
+        :root { --paper: #00003a; --ink: #eef0ff; }
       }
 
       *, *::before, *::after { box-sizing: border-box; }
-      html { scroll-behavior: smooth; scroll-padding-top: 64px; } /* sticky .fkeys height + air */
+      html { font-size: clamp(1rem, 0.62rem + 0.56vw, 1.4rem); scroll-behavior: smooth; }
       body {
         margin: 0;
-        background: var(--bg);
-        color: var(--text);
-        font: 17px/1.6 var(--sans);
+        padding-bottom: var(--bar);
+        background: var(--blue);
+        color: var(--white);
+        font: 1rem/1.6 var(--sans);
         -webkit-text-size-adjust: 100%;
+        overflow-x: clip;
       }
       img { max-width: 100%; height: auto; display: block; }
-      a { color: var(--link); text-underline-offset: 0.18em; }
-      a:hover { text-decoration-thickness: 2px; }
-      :focus-visible { outline: 3px solid var(--nc-yellow); outline-offset: 3px; box-shadow: 0 0 0 6px var(--nc-black); }
-      .skip { position: absolute; left: -999px; top: 0; background: var(--nc-yellow); color: var(--nc-black); padding: 8px 12px; z-index: 10; }
-      .skip:focus { left: 8px; top: 8px; }
-      .sr-only {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-        border: 0;
-      }
-      .wrap { max-width: 1180px; margin: 0 auto; padding: 0 var(--gutter); }
-      h1, h2, h3 { font-family: var(--mono); line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
-      p { max-width: var(--measure); }
+      a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+      a:hover { text-decoration-thickness: 3px; }
+      button, input, select { font: inherit; color: inherit; }
+      h1, h2, h3, h4, p { margin: 0; }
+      :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; box-shadow: 0 0 0 6px var(--black); }
       kbd {
-        font: 600 0.82em/1 var(--mono);
         display: inline-block;
-        padding: 0.28em 0.45em 0.24em;
-        border-radius: 3px;
-        background: var(--nc-cyan);
-        color: var(--nc-black);
+        padding: 0.32em 0.5em;
+        background: var(--kbd, var(--cyan));
+        color: var(--kbd-text, var(--black));
+        font: 600 0.82em/1 var(--mono);
         white-space: nowrap;
       }
+      code { font: 0.92em/1.4 var(--mono); background: var(--code, #e4e6f7); padding: 0.1em 0.3em; }
+      .skip { position: absolute; left: -999px; top: 0; background: var(--yellow); color: var(--black); padding: 8px 12px; z-index: 30; }
+      .skip:focus { left: 8px; top: 8px; }
+      .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+      .wrap { width: min(100% - 2 * var(--gutter), 1840px); margin-inline: auto; }
 
-      /* ---- hero: the blue screen ---------------------------------------------------- */
-      .hero { background: var(--nc-blue); color: var(--nc-white); padding: clamp(28px, 6vw, 72px) 0 0; }
-      .hero .wrap { display: grid; gap: clamp(20px, 3vw, 36px); }
-      .brand { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin: 0; font: 600 15px/1 var(--mono); color: #c8ccff; }
-      .brand-id { display: inline-flex; align-items: center; gap: 12px; }
-      .brand img { width: 40px; height: 40px; }
-      .lang-select {
-        font: 600 0.92rem/1.2 var(--mono);
-        min-block-size: 36px;
-        padding: 6px 12px;
-        background: #000050;
-        color: var(--nc-white);
-        color-scheme: dark;
-        border: 2px solid var(--nc-cyan);
-        border-radius: 0;
-        box-shadow: 3px 3px 0 var(--nc-black);
+      /* ---- screens: hard edges, each fades into the next through three rows of dither ----- */
+      .screen { position: relative; background: var(--bg); color: var(--fg); padding-block: var(--gap); }
+      .screen::before {
+        --c: 12px;
+        content: '';
+        position: absolute;
+        inset: 0 0 auto;
+        height: calc(3 * var(--c));
+        pointer-events: none;
+        background:
+          conic-gradient(from 90deg, transparent 25%, var(--from) 0) 0 0 / var(--c) var(--c),
+          repeating-conic-gradient(var(--from) 0 25%, transparent 0 50%) 0 0 / var(--c) var(--c),
+          conic-gradient(var(--from) 25%, transparent 0) 0 0 / var(--c) var(--c);
+        background-size: var(--c) var(--c);
+        background-repeat: repeat-x;
+        background-position: 0 0, 0 var(--c), 0 calc(2 * var(--c));
+      }
+      .blue { --bg: var(--blue); --fg: var(--white); --hi: var(--yellow); --code: var(--night); }
+      .paper { --bg: var(--paper); --fg: var(--ink); --hi: var(--ink); }
+      .black { --bg: var(--black); --fg: var(--white); --hi: var(--aqua); --code: #2a2a2a; }
+      .teal { --bg: var(--cyan); --fg: var(--black); --hi: var(--black); --code: #54c4c4; --kbd: var(--black); --kbd-text: var(--aqua); }
+      .yellow { --bg: var(--yellow); --fg: var(--black); --hi: var(--black); --code: #e6e62e; }
+      @media (prefers-color-scheme: dark) { .paper { --code: #1b1b6e; --hi: var(--aqua); } }
+
+      h2 {
+        font: 800 clamp(2.05rem, 1rem + 4.2vw, 5.4rem)/0.98 var(--mono);
+        letter-spacing: -0.055em;
+        color: var(--hi);
+        max-width: 18ch;
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+      }
+      /* beside a live demo or a list the heading has less room */
+      .copy h2, .faq h2 { font-size: clamp(1.95rem, 1rem + 2.6vw, 4.1rem); line-height: 1; }
+      .lead { font-size: 1.32rem; line-height: 1.4; max-width: 34em; text-wrap: pretty; }
+      .body { max-width: 38em; text-wrap: pretty; }
+      .keys { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 0.5em 1em; align-items: baseline; font-size: 0.92rem; }
+      .keys dt { font-family: var(--mono); opacity: 0.8; }
+      .keys dd { margin: 0; }
+
+      /* headings arrive under a sweeping cursor bar, like a line being selected */
+      .js .sweep { position: relative; clip-path: inset(-0.1em 100% -0.15em -0.05em); }
+      .js .sweep::after { content: ''; position: absolute; inset: -0.1em 0 -0.15em; background: var(--sweep, var(--cyan)); transform-origin: 100% 50%; }
+      .js .sweep.in { clip-path: inset(-0.1em -0.2em -0.15em -0.05em); transition: clip-path 0.55s steps(14); }
+      .js .sweep.in::after { transform: scaleX(0); transition: transform 0.55s steps(14) 0.4s; }
+
+      .btn {
+        display: inline-block;
+        padding: 0.95em 1.3em;
+        border: 0;
+        background: var(--btn, var(--yellow));
+        color: var(--btn-text, var(--black));
+        font: 700 1.05rem/1.1 var(--mono);
+        letter-spacing: -0.02em;
+        text-decoration: none;
+        box-shadow: 0.42em 0.42em 0 var(--black);
+        transition: translate 0.12s, box-shadow 0.12s;
         cursor: pointer;
       }
-      .lang-select:hover { border-color: var(--nc-yellow); color: var(--nc-yellow); }
-      .lang-select:focus-visible { outline: 3px solid var(--nc-yellow); outline-offset: 3px; box-shadow: 0 0 0 6px var(--nc-black); }
-      .lang-select option { background: #000050; color: var(--nc-white); }
-      @supports (appearance: base-select) {
-        .lang-select,
-        .lang-select::picker(select) {
-          appearance: base-select;
-        }
-        .lang-select {
-          align-items: center;
-          gap: 8px;
-        }
-        .lang-select::picker(select) {
-          background: #000050;
-          color: var(--nc-white);
-          border: 2px solid var(--nc-cyan);
-          box-shadow: 4px 4px 0 var(--nc-black);
-          padding: 4px;
-        }
-        .lang-select::picker-icon { color: var(--nc-cyan); }
-        .lang-select:hover::picker-icon { color: var(--nc-yellow); }
-        .lang-select option { padding: 6px 10px; color: var(--nc-white); background: transparent; }
-        .lang-select option:hover,
-        .lang-select option:focus-visible { background: var(--nc-cyan); color: var(--nc-black); }
-        .lang-select option::checkmark { color: var(--nc-yellow); }
+      .btn:hover { translate: 0.14em 0.14em; box-shadow: 0.28em 0.28em 0 var(--black); }
+      .btn:active { translate: 0.42em 0.42em; box-shadow: 0 0 0 var(--black); }
+      .btn-2 { --btn: var(--cyan); }
+      .quiet { background: none; border: 0; padding: 0.4em 0; font: 600 0.92rem/1.2 var(--mono); text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
+
+      /* ---- the function-key bar, where it belongs: at the bottom edge --------------------- */
+      .fkeys { position: fixed; inset: auto 0 0; z-index: 20; background: var(--black); }
+      .fkeys ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); }
+      .fkeys a { display: flex; align-items: stretch; height: var(--bar); padding: 0.3rem 0.2rem; color: var(--white); font: 600 0.95rem/1 var(--mono); text-decoration: none; }
+      .fkeys b { display: grid; place-items: center; padding: 0 0.45em 0 0.55em; font-weight: 600; }
+      .fkeys span { flex: 1; min-width: 0; padding: 0 0.6em; line-height: calc(var(--bar) - 0.6rem); background: var(--cyan); color: var(--black); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .fkeys a:hover span, .fkeys [aria-current] span { background: var(--yellow); }
+      .fkeys a:focus-visible { outline-offset: -3px; box-shadow: none; }
+
+      /* ---- first screen --------------------------------------------------------------------- */
+      .hero { padding-block: clamp(14px, 1.6vw, 32px) var(--gap); overflow: clip; }
+      .hero::before { content: none; }
+      .topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; font: 600 1rem/1 var(--mono); }
+      .topline span { display: flex; align-items: center; gap: 0.7em; }
+      .topline img { width: 2.3rem; height: 2.3rem; }
+      .lang-select {
+        appearance: none;
+        padding: 0.6em 2.1em 0.6em 0.8em;
+        border: 2px solid var(--cyan);
+        border-radius: 0;
+        background: linear-gradient(45deg, transparent 50%, var(--cyan) 0) calc(100% - 1.15em) 50% / 0.42em 0.42em no-repeat, linear-gradient(-45deg, transparent 50%, var(--cyan) 0) calc(100% - 0.73em) 50% / 0.42em 0.42em no-repeat, var(--night);
+        color: var(--white);
+        cursor: pointer;
       }
-      @media (pointer: coarse) {
-        .lang-select { min-block-size: 44px; }
+      .lang-select option { background: var(--night); color: var(--white); }
+      h1 { margin-top: clamp(18px, 2.4vw, 52px); color: var(--yellow); font: 700 clamp(2.4rem, 9.6vw, 13rem)/1 var(--mono); letter-spacing: -0.06em; }
+      .js h1 { font-size: 0; line-height: 0; }
+      h1 canvas { display: block; width: 100%; touch-action: pan-y; }
+      .hero-text { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 1.6rem clamp(32px, 6vw, 140px); align-items: end; margin-top: clamp(16px, 1.8vw, 40px); }
+      .pitch { font-size: clamp(1.15rem, 0.95rem + 0.7vw, 1.75rem); line-height: 1.38; text-wrap: pretty; }
+      .actions { display: flex; flex-wrap: wrap; gap: 1rem 1.1rem; }
+      .note { margin-top: 1.1rem; font-size: 0.92rem; color: #cfd3ff; }
+      .demo { margin: clamp(26px, 2.6vw, 56px) 0 0; }
+      .demo > img { border: 2px solid var(--aqua); }
+      .demo-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 2rem; margin-top: 1rem; }
+      .demo-foot kbd { margin-inline: 0.1em; }
+
+      /* ---- the commander: real text, works with keys and mouse ---------------------------- */
+      .cmd { container-type: inline-size; position: relative; outline-offset: 4px; user-select: none; -webkit-user-select: none; }
+      .cmd-in {
+        position: relative;
+        display: grid;
+        grid-template: auto auto 1fr auto auto / 1fr 1fr;
+        column-gap: 0.5em;
+        background: var(--t-head);
+        color: var(--t-text);
+        font: 400 clamp(11.5px, 1.16cqi, 21px) / 1.35 var(--sans);
+        box-shadow: 0 0 0 2px var(--cmd-edge, var(--aqua)), 1em 1em 0 2px var(--black);
+        overflow: hidden;
       }
-      .hero h1 {
-        margin: 0;
-        font-size: clamp(2.4rem, 7.5vw, 5.4rem);
-        color: var(--nc-yellow);
+      .cmd-path { padding: 0.55em 0.9em 0.35em; text-align: right; color: var(--t-head-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .cmd-path b { font-weight: 700; }
+      .cmd-tabs { display: flex; gap: 0.2em; padding-inline: 0.6em; color: var(--t-tab); }
+      .cmd-tabs span { padding: 0.5em 1em; white-space: nowrap; }
+      .cmd-tabs .on { background: var(--t-list); color: var(--t-list-text); }
+      .cmd-side.act .on, .cmd-tabs.act .on { background: var(--t-tab-on); color: var(--t-tab-on-text); }
+      .cmd-side { min-width: 0; position: relative; background: var(--t-list); color: var(--t-list-text); display: flex; flex-direction: column; }
+      .cmd-side.act { background: var(--t-on); color: var(--t-on-text); }
+      .row { display: grid; grid-template-columns: 1.9em minmax(0, 1fr) 4.2em 5.2em 9.4em; align-items: center; height: 2em; padding-inline: 0.7em; }
+      .row > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .row .n { padding-right: 0.6em; }
+      .row .s { text-align: right; padding-right: 1em; }
+      .row svg { width: 1.15em; height: 1.15em; fill: currentColor; }
+      .row.dir svg { fill: var(--t-folder); }
+      .row.th { color: var(--t-list-head); height: 2.2em; font-size: 0.94em; }
+      .cmd-list { height: calc(var(--rows, 13) * 2em); overflow: hidden; position: relative; }
+      .row.mark { color: var(--t-mark); }
+      .row.mark svg { fill: var(--t-mark); }
+      .row.cur { background: var(--t-cursor-off); color: var(--t-cursor-off-text); }
+      .act .row.cur { background: var(--t-cursor); color: var(--t-cursor-text); }
+      .act .row.cur svg { fill: currentColor; }
+      .act .row.cur.mark .n { text-decoration: underline; text-decoration-color: var(--t-mark); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+      .row.new { animation: arrive 0.9s var(--ease); }
+      @keyframes arrive { from { background: var(--t-accent); color: var(--t-on); } }
+      .row.gone { transition: transform 0.32s ease-in, opacity 0.32s; transform: translateX(-28%); opacity: 0; }
+      .cmd-stat { padding: 0.4em 0.9em; color: var(--t-foot-text); font-size: 0.92em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .cmd-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.5em; padding: 0.35em 0.7em 0.7em; background: var(--t-foot); }
+      .cmd-foot button { display: flex; align-items: center; gap: 0.5em; padding: 0.45em 0.75em; border: 0; background: var(--t-btn); color: var(--t-btn-text); cursor: pointer; }
+      .cmd-foot button b { padding: 0.12em 0.36em; background: var(--t-key); color: var(--t-key-text); font: 600 0.88em/1.2 var(--mono); }
+      .cmd-foot button.hit, .cmd-foot button:hover { box-shadow: inset 0 0 0 2px var(--t-accent); }
+      .cmd-task { margin-left: auto; position: relative; display: flex; align-items: center; min-width: 9em; padding: 0.45em 0.75em; color: var(--t-btn-text); background: var(--t-btn); font-variant-numeric: tabular-nums; overflow: hidden; }
+      .cmd-task i { position: absolute; inset: 0; background: var(--t-accent); opacity: 0.45; transform: scaleX(var(--p, 0)); transform-origin: 0 50%; }
+      .cmd-task span { position: relative; }
+      .cmd-box { position: absolute; z-index: 3; left: 50%; top: 46%; width: min(34em, 88%); padding: 1.4em 1.5em; background: var(--t-dialog); color: var(--t-dialog-text); box-shadow: 0 0 0 1px var(--t-dialog-text), 0 0 0 100vmax rgb(0 0 0 / 42%); transform: translate(-50%, -50%); animation: box 0.18s var(--ease); }
+      @keyframes box { from { transform: translate(-50%, -50%) scaleY(0.1); } }
+      .cmd-box strong { display: block; font-size: 1.25em; margin-bottom: 0.7em; }
+      .cmd-box output { display: block; padding: 0.55em 0.7em; background: #fff; color: #000; font-family: var(--mono); font-size: 0.92em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .cmd-box div { display: flex; justify-content: flex-end; gap: 0.6em; margin-top: 1.2em; }
+      .cmd-box button { padding: 0.5em 0.9em; border: 0; background: #fff; color: #000; cursor: pointer; }
+      .cmd-box button b { margin-right: 0.45em; padding: 0.1em 0.35em; background: #000; color: #fff; font: 600 0.86em/1.2 var(--mono); }
+      .cmd-box button.go { background: var(--t-go); color: var(--t-go-text); }
+      .ghost { position: absolute; z-index: 4; left: 0; top: 0; padding: 0.3em 0.8em; background: var(--t-mark); color: var(--t-on); font-weight: 600; white-space: nowrap; pointer-events: none; will-change: transform; box-shadow: 0.35em 0.35em 0 rgb(0 0 0 / 55%); }
+      .hud { position: absolute; z-index: 5; right: 1.2em; bottom: 5.4em; display: flex; gap: 0.35em; pointer-events: none; font: 700 1.9em/1 var(--mono); }
+      .hud i { font-style: normal; padding: 0.42em 0.6em; background: var(--yellow); color: var(--black); box-shadow: 0.16em 0.16em 0 var(--black); animation: press 0.62s var(--ease) both; }
+      @keyframes press { 0% { transform: translateY(-0.5em); opacity: 0; } 22% { transform: translate(0.12em, 0.12em); opacity: 1; } 40% { transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
+      @container (max-width: 760px) {
+        .cmd-in { font-size: clamp(11.5px, 3.1cqi, 14.5px); }
+        .row { grid-template-columns: 1.7em minmax(0, 1fr) 4.9em; padding-inline: 0.45em; }
+        .row .e, .row .d { display: none; }
+        .row .s { padding-right: 0; }
+        .cmd-tabs span:not(.on) { display: none; }
+        .cmd-stat { font-size: 0.84em; padding-inline: 0.5em; }
+        .cmd-foot button[data-key='F7'] { display: none; }
+        .cmd-task { min-width: 0; }
+        .hud { font-size: 1.4em; bottom: 6.6em; }
+      }
+
+      /* ---- who, and what is new --------------------------------------------------------------- */
+      .intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: clamp(48px, 6vw, 140px); align-items: end; }
+      .intro p { margin-top: 1.6rem; }
+      .signature { font-family: var(--mono); }
+      .news h3 { font: 700 1.05rem/1.2 var(--mono); padding: 0.4em 0.7em; width: fit-content; background: var(--cyan); color: var(--black); }
+      .news ol { list-style: none; margin: 0; padding: 0; background: var(--blue); color: var(--white); border: 6px double var(--aqua); }
+      .news a { position: relative; isolation: isolate; display: grid; grid-template-columns: 4.2ch 1fr; gap: 1.2rem; padding: 0.62em 1em; font: 600 1.12rem/1.3 var(--mono); letter-spacing: -0.02em; text-decoration: none; }
+      .news a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--cyan); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.28s steps(9); }
+      .news a:hover::before, .news a:focus-visible::before { transform: none; }
+      .news a:hover, .news a:focus-visible { color: var(--black); }
+      .news b { color: var(--yellow); font-weight: 600; }
+      .news a:hover b, .news a:focus-visible b { color: inherit; }
+      .news a:focus-visible { outline-offset: -3px; box-shadow: none; }
+
+      /* ---- rename: the names change while you look -------------------------------------------- */
+      .rename { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(40px, 6vw, 130px); align-items: start; }
+      .rename .copy > * + * { margin-top: 1.3rem; }
+      .rename .copy h3 { font: 700 1.5rem/1.15 var(--mono); letter-spacing: -0.03em; color: var(--yellow); margin-top: 3.2rem; }
+      .live label { display: block; font: 600 0.95rem/1.3 var(--mono); color: var(--aqua); }
+      .live input {
+        width: 100%;
+        margin-top: 0.5rem;
+        padding: 0.5em 0.6em;
+        border: 0;
+        border-radius: 0;
+        background: var(--white);
+        color: var(--black);
+        font: 600 clamp(1.15rem, 0.8rem + 1.3vw, 2.3rem)/1.2 var(--mono);
         letter-spacing: -0.03em;
       }
-      .cursor {
-        display: inline-block;
-        width: 0.55em;
-        height: 0.12em;
-        margin-left: 0.08em;
-        background: var(--nc-yellow);
-        vertical-align: baseline;
-        animation: blink 1.06s steps(1) infinite;
-      }
-      @keyframes blink { 50% { opacity: 0; } }
-      @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } html { scroll-behavior: auto; } }
-      .pitch { font-size: clamp(1.1rem, 2.2vw, 1.4rem); line-height: 1.5; margin: 0; max-width: 40ch; }
-      .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-      .btn {
-        font: 700 1rem/1 var(--mono);
-        padding: 14px 18px;
-        text-decoration: none;
-        border: 2px solid var(--nc-black);
-        box-shadow: 4px 4px 0 var(--nc-black);
-      }
-      .btn-primary { background: var(--nc-yellow); color: var(--nc-black); }
-      .btn-secondary { background: var(--nc-cyan); color: var(--nc-black); }
-      .btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--nc-black); }
-      .note { margin: 0; font-size: 0.95rem; color: #c8ccff; }
-      .note a { color: var(--nc-white); }
-      .screen {
-        margin: 8px 0 0;
-        border: 6px double var(--nc-cyan);
-        border-bottom: 0;
-        background: var(--nc-black);
-      }
+      .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+      .chips button { padding: 0.45em 0.7em; border: 2px solid var(--chip, var(--cyan)); background: none; font: 600 0.92rem/1.2 var(--mono); cursor: pointer; }
+      .chips button:hover, .chips button[aria-pressed='true'] { background: var(--chip, var(--cyan)); color: var(--chip-on, var(--black)); }
+      .names { width: 100%; margin-top: 2rem; border-collapse: collapse; font: 600 clamp(0.86rem, 0.45rem + 1.02vw, 1.85rem)/1.2 var(--mono); letter-spacing: -0.04em; }
+      .names th { padding: 0 0 0.7em; text-align: left; font-size: 0.95rem; letter-spacing: 0; color: var(--aqua); }
+      .names td { padding: 0.42em 0; border-top: 1px solid #333; white-space: nowrap; }
+      .names td:first-child { width: 36%; color: #9a9a9a; }
+      .names td:last-child { color: var(--yellow); white-space: pre-wrap; overflow-wrap: anywhere; }
 
-      /* ---- function-key bar: the navigation ----------------------------------------- */
-      .fkeys {
-        /* top + bottom: sticks to the bottom edge while the hero is in view,
-           then to the top edge once the page has scrolled past it – no JS */
-        position: sticky;
-        top: 0;
-        bottom: 0;
-        z-index: 5;
-        background: var(--nc-blue);
+      /* ---- the tour: every feature as a line of a listing, the quick view beside it ------------- */
+      .tour { padding-block: calc(var(--gap) * 0.7); }
+      .tour-list { display: none; }
+      .chapter > h3 { font: 800 clamp(1.6rem, 1.1rem + 2vw, 2.6rem)/1.05 var(--mono); letter-spacing: -0.05em; padding-inline: var(--gutter); margin-bottom: 1.4rem; }
+      .chapter + .chapter { margin-top: 3.4rem; }
+      .cards { display: grid; grid-auto-flow: column; grid-auto-columns: min(84vw, 34rem); gap: 16px; padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: thin; scrollbar-color: var(--cyan) transparent; padding-bottom: 14px; }
+      .feature { scroll-snap-align: start; display: flex; flex-direction: column; background: var(--blue); color: var(--white); --code: var(--night); }
+      .feature figure { margin: 0; background: var(--black); }
+      .feature figure a { display: block; cursor: zoom-in; }
+      .feature .text { padding: 1.2rem 1.2rem 1.4rem; display: grid; gap: 0.8rem; align-content: start; flex: 1; border: 6px double var(--cyan); border-top: 0; }
+      .feature h4 { font: 700 1.35rem/1.15 var(--mono); letter-spacing: -0.03em; color: var(--yellow); }
+      .feature .lead { font-size: 1.05rem; font-weight: 650; }
+      .feature .body { font-size: 0.98rem; }
+
+      @media (min-width: 1100px) and (min-height: 680px) {
+        .js .tour { height: calc(100vh + var(--steps) * 24vh); padding: 0; }
+        .js .tour-stage { position: sticky; top: 0; height: calc(100vh - var(--bar)); padding-block: clamp(20px, 3.4vh, 56px); padding-top: clamp(48px, 5vh, 64px); }
+        .js .tour-stage > .wrap { height: 100%; display: grid; grid-template-columns: minmax(19rem, 4fr) minmax(0, 9fr); gap: 10px; }
+        .js .tour-list, .js .tour-view { position: relative; min-width: 0; min-height: 0; background: var(--blue); color: var(--white); border: 6px double var(--aqua); }
+        .js .tour-list { display: block; overflow: hidden; }
+        .tour-list ul { list-style: none; margin: 0; padding: 0.5rem 0; position: relative; transition: transform 0.3s var(--ease); }
+        .tour-list .bar { position: absolute; left: 0; right: 0; top: 0; height: var(--h, 2rem); background: var(--cyan); transition: transform 0.22s var(--ease); }
+        .tour-list li { position: relative; }
+        /* the lines follow the height of the window: all of them in view if they stay readable */
+        .js .tour-list { --line: clamp(1.3rem, (100vh - 11rem) / 29.5, 2.35rem); }
+        .tour-list .group { padding: calc(var(--line) * 0.5) 1rem 0; color: var(--yellow); font: 700 0.92rem/calc(var(--line) * 0.95) var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tour-list .bar + .group { padding-top: 0; }
+        .tour-list button { display: block; width: 100%; padding: 0 1rem 0 1.7rem; border: 0; background: none; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 500 1rem/var(--line) var(--mono); letter-spacing: -0.03em; cursor: pointer; }
+        .tour-list button:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+        .tour-list [aria-current] { color: var(--black); font-weight: 700; }
+        .tour-list button:focus-visible { outline-offset: -3px; box-shadow: none; }
+        .js .tour-view .chapter, .js .tour-view .cards { display: contents; }
+        .js .tour-view .chapter > h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        .js .feature { position: absolute; inset: 0; visibility: hidden; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: none; }
+        .js .feature.on { visibility: visible; }
+        .js .feature figure { min-height: 0; overflow: hidden; }
+        .js .feature figure a, .js .feature figure img { width: 100%; height: 100%; }
+        .js .feature figure img { object-fit: cover; object-position: 50% 0; }
+        .js .feature .text { grid-template: auto 1fr auto / minmax(0, 4fr) minmax(0, 6fr); gap: 0.5rem 2.4rem; padding: 1.3rem 1.6rem 1.4rem; border: 0; min-height: 13.4rem; }
+        .js .feature .text > * { grid-column: 1; }
+        .js .feature .text > .body { grid-column: 2; grid-row: 1 / 3; }
+        .js .feature .text > .keys { grid-column: 2; grid-row: 3; }
+        .js .feature.on.move figure img { animation: slide 0.42s var(--ease); }
+        .js .feature.on.move figure { animation: wipe 0.42s var(--ease); }
+        .js .feature.on.move .text > * { animation: line 0.36s var(--ease) both; }
+        .js .feature.on.move .text > :nth-child(2) { animation-delay: 0.05s; }
+        .js .feature.on.move .text > :nth-child(n + 3) { animation-delay: 0.1s; }
       }
-      .fkeys ol {
-        list-style: none;
-        margin: 0 auto;
-        padding: 0;
-        max-width: 1090px;
-        display: grid;
-        grid-template-columns: repeat(7, 1fr);
-        background: var(--nc-black);
+      @keyframes wipe { from { clip-path: inset(var(--from-top, 100%) 0 var(--from-bottom, 0) 0); } to { clip-path: inset(0); } }
+      @keyframes slide { from { transform: translateY(calc(var(--dir, 1) * 12%)) scale(1.06); } }
+      @keyframes line { from { opacity: 0; transform: translateY(0.7rem); } }
+
+      /* ---- palette ------------------------------------------------------------------------------ */
+      .pal { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: clamp(40px, 5vw, 110px); align-items: start; }
+      .pal .copy > * + * { margin-top: 1.4rem; }
+      .pal .box { --chip: var(--black); --chip-on: var(--aqua); }
+      .pal-box { background: var(--blue); color: var(--white); box-shadow: 0.9rem 0.9rem 0 var(--black); padding: 1.1rem; }
+      .pal-box input { width: 100%; padding: 0.5em 0.6em; border: 0; border-radius: 0; background: var(--white); color: var(--black); font: 600 clamp(1.2rem, 0.8rem + 1.2vw, 2.1rem)/1.2 var(--mono); letter-spacing: -0.03em; }
+      .pal-box ul { list-style: none; margin: 0.9rem 0 0; padding: 0; height: 22.6rem; overflow: hidden; }
+      .pal-box .g { display: flex; justify-content: space-between; padding: 0.4rem 0.6rem 0.2rem; color: var(--yellow); font: 700 0.85rem/1.4 var(--mono); }
+      .pal-box .h { display: grid; grid-template-columns: 1.4rem auto minmax(0, 1fr) auto; gap: 0.6rem; align-items: center; height: 2.4rem; padding: 0 0.6rem; }
+      .pal-box .h svg { width: 1.1rem; height: 1.1rem; fill: var(--aqua); }
+      .pal-box .h small { font-size: 0.86rem; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pal-box .h span { white-space: nowrap; }
+      .pal-box .h em { font-style: normal; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+      .pal-box .h mark { background: none; color: var(--yellow); font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+      .pal-box .h.cur { background: var(--cyan); color: var(--black); }
+      .pal-box .h.cur mark, .pal-box .h.cur svg { color: inherit; fill: currentColor; }
+
+      /* ---- the server --------------------------------------------------------------------------- */
+      .server-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.6rem clamp(40px, 6vw, 130px); align-items: end; }
+      .browser { margin: clamp(40px, 4.5vw, 96px) 0 0; background: var(--black); box-shadow: 0 0 0 2px var(--aqua), 1rem 1rem 0 2px var(--black); transform-origin: 50% 0; }
+      .browser p { display: flex; gap: 0.6rem; padding: 0.55rem; background: var(--cyan); }
+      .browser span { flex: 1; padding: 0.4em 0.9em; background: var(--white); color: var(--black); font: 600 0.95rem/1.4 var(--mono); }
+      .browser a { display: block; cursor: zoom-in; }
+      .install { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 5vw, 110px); margin-top: var(--gap); }
+      .install h3, .safe-title { font: 800 clamp(1.5rem, 1.1rem + 1.3vw, 2.4rem)/1.1 var(--mono); letter-spacing: -0.045em; margin-bottom: 1.3rem; }
+      .install ol { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+      .install li { counter-increment: step; position: relative; padding-left: 3rem; margin-bottom: 1.1rem; }
+      .install li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 1.9rem; text-align: center; font: 700 1.05rem/1.9rem var(--mono); background: var(--cyan); color: var(--black); }
+      .term { position: relative; margin: 0.7rem 0 1.1rem; background: var(--black); color: var(--aqua); box-shadow: 0 0 0 2px var(--cyan); }
+      .term pre { margin: 0; padding: 1.1rem 1.2rem 3.4rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .term code { padding: 0; background: none; font-size: 0.88rem; line-height: 1.6; }
+      .term button { position: absolute; right: 0; bottom: 0; padding: 0.6em 1em; border: 0; background: var(--cyan); color: var(--black); font: 700 0.9rem/1.1 var(--mono); cursor: pointer; }
+      .term button:hover { background: var(--yellow); }
+      .term button [data-done] { display: none; }
+      .term button.done { background: var(--yellow); }
+      .term button.done [data-done] { display: inline; }
+      .term button.done [data-ask] { display: none; }
+      .safe-title { margin-top: var(--gap); }
+      .safe { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px solid var(--cyan); }
+      .safe li { padding: 1.4rem 2rem 1.6rem 0; border-bottom: 2px solid var(--cyan); }
+      .safe b { font: 700 1.25rem/1.25 var(--mono); letter-spacing: -0.03em; color: var(--yellow); margin-bottom: 0.35em; }
+      .limits { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.6rem clamp(40px, 6vw, 130px); margin-top: 3rem; align-items: start; }
+      .limits .new { padding: 1.1rem 1.3rem; background: var(--yellow); color: var(--black); font-weight: 650; }
+      .links { display: flex; flex-wrap: wrap; gap: 1rem 1.1rem; margin-top: 2.6rem; }
+      .links a { padding: 0.95em 1.3em; background: var(--cyan); color: var(--black); font: 700 1.05rem/1.1 var(--mono); text-decoration: none; box-shadow: 0.42em 0.42em 0 var(--black); }
+      .links a:hover { background: var(--yellow); }
+
+      /* ---- colours: the whole screen wears the scheme --------------------------------------------- */
+      .colours { --bg: #000054; --fg: #fff; --hi: var(--fg); overflow: clip; }
+      .colours .wash { position: absolute; inset: 0; background: var(--wash); }
+      .colours > .wrap { position: relative; }
+      .col-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.6rem clamp(40px, 6vw, 130px); align-items: end; }
+      .col-stage { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 4fr); gap: clamp(28px, 3vw, 64px); margin-top: clamp(40px, 4.5vw, 96px); align-items: start; }
+      .col-stage .cmd-in { --cmd-edge: color-mix(in srgb, var(--t-text) 45%, var(--t-bg)); }
+      .old-look { position: absolute; inset: 0; z-index: 0; }
+      .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr)); gap: 0.55rem; }
+      .swatches button { position: relative; aspect-ratio: 8 / 5; padding: 0; border: 0; cursor: pointer; background: linear-gradient(90deg, var(--a) 50%, var(--b) 0); box-shadow: 0 0 0 1px color-mix(in srgb, var(--fg) 45%, transparent); transition: scale 0.15s var(--ease); }
+      .swatches button::before { content: ''; position: absolute; left: 50%; right: 0; top: 40%; height: 18%; background: var(--c); }
+      .swatches button::after { content: ''; position: absolute; left: 10%; top: 24%; width: 28%; height: 8%; background: var(--d); box-shadow: 0 0.42rem 0 var(--d), 0 0.84rem 0 var(--d); opacity: 0.85; }
+      .swatches button:hover { scale: 1.12; z-index: 1; }
+      .swatches [aria-pressed='true'] { box-shadow: 0 0 0 4px var(--fg); }
+      .scheme { font: 800 clamp(1.5rem, 1rem + 2vw, 3rem)/1.05 var(--mono); letter-spacing: -0.05em; min-height: 2.2em; display: flex; align-items: end; margin-bottom: 1.1rem; }
+      .no-js-only { margin: 2.5rem 0 0; }
+      @media (scripting: none) { .js-only { display: none !important; } }
+      @media (scripting: enabled) {
+        .no-js-only, #demo > img { display: none; }
+        h1 { font-size: 0; line-height: 0; }
       }
-      .fkeys a {
-        display: flex;
-        align-items: stretch;
-        gap: 0;
-        text-decoration: none;
-        font: 600 15px/1 var(--mono);
-        color: var(--nc-black);
-        padding: 4px 3px;
+      .live-edit { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(40px, 5vw, 110px); align-items: center; margin-top: var(--gap); }
+      .live-edit .copy > * + * { margin-top: 1.1rem; }
+      .live-edit h3 { font: 800 clamp(1.7rem, 1.1rem + 2vw, 3.1rem)/1.02 var(--mono); letter-spacing: -0.05em; }
+      .live-edit figure { margin: 0; }
+
+      /* ---- keyboard --------------------------------------------------------------------------------- */
+      .kb-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.6rem clamp(40px, 6vw, 130px); align-items: end; }
+      .board { display: none; }
+      .js .board { display: grid; grid-template-columns: repeat(60, 1fr); gap: 0.42cqi; margin-top: clamp(40px, 4vw, 84px); padding: 1.1cqi; background: var(--black); }
+      .board-box { container-type: inline-size; }
+      .board i { grid-column: span var(--w, 4); display: grid; place-items: center; height: 5.1cqi; background: #2c2c2c; color: #8d8d8d; font: 600 1.15cqi/1 var(--mono); transition: background 0.18s, color 0.18s, translate 0.1s; }
+      .board i.f { height: 3.7cqi; }
+      .board i.use { background: var(--blue); color: var(--white); }
+      .board i.lit { background: var(--yellow); color: var(--black); translate: 0 0.22cqi; }
+      .board i.gap { visibility: hidden; }
+      .cheat { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: 0 clamp(20px, 2.4vw, 56px); margin: 2.2rem 0 0; }
+      .cheat div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.72em 0.8em; border-bottom: 2px solid var(--ink); transition: background 0.18s; cursor: default; }
+      .cheat div.lit { background: var(--yellow); color: var(--black); }
+      .cheat dt { font-weight: 600; }
+      .cheat dd { margin: 0; text-align: right; }
+
+      /* ---- small things, get it, questions --------------------------------------------------------- */
+      .more { list-style: none; margin: 3rem 0 0; padding: 0; columns: 20rem; column-gap: clamp(28px, 3.4vw, 80px); }
+      .more li { break-inside: avoid; padding: 0.9rem 0 1rem; border-top: 2px solid var(--cyan); }
+      .more li:target { background: var(--yellow); color: var(--black); }
+      .get { width: 100%; margin-top: clamp(32px, 3.6vw, 72px); border-collapse: collapse; }
+      .get thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .get tr { position: relative; border-top: 3px solid var(--black); transition: background 0.15s, color 0.15s; }
+      .get tr:last-child { border-bottom: 3px solid var(--black); }
+      .get td { padding: 0.75em 1rem; vertical-align: middle; }
+      .get td:first-child { font: 800 clamp(1.7rem, 1rem + 2.7vw, 4rem)/1 var(--mono); letter-spacing: -0.06em; width: 34%; }
+      .get td:first-child a { text-decoration: none; }
+      .get td:first-child a::after { content: ''; position: absolute; inset: 0; }
+      .get td:last-child { font: 600 1.05rem/1.4 var(--mono); text-align: right; }
+      .get tr:hover, .get tr:focus-within { background: var(--black); color: var(--yellow); }
+      .get tr:hover code, .get tr:focus-within code { background: none; }
+      .get-links { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; margin-top: 1.8rem; font: 700 1.05rem/1.4 var(--mono); }
+      .faq { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 2rem clamp(40px, 6vw, 130px); align-items: start; }
+      h2 + .lead { margin-top: 1.4rem; }
+      .swatches + .body { margin: 1.2rem 0 0.4rem; }
+      .js .faq .sweep, .faq h2 { position: sticky; top: 2rem; }
+      details { border-top: 2px solid var(--cyan); }
+      details:last-child { border-bottom: 2px solid var(--cyan); }
+      summary { list-style: none; display: flex; gap: 1rem; padding: 1rem 0; font: 700 1.2rem/1.35 var(--mono); letter-spacing: -0.03em; cursor: pointer; }
+      summary::-webkit-details-marker { display: none; }
+      summary::before { content: '+'; flex: none; width: 1.6em; height: 1.35em; text-align: center; background: var(--cyan); color: var(--black); }
+      [open] > summary::before { content: '–'; background: var(--yellow); }
+      details p { padding: 0 0 1.5rem calc(1.6 * 1.2rem + 1rem); max-width: 46em; }
+      @supports (interpolate-size: allow-keywords) {
+        details { interpolate-size: allow-keywords; }
+        details::details-content { height: 0; overflow: clip; transition: height 0.28s var(--ease), content-visibility 0.28s allow-discrete; }
+        details[open]::details-content { height: auto; }
       }
-      .fkeys b { color: var(--nc-white); padding: 8px 6px 8px 8px; font-weight: 600; }
-      .fkeys span { background: var(--nc-cyan); flex: 1; padding: 8px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .fkeys a:hover span { background: var(--nc-yellow); }
-      .fkeys a:focus-visible { outline-offset: -3px; box-shadow: none; }
-      @media (max-width: 960px) {
-        html { scroll-padding-top: 104px; } /* two rows of keys */
-        .fkeys ol { grid-template-columns: repeat(3, 1fr); }
+      footer { background: var(--black); color: var(--white); padding: 3.4rem 0 3.8rem; font-size: 0.95rem; }
+      footer ul { list-style: none; padding: 0; margin: 0 0 1.6rem; display: flex; flex-wrap: wrap; gap: 0.6rem 2.2rem; font: 600 1rem/1.4 var(--mono); }
+      footer p { margin-top: 0.7rem; color: #b9b9b9; max-width: 80em; }
+
+      /* ---- narrower --------------------------------------------------------------------------------- */
+      @media (max-width: 999px) {
+        .hero-text, .intro, .rename, .pal, .server-head, .limits, .col-head, .col-stage, .live-edit, .kb-head, .faq { grid-template-columns: minmax(0, 1fr); align-items: start; }
+        .js .faq .sweep, .faq h2 { position: relative; top: 0; }
+        /* the live demo comes right after the first sentence, the long text below it */
+        .rename, .pal { gap: 0; }
+        .rename .copy, .pal .copy { display: contents; }
+        .copy > .lead ~ * { order: 2; }
+        .pal .chips { margin-top: 1.6rem; }
+        .live, .box { order: 1; margin: 2rem 0; min-width: 0; }
+        .safe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .fkeys ol { grid-template-columns: repeat(6, 1fr); }
         .fkeys .wide-only { display: none; }
       }
-      @media (max-width: 380px) {
-        .fkeys a { font-size: 12px; padding: 4px 1px; }
-        .fkeys b, .fkeys span { padding-inline: 4px; }
+      @media (max-width: 720px) {
+        .install, .safe { grid-template-columns: minmax(0, 1fr); }
+        .fkeys a { padding-inline: 0; font-size: 0.72rem; }
+        .fkeys b { display: none; }
+        .fkeys span { padding: 0 0.2em; margin-inline: 1px; text-align: center; letter-spacing: -0.05em; }
+        .js .board { display: none; }
+        .get tr { display: block; padding: 0.9rem 0; }
+        .get td { display: block; width: auto; padding: 0.15rem 0.5rem; }
+        .get td:first-child { width: auto; padding-bottom: 0.35rem; }
+        .get td:last-child { text-align: left; }
+        .pal-box ul { height: 19rem; }
+        .pal-box .h small { display: none; }
+        .pal-box .h { grid-template-columns: 1.4rem minmax(0, 1fr) auto; }
+        .pal-box .h span { overflow: hidden; text-overflow: ellipsis; }
+        .term code { font-size: 12px; }
+        .names td:first-child { width: 42%; }
+        .install li { padding-left: 2.6rem; }
+        details p { padding-left: 0; }
       }
-
-      /* ---- sections ------------------------------------------------------------------- */
-      main { padding-bottom: 40px; }
-      .intro { padding-block: clamp(40px, 7vw, 88px) clamp(16px, 3vw, 32px); }
-      .intro p { font-size: 1.15rem; }
-      h1, h2, h3 { overflow-wrap: anywhere; }
-      .signature { font-family: var(--mono); color: var(--muted); }
-      .intro h2, .block h2, .chapter > h2, .server h2 { font-size: clamp(1.6rem, 3.6vw, 2.4rem); margin: 0 0 0.5em; }
-
-      /* ---- two panels, as in the app: what is new, where to get it ---------------------- */
-      .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; padding-block: 28px clamp(24px, 5vw, 56px); }
-      .panel { background: var(--nc-blue); color: var(--nc-white); border: 6px double var(--nc-cyan); padding: 0 0 10px; min-width: 0; }
-      .panel h2 {
-        /* the title sits on the frame */
-        width: fit-content;
-        max-width: calc(100% - 24px);
-        margin: -0.95em auto 0.5em;
-        padding: 0.1em 0.6em;
-        background: var(--nc-cyan);
-        color: var(--nc-black);
-        font-size: 1.15rem;
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+        .js .sweep, .js .sweep.in { clip-path: none; }
+        .js .sweep::after { content: none; }
       }
-      .panel ul { list-style: none; margin: 0; padding: 0; }
-      .panel a {
-        display: flex;
-        gap: 14px;
-        align-items: baseline;
-        padding: 7px 14px;
-        color: var(--nc-white);
-        text-decoration: none;
-        font: 1rem/1.35 var(--mono);
-      }
-      .panel b { flex: none; min-width: 4ch; font-weight: 400; color: var(--nc-yellow); }
-      .panel span { flex: 1; min-width: 0; }
-      .panel i { flex: none; font-style: normal; color: var(--nc-yellow); }
-      .panel a:hover, .panel a:focus-visible, .panel a:hover *, .panel a:focus-visible * { background: var(--nc-cyan); color: var(--nc-black); }
-      .panel a:focus-visible { outline-offset: -3px; box-shadow: none; }
-      @media (max-width: 760px) {
-        .panels { grid-template-columns: 1fr; gap: 36px; }
-      }
-
-      /* ---- features: chapters with a wide one, then pairs ------------------------------- */
-      .chapter { padding-block: clamp(32px, 5vw, 64px) clamp(8px, 2vw, 24px); }
-      .chapter > h2 { display: flex; align-items: center; gap: 0.6em; margin: 0; }
-      .chapter > h2::after { content: ''; flex: 1; min-width: 24px; border-top: 6px double var(--frame); }
-      .feature {
-        display: grid;
-        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-        gap: clamp(20px, 4vw, 56px);
-        align-items: center;
-        padding: clamp(24px, 4vw, 48px) 0;
-      }
-      .flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-      .flip .text { order: 2; }
-      .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 4vw, 48px); padding: clamp(16px, 3vw, 36px) 0; }
-      .small { display: flex; flex-direction: column; gap: 20px; }
-      .small .shot { order: -1; }
-      .feature h3, .small h3 { font-size: clamp(1.25rem, 2.4vw, 1.6rem); margin: 0 0 0.6em; }
-      .lead { font-weight: 650; margin: 0 0 0.6em; }
-      .text p { margin: 0 0 0.8em; }
-      .keys { margin: 1em 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; font-size: 0.92rem; color: var(--muted); }
-      .keys dt { font-family: var(--mono); }
-      .keys dd { margin: 0; color: var(--text); }
-      .shot { margin: 0; border: 6px double var(--frame); background: var(--nc-black); }
-      .shot a, .browser a { display: block; cursor: zoom-in; }
-      .below { margin-top: 1.8em; }
-      code { font: 0.9em/1.4 var(--mono); background: var(--code-bg); padding: 0.1em 0.3em; }
-      @media (max-width: 820px) {
-        .feature, .flip, .pair { grid-template-columns: minmax(0, 1fr); }
-        .flip .text { order: 0; }
-        .small .shot { order: 0; }
-      }
-
-      /* ---- the server version: back to the blue screen ----------------------------------- */
-      .server {
-        --code-bg: #000050;
-        --link: var(--nc-yellow);
-        background: var(--nc-blue);
-        color: var(--nc-white);
-        margin-top: clamp(32px, 6vw, 72px);
-        padding: clamp(40px, 7vw, 88px) 0;
-      }
-      .server + .block { border-top: 0; }
-      .server h2 { color: var(--nc-yellow); }
-      .server h3 { font-size: clamp(1.15rem, 2.2vw, 1.4rem); margin: 0 0 0.8em; }
-      .server-lead { font-size: 1.15rem; margin: 0; }
-      .browser { margin: 2em 0 0; border: 2px solid var(--nc-black); box-shadow: 6px 6px 0 var(--nc-black); background: var(--nc-black); }
-      .browser p { max-width: none; margin: 0; padding: 8px; background: var(--nc-cyan); }
-      .browser span { display: block; padding: 5px 12px; background: var(--nc-white); color: var(--nc-black); font: 600 14px/1.3 var(--mono); }
-      .install { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 4vw, 56px); margin: clamp(32px, 5vw, 56px) 0; }
-      .install ol { margin: 0; padding: 0; list-style: none; counter-reset: step; }
-      .install li { counter-increment: step; position: relative; padding: 0 0 0 2.4em; margin: 0 0 0.9em; }
-      .install li::before { content: counter(step); position: absolute; left: 0; top: 0.1em; font: 700 1.1rem/1.4 var(--mono); color: var(--nc-yellow); }
-      .install p { margin: 1em 0 0; }
-      pre { margin: 0.6em 0 0; padding: 14px 16px; background: #000050; border: 2px solid var(--nc-cyan); white-space: pre-wrap; overflow-wrap: anywhere; }
-      pre code { background: none; padding: 0; font-size: 0.86rem; line-height: 1.55; }
-      .safe { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px 40px; margin: 0; padding: 0; list-style: none; }
-      .safe b { color: var(--nc-yellow); }
-      .limits { margin: clamp(28px, 4vw, 44px) 0 0; padding: 18px 20px; border: 6px double var(--nc-cyan); }
-      .limits p { max-width: 90ch; margin: 0; }
-      .limits p + p { margin-top: 0.8em; }
-      .server-links { max-width: none; margin: 28px 0 0; }
-      .server-links a {
-        font: 700 1rem/1.2 var(--mono);
-        padding: 14px 18px;
-        text-decoration: none;
-        border: 2px solid var(--nc-black);
-        box-shadow: 4px 4px 0 var(--nc-black);
-        background: var(--nc-cyan);
-        color: var(--nc-black);
-      }
-      .server-links a:first-child { background: var(--nc-yellow); }
-      .server-links a:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--nc-black); }
-      @media (max-width: 820px) { .install { grid-template-columns: minmax(0, 1fr); } }
-      @media (max-width: 480px) {
-        pre { padding: 12px; }
-        pre code { font-size: 12px; } /* the longest line of the docker command stays in one piece */
-      }
-
-      .block { padding: clamp(40px, 7vw, 88px) 0; border-top: 1px solid var(--rule); }
-      .more { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px 36px; margin: 1.6em 0 0; padding: 0 0 0 1.1em; }
-      .more li { padding-left: 0.2em; }
-      .more li:target { outline: 3px solid var(--nc-cyan); outline-offset: 6px; }
-      .cheat { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px 28px; margin: 1.6em 0 0; padding: 0; }
-      .cheat div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dotted var(--rule); }
-      .cheat dt { margin: 0; }
-      .cheat dd { margin: 0; text-align: right; }
-      .platforms { width: 100%; border-collapse: collapse; margin-top: 1.4em; font-size: 0.98rem; }
-      .platforms th, .platforms td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
-      .platforms th { font-family: var(--mono); }
-      .table-scroll { overflow-x: auto; }
-      details { border-bottom: 1px solid var(--rule); padding: 14px 0; max-width: 80ch; }
-      summary { cursor: pointer; font: 700 1.08rem/1.4 var(--mono); }
-      details p { margin: 0.6em 0 0; }
-      footer { background: var(--nc-blue); color: var(--nc-white); padding: 32px 0 40px; font-size: 0.95rem; }
-      footer a { color: var(--nc-yellow); }
-      footer ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 28px; }
-      footer p { margin: 16px 0 0; color: #c8ccff; }
+      /* no keys on a touch screen: the buttons of the demo do the same */
+      @media (hover: none) and (pointer: coarse) { .demo-foot p { display: none; } }
     </style>
     <script src="i18n.js" defer></script>
+    <script src="themes.js" defer></script>
+    <script src="page.js" defer></script>
   </head>
   <body>
     <a class="skip" href="#features" data-i18n="skip">Skip to the features</a>
 
-    <header class="hero">
+    <header class="screen blue hero">
       <div class="wrap">
-        <div class="brand">
-          <span class="brand-id"><img src="favicon.png" alt="" width="40" height="40">FnF</span>
+        <div class="topline">
+          <span><img src="favicon.png" alt="" width="40" height="40">FnF</span>
           <div class="lang-switcher">
-            <label class="sr-only" for="site-lang-select" data-i18n="lang.label">Language</label>
-            <select id="site-lang-select" class="lang-select" name="lang">
-              <option value="en" lang="en">English</option>
-              <option value="de" lang="de">Deutsch</option>
-              <option value="fr" lang="fr">Français</option>
-              <option value="es" lang="es">Español</option>
-              <option value="pl" lang="pl">Polski</option>
-              <option value="ru" lang="ru">Русский</option>
-            </select>
+          <label class="sr-only" for="site-lang-select" data-i18n="lang.label">Language</label>
+          <select id="site-lang-select" class="lang-select" name="lang">
+          <option value="en" lang="en">English</option>
+          <option value="de" lang="de">Deutsch</option>
+          <option value="fr" lang="fr">Français</option>
+          <option value="es" lang="es">Español</option>
+          <option value="pl" lang="pl">Polski</option>
+          <option value="ru" lang="ru">Русский</option>
+          </select>
           </div>
         </div>
-        <h1>Files and Folders<span class="cursor" aria-hidden="true"></span></h1>
-        <p class="pitch" data-i18n="hero.pitch">A fast, keyboard-first two-panel file manager for macOS, Windows and Linux – and, as a Docker container, for Unraid and other servers. In the spirit of Norton Commander and Total Commander.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/krocon/files-and-folders-tauri/releases" data-i18n="hero.ctaReleases">Download for macOS, Windows, Linux</a>
-          <a class="btn btn-secondary" href="#server" data-i18n="hero.ctaServer">Docker for Unraid and NAS</a>
+        <h1>Files and Folders</h1>
+        <div class="hero-text">
+          <p class="pitch" data-i18n="hero.pitch">A fast, keyboard-first two-panel file manager for macOS, Windows and Linux – and, as a Docker container, for Unraid and other servers. In the spirit of Norton Commander and Total Commander.</p>
+          <div>
+            <div class="actions">
+              <a class="btn" href="https://github.com/krocon/files-and-folders-tauri/releases" data-i18n="hero.ctaReleases">Download for macOS, Windows, Linux</a>
+              <a class="btn btn-2" href="#server" data-i18n="hero.ctaServer">Docker for Unraid and NAS</a>
+            </div>
+            <p class="note" data-i18n="hero.note">Free and open source (MIT). Version 1.21.0 is available – <a href="https://github.com/krocon/files-and-folders-tauri/releases">download it from GitHub</a> for macOS, Windows and Linux.</p>
+          </div>
         </div>
-        <p class="note" data-i18n="hero.note">Free and open source (MIT). Version 1.21.0 is available – <a href="https://github.com/krocon/files-and-folders-tauri/releases">download it from GitHub</a> for macOS, Windows and Linux.</p>
-        <figure class="screen">
-          <img src="img/main.png" width="2560" height="1520" fetchpriority="high"
-               data-i18n-alt="hero.imgAlt"
-               alt="Files and Folders in the classic Norton colour scheme: the project folder on the left, holiday photos on the right with four of them marked, the function-key bar at the bottom">
-        </figure>
+        <div class="demo">
+          <div id="demo" data-i18n-aria="demo.aria" aria-label="File manager to try out: two panels with demo files">
+            <img src="img/main.png" width="2560" height="1520" loading="lazy" decoding="async" data-i18n-alt="hero.imgAlt" alt="Files and Folders in the classic Norton colour scheme: the project folder on the left, holiday photos on the right with four of them marked, the function-key bar at the bottom">
+          </div>
+          <div class="demo-foot js-only">
+            <p data-i18n="demo.hint">Your turn: <kbd>↑</kbd> <kbd>↓</kbd> move, <kbd>Space</kbd> marks, <kbd>F5</kbd> copies, <kbd>←</kbd> <kbd>→</kbd> change the panel, <kbd>Enter</kbd> opens a folder.</p>
+            <button type="button" class="quiet" id="demo-toggle"><span data-play data-i18n="demo.again">Play it again</span><span data-stop hidden data-i18n="demo.stop">Stop</span></button>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -399,348 +557,330 @@
       <ol>
         <li><a href="#features"><b>1</b><span data-i18n="nav.features">Features</span></a></li>
         <li><a href="#server"><b>2</b><span>Docker</span></a></li>
-        <li><a href="#keys"><b>3</b><span data-i18n="nav.keys">Keys</span></a></li>
-        <li><a href="#colours"><b>4</b><span data-i18n="nav.colours">Colours</span></a></li>
+        <li><a href="#colours"><b>3</b><span data-i18n="nav.colours">Colours</span></a></li>
+        <li><a href="#keys"><b>4</b><span data-i18n="nav.keys">Keys</span></a></li>
         <li><a href="#platforms"><b>5</b><span data-i18n="nav.platforms">Platforms</span></a></li>
         <li><a href="#faq"><b>6</b><span data-i18n="nav.faq">FAQ</span></a></li>
         <li class="wide-only"><a href="https://github.com/krocon/files-and-folders-tauri"><b>10</b><span>GitHub</span></a></li>
       </ol>
     </nav>
 
-    <main id="features">
-      <section class="intro wrap" aria-labelledby="intro-title">
-        <h2 id="intro-title" data-i18n="intro.title">Become a master of file management</h2>
-        <p data-i18n="intro.body">I have been building file managers for myself since 2016 – first one that ran in the browser, now a real desktop app. FnF puts two folders side by side, lets you do everything with the keyboard and runs the slow work in the background while you go on.</p>
-        <p class="signature">Marc Kronberg</p>
-      </section>
-
-      <div class="panels wrap">
-        <section class="panel" aria-labelledby="news-title">
-          <h2 id="news-title" data-i18n="news.title">New in the app</h2>
-          <ul>
-            <li><a href="#languages"><b>1.21</b><span data-i18n="news.languages">41 languages</span></a></li>
-            <li><a href="#f-editor"><b>1.20</b><span data-i18n="news.editor">Built-in text editor</span></a></li>
-            <li><a href="#server"><b>1.19</b><span data-i18n="news.server">Docker version for Unraid and NAS</span></a></li>
-            <li><a href="#colours-live"><b>1.18</b><span data-i18n="news.colours">Edit colours live</span></a></li>
-            <li><a href="#f-metadata"><b>1.16</b><span data-i18n="news.metadata">File names from metadata</span></a></li>
-            <li><a href="#f-mole"><b>1.16</b><span data-i18n="news.mole">Clean up the Mac with Mole</span></a></li>
-            <li><a href="#f-terminal"><b>1.10</b><span data-i18n="news.terminal">Terminal below the panels</span></a></li>
-          </ul>
-        </section>
-        <section class="panel" id="get" aria-labelledby="get-title">
-          <h2 id="get-title" data-i18n="get.title">Get it</h2>
-          <ul>
-            <li><a href="https://github.com/krocon/files-and-folders-tauri/releases"><span>macOS</span><i>.dmg</i></a></li>
-            <li><a href="https://github.com/krocon/files-and-folders-tauri/releases"><span>Windows</span><i>.exe .msi</i></a></li>
-            <li><a href="https://github.com/krocon/files-and-folders-tauri/releases"><span>Linux</span><i>.deb .rpm AppImage</i></a></li>
-            <li><a href="#server"><span>Unraid</span><i>Docker</i></a></li>
-            <li><a href="#server"><span data-i18n="get.other">Other servers</span><i>Docker</i></a></li>
-            <li><a href="https://github.com/krocon/files-and-folders-tauri"><span data-i18n="get.source">Source code</span><i>GitHub</i></a></li>
-            <li><a href="https://github.com/krocon/files-and-folders-tauri/releases"><span data-i18n="get.notes">All versions</span><i>GitHub</i></a></li>
-          </ul>
-        </section>
-      </div>
-
-      <section class="chapter wrap" aria-labelledby="ch-around">
-        <h2 id="ch-around" data-i18n="ch.around">Get around</h2>
-
-        <article class="feature" id="f-panels">
-          <div class="text">
-            <h3 data-i18n="f.panels.title">Two panels, tabs everywhere</h3>
-            <p class="lead" data-i18n="f.panels.lead">Source on the left, target on the right – the fastest way to move files around.</p>
-            <p data-i18n="f.panels.body">Each side has a clickable path, favourites and as many tabs as you like. Drag tabs to reorder them or onto the other side, swap the panels, or make the target show the same folder as the source. The folder menu brings drives with their free space, servers, favourites and recent folders together. Tabs, cursor, marks and sort order survive a restart – every tab even remembers its last 50 folders.</p>
-            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Tab</kbd> <kbd>Ctrl+T</kbd> <kbd>Ctrl+U</kbd> <kbd>Alt+F1</kbd></dd><dt>macOS</dt><dd><kbd>Tab</kbd> <kbd>⌘⌥T</kbd> <kbd>⌘U</kbd> <kbd>⌥F1</kbd></dd></dl>
+    <main>
+      <section class="screen paper" style="--from: var(--blue)" aria-labelledby="intro-title">
+        <div class="wrap intro">
+          <div>
+            <h2 id="intro-title" class="sweep" data-i18n="intro.title">Become a master of file management</h2>
+            <p class="lead" data-i18n="intro.body">I have been building file managers for myself since 2016 – first one that ran in the browser, now a real desktop app. FnF puts two folders side by side, lets you do everything with the keyboard and runs the slow work in the background while you go on.</p>
+            <p class="signature">Marc Kronberg</p>
           </div>
-          <figure class="shot"><a href="img/folder-menu.png"><img src="img/folder-menu.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.panels.alt" alt="Two panels with tabs; the folder menu of the right panel lists Home, three drives with free space, servers, favourites and recent folders"></a></figure>
-        </article>
-
-        <div class="pair">
-        <article class="small" id="f-keyboard">
-          <div class="text">
-            <h3 data-i18n="f.keyboard.title">Keyboard first</h3>
-            <p class="lead" data-i18n="f.keyboard.lead">Every function is an action with a name and a shortcut – type a few letters, press Enter.</p>
-            <p data-i18n="f.keyboard.body">The Command Palette finds any action and shows its key, so you learn the shortcuts on the way. The classic keys are where you expect them: F3 view, F5 copy, F6 move, F7 new folder, F8 delete.</p>
-            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+Shift+P</kbd></dd><dt>macOS</dt><dd><kbd>⌘⇧P</kbd></dd></dl>
+          <div class="news">
+            <h3 data-i18n="news.title">New in the app</h3>
+            <ol>
+              <li><a href="#languages"><b>1.21</b><span data-i18n="news.languages">41 languages</span></a></li>
+              <li><a href="#f-editor"><b>1.20</b><span data-i18n="news.editor">Built-in text editor</span></a></li>
+              <li><a href="#server"><b>1.19</b><span data-i18n="news.server">Docker version for Unraid and NAS</span></a></li>
+              <li><a href="#colours-live"><b>1.18</b><span data-i18n="news.colours">Edit colours live</span></a></li>
+              <li><a href="#f-metadata"><b>1.16</b><span data-i18n="news.metadata">File names from metadata</span></a></li>
+              <li><a href="#f-mole"><b>1.16</b><span data-i18n="news.mole">Clean up the Mac with Mole</span></a></li>
+              <li><a href="#f-terminal"><b>1.10</b><span data-i18n="news.terminal">Terminal below the panels</span></a></li>
+            </ol>
           </div>
-          <figure class="shot"><a href="img/command-palette.png"><img src="img/command-palette.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.keyboard.alt" alt="The Command Palette: typing co lists Copy, Connect to server, Colour schemes and more, each with its shortcut"></a></figure>
-        </article>
-
-        <article class="small" id="f-palette">
-          <div class="text">
-            <h3 data-i18n="f.palette.title">Find anything from the Command Palette</h3>
-            <p class="lead" data-i18n="f.palette.lead">Type invoice 2025 – files from all your folders, actions and folders in one list.</p>
-            <p data-i18n="f.palette.body">A name index built in the background (names, sizes and dates only, in memory only) answers in a few milliseconds, your tabs and recent folders are searched directly. Narrow it down with ext:pdf, in:Projects, size&gt;10m or modified:2025. On a hit the keys you know work: Enter opens, F3 previews, F5 and F6 copy or move it to the other side, Tab shows more – go to its location, find similar files, analyse the folder.</p>
-            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+Shift+P</kbd> <kbd>Tab</kbd></dd><dt>macOS</dt><dd><kbd>⌘⇧P</kbd> <kbd>Tab</kbd></dd></dl>
-          </div>
-          <figure class="shot"><a href="img/palette-files.png"><img src="img/palette-files.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.palette.alt" alt="The Command Palette for invoice 2025: five files from Downloads, Documents and Projects with the words highlighted"></a></figure>
-        </article>
         </div>
       </section>
 
-      <section class="chapter wrap" aria-labelledby="ch-copy">
-        <h2 id="ch-copy" data-i18n="ch.copy">Copy and move without worry</h2>
-
-        <article class="feature flip" id="f-jobs">
-          <div class="text">
-            <h3 data-i18n="f.jobs.title">Jobs in the background</h3>
-            <p class="lead" data-i18n="f.jobs.lead">Start a big copy and keep working – the window never freezes.</p>
-            <p data-i18n="f.jobs.body">Copy, move, delete, pack and search run as jobs with progress, rate and remaining time. Pause, resume or cancel them; slow network drives and servers are handled the same way.</p>
-            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>F5</kbd> <kbd>F6</kbd> <kbd>Ctrl+F11</kbd></dd><dt>macOS</dt><dd><kbd>F5</kbd> <kbd>F6</kbd> <kbd>⌃K F6</kbd></dd></dl>
-          </div>
-          <figure class="shot"><a href="img/task-list.png"><img src="img/task-list.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.jobs.alt" alt="The task list: a copy at 62 percent with rate and a pause button, a waiting move and a finished delete"></a></figure>
-        </article>
-
-        <div class="pair">
-        <article class="small" id="f-safe">
-          <div class="text">
-            <h3 data-i18n="f.safe.title">Safe by default</h3>
-            <p class="lead" data-i18n="f.safe.lead">Delete goes to the trash, nothing is overwritten without asking.</p>
-            <p data-i18n="f.safe.body">If a file already exists you see both versions with size and date and decide once – or for all further conflicts. Copies are written under a temporary name first, so there is never a half-written file under the real name.</p>
-            <dl class="keys"><dt>Windows, Linux</dt><dd data-i18n="f.safe.keysWin"><kbd>F8</kbd> trash, <kbd>Shift+F8</kbd> permanently</dd><dt>macOS</dt><dd data-i18n="f.safe.keysMac"><kbd>F8</kbd> trash, <kbd>⇧F8</kbd> permanently</dd></dl>
-          </div>
-          <figure class="shot"><a href="img/conflict-dialog.png"><img src="img/conflict-dialog.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.safe.alt" alt="The question when a file exists: new and existing photo with size and date, buttons Overwrite, Skip, Rename and Overwrite if newer"></a></figure>
-        </article>
-
-        <article class="small" id="f-sync">
-          <div class="text">
-            <h3 data-i18n="f.sync.title">Compare and synchronise folders</h3>
-            <p class="lead" data-i18n="f.sync.lead">Which files differ – and make both sides equal.</p>
-            <p data-i18n="f.sync.body">Compare two folders with all subfolders by size and date (with a tolerance for FAT and network drives) or byte by byte. Every row gets a suggested action – copy left or right, delete, nothing – that you can change before you start. Copies go through temporary files, deletes to the trash, and nothing that changed since the comparison is overwritten.</p>
-            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Shift+F2</kbd> <kbd>Ctrl+Shift+S</kbd></dd><dt>macOS</dt><dd><kbd>⇧F2</kbd> <kbd>⌘⇧S</kbd></dd></dl>
-          </div>
-          <figure class="shot"><a href="img/sync-folders.png"><img src="img/sync-folders.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.sync.alt" alt="Synchronise folders: the photo folder against its backup, eleven files to copy to the right and one to the left"></a></figure>
-        </article>
-        </div>
-      </section>
-
-      <section class="chapter wrap" aria-labelledby="ch-find">
-        <h2 id="ch-find" data-i18n="ch.find">Find and tidy up</h2>
-
-        <article class="feature" id="f-search">
-          <div class="text">
-            <h3 data-i18n="f.search.title">Search into a tab</h3>
-            <p class="lead" data-i18n="f.search.lead">Results land in a tab you work with like a folder.</p>
-            <p data-i18n="f.search.body">Search by name, content, size, date and depth; hits stream in while the search runs. Copy, move, rename or view them right there, and keep favourite searches as templates.</p>
-            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Alt+F7</kbd></dd><dt>macOS</dt><dd><kbd>⌥F7</kbd></dd></dl>
-          </div>
-          <figure class="shot"><a href="img/search-results.png"><img src="img/search-results.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.search.alt" alt="A search for *.jpg: 22 hits in their own tab with a folder column"></a></figure>
-        </article>
-
-        <div class="pair">
-        <article class="small" id="f-flat">
-          <div class="text">
-            <h3 data-i18n="f.flat.title">Flat view</h3>
-            <p class="lead" data-i18n="f.flat.lead">Every file below a folder in one list.</p>
-            <p data-i18n="f.flat.body">All files of all subfolders in the same tab, with a Path column. Sort, mark, copy, delete or rename across all of them at once – the same key brings the normal view back.</p>
-            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+B</kbd></dd><dt>macOS</dt><dd><kbd>⌘B</kbd></dd></dl>
-          </div>
-          <figure class="shot"><a href="img/flat-view.png"><img src="img/flat-view.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.flat.alt" alt="Flat view of the photo folder: 36 entries from the folder and its subfolders Edited, Panorama and Videos"></a></figure>
-        </article>
-
-        <article class="small" id="f-disk">
-          <div class="text">
-            <h3 data-i18n="f.disk.title">Disk usage</h3>
-            <p class="lead" data-i18n="f.disk.lead">See at a glance what eats your disk.</p>
-            <p data-i18n="f.disk.body">Sizes with share bars next to rings or tiles, the largest files of a folder, and a basket that collects what can go – removed with F8.</p>
-            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+Shift+D</kbd></dd><dt>macOS</dt><dd><kbd>⌘⇧D</kbd></dd></dl>
-          </div>
-          <figure class="shot"><a href="img/disk-usage.png"><img src="img/disk-usage.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.disk.alt" alt="Disk usage of the home folder: list by size with share bars and a ring chart, two folders marked for removal"></a></figure>
-        </article>
-        </div>
-
-        <article class="feature flip" id="f-duplicates">
-          <div class="text">
-            <h3 data-i18n="f.duplicates.title">Duplicates and similar images</h3>
-            <p class="lead" data-i18n="f.duplicates.lead">Free space without fear: rules decide which copy stays.</p>
-            <p data-i18n="f.duplicates.body">Find identical files, similar photos in another size or quality, or similar comics. Rules like “keep the oldest” or “keep the higher resolution” mark the rest; you check each group with thumbnails before anything goes to the trash.</p>
-            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Alt+Shift+F7</kbd></dd><dt>macOS</dt><dd><kbd>⌥⇧F7</kbd></dd></dl>
-          </div>
-          <figure class="shot"><a href="img/similar-images.png"><img src="img/similar-images.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.duplicates.alt" alt="Similar images: an original photo and its edited copy as thumbnails side by side, the list marks the smaller copy for deletion"></a></figure>
-        </article>
-
-        <div class="pair">
-        <article class="small" id="f-group">
-          <div class="text">
-            <h3 data-i18n="f.group.title">Group files and clean folders</h3>
-            <p class="lead" data-i18n="f.group.lead">Bring order into a messy folder in one step.</p>
-            <p data-i18n="f.group.body">Move files into folders made from their names, remove empty folders and what a download left behind (.nfo files, samples, .DS_Store) – judged folder by folder –, create many folders from a template – each with a preview first.</p>
-            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Alt+G</kbd> <kbd>Ctrl+Alt+R</kbd></dd><dt>macOS</dt><dd><kbd>⌥G</kbd> <kbd>⌘⌥R</kbd></dd></dl>
-          </div>
-          <figure class="shot"><a href="img/group-files-dialog.png"><img src="img/group-files-dialog.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.group.alt" alt="Group files: four photos go into the folder IMG, shown in a preview"></a></figure>
-        </article>
-
-        <article class="small" id="f-mole">
-          <div class="text">
-            <h3 data-i18n="f.mole.title">Clean up the Mac</h3>
-            <p class="lead" data-i18n="f.mole.lead">See what a clean-up would remove – before anything is removed.</p>
-            <p data-i18n="f.mole.body">FnF shows the preview of Mole, the open-source cleaner, as a table with area, path and size. Protect what should stay, then confirm once more: Mole deletes for good and empties the Trash. FnF never uses sudo and never asks for a password.</p>
-            <dl class="keys"><dt data-i18n="f.compare.keysLabel">Menu</dt><dd data-i18n="f.mole.keysValue">Commands, Clean up Mac (Mole)…</dd></dl>
-          </div>
-          <figure class="shot"><a href="img/mole-preview.png"><img src="img/mole-preview.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.mole.alt" alt="Clean up Mac: the preview as a table with area, path and size, the largest entries first"></a></figure>
-        </article>
-        </div>
-      </section>
-
-      <section class="chapter wrap" aria-labelledby="ch-change">
-        <h2 id="ch-change" data-i18n="ch.change">Look inside and change</h2>
-
-        <article class="feature" id="f-multirename">
-          <div class="text">
-            <h3 data-i18n="f.multirename.title">Multi rename with preview and undo</h3>
+      <section class="screen black" style="--from: var(--paper)" id="f-multirename" aria-labelledby="rename-title">
+        <div class="wrap rename">
+          <div class="copy">
+            <h2 id="rename-title" class="sweep" data-i18n="f.multirename.title">Multi rename with preview and undo</h2>
             <p class="lead" data-i18n="f.multirename.lead">Rename hundreds of files in one go – and see every new name first.</p>
-            <p data-i18n="f.multirename.body">Name, extension, counter and date macros, case rules, search and replace with regular expressions, presets. Problems show up in the preview, and a finished rename can be undone.</p>
+            <p class="body" data-i18n="f.multirename.body">Name, extension, counter and date macros, case rules, search and replace with regular expressions, presets. Problems show up in the preview, and a finished rename can be undone.</p>
             <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+M</kbd></dd><dt>macOS</dt><dd><kbd>⌘F6</kbd></dd></dl>
-          </div>
-          <figure class="shot"><a href="img/multi-rename-dialog.png"><img src="img/multi-rename-dialog.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.multirename.alt" alt="Multi rename: the pattern Italy 2026 - [C].[E] turns four photos into Italy 2026 - 0001.jpg and so on"></a></figure>
-        </article>
-
-        <div class="pair">
-        <article class="small" id="f-metadata">
-          <div class="text">
-            <h3 data-i18n="f.metadata.title">File names from metadata</h3>
+            <h3 id="f-metadata" data-i18n="f.metadata.title">File names from metadata</h3>
             <p class="lead" data-i18n="f.metadata.lead">Photos by the day they were taken, music by artist and title.</p>
-            <p data-i18n="f.metadata.body">With ExifTool (a free program of its own), patterns such as <code>[=@taken]</code> or <code>[=Artist] - [=Title]</code> take values from inside the files. The same values group files into folders, find them and fill a table. FnF only reads metadata, it never changes it.</p>
+            <p class="body" data-i18n="f.metadata.body">With ExifTool (a free program of its own), patterns such as <code>[=@taken]</code> or <code>[=Artist] - [=Title]</code> take values from inside the files. The same values group files into folders, find them and fill a table. FnF only reads metadata, it never changes it.</p>
             <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+M</kbd> <kbd>Alt+F3</kbd></dd><dt>macOS</dt><dd><kbd>⌘F6</kbd> <kbd>⌥F3</kbd></dd></dl>
           </div>
-          <figure class="shot"><a href="img/multi-rename-metadata.png"><img src="img/multi-rename-metadata.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.metadata.alt" alt="Multi rename with the pattern [=@taken]_[C].[E]: four photos get names made of the date they were taken and a counter"></a></figure>
-        </article>
-
-        <article class="small" id="f-images">
-          <div class="text">
-            <h3 data-i18n="f.images.title">Image overview</h3>
-            <p class="lead" data-i18n="f.images.lead">Find a picture by looking at it.</p>
-            <p data-i18n="f.images.body">One key turns the two panels into a grid of thumbnails with a folder tree, with all subfolders if you like. A double click shows a picture large, camera raw files too. Mark, copy, move or delete right there – the same key brings the panels back as they were.</p>
-            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+Shift+I</kbd></dd><dt>macOS</dt><dd><kbd>⌘⇧I</kbd></dd></dl>
+          <div class="live js-only" id="rename-live">
+            <label for="pattern" data-i18n="rename.pattern">Pattern – type your own</label>
+            <input id="pattern" value="[N].[E]" spellcheck="false" autocomplete="off" autocapitalize="off">
+            <div class="chips">
+              <button type="button">Italy 2026 - [C].[E]</button>
+              <button type="button">[=@taken]_[C].[E]</button>
+              <button type="button">[P] ([N4-8]).[E]</button>
+            </div>
+            <table class="names">
+              <thead><tr><th scope="col" data-i18n="rename.old">Old name</th><th scope="col" data-i18n="rename.new">New name</th></tr></thead>
+              <tbody></tbody>
+            </table>
           </div>
-          <figure class="shot"><a href="img/image-overview.png"><img src="img/image-overview.png" width="2560" height="1440" loading="lazy" decoding="async" data-i18n-alt="f.images.alt" alt="Image overview: 18 pictures from two folders as tiles, the folder tree on the left"></a></figure>
-        </article>
-        </div>
-
-        <article class="feature flip" id="f-editor">
-          <div class="text">
-            <h3 data-i18n="f.editor.title">Built-in editor</h3>
-            <p class="lead" data-i18n="f.editor.lead">Change a text file right where you are.</p>
-            <p data-i18n="f.editor.body">Every file opens in a window of its own, in the colours of your scheme: syntax highlighting, find and replace, several carets, undo. Encoding and line ends stay as they are – and if another program changes the file meanwhile, nothing is overwritten without asking. F4 still opens your own editor.</p>
-            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+F4</kbd></dd><dt>macOS</dt><dd><kbd>⌘F4</kbd></dd></dl>
-          </div>
-          <figure class="shot"><a href="img/editor.png"><img src="img/editor.png" width="1440" height="800" loading="lazy" decoding="async" data-i18n-alt="f.editor.alt" alt="The built-in editor in front of the main window in Norton blue: docker-compose.yml with coloured syntax"></a></figure>
-        </article>
-
-        <div class="pair">
-        <article class="small" id="f-viewer">
-          <div class="text">
-            <h3 data-i18n="f.viewer.title">Viewer and quick view</h3>
-            <p class="lead" data-i18n="f.viewer.lead">Look into files without opening another program.</p>
-            <p data-i18n="f.viewer.body">Text with search, hex and images in the viewer; the quick view shows the file under the cursor in the other panel while you move through the list.</p>
-            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>F3</kbd> <kbd>Ctrl+Q</kbd></dd><dt>macOS</dt><dd><kbd>F3</kbd> <kbd>⌃Q</kbd></dd></dl>
-          </div>
-          <figure class="shot"><a href="img/quick-view.png"><img src="img/quick-view.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.viewer.alt" alt="Quick view: the left panel shows the photo under the cursor of the right panel"></a></figure>
-        </article>
-
-        <article class="small" id="f-compare">
-          <div class="text">
-            <h3 data-i18n="f.compare.title">Compare files</h3>
-            <p class="lead" data-i18n="f.compare.lead">Two files side by side, the differences in colour.</p>
-            <p data-i18n="f.compare.body">Ignore white space or case, show the whole file or only the changes, jump from one difference to the next. Binary files are compared byte by byte.</p>
-            <dl class="keys"><dt data-i18n="f.compare.keysLabel">Menu</dt><dd data-i18n="f.compare.keysValue">File, Compare files…</dd></dl>
-          </div>
-          <figure class="shot"><a href="img/compare-files.png"><img src="img/compare-files.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.compare.alt" alt="Two configuration files compared side by side with three coloured differences"></a></figure>
-        </article>
-        </div>
-
-        <article class="feature" id="f-archives">
-          <div class="text">
-            <h3 data-i18n="f.archives.title">Archives as folders</h3>
-            <p class="lead" data-i18n="f.archives.lead">Open ZIP, TAR, 7z and RAR like any other folder.</p>
-            <p data-i18n="f.archives.body1">Browse, view and open files inside, pack and unpack, with passwords that are only kept in memory. Archives from elsewhere are treated as hostile – no zip-slip, no zip-bombs.</p>
-            <p data-i18n="f.archives.body2">ZIP, TAR and TAR.GZ can be changed, too: copy or move files in, delete entries, create folders. The archive is rewritten next to the original and replaced only when the new one is complete – a cancel leaves it as it was.</p>
-            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Enter</kbd> <kbd>Alt+F5</kbd> <kbd>Alt+F9</kbd> <kbd>F5</kbd> <kbd>F8</kbd></dd><dt>macOS</dt><dd><kbd>Enter</kbd> <kbd>⌥F5</kbd> <kbd>⌥F9</kbd> <kbd>F5</kbd> <kbd>F8</kbd></dd></dl>
-          </div>
-          <figure class="shot"><a href="img/archive-folder.png"><img src="img/archive-folder.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.archives.alt" alt="Inside the archive Italy 2026 best of.zip: folders and photos"></a></figure>
-        </article>
-      </section>
-
-      <section class="chapter wrap" aria-labelledby="ch-connect">
-        <h2 id="ch-connect" data-i18n="ch.connect">Servers, web and command line</h2>
-
-        <article class="feature flip" id="f-remote">
-          <div class="text">
-            <h3 data-i18n="f.remote.title">FTP, FTPS and SFTP servers</h3>
-            <p class="lead" data-i18n="f.remote.lead">Your web space as a folder in the panel.</p>
-            <p data-i18n="f.remote.body">Browse, copy in both directions, rename and delete like on your own disk. Passwords live only in your system keychain; host keys and certificates are checked, and plain FTP is marked as unencrypted.</p>
-            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+K</kbd></dd><dt>macOS</dt><dd><kbd>⌘K</kbd></dd></dl>
-          </div>
-          <figure class="shot"><a href="img/remote-panel.png"><img src="img/remote-panel.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.remote.alt" alt="The right panel shows the folder example.org on an SFTP server"></a></figure>
-        </article>
-
-        <div class="pair">
-        <article class="small" id="f-download">
-          <div class="text">
-            <h3 data-i18n="f.download.title">Download from URLs</h3>
-            <p class="lead" data-i18n="f.download.lead">Paste addresses, pick a panel, press Download.</p>
-            <p data-i18n="f.download.body">yt-dlp (installed separately) fetches the files as a task with progress, cancel and retry. Presets cover best video, 1080p and audio only, and while a file arrives the list already shows its future name. You need the right to download the content.</p>
-            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+Alt+U</kbd></dd><dt>macOS</dt><dd><kbd>⌘⌥U</kbd></dd></dl>
-          </div>
-          <figure class="shot"><a href="img/url-download-dialog.png"><img src="img/url-download-dialog.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.download.alt" alt="Download from URLs: target folder, three addresses of which one is refused, the preset Best video and the file name template"></a></figure>
-        </article>
-
-        <article class="small" id="f-mcp">
-          <div class="text">
-            <h3 data-i18n="f.mcp.title">AI agents (MCP)</h3>
-            <p class="lead" data-i18n="f.mcp.lead">Your agent proposes, you decide.</p>
-            <p data-i18n="f.mcp.body">A client such as Claude Desktop or Claude Code can see the panels, search, measure and compare – and propose to copy, move, rename or delete. The normal dialog opens with the full list, and nothing happens until you confirm it. For macOS and Linux, off by default.</p>
-          </div>
-          <figure class="shot"><a href="img/mcp-propose-rename.png"><img src="img/mcp-propose-rename.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.mcp.alt" alt="Multi rename with three new names proposed by Claude Code, waiting for a confirmation"></a></figure>
-        </article>
-        </div>
-
-        <article class="feature" id="f-terminal">
-          <div class="text">
-            <h3 data-i18n="f.terminal.title">Terminal</h3>
-            <p class="lead" data-i18n="f.terminal.lead">A real terminal below the panels – for everything the shell line cannot do.</p>
-            <p data-i18n="f.terminal.body">vim, htop, ssh with its password prompt: the terminal runs your shell in the folder of the active panel. Several terminals in tabs, two side by side, search in the output. While you type there, every key goes to the shell.</p>
-            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+J</kbd></dd><dt>macOS</dt><dd><kbd>⌘J</kbd></dd></dl>
-          </div>
-          <figure class="shot"><a href="img/terminal.png"><img src="img/terminal.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.terminal.alt" alt="Two terminals side by side below the panels, the search has found README twice"></a></figure>
-        </article>
-
-        <div class="pair">
-        <article class="small" id="f-shell">
-          <div class="text">
-            <h3 data-i18n="f.shell.title">Shell line</h3>
-            <p class="lead" data-i18n="f.shell.lead">A command line below the panels, in the folder you are looking at.</p>
-            <p data-i18n="f.shell.body">Type a command, press Enter, read the output right there. Marked names go into the line with one key, quoted for your shell.</p>
-            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Shift+F11</kbd></dd><dt>macOS</dt><dd><kbd>⇧F11</kbd></dd></dl>
-          </div>
-          <figure class="shot"><a href="img/shell-output.png"><img src="img/shell-output.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.shell.alt" alt="The shell line with the output of git status"></a></figure>
-        </article>
-
-        <article class="small" id="f-starter">
-          <div class="text">
-            <h3 data-i18n="f.starter.title">Starter menu</h3>
-            <p class="lead" data-i18n="f.starter.lead">Your own launcher for programs, scripts and folders.</p>
-            <p data-i18n="f.starter.body">Submenus, own shortcuts and Total Commander parameters such as %P%N for the file under the cursor. Programs start directly, never through a shell.</p>
-            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Alt+S</kbd></dd><dt>macOS</dt><dd><kbd>⌥S</kbd></dd></dl>
-          </div>
-          <figure class="shot"><a href="img/starter-menu.png"><img src="img/starter-menu.png" width="1280" height="760" loading="lazy" decoding="async" data-i18n-alt="f.starter.alt" alt="The starter menu with VS Code, GIMP, Terminal here, two folders and a submenu Scripts"></a></figure>
-        </article>
         </div>
       </section>
 
-      <section class="server" id="server" aria-labelledby="server-title">
+      <section class="screen paper tour" style="--from: var(--black)" id="features" aria-labelledby="features-title">
+        <div class="tour-stage">
+          <h2 id="features-title" class="sr-only" data-i18n="nav.features">Features</h2>
+          <div class="wrap tour-wrap">
+            <div class="tour-list"><ul></ul></div>
+            <div class="tour-view">
+            <section class="chapter" aria-labelledby="ch-around">
+              <h3 id="ch-around" data-i18n="ch.around">Get around</h3>
+              <div class="cards">
+              <article class="feature" id="f-panels">
+                <figure><a href="img/folder-menu.webp"><img src="img/folder-menu.webp" width="2560" height="1520" loading="lazy" decoding="async" data-i18n-alt="f.panels.alt" alt="Two panels with tabs; the folder menu of the right panel lists Home, three drives with free space, servers, favourites and recent folders"></a></figure>
+                <div class="text">
+                  <h4 data-i18n="f.panels.title">Two panels, tabs everywhere</h4>
+                  <p class="lead" data-i18n="f.panels.lead">Source on the left, target on the right – the fastest way to move files around.</p>
+                  <p class="body" data-i18n="f.panels.body">Each side has a clickable path, favourites and as many tabs as you like. Drag tabs to reorder them or onto the other side, swap the panels, or make the target show the same folder as the source. The folder menu brings drives with their free space, servers, favourites and recent folders together. Tabs, cursor, marks and sort order survive a restart – every tab even remembers its last 50 folders.</p>
+                  <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Tab</kbd> <kbd>Ctrl+T</kbd> <kbd>Ctrl+U</kbd> <kbd>Alt+F1</kbd></dd><dt>macOS</dt><dd><kbd>Tab</kbd> <kbd>⌘⌥T</kbd> <kbd>⌘U</kbd> <kbd>⌥F1</kbd></dd></dl>
+                </div>
+              </article>
+              <article class="feature" id="f-images">
+                <figure><a href="img/image-overview.webp"><img src="img/image-overview.webp" width="2560" height="1440" loading="lazy" decoding="async" data-i18n-alt="f.images.alt" alt="Image overview: 18 pictures from two folders as tiles, the folder tree on the left"></a></figure>
+                <div class="text">
+                  <h4 data-i18n="f.images.title">Image overview</h4>
+                  <p class="lead" data-i18n="f.images.lead">Find a picture by looking at it.</p>
+                  <p class="body" data-i18n="f.images.body">One key turns the two panels into a grid of thumbnails with a folder tree, with all subfolders if you like. A double click shows a picture large, camera raw files too. Mark, copy, move or delete right there – the same key brings the panels back as they were.</p>
+                  <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+Shift+I</kbd></dd><dt>macOS</dt><dd><kbd>⌘⇧I</kbd></dd></dl>
+                </div>
+              </article>
+              </div>
+            </section>
+            <section class="chapter" aria-labelledby="ch-copy">
+              <h3 id="ch-copy" data-i18n="ch.copy">Copy and move without worry</h3>
+              <div class="cards">
+              <article class="feature" id="f-jobs">
+                <figure><a href="img/task-list.webp"><img src="img/task-list.webp" width="2560" height="1520" loading="lazy" decoding="async" data-i18n-alt="f.jobs.alt" alt="The task list: a copy at 62 percent with rate and a pause button, a waiting move and a finished delete"></a></figure>
+                <div class="text">
+                  <h4 data-i18n="f.jobs.title">Jobs in the background</h4>
+                  <p class="lead" data-i18n="f.jobs.lead">Start a big copy and keep working – the window never freezes.</p>
+                  <p class="body" data-i18n="f.jobs.body">Copy, move, delete, pack and search run as jobs with progress, rate and remaining time. Pause, resume or cancel them; slow network drives and servers are handled the same way.</p>
+                  <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>F5</kbd> <kbd>F6</kbd> <kbd>Ctrl+F11</kbd></dd><dt>macOS</dt><dd><kbd>F5</kbd> <kbd>F6</kbd> <kbd>⌃K F6</kbd></dd></dl>
+                </div>
+              </article>
+              <article class="feature" id="f-safe">
+                <figure><a href="img/conflict-dialog.webp"><img src="img/conflict-dialog.webp" width="2560" height="1520" loading="lazy" decoding="async" data-i18n-alt="f.safe.alt" alt="The question when a file exists: new and existing photo with size and date, buttons Overwrite, Skip, Rename and Overwrite if newer"></a></figure>
+                <div class="text">
+                  <h4 data-i18n="f.safe.title">Safe by default</h4>
+                  <p class="lead" data-i18n="f.safe.lead">Delete goes to the trash, nothing is overwritten without asking.</p>
+                  <p class="body" data-i18n="f.safe.body">If a file already exists you see both versions with size and date and decide once – or for all further conflicts. Copies are written under a temporary name first, so there is never a half-written file under the real name.</p>
+                  <dl class="keys"><dt>Windows, Linux</dt><dd data-i18n="f.safe.keysWin"><kbd>F8</kbd> trash, <kbd>Shift+F8</kbd> permanently</dd><dt>macOS</dt><dd data-i18n="f.safe.keysMac"><kbd>F8</kbd> trash, <kbd>⇧F8</kbd> permanently</dd></dl>
+                </div>
+              </article>
+              <article class="feature" id="f-sync">
+                <figure><a href="img/sync-folders.webp"><img src="img/sync-folders.webp" width="2560" height="1520" loading="lazy" decoding="async" data-i18n-alt="f.sync.alt" alt="Synchronise folders: the photo folder against its backup, eleven files to copy to the right and one to the left"></a></figure>
+                <div class="text">
+                  <h4 data-i18n="f.sync.title">Compare and synchronise folders</h4>
+                  <p class="lead" data-i18n="f.sync.lead">Which files differ – and make both sides equal.</p>
+                  <p class="body" data-i18n="f.sync.body">Compare two folders with all subfolders by size and date (with a tolerance for FAT and network drives) or byte by byte. Every row gets a suggested action – copy left or right, delete, nothing – that you can change before you start. Copies go through temporary files, deletes to the trash, and nothing that changed since the comparison is overwritten.</p>
+                  <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Shift+F2</kbd> <kbd>Ctrl+Shift+S</kbd></dd><dt>macOS</dt><dd><kbd>⇧F2</kbd> <kbd>⌘⇧S</kbd></dd></dl>
+                </div>
+              </article>
+              </div>
+            </section>
+            <section class="chapter" aria-labelledby="ch-find">
+              <h3 id="ch-find" data-i18n="ch.find">Find and tidy up</h3>
+              <div class="cards">
+              <article class="feature" id="f-search">
+                <figure><a href="img/search-results.webp"><img src="img/search-results.webp" width="2560" height="1520" loading="lazy" decoding="async" data-i18n-alt="f.search.alt" alt="A search for *.jpg: 22 hits in their own tab with a folder column"></a></figure>
+                <div class="text">
+                  <h4 data-i18n="f.search.title">Search into a tab</h4>
+                  <p class="lead" data-i18n="f.search.lead">Results land in a tab you work with like a folder.</p>
+                  <p class="body" data-i18n="f.search.body">Search by name, content, size, date and depth; hits stream in while the search runs. Copy, move, rename or view them right there, and keep favourite searches as templates.</p>
+                  <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Alt+F7</kbd></dd><dt>macOS</dt><dd><kbd>⌥F7</kbd></dd></dl>
+                </div>
+              </article>
+              <article class="feature" id="f-flat">
+                <figure><a href="img/flat-view.webp"><img src="img/flat-view.webp" width="2560" height="1520" loading="lazy" decoding="async" data-i18n-alt="f.flat.alt" alt="Flat view of the photo folder: 36 entries from the folder and its subfolders Edited, Panorama and Videos"></a></figure>
+                <div class="text">
+                  <h4 data-i18n="f.flat.title">Flat view</h4>
+                  <p class="lead" data-i18n="f.flat.lead">Every file below a folder in one list.</p>
+                  <p class="body" data-i18n="f.flat.body">All files of all subfolders in the same tab, with a Path column. Sort, mark, copy, delete or rename across all of them at once – the same key brings the normal view back.</p>
+                  <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+B</kbd></dd><dt>macOS</dt><dd><kbd>⌘B</kbd></dd></dl>
+                </div>
+              </article>
+              <article class="feature" id="f-disk">
+                <figure><a href="img/disk-usage.webp"><img src="img/disk-usage.webp" width="2560" height="1520" loading="lazy" decoding="async" data-i18n-alt="f.disk.alt" alt="Disk usage of the home folder: list by size with share bars and a ring chart, two folders marked for removal"></a></figure>
+                <div class="text">
+                  <h4 data-i18n="f.disk.title">Disk usage</h4>
+                  <p class="lead" data-i18n="f.disk.lead">See at a glance what eats your disk.</p>
+                  <p class="body" data-i18n="f.disk.body">Sizes with share bars next to rings or tiles, the largest files of a folder, and a basket that collects what can go – removed with F8.</p>
+                  <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+Shift+D</kbd></dd><dt>macOS</dt><dd><kbd>⌘⇧D</kbd></dd></dl>
+                </div>
+              </article>
+              <article class="feature" id="f-duplicates">
+                <figure><a href="img/similar-images.webp"><img src="img/similar-images.webp" width="2560" height="1520" loading="lazy" decoding="async" data-i18n-alt="f.duplicates.alt" alt="Similar images: an original photo and its edited copy as thumbnails side by side, the list marks the smaller copy for deletion"></a></figure>
+                <div class="text">
+                  <h4 data-i18n="f.duplicates.title">Duplicates and similar images</h4>
+                  <p class="lead" data-i18n="f.duplicates.lead">Free space without fear: rules decide which copy stays.</p>
+                  <p class="body" data-i18n="f.duplicates.body">Find identical files, similar photos in another size or quality, or similar comics. Rules like “keep the oldest” or “keep the higher resolution” mark the rest; you check each group with thumbnails before anything goes to the trash.</p>
+                  <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Alt+Shift+F7</kbd></dd><dt>macOS</dt><dd><kbd>⌥⇧F7</kbd></dd></dl>
+                </div>
+              </article>
+              <article class="feature" id="f-group">
+                <figure><a href="img/group-files-dialog.webp"><img src="img/group-files-dialog.webp" width="2560" height="1520" loading="lazy" decoding="async" data-i18n-alt="f.group.alt" alt="Group files: four photos go into the folder IMG, shown in a preview"></a></figure>
+                <div class="text">
+                  <h4 data-i18n="f.group.title">Group files and clean folders</h4>
+                  <p class="lead" data-i18n="f.group.lead">Bring order into a messy folder in one step.</p>
+                  <p class="body" data-i18n="f.group.body">Move files into folders made from their names, remove empty folders and what a download left behind (.nfo files, samples, .DS_Store) – judged folder by folder –, create many folders from a template – each with a preview first.</p>
+                  <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Alt+G</kbd> <kbd>Ctrl+Alt+R</kbd></dd><dt>macOS</dt><dd><kbd>⌥G</kbd> <kbd>⌘⌥R</kbd></dd></dl>
+                </div>
+              </article>
+              <article class="feature" id="f-mole">
+                <figure><a href="img/mole-preview.webp"><img src="img/mole-preview.webp" width="2560" height="1520" loading="lazy" decoding="async" data-i18n-alt="f.mole.alt" alt="Clean up Mac: the preview as a table with area, path and size, the largest entries first"></a></figure>
+                <div class="text">
+                  <h4 data-i18n="f.mole.title">Clean up the Mac</h4>
+                  <p class="lead" data-i18n="f.mole.lead">See what a clean-up would remove – before anything is removed.</p>
+                  <p class="body" data-i18n="f.mole.body">FnF shows the preview of Mole, the open-source cleaner, as a table with area, path and size. Protect what should stay, then confirm once more: Mole deletes for good and empties the Trash. FnF never uses sudo and never asks for a password.</p>
+                  <dl class="keys"><dt data-i18n="f.compare.keysLabel">Menu</dt><dd data-i18n="f.mole.keysValue">Commands, Clean up Mac (Mole)…</dd></dl>
+                </div>
+              </article>
+              </div>
+            </section>
+            <section class="chapter" aria-labelledby="ch-change">
+              <h3 id="ch-change" data-i18n="ch.change">Look inside and change</h3>
+              <div class="cards">
+              <article class="feature" id="f-editor">
+                <figure><a href="img/editor.webp"><img src="img/editor.webp" width="2880" height="1600" loading="lazy" decoding="async" data-i18n-alt="f.editor.alt" alt="The built-in editor in front of the main window in Norton blue: docker-compose.yml with coloured syntax"></a></figure>
+                <div class="text">
+                  <h4 data-i18n="f.editor.title">Built-in editor</h4>
+                  <p class="lead" data-i18n="f.editor.lead">Change a text file right where you are.</p>
+                  <p class="body" data-i18n="f.editor.body">Every file opens in a window of its own, in the colours of your scheme: syntax highlighting, find and replace, several carets, undo. Encoding and line ends stay as they are – and if another program changes the file meanwhile, nothing is overwritten without asking. F4 still opens your own editor.</p>
+                  <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+F4</kbd></dd><dt>macOS</dt><dd><kbd>⌘F4</kbd></dd></dl>
+                </div>
+              </article>
+              <article class="feature" id="f-viewer">
+                <figure><a href="img/quick-view.webp"><img src="img/quick-view.webp" width="2560" height="1520" loading="lazy" decoding="async" data-i18n-alt="f.viewer.alt" alt="Quick view: the left panel shows the photo under the cursor of the right panel"></a></figure>
+                <div class="text">
+                  <h4 data-i18n="f.viewer.title">Viewer and quick view</h4>
+                  <p class="lead" data-i18n="f.viewer.lead">Look into files without opening another program.</p>
+                  <p class="body" data-i18n="f.viewer.body">Text with search, hex and images in the viewer; the quick view shows the file under the cursor in the other panel while you move through the list.</p>
+                  <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>F3</kbd> <kbd>Ctrl+Q</kbd></dd><dt>macOS</dt><dd><kbd>F3</kbd> <kbd>⌃Q</kbd></dd></dl>
+                </div>
+              </article>
+              <article class="feature" id="f-compare">
+                <figure><a href="img/compare-files.webp"><img src="img/compare-files.webp" width="2560" height="1520" loading="lazy" decoding="async" data-i18n-alt="f.compare.alt" alt="Two configuration files compared side by side with three coloured differences"></a></figure>
+                <div class="text">
+                  <h4 data-i18n="f.compare.title">Compare files</h4>
+                  <p class="lead" data-i18n="f.compare.lead">Two files side by side, the differences in colour.</p>
+                  <p class="body" data-i18n="f.compare.body">Ignore white space or case, show the whole file or only the changes, jump from one difference to the next. Binary files are compared byte by byte.</p>
+                  <dl class="keys"><dt data-i18n="f.compare.keysLabel">Menu</dt><dd data-i18n="f.compare.keysValue">File, Compare files…</dd></dl>
+                </div>
+              </article>
+              <article class="feature" id="f-archives">
+                <figure><a href="img/archive-folder.webp"><img src="img/archive-folder.webp" width="2560" height="1520" loading="lazy" decoding="async" data-i18n-alt="f.archives.alt" alt="Inside the archive Italy 2026 best of.zip: folders and photos"></a></figure>
+                <div class="text">
+                  <h4 data-i18n="f.archives.title">Archives as folders</h4>
+                  <p class="lead" data-i18n="f.archives.lead">Open ZIP, TAR, 7z and RAR like any other folder.</p>
+                  <div class="body"><p data-i18n="f.archives.body1">Browse, view and open files inside, pack and unpack, with passwords that are only kept in memory. Archives from elsewhere are treated as hostile – no zip-slip, no zip-bombs.</p> <p data-i18n="f.archives.body2">ZIP, TAR and TAR.GZ can be changed, too: copy or move files in, delete entries, create folders. The archive is rewritten next to the original and replaced only when the new one is complete – a cancel leaves it as it was.</p></div>
+                  <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Enter</kbd> <kbd>Alt+F5</kbd> <kbd>Alt+F9</kbd> <kbd>F5</kbd> <kbd>F8</kbd></dd><dt>macOS</dt><dd><kbd>Enter</kbd> <kbd>⌥F5</kbd> <kbd>⌥F9</kbd> <kbd>F5</kbd> <kbd>F8</kbd></dd></dl>
+                </div>
+              </article>
+              </div>
+            </section>
+            <section class="chapter" aria-labelledby="ch-connect">
+              <h3 id="ch-connect" data-i18n="ch.connect">Servers, web and command line</h3>
+              <div class="cards">
+              <article class="feature" id="f-remote">
+                <figure><a href="img/remote-panel.webp"><img src="img/remote-panel.webp" width="2560" height="1520" loading="lazy" decoding="async" data-i18n-alt="f.remote.alt" alt="The right panel shows the folder example.org on an SFTP server"></a></figure>
+                <div class="text">
+                  <h4 data-i18n="f.remote.title">FTP, FTPS and SFTP servers</h4>
+                  <p class="lead" data-i18n="f.remote.lead">Your web space as a folder in the panel.</p>
+                  <p class="body" data-i18n="f.remote.body">Browse, copy in both directions, rename and delete like on your own disk. Passwords live only in your system keychain; host keys and certificates are checked, and plain FTP is marked as unencrypted.</p>
+                  <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+K</kbd></dd><dt>macOS</dt><dd><kbd>⌘K</kbd></dd></dl>
+                </div>
+              </article>
+              <article class="feature" id="f-download">
+                <figure><a href="img/url-download-dialog.webp"><img src="img/url-download-dialog.webp" width="2560" height="1520" loading="lazy" decoding="async" data-i18n-alt="f.download.alt" alt="Download from URLs: target folder, three addresses of which one is refused, the preset Best video and the file name template"></a></figure>
+                <div class="text">
+                  <h4 data-i18n="f.download.title">Download from URLs</h4>
+                  <p class="lead" data-i18n="f.download.lead">Paste addresses, pick a panel, press Download.</p>
+                  <p class="body" data-i18n="f.download.body">yt-dlp (installed separately) fetches the files as a task with progress, cancel and retry. Presets cover best video, 1080p and audio only, and while a file arrives the list already shows its future name. You need the right to download the content.</p>
+                  <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+Alt+U</kbd></dd><dt>macOS</dt><dd><kbd>⌘⌥U</kbd></dd></dl>
+                </div>
+              </article>
+              <article class="feature" id="f-mcp">
+                <figure><a href="img/mcp-propose-rename.webp"><img src="img/mcp-propose-rename.webp" width="2560" height="1520" loading="lazy" decoding="async" data-i18n-alt="f.mcp.alt" alt="Multi rename with three new names proposed by Claude Code, waiting for a confirmation"></a></figure>
+                <div class="text">
+                  <h4 data-i18n="f.mcp.title">AI agents (MCP)</h4>
+                  <p class="lead" data-i18n="f.mcp.lead">Your agent proposes, you decide.</p>
+                  <p class="body" data-i18n="f.mcp.body">A client such as Claude Desktop or Claude Code can see the panels, search, measure and compare – and propose to copy, move, rename or delete. The normal dialog opens with the full list, and nothing happens until you confirm it. For macOS and Linux, off by default.</p>
+                </div>
+              </article>
+              <article class="feature" id="f-terminal">
+                <figure><a href="img/terminal-split.webp"><img src="img/terminal-split.webp" width="2560" height="1520" loading="lazy" decoding="async" data-i18n-alt="f.terminal.alt" alt="Two terminals side by side below the panels, the search has found README twice"></a></figure>
+                <div class="text">
+                  <h4 data-i18n="f.terminal.title">Terminal</h4>
+                  <p class="lead" data-i18n="f.terminal.lead">A real terminal below the panels – for everything the shell line cannot do.</p>
+                  <p class="body" data-i18n="f.terminal.body">vim, htop, ssh with its password prompt: the terminal runs your shell in the folder of the active panel. Several terminals in tabs, two side by side, search in the output. While you type there, every key goes to the shell.</p>
+                  <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+J</kbd></dd><dt>macOS</dt><dd><kbd>⌘J</kbd></dd></dl>
+                </div>
+              </article>
+              <article class="feature" id="f-shell">
+                <figure><a href="img/shell-output.webp"><img src="img/shell-output.webp" width="2560" height="1520" loading="lazy" decoding="async" data-i18n-alt="f.shell.alt" alt="The shell line with the output of git status"></a></figure>
+                <div class="text">
+                  <h4 data-i18n="f.shell.title">Shell line</h4>
+                  <p class="lead" data-i18n="f.shell.lead">A command line below the panels, in the folder you are looking at.</p>
+                  <p class="body" data-i18n="f.shell.body">Type a command, press Enter, read the output right there. Marked names go into the line with one key, quoted for your shell.</p>
+                  <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Shift+F11</kbd></dd><dt>macOS</dt><dd><kbd>⇧F11</kbd></dd></dl>
+                </div>
+              </article>
+              <article class="feature" id="f-starter">
+                <figure><a href="img/starter-menu.webp"><img src="img/starter-menu.webp" width="2560" height="1520" loading="lazy" decoding="async" data-i18n-alt="f.starter.alt" alt="The starter menu with VS Code, GIMP, Terminal here, two folders and a submenu Scripts"></a></figure>
+                <div class="text">
+                  <h4 data-i18n="f.starter.title">Starter menu</h4>
+                  <p class="lead" data-i18n="f.starter.lead">Your own launcher for programs, scripts and folders.</p>
+                  <p class="body" data-i18n="f.starter.body">Submenus, own shortcuts and Total Commander parameters such as %P%N for the file under the cursor. Programs start directly, never through a shell.</p>
+                  <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Alt+S</kbd></dd><dt>macOS</dt><dd><kbd>⌥S</kbd></dd></dl>
+                </div>
+              </article>
+              </div>
+            </section>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen teal" style="--from: var(--paper)" id="f-palette" aria-labelledby="palette-title">
+        <div class="wrap pal">
+          <div class="copy">
+            <h2 id="palette-title" class="sweep" style="--sweep: var(--black)" data-i18n="f.palette.title">Find anything from the Command Palette</h2>
+            <p class="lead" data-i18n="f.palette.lead">Type invoice 2025 – files from all your folders, actions and folders in one list.</p>
+            <p class="body" data-i18n="f.palette.body">A name index built in the background (names, sizes and dates only, in memory only) answers in a few milliseconds, your tabs and recent folders are searched directly. Narrow it down with ext:pdf, in:Projects, size&gt;10m or modified:2025. On a hit the keys you know work: Enter opens, F3 previews, F5 and F6 copy or move it to the other side, Tab shows more – go to its location, find similar files, analyse the folder.</p>
+            <p class="body" data-i18n="f.keyboard.body">The Command Palette finds any action and shows its key, so you learn the shortcuts on the way. The classic keys are where you expect them: F3 view, F5 copy, F6 move, F7 new folder, F8 delete.</p>
+            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+Shift+P</kbd></dd><dt>macOS</dt><dd><kbd>⌘⇧P</kbd></dd></dl>
+          </div>
+          <div class="box js-only" id="palette-live">
+            <div class="pal-box">
+              <label class="sr-only" for="query" data-i18n="palette.field">Search a few demo files – type your own words</label>
+              <input id="query" value="invoice 2025" spellcheck="false" autocomplete="off" autocapitalize="off">
+              <ul></ul>
+            </div>
+            <div class="chips">
+              <button type="button">invoice 2025</button>
+              <button type="button">size&gt;10m</button>
+              <button type="button">ext:pdf in:documents</button>
+              <button type="button">co</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen blue" style="--from: var(--cyan)" id="server" aria-labelledby="server-title">
         <div class="wrap">
-          <h2 id="server-title" data-i18n="server.title">The same file manager on your NAS</h2>
-          <p class="server-lead" data-i18n="server.lead">Files and Folders also runs as a Docker container on Unraid and other servers. It works directly on the shares and you use it in the browser: two panels, the same keys, the same dialogs.</p>
+          <div class="server-head">
+            <h2 id="server-title" class="sweep" data-i18n="server.title">The same file manager on your NAS</h2>
+            <p class="lead" data-i18n="server.lead">Files and Folders also runs as a Docker container on Unraid and other servers. It works directly on the shares and you use it in the browser: two panels, the same keys, the same dialogs.</p>
+          </div>
           <figure class="browser">
             <p aria-hidden="true"><span>http://tower:8090</span></p>
-            <a href="img/server.png"><img src="img/server.png" width="2560" height="1440" loading="lazy" decoding="async" data-i18n-alt="server.alt" alt="Files and Folders in the browser: the share Downloads on the left with two films marked, the share Movies on the right"></a>
+            <a href="img/server.webp"><img src="img/server.webp" width="2560" height="1440" loading="lazy" decoding="async" data-i18n-alt="server.alt" alt="Files and Folders in the browser: the share Downloads on the left with two films marked, the share Movies on the right"></a>
           </figure>
           <div class="install">
             <div>
               <h3 data-i18n="server.unraid.title">On Unraid</h3>
               <ol>
                 <li><span data-i18n="server.unraid.1">Fetch the template, in the Unraid terminal:</span>
-                  <pre><code>wget -O /boot/config/plugins/dockerMan/templates-user/my-files-and-folders.xml https://raw.githubusercontent.com/krocon/unraid-templates/main/templates/files-and-folders.xml</code></pre></li>
+                  <div class="term"><pre><code>wget -O /boot/config/plugins/dockerMan/templates-user/my-files-and-folders.xml https://raw.githubusercontent.com/krocon/unraid-templates/main/templates/files-and-folders.xml</code></pre><button type="button"><span data-ask data-i18n="code.copy">Copy</span><span data-done data-i18n="code.copied">Copied</span></button></div></li>
                 <li data-i18n="server.unraid.2">Open the <b>Docker</b> tab, click <b>Add Container</b> and choose the template <b>files-and-folders</b>.</li>
                 <li data-i18n="server.unraid.3">Enter a long password. It is the only field you have to fill in.</li>
                 <li data-i18n="server.unraid.4">Click <b>Apply</b>, then the icon and <b>WebUI</b>.</li>
@@ -748,17 +888,17 @@
             </div>
             <div>
               <h3 data-i18n="server.docker.title">On any other server</h3>
-              <pre><code>docker run -d --name files-and-folders \
+              <div class="term"><pre><code>docker run -d --name files-and-folders \
   --restart unless-stopped \
   -p 8090:8080 \
   -e FNF_PASSWORD='a long password' \
   -v /path/to/shares:/data/mnt/user \
   -v files-and-folders-config:/config \
-  ghcr.io/krocon/files-and-folders:latest</code></pre>
+  ghcr.io/krocon/files-and-folders:latest</code></pre><button type="button"><span data-ask data-i18n="code.copy">Copy</span><span data-done data-i18n="code.copied">Copied</span></button></div>
               <p data-i18n="server.docker.body">Replace <code>/path/to/shares</code> with the folder that holds your shares, then open <code>http://server:8090</code>. The browser asks for the password, the user name does not matter.</p>
             </div>
           </div>
-          <h3 data-i18n="server.safe.title">Careful with your shares</h3>
+          <h3 class="safe-title" data-i18n="server.safe.title">Careful with your shares</h3>
           <ul class="safe">
             <li data-i18n="server.safe.1"><b>Locked folders</b>: the system share with the Docker and VM images is out of reach, and you can lock more folders yourself.</li>
             <li data-i18n="server.safe.2"><b>Disks stay hidden</b>. If you show them, FnF still refuses to copy between a disk and a user share – on Unraid that can destroy files.</li>
@@ -769,139 +909,152 @@
           </ul>
           <div class="limits">
             <p data-i18n="server.not"><b>Only in the desktop app</b>: shell line and terminal, external programs, FTP and SFTP, downloads from URLs, ExifTool, Mole and AI agents. The browser version cannot upload files from your computer and has no layout for phones.</p>
-            <p data-i18n="server.new">The server version is new. Try it with a test share first, and keep a backup.</p>
+            <p class="new" data-i18n="server.new">The server version is new. Try it with a test share first, and keep a backup.</p>
           </div>
-          <p class="actions server-links" data-i18n="server.links"><a href="https://github.com/krocon/files-and-folders-tauri/blob/main/docs/unraid.md">Guide for Unraid</a> <a href="https://github.com/krocon/files-and-folders-tauri/blob/main/docs/server.md">All settings</a></p>
+          <p class="links" data-i18n="server.links"><a href="https://github.com/krocon/files-and-folders-tauri/blob/main/docs/unraid.md">Guide for Unraid</a> <a href="https://github.com/krocon/files-and-folders-tauri/blob/main/docs/server.md">All settings</a></p>
         </div>
       </section>
 
-      <section class="block" id="more" aria-labelledby="more-title">
+      <section class="screen colours" style="--from: var(--blue)" id="colours" aria-labelledby="colours-title">
+        <div class="wash" hidden></div>
         <div class="wrap">
-          <h2 id="more-title" data-i18n="more.title">And a lot of small things</h2>
-          <p data-i18n="more.lead">The details you notice on the second day – and miss everywhere else.</p>
+          <div class="col-head">
+            <h2 id="colours-title" data-i18n="colours.title">Norton blue, paper white or your own</h2>
+            <p class="lead" data-i18n="colours.body">Twenty-seven colour schemes come with the app: the eight classic designs of the earlier versions, modern light and dark ones, Matrix green, amber, Solarized, the C64 and five Rainglow themes. Schemes can be exported and shared.</p>
+          </div>
+          <div class="col-stage js-only">
+            <div id="scheme-demo" data-i18n-aria="demo.aria" aria-label="File manager to try out: two panels with demo files"></div>
+            <div>
+              <p class="scheme" aria-live="polite">Norton</p>
+              <div class="swatches"></div>
+              <p class="body" data-i18n="colours.pick">Pick a scheme, the whole page section wears it.</p>
+              <button type="button" class="quiet" id="scheme-toggle"><span data-play data-i18n="demo.again">Play it again</span><span data-stop hidden data-i18n="demo.stop">Stop</span></button>
+            </div>
+          </div>
+          <figure class="no-js-only"><img src="img/colour-schemes-overview.png" width="2092" height="1204" loading="lazy" decoding="async" data-i18n-alt="colours.altOverview" alt="The main window in all 27 colour schemes, as tiles with their names"></figure>
+          <div class="live-edit" id="colours-live">
+            <div class="copy">
+              <h3 data-i18n="colours.live.title">Edit colours live</h3>
+              <p class="lead" data-i18n="colours.live.lead">Point at it, change it, see it at once.</p>
+              <p class="body" data-i18n="colours.live.body">A small editor opens beside the app. Click any area to learn which colours paint it, then change them with sliders, HEX values or the eyedropper. The app follows every move, and the contrast is checked as you go. The built-in schemes stay as they are, you work on a copy.</p>
+              <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+Shift+E</kbd></dd><dt>macOS</dt><dd><kbd>⌘⇧E</kbd></dd></dl>
+            </div>
+            <figure><a href="img/live-colour-editor.webp"><img src="img/live-colour-editor.webp" width="2880" height="1600" loading="lazy" decoding="async" data-i18n-alt="colours.live.alt" alt="The live colour editor beside the main window in Norton blue: the pointer names the colours of the file list"></a></figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen paper" style="--from: var(--scheme, #000054)" id="keys" aria-labelledby="keys-title">
+        <div class="wrap">
+          <div class="kb-head">
+            <h2 id="keys-title" class="sweep" data-i18n="keys.title">Hands on the keyboard</h2>
+            <p class="lead" data-i18n="keys.body">Every action has a name and can have several shortcuts, per operating system. Change them in the app; the Actions menu shows all of them at once.</p>
+          </div>
+          <div class="board-box" aria-hidden="true"><div class="board"></div></div>
+          <dl class="cheat">
+          <div><dt data-i18n="keys.view">View</dt><dd><kbd>F3</kbd></dd></div>
+          <div><dt data-i18n="keys.copyMove">Copy, move</dt><dd><kbd>F5</kbd> <kbd>F6</kbd></dd></div>
+          <div><dt data-i18n="keys.newFolder">New folder</dt><dd><kbd>F7</kbd></dd></div>
+          <div><dt data-i18n="keys.deleteTrash">Delete to the trash</dt><dd><kbd>F8</kbd></dd></div>
+          <div><dt data-i18n="keys.renameInline">Rename in the list</dt><dd><kbd>F2</kbd></dd></div>
+          <div><dt data-i18n="keys.mark">Mark</dt><dd><kbd>Space</kbd></dd></div>
+          <div><dt data-i18n="keys.otherSide">Other side</dt><dd><kbd>Tab</kbd></dd></div>
+          <div><dt data-i18n="keys.swapPanels">Swap the panels</dt><dd><kbd>Ctrl+U</kbd> <kbd>⌘U</kbd></dd></div>
+          <div><dt data-i18n="keys.goToPath">Go to a path</dt><dd><kbd>Ctrl+L</kbd> <kbd>⌘L</kbd></dd></div>
+          <div><dt data-i18n="keys.findFolder">Find folder</dt><dd><kbd>Alt+F10</kbd> <kbd>⌥F10</kbd></dd></div>
+          <div><dt data-i18n="keys.packUnpack">Pack, unpack</dt><dd><kbd>Alt+F5</kbd> <kbd>Alt+F9</kbd></dd></div>
+          <div><dt data-i18n="keys.palette">Command Palette</dt><dd><kbd>Ctrl+Shift+P</kbd> <kbd>⌘⇧P</kbd></dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="screen paper" style="--from: transparent; padding-top: 0" id="more" aria-labelledby="more-title">
+        <div class="wrap">
+          <h2 id="more-title" class="sweep" data-i18n="more.title">And a lot of small things</h2>
+          <p class="lead" data-i18n="more.lead">The details you notice on the second day – and miss everywhere else.</p>
           <ul class="more">
-            <li data-i18n="more.1"><b>Quick filter</b> per tab: <code>*.jpg -thumb</code> shows only what matches; hidden files on and off with one key.</li>
-            <li data-i18n="more.2"><b>Folder sizes</b> with <kbd>Space</kbd> on a folder – cancellable, links are not followed.</li>
-            <li data-i18n="more.3"><b>History per tab</b>: back and forward with cursor and scroll position, also with the mouse buttons.</li>
-            <li data-i18n="more.4"><b>Mark by pattern</b> with wildcards or regex and one-click presets for images, movies, documents …</li>
-            <li data-i18n="more.5"><b>Names and paths to the clipboard</b>, also as JSON.</li>
-            <li data-i18n="more.6"><b>Drag &amp; drop</b> between the panels and from and to Finder, Explorer or your file manager – with a modifier as symbolic links.</li>
-            <li data-i18n="more.7"><b>Auto refresh</b>: changes by other programs show up in under a second.</li>
-            <li data-i18n="more.8"><b>Properties</b> with times, permissions and owner; <b>change attributes</b> – permissions, Windows attributes, macOS <i>hidden</i>, times – for many entries at once.</li>
-            <li data-i18n="more.9"><b>Checksums</b>: create and verify SHA-256, SHA-512, SHA-1 and MD5 lists, compatible with <code>sha256sum</code>.</li>
-            <li data-i18n="more.10"><b>External tools</b>, <i>Open terminal here</i> and <i>Show in Finder/Explorer</i> – started without a shell.</li>
-            <li data-i18n="more.11"><b>Your button bar</b>: it changes with <kbd>Shift</kbd>, <kbd>Alt</kbd> and <kbd>Ctrl</kbd>, and you decide what is on it; file types with their own icons and colours.</li>
-            <li data-i18n="more.12"><b>Settings</b> with a search field; export everything as one file and import it on the next computer.</li>
-            <li data-i18n="more.13"><b>Context menu</b> that fits the selection, and a menu bar with every action – native on macOS.</li>
-            <li data-i18n="more.14"><b>New files and nested folders</b>: <kbd>F7</kbd> takes <code>a/b/c</code>, and after S01 and S02 it suggests S03.</li>
-            <li data-i18n="more.15"><b>Colour scheme follows the system</b>: a light and a dark one of your choice, switched with the appearance of macOS, Windows or Linux.</li>
-            <li data-i18n="more.16"><b>Keyboard only</b>: every dialog, menu and list works without a mouse. ARIA labels for screen readers are in place, but not yet tested with one.</li>
-            <li data-i18n="more.17"><b>Views per tab</b>: full list, names side by side or thumbnails; you choose the columns and their order.</li>
-            <li data-i18n="more.18"><b>Select if…</b> marks by condition: films without a cover, RAW files without a JPEG, whatever is missing or newer on the other side.</li>
-            <li data-i18n="more.19"><b>Your own double click</b>: a command per file pattern, for example <code>node %N</code> for <code>*.js</code>.</li>
-            <li data-i18n="more.20"><b>Pictures from the browser</b> (macOS): drag one out of a web page into a panel and it is saved there.</li>
-            <li id="languages" data-i18n="more.21"><b>41 languages</b>, from English and German to Greek and Ukrainian, switched while the app runs.</li>
-            <li data-i18n="more.22"><b>Updates on request</b>: FnF asks GitHub for a new version only when you want it to.</li>
+          <li data-i18n="more.1"><b>Quick filter</b> per tab: <code>*.jpg -thumb</code> shows only what matches; hidden files on and off with one key.</li>
+          <li data-i18n="more.2"><b>Folder sizes</b> with <kbd>Space</kbd> on a folder – cancellable, links are not followed.</li>
+          <li data-i18n="more.3"><b>History per tab</b>: back and forward with cursor and scroll position, also with the mouse buttons.</li>
+          <li data-i18n="more.4"><b>Mark by pattern</b> with wildcards or regex and one-click presets for images, movies, documents …</li>
+          <li data-i18n="more.5"><b>Names and paths to the clipboard</b>, also as JSON.</li>
+          <li data-i18n="more.6"><b>Drag &amp; drop</b> between the panels and from and to Finder, Explorer or your file manager – with a modifier as symbolic links.</li>
+          <li data-i18n="more.7"><b>Auto refresh</b>: changes by other programs show up in under a second.</li>
+          <li data-i18n="more.8"><b>Properties</b> with times, permissions and owner; <b>change attributes</b> – permissions, Windows attributes, macOS <i>hidden</i>, times – for many entries at once.</li>
+          <li data-i18n="more.9"><b>Checksums</b>: create and verify SHA-256, SHA-512, SHA-1 and MD5 lists, compatible with <code>sha256sum</code>.</li>
+          <li data-i18n="more.10"><b>External tools</b>, <i>Open terminal here</i> and <i>Show in Finder/Explorer</i> – started without a shell.</li>
+          <li data-i18n="more.11"><b>Your button bar</b>: it changes with <kbd>Shift</kbd>, <kbd>Alt</kbd> and <kbd>Ctrl</kbd>, and you decide what is on it; file types with their own icons and colours.</li>
+          <li data-i18n="more.12"><b>Settings</b> with a search field; export everything as one file and import it on the next computer.</li>
+          <li data-i18n="more.13"><b>Context menu</b> that fits the selection, and a menu bar with every action – native on macOS.</li>
+          <li data-i18n="more.14"><b>New files and nested folders</b>: <kbd>F7</kbd> takes <code>a/b/c</code>, and after S01 and S02 it suggests S03.</li>
+          <li data-i18n="more.15"><b>Colour scheme follows the system</b>: a light and a dark one of your choice, switched with the appearance of macOS, Windows or Linux.</li>
+          <li data-i18n="more.16"><b>Keyboard only</b>: every dialog, menu and list works without a mouse. ARIA labels for screen readers are in place, but not yet tested with one.</li>
+          <li data-i18n="more.17"><b>Views per tab</b>: full list, names side by side or thumbnails; you choose the columns and their order.</li>
+          <li data-i18n="more.18"><b>Select if…</b> marks by condition: films without a cover, RAW files without a JPEG, whatever is missing or newer on the other side.</li>
+          <li data-i18n="more.19"><b>Your own double click</b>: a command per file pattern, for example <code>node %N</code> for <code>*.js</code>.</li>
+          <li data-i18n="more.20"><b>Pictures from the browser</b> (macOS): drag one out of a web page into a panel and it is saved there.</li>
+          <li id="languages" data-i18n="more.21"><b>41 languages</b>, from English and German to Greek and Ukrainian, switched while the app runs.</li>
+          <li data-i18n="more.22"><b>Updates on request</b>: FnF asks GitHub for a new version only when you want it to.</li>
           </ul>
         </div>
       </section>
 
-      <section class="block" id="keys" aria-labelledby="keys-title">
+      <section class="screen yellow" style="--from: var(--paper)" id="platforms" aria-labelledby="platforms-title">
         <div class="wrap">
-          <h2 id="keys-title" data-i18n="keys.title">Hands on the keyboard</h2>
-          <p data-i18n="keys.body">Every action has a name and can have several shortcuts, per operating system. Change them in the app; the Actions menu shows all of them at once.</p>
-          <dl class="cheat">
-            <div><dt data-i18n="keys.view">View</dt><dd><kbd>F3</kbd></dd></div>
-            <div><dt data-i18n="keys.copyMove">Copy, move</dt><dd><kbd>F5</kbd> <kbd>F6</kbd></dd></div>
-            <div><dt data-i18n="keys.newFolder">New folder</dt><dd><kbd>F7</kbd></dd></div>
-            <div><dt data-i18n="keys.deleteTrash">Delete to the trash</dt><dd><kbd>F8</kbd></dd></div>
-            <div><dt data-i18n="keys.renameInline">Rename in the list</dt><dd><kbd>F2</kbd></dd></div>
-            <div><dt data-i18n="keys.mark">Mark</dt><dd><kbd>Space</kbd></dd></div>
-            <div><dt data-i18n="keys.otherSide">Other side</dt><dd><kbd>Tab</kbd></dd></div>
-            <div><dt data-i18n="keys.swapPanels">Swap the panels</dt><dd><kbd>Ctrl+U</kbd> <kbd>⌘U</kbd></dd></div>
-            <div><dt data-i18n="keys.goToPath">Go to a path</dt><dd><kbd>Ctrl+L</kbd> <kbd>⌘L</kbd></dd></div>
-            <div><dt data-i18n="keys.findFolder">Find folder</dt><dd><kbd>Alt+F10</kbd> <kbd>⌥F10</kbd></dd></div>
-            <div><dt data-i18n="keys.packUnpack">Pack, unpack</dt><dd><kbd>Alt+F5</kbd> <kbd>Alt+F9</kbd></dd></div>
-            <div><dt data-i18n="keys.palette">Command Palette</dt><dd><kbd>Ctrl+Shift+P</kbd> <kbd>⌘⇧P</kbd></dd></div>
-          </dl>
-          <figure class="shot below">
-            <a href="img/actions-menu.png"><img src="img/actions-menu.png" width="2560" height="1520" loading="lazy" decoding="async" data-i18n-alt="keys.alt" alt="The Actions menu: every action grouped in four columns with its shortcut"></a>
-          </figure>
-        </div>
-      </section>
-
-      <section class="block" id="colours" aria-labelledby="colours-title">
-        <div class="wrap">
-          <h2 id="colours-title" data-i18n="colours.title">Norton blue, paper white or your own</h2>
-          <p data-i18n="colours.body">Twenty-seven colour schemes come with the app: the eight classic designs of the earlier versions, modern light and dark ones, Matrix green, amber, Solarized, the C64 and five Rainglow themes. Schemes can be exported and shared.</p>
-          <figure class="shot below">
-            <a href="img/colour-schemes-overview.png"><img src="img/colour-schemes-overview.png" width="2092" height="1204" loading="lazy" decoding="async" data-i18n-alt="colours.altOverview" alt="The main window in all 27 colour schemes, as tiles with their names"></a>
-          </figure>
-          <article class="feature flip" id="colours-live">
-          <div class="text">
-            <h3 data-i18n="colours.live.title">Edit colours live</h3>
-            <p class="lead" data-i18n="colours.live.lead">Point at it, change it, see it at once.</p>
-            <p data-i18n="colours.live.body">A small editor opens beside the app. Click any area to learn which colours paint it, then change them with sliders, HEX values or the eyedropper. The app follows every move, and the contrast is checked as you go. The built-in schemes stay as they are, you work on a copy.</p>
-            <dl class="keys"><dt>Windows, Linux</dt><dd><kbd>Ctrl+Shift+E</kbd></dd><dt>macOS</dt><dd><kbd>⌘⇧E</kbd></dd></dl>
+          <div class="kb-head">
+            <h2 id="platforms-title" class="sweep" data-i18n="platforms.title">macOS, Windows, Linux and Docker</h2>
+            <p class="lead" data-i18n="platforms.body">One app, built with Tauri and Rust, with native menus on macOS and a keymap per system. The automated tests run on all three systems; a few platform details still need more testing on real Macs and Windows PCs – tell me what breaks.</p>
           </div>
-          <figure class="shot"><a href="img/live-colour-editor.png"><img src="img/live-colour-editor.png" width="1440" height="800" loading="lazy" decoding="async" data-i18n-alt="colours.live.alt" alt="The live colour editor beside the main window in Norton blue: the pointer names the colours of the file list"></a></figure>
-          </article>
+          <table class="get">
+            <thead><tr><th scope="col" data-i18n="platforms.colSystem">System</th><th scope="col" data-i18n="platforms.colNeeds">Needs</th><th scope="col" data-i18n="platforms.colPackage">Package</th></tr></thead>
+            <tbody>
+              <tr><td><a href="https://github.com/krocon/files-and-folders-tauri/releases">macOS</a></td><td data-i18n="platforms.macNeeds">12 Monterey or later, Apple Silicon and Intel</td><td>.dmg</td></tr>
+              <tr><td><a href="https://github.com/krocon/files-and-folders-tauri/releases">Windows</a></td><td data-i18n="platforms.winNeeds">10 or 11, x64</td><td data-i18n="platforms.winPkg">Installer without admin rights, or .msi</td></tr>
+              <tr><td><a href="https://github.com/krocon/files-and-folders-tauri/releases">Linux</a></td><td data-i18n="platforms.linuxNeeds">WebKitGTK 4.1 – Ubuntu 22.04, Debian 12, Fedora 36 or later</td><td>.deb, .rpm, AppImage</td></tr>
+              <tr><td><a href="#server">Unraid, Docker</a></td><td data-i18n="platforms.dockerNeeds">x64 or ARM64, and a current browser on your computer</td><td><code>ghcr.io/krocon/files-and-folders</code></td></tr>
+            </tbody>
+          </table>
+          <p class="get-links"><a href="https://github.com/krocon/files-and-folders-tauri/releases" data-i18n="get.notes">All versions</a> <a href="https://github.com/krocon/files-and-folders-tauri" data-i18n="get.source">Source code</a></p>
         </div>
       </section>
 
-      <section class="block" id="platforms" aria-labelledby="platforms-title">
-        <div class="wrap">
-          <h2 id="platforms-title" data-i18n="platforms.title">macOS, Windows, Linux and Docker</h2>
-          <p data-i18n="platforms.body">One app, built with Tauri and Rust, with native menus on macOS and a keymap per system. The automated tests run on all three systems; a few platform details still need more testing on real Macs and Windows PCs – tell me what breaks.</p>
-          <div class="table-scroll">
-            <table class="platforms">
-              <thead><tr><th scope="col" data-i18n="platforms.colSystem">System</th><th scope="col" data-i18n="platforms.colNeeds">Needs</th><th scope="col" data-i18n="platforms.colPackage">Package</th></tr></thead>
-              <tbody>
-                <tr><td>macOS</td><td data-i18n="platforms.macNeeds">12 Monterey or later, Apple Silicon and Intel</td><td>.dmg</td></tr>
-                <tr><td>Windows</td><td data-i18n="platforms.winNeeds">10 or 11, x64</td><td data-i18n="platforms.winPkg">Installer without admin rights, or .msi</td></tr>
-                <tr><td>Linux</td><td data-i18n="platforms.linuxNeeds">WebKitGTK 4.1 – Ubuntu 22.04, Debian 12, Fedora 36 or later</td><td>.deb, .rpm, AppImage</td></tr>
-                <tr><td><a href="#server">Unraid, Docker</a></td><td data-i18n="platforms.dockerNeeds">x64 or ARM64, and a current browser on your computer</td><td><code>ghcr.io/krocon/files-and-folders</code></td></tr>
-              </tbody>
-            </table>
+      <section class="screen paper" style="--from: var(--yellow)" id="faq" aria-labelledby="faq-title">
+        <div class="wrap faq">
+          <h2 id="faq-title" class="sweep" data-i18n="faq.title">Questions</h2>
+          <div>
+            <details name="faq">
+              <summary data-i18n="faq.q1">Is it free?</summary>
+              <p data-i18n="faq.a1">Yes. Files and Folders is open source under the MIT license – use it at home and at work, read the code, change it.</p>
+            </details>
+            <details name="faq">
+              <summary data-i18n="faq.q2">Where can I download it?</summary>
+              <p data-i18n="faq.a2">Version 1.21.0 is on the <a href="https://github.com/krocon/files-and-folders-tauri/releases">GitHub releases page</a>: a .dmg for macOS, an installer or .msi for Windows, and .deb, .rpm or AppImage for Linux. You can also build the app from source with Node.js, pnpm and Rust – the steps are in the <a href="https://github.com/krocon/files-and-folders-tauri#development">README</a>.</p>
+            </details>
+            <details name="faq">
+              <summary data-i18n="faq.q3">Are the packages signed?</summary>
+              <p data-i18n="faq.a3">Partly. The macOS app is signed with an Apple Developer ID and notarized by Apple. The Windows installers are not signed yet: choose More info, Run anyway in SmartScreen.</p>
+            </details>
+            <details name="faq">
+              <summary data-i18n="faq.q4">What happens with my data?</summary>
+              <p data-i18n="faq.a4">It stays on your computer. The app has no account, no telemetry and does not phone home. Server passwords are kept in the keychain of your system, archive passwords only in memory.</p>
+            </details>
+            <details name="faq">
+              <summary data-i18n="faq.q5">I used the earlier browser versions. Can I keep my settings?</summary>
+              <p data-i18n="faq.a5">Yes. The app imports shortcuts, buttons, file types, search patterns, tools and colour schemes of files-and-folders-mr, shows a preview first and keeps a backup of every file it changes.</p>
+            </details>
+            <details name="faq">
+              <summary data-i18n="faq.q6">Which languages?</summary>
+              <p data-i18n="faq.a6">41 European languages, from English and German to Greek and Ukrainian, switchable while the app runs.</p>
+            </details>
+            <details name="faq">
+              <summary data-i18n="faq.q7">Does it run on a NAS?</summary>
+              <p data-i18n="faq.a7">Yes. The same file manager comes as a Docker image for Unraid and other servers and is used in the browser: <a href="#server">how it works</a>.</p>
+            </details>
+            <details name="faq">
+              <summary data-i18n="faq.q8">Do I need ExifTool, yt-dlp or Mole?</summary>
+              <p data-i18n="faq.a8">No. They are free programs of their own and only needed for metadata, downloads from URLs and the Mac clean-up. FnF says when one is missing; on macOS it can install ExifTool and Mole through Homebrew after a click.</p>
+            </details>
           </div>
-        </div>
-      </section>
-
-      <section class="block" id="faq" aria-labelledby="faq-title">
-        <div class="wrap">
-          <h2 id="faq-title" data-i18n="faq.title">Questions</h2>
-          <details>
-            <summary data-i18n="faq.q1">Is it free?</summary>
-            <p data-i18n="faq.a1">Yes. Files and Folders is open source under the MIT license – use it at home and at work, read the code, change it.</p>
-          </details>
-          <details>
-            <summary data-i18n="faq.q2">Where can I download it?</summary>
-            <p data-i18n="faq.a2">Version 1.21.0 is on the <a href="https://github.com/krocon/files-and-folders-tauri/releases">GitHub releases page</a>: a .dmg for macOS, an installer or .msi for Windows, and .deb, .rpm or AppImage for Linux. You can also build the app from source with Node.js, pnpm and Rust – the steps are in the <a href="https://github.com/krocon/files-and-folders-tauri#development">README</a>.</p>
-          </details>
-          <details>
-            <summary data-i18n="faq.q3">Are the packages signed?</summary>
-            <p data-i18n="faq.a3">Partly. The macOS app is signed with an Apple Developer ID and notarized by Apple. The Windows installers are not signed yet: choose More info, Run anyway in SmartScreen.</p>
-          </details>
-          <details>
-            <summary data-i18n="faq.q4">What happens with my data?</summary>
-            <p data-i18n="faq.a4">It stays on your computer. The app has no account, no telemetry and does not phone home. Server passwords are kept in the keychain of your system, archive passwords only in memory.</p>
-          </details>
-          <details>
-            <summary data-i18n="faq.q5">I used the earlier browser versions. Can I keep my settings?</summary>
-            <p data-i18n="faq.a5">Yes. The app imports shortcuts, buttons, file types, search patterns, tools and colour schemes of files-and-folders-mr, shows a preview first and keeps a backup of every file it changes.</p>
-          </details>
-          <details>
-            <summary data-i18n="faq.q6">Which languages?</summary>
-            <p data-i18n="faq.a6">41 European languages, from English and German to Greek and Ukrainian, switchable while the app runs.</p>
-          </details>
-          <details>
-            <summary data-i18n="faq.q7">Does it run on a NAS?</summary>
-            <p data-i18n="faq.a7">Yes. The same file manager comes as a Docker image for Unraid and other servers and is used in the browser: <a href="#server">how it works</a>.</p>
-          </details>
-          <details>
-            <summary data-i18n="faq.q8">Do I need ExifTool, yt-dlp or Mole?</summary>
-            <p data-i18n="faq.a8">No. They are free programs of their own and only needed for metadata, downloads from URLs and the Mac clean-up. FnF says when one is missing; on macOS it can install ExifTool and Mole through Homebrew after a click.</p>
-          </details>
         </div>
       </section>
     </main>
