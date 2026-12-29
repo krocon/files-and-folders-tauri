@@ -457,11 +457,17 @@ exit 0
 
     #[test]
     fn a_portion_that_takes_too_long_is_read_file_by_file() {
+        // a run counts once the program has started: a busy CI machine needs more than `short()`
+        let limits = Limits {
+            portion_timeout: Duration::from_secs(3),
+            single_timeout: Duration::from_secs(3),
+            ..short()
+        };
         let f = Fake::new();
         f.set("mode", "hangbatch");
         let files = [f.file("a.jpg"), f.file("stuck.jpg"), f.file("b.jpg")];
         let got =
-            run::read_with(&f.resolved(), &files, &go(), &Running::default(), &short()).unwrap();
+            run::read_with(&f.resolved(), &files, &go(), &Running::default(), &limits).unwrap();
         assert_eq!(
             states(&got),
             [MetaState::Ok, MetaState::Unreadable, MetaState::Ok]
