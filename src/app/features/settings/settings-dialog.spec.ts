@@ -123,7 +123,7 @@ describe('SettingsDialog', () => {
     fixture.detectChanges();
     expect(footer()).toEqual(['Reset all settings', 'Reset section', 'Close']);
     expect(el.querySelector('.buttons .primary')?.textContent?.trim()).toBe('Close');
-    el.querySelector<HTMLElement>('[data-section="keyboard"]')!.click();
+    el.querySelector<HTMLElement>('[data-section="customize"]')!.click();
     fixture.detectChanges();
     expect(footer()).toEqual(['Reset all settings', 'Close']);
   });

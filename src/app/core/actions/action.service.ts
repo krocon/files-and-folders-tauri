@@ -5,9 +5,10 @@ import { ACTIONS, ActionId, isActionId, shortLabel } from './action-catalog';
 import { ACTION_TEXTS } from './action-texts';
 import { KeymapApi } from './keymap-api';
 import { HOST } from '../host/host';
-import { DEFAULT_KEYMAPS, hostBindings, RawBindings, resolveKeymap } from './keymap';
+import { describeProblem, hostKeymap, RawBindings } from './keymap';
 import { detectPlatform, Platform } from './platform';
-import { canonicalShortcut, formatShortcut } from './shortcut';
+import { formatShortcut } from './shortcut';
+import { applyPatch, editState, indexExtras, OverridePatch } from './shortcut-edit';
 
 export interface ActionHandler {
   run(): void | Promise<void>;
@@ -72,18 +73,7 @@ export class ActionService {
   // messages go by themselves after some seconds (or are dismissed before)
   private readonly expiring = expireNotices(this.messages);
 
-  readonly keymap = computed(() => {
-    const defaults = DEFAULT_KEYMAPS[this.platform()];
-    if (!this.host.web) {
-      return resolveKeymap(this.platform(), this.override(), defaults);
-    }
-    const { offActions } = this.host;
-    return resolveKeymap(
-      this.platform(),
-      hostBindings(this.override(), { keys: {}, offActions }),
-      hostBindings(defaults, this.host),
-    );
-  });
+  readonly keymap = computed(() => hostKeymap(this.platform(), this.host, this.override()));
 
   /** Extra actions per source (`tools` = tools.json, `starter` = starter.json). */
   private readonly extraSources = signal<ReadonlyMap<string, readonly ExtraAction[]>>(new Map());
@@ -102,31 +92,36 @@ export class ActionService {
   /** Canonical shortcut → extra action; taken or invalid shortcuts are left out (see `extraProblems`). */
   private readonly extraIndex = computed(() => {
     const platform = this.platform();
-    const taken = this.keymap().lookup;
-    const lookup = new Map<string, ExtraAction>();
-    const labels = new Map<string, string>();
-    const problems: string[] = [];
-    for (const x of this.extras()) {
-      if (!x.shortcut) {
-        continue;
-      }
-      const canon = canonicalShortcut(x.shortcut, platform);
-      if (!canon) {
-        problems.push(ACTION_TEXTS.extraInvalid(x.label, x.shortcut));
-      } else if (taken.has(canon) || lookup.has(canon)) {
-        const other = taken.get(canon);
-        const owner = other ? ACTIONS[other].label : lookup.get(canon)!.label;
-        problems.push(ACTION_TEXTS.extraTaken(x.label, x.shortcut, owner));
-      } else {
-        lookup.set(canon, x);
-        labels.set(x.id, formatShortcut(canon, platform));
-      }
-    }
-    return { lookup, labels, problems };
+    const { lookup, lost } = indexExtras(platform, this.keymap(), this.extras());
+    const labels = new Map([...lookup].map(([s, x]) => [x.id, formatShortcut(s, platform)]));
+    return { lookup, labels, lost };
   });
 
+  /** What the shortcut dialog checks and changes (design 092). */
+  readonly editing = computed(() =>
+    editState(this.platform(), this.host, this.override(), this.extras()),
+  );
+
   /** Problems with the shortcuts of the extra actions. */
-  readonly extraProblems = computed(() => this.extraIndex().problems);
+  readonly extraProblems = computed(() =>
+    this.extraIndex().lost.map(({ extra }) => this.extraProblem(extra.id)),
+  );
+
+  /** Why the shortcut of this extra action does nothing, `''` if it works; `show` writes it. */
+  extraProblem(id: string, show = (s: string) => formatShortcut(s, this.platform())): string {
+    const found = this.extraIndex().lost.find(({ extra }) => extra.id === id);
+    if (!found) {
+      return '';
+    }
+    const { extra, owner } = found;
+    return owner === null
+      ? ACTION_TEXTS.extraInvalid(extra.label, extra.shortcut!)
+      : ACTION_TEXTS.extraTaken(
+          extra.label,
+          show(extra.shortcut!),
+          typeof owner === 'string' ? ACTIONS[owner].label : owner.label,
+        );
+  }
 
   /** Replaces the extra actions of one source (default: the tools). */
   setExtras(list: readonly ExtraAction[], source = 'tools'): void {
@@ -209,7 +204,7 @@ export class ActionService {
       this.report(ACTION_TEXTS.loadFailed(errorText(toFsError(err))));
     }
     for (const p of this.keymap().problems) {
-      this.report(p);
+      this.report(describeProblem(p, this.platform()));
     }
   }
 
@@ -332,30 +327,34 @@ export class ActionService {
     return first ? formatShortcut(first, this.platform()) : '';
   }
 
-  /** Sets (`list`) or resets (`null`) the override of one action and saves it. */
-  async setOverride(id: ActionId, list: readonly string[] | null): Promise<void> {
-    const next: Record<string, readonly string[]> = { ...this.override() };
-    if (list === null) {
-      delete next[id];
-    } else {
-      next[id] = list;
-    }
-    this.override.set(next);
-    try {
-      await this.api.save(next);
-    } catch (err) {
-      this.report(ACTION_TEXTS.saveFailed(errorText(toFsError(err))));
-    }
+  /** Why the last change of the shortcuts was not saved, `null` once one is (design 092 §3.6). */
+  readonly saveError = signal<string | null>(null);
+  private saving: Promise<void> = Promise.resolve();
+
+  /** Changes the entries of several actions in one step and saves them. */
+  changeOverrides(patch: OverridePatch): Promise<void> {
+    return this.replaceOverrides(applyPatch(this.override(), patch));
   }
 
   /** All shortcuts back to the defaults of this OS (design 015). */
-  async resetAllOverrides(): Promise<void> {
-    this.override.set({});
-    try {
-      await this.api.save({});
-    } catch (err) {
-      this.report(ACTION_TEXTS.saveFailed(errorText(toFsError(err))));
-    }
+  resetAllOverrides(): Promise<void> {
+    return this.replaceOverrides({});
+  }
+
+  private replaceOverrides(next: RawBindings): Promise<void> {
+    this.override.set(next);
+    // one after the other: the file must end up as the last change, not as the slowest save
+    this.saving = this.saving.then(async () => {
+      try {
+        await this.api.save(next);
+        this.saveError.set(null);
+      } catch (err) {
+        const text = ACTION_TEXTS.saveFailed(errorText(toFsError(err)));
+        this.saveError.set(text);
+        this.report(text);
+      }
+    });
+    return this.saving;
   }
 
   report(text: string): void {

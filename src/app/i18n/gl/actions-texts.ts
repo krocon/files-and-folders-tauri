@@ -97,10 +97,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Cambiar',
   pressShortcut: 'Prema o novo atallo… (Esc cancela)',
   changed: 'cambiado',
-  record: 'Gravar',
-  remove: 'Retirar',
   reset: 'Restablecer',
-  recordFor: (label: string) => `Gravar o atallo para ${label}`,
-  removeFor: (label: string) => `Retirar os atallos de ${label}`,
   resetFor: (label: string) => `Restablecer ${label}`,
 };

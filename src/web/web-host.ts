@@ -1,5 +1,6 @@
 import type { ActionId } from '../app/core/actions/action-catalog';
 import type { RawBindings } from '../app/core/actions/keymap';
+import type { Platform } from '../app/core/actions/platform';
 import type { ButtonSetsOverride } from '../app/core/config/config.models';
 import type { Host } from '../app/core/host/host';
 import type { SettingKey } from '../app/core/settings/settings.models';
@@ -101,6 +102,22 @@ export const WEB_KEYS: RawBindings = {
 } satisfies Partial<Record<ActionId, readonly string[]>>;
 
 /**
+ * What Chromium never hands to a page in a normal tab: `kReservedCommandIds` in
+ * `chrome/browser/ui/accelerator_table.cc` and the keys of these commands there, in
+ * `accelerators_cocoa.mm` and `global_keyboard_shortcuts_mac.mm` (read in December 2026).
+ * Firefox and Safari keep much the same.
+ */
+export function webReservedKeys(platform: Platform): readonly string[] {
+  const everywhere = [
+    ...['Mod+T', 'Mod+W', 'Mod+N', 'Mod+Shift+T', 'Mod+Shift+W', 'Mod+Shift+N', 'Mod+Q'],
+    ...['Ctrl+Tab', 'Ctrl+Shift+Tab', 'Ctrl+PageDown', 'Ctrl+PageUp'],
+  ];
+  return platform === 'macos'
+    ? [...everywhere, 'Mod+Alt+ArrowLeft', 'Mod+Alt+ArrowRight', 'Mod+Shift+[', 'Mod+Shift+]']
+    : [...everywhere, 'Mod+F4', 'Alt+F4'];
+}
+
+/**
  * The button bar: View and Edit first (the tool `edit` of the built-in sets runs a program).
  * Every set has them in the same place, so no button moves while a key is held.
  */
@@ -152,6 +169,7 @@ export const WEB: Host = {
   offActions: new Set(WEB_OFF),
   offSettings: new Set(WEB_OFF_SETTINGS),
   keys: WEB_KEYS,
+  reservedKeys: webReservedKeys,
   buttons: WEB_BUTTONS,
   // the only editor here: its button just says "Edit"
   buttonNames: { OPEN_INTERNAL_EDITOR: 'OPEN_EDIT_DLG' },

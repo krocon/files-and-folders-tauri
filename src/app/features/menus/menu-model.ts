@@ -868,7 +868,7 @@ export function toNativeSpec(
           kind: 'item',
           id: d,
           label: nativeLabel(menuBarLabels()[d] ?? ACTIONS[d].label),
-          accelerator: src.shortcuts(d)[0] ?? null,
+          accelerator: nativeAccelerator(src.shortcuts(d)[0]),
           enabled: !blocked && src.state(d) === 'ready',
         });
       } else if ('sub' in d) {
@@ -885,7 +885,7 @@ export function toNativeSpec(
       kind: 'item',
       id: x.id,
       label: nativeLabel(x.label),
-      accelerator: shown ? canonicalShortcut(x.shortcut!, platform) : null,
+      accelerator: shown ? nativeAccelerator(canonicalShortcut(x.shortcut!, platform)) : null,
       enabled: !blocked && src.extraReady(x.id),
     };
   };
@@ -926,6 +926,15 @@ export function toNativeSpec(
       items: nodes(m.items),
     })),
   };
+}
+
+/**
+ * macOS moves the punctuation keys of a menu to other keys on other keyboards: ⌘[ becomes ⌘Ö on
+ * a German one, while the app listens for ⌘Ü. Such an entry shows no shortcut, so that the keymap
+ * stays the only truth (design 092 E11). Comma and full stop stay where they are.
+ */
+function nativeAccelerator(shortcut: string | null | undefined): string | null {
+  return shortcut && !/[^A-Za-z0-9,.]$/.test(shortcut) ? shortcut : null;
 }
 
 /** Longest label Rust accepts (`app_menu::MAX_LABEL`). */

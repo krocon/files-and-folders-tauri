@@ -13,8 +13,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownOverride: (id: string) => `Kortkommandofil: den okända åtgärden ${id} ignorerades.`,
   conflict: (s: string, owner: string, id: string) =>
     `Kortkommandot ${s} används av ${owner} och ${id}; ${owner} behåller det.`,
-  chordBlocked: (first: string, s: string) =>
-    `Kortkommandot ${first} blockerar tangentföljden ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: kortkommandot ”${shortcut}” är inte giltigt.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

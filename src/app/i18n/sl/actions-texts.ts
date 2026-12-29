@@ -96,10 +96,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Spremeni',
   pressShortcut: 'Pritisnite novo bližnjico… (Esc prekliče)',
   changed: 'spremenjeno',
-  record: 'Posnemi',
-  remove: 'Odstrani',
   reset: 'Ponastavi',
-  recordFor: (label) => `Posnemi bližnjico za ${label}`,
-  removeFor: (label) => `Odstrani bližnjice za ${label}`,
   resetFor: (label) => `Ponastavi ${label}`,
 };

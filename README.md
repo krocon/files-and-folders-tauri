@@ -501,8 +501,11 @@ all settings: [docs/server.md](docs/server.md).
 
 ## Keyboard shortcuts (selection)
 
-All shortcuts can be changed in **Keyboard shortcuts…** (`Ctrl+Shift+K` / `⌘⇧K`); the command palette
-(`Ctrl+Shift+P` / `⌘⇧P`) lists every action.
+All shortcuts can be changed in **Keyboard shortcuts…** (`Ctrl+Shift+K` / `⌘⇧K`): _Add_ gives an action one more
+shortcut, _×_ removes a single one. A key that already belongs to another action, a tool or a starter menu entry asks
+first; a key that can never work (the macOS menu, the cursor keys of the list …) is refused with the reason. A drawn
+keyboard (QWERTZ or QWERTY) shows what every key does: hold `⌘` or `Ctrl` to see that layer, click a key to find its
+actions – or to assign it. The command palette (`Ctrl+Shift+P` / `⌘⇧P`) lists every action.
 
 | Action                                       | Windows / Linux                       | macOS                 |
 | -------------------------------------------- | ------------------------------------- | --------------------- |

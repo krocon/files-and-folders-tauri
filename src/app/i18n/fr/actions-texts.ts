@@ -97,10 +97,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Modifier',
   pressShortcut: 'Appuyez sur le nouveau raccourci… (Échap annule)',
   changed: 'modifié',
-  record: 'Enregistrer',
-  remove: 'Supprimer',
   reset: 'Réinitialiser',
-  recordFor: (label) => `Enregistrer un raccourci pour ${label}`,
-  removeFor: (label) => `Supprimer les raccourcis de ${label}`,
   resetFor: (label) => `Réinitialiser ${label}`,
 };

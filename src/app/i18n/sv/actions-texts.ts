@@ -101,10 +101,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Ändra',
   pressShortcut: 'Tryck det nya kortkommandot… (Esc avbryter)',
   changed: 'ändrat',
-  record: 'Spela in',
-  remove: 'Ta bort',
   reset: 'Återställ',
-  recordFor: (label: string) => `Spela in kortkommando för ${label}`,
-  removeFor: (label: string) => `Ta bort kortkommandon för ${label}`,
   resetFor: (label: string) => `Återställ ${label}`,
 };

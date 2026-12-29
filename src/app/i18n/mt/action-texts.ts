@@ -13,8 +13,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
     `Fajl tax-shortcuts: l-azzjoni mhux magħrufa ${id} ġiet injorata.`,
   conflict: (s: string, owner: string, id: string) =>
     `Ix-shortcut ${s} jintuża minn ${owner} u minn ${id}; jibqa’ għal ${owner}.`,
-  chordBlocked: (first: string, s: string) =>
-    `Ix-shortcut ${first} jimblokka l-kombinazzjoni ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: ix-shortcut “${shortcut}” mhuwiex validu.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

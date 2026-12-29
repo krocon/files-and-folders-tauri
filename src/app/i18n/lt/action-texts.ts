@@ -12,8 +12,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownOverride: (id: string) => `Sparčiųjų klavišų failas: nežinomo veiksmo ${id} nepaisyta.`,
   conflict: (s: string, owner: string, id: string) =>
     `Spartųjį klavišą ${s} naudoja ${owner} ir ${id}; jis lieka ${owner}.`,
-  chordBlocked: (first: string, s: string) =>
-    `Spartusis klavišas ${first} blokuoja klavišų seką ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: spartusis klavišas „${shortcut}“ netinkamas.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

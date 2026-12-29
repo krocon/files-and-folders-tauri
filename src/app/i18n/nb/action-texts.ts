@@ -12,8 +12,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownOverride: (id: string) => `Hurtigtastfil: ukjent handling ${id} ble ignorert.`,
   conflict: (s: string, owner: string, id: string) =>
     `Hurtigtasten ${s} brukes av ${owner} og ${id}; ${owner} beholder den.`,
-  chordBlocked: (first: string, s: string) =>
-    `Hurtigtasten ${first} blokkerer tastesekvensen ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: hurtigtasten «${shortcut}» er ikke gyldig.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

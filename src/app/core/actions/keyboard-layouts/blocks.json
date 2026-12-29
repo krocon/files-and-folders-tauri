@@ -1,0 +1,32 @@
+{
+  "bottom": {
+    "mac": [["ControlLeft", 1.25], ["AltLeft", 1.25], ["MetaLeft", 1.5], ["Space", 6.5], ["MetaRight", 1.5], ["AltRight", 1.25], ["ControlRight", 1.75]],
+    "pc": [["ControlLeft", 1.25], ["MetaLeft", 1.25], ["AltLeft", 1.25], ["Space", 6.25], ["AltRight", 1.25], ["MetaRight", 1.25], ["ContextMenu", 1.25], ["ControlRight", 1.25]]
+  },
+  "navigation": [
+    [3],
+    ["Insert", "Home", "PageUp"],
+    ["Delete", "End", "PageDown"],
+    [3],
+    [1, "ArrowUp", 1],
+    ["ArrowLeft", "ArrowDown", "ArrowRight"]
+  ],
+  "numpad": {
+    "mac": [
+      [4],
+      ["NumLock", "NumpadEqual", "NumpadDivide", "NumpadMultiply"],
+      ["Numpad7", "Numpad8", "Numpad9", "NumpadSubtract"],
+      ["Numpad4", "Numpad5", "Numpad6", "NumpadAdd"],
+      ["Numpad1", "Numpad2", "Numpad3", "NumpadEnter"],
+      [["Numpad0", 2], "NumpadDecimal", 1]
+    ],
+    "pc": [
+      [4],
+      ["NumLock", "NumpadDivide", "NumpadMultiply", "NumpadSubtract"],
+      ["Numpad7", "Numpad8", "Numpad9", "NumpadAdd"],
+      ["Numpad4", "Numpad5", "Numpad6", 1],
+      ["Numpad1", "Numpad2", "Numpad3", "NumpadEnter"],
+      [["Numpad0", 2], "NumpadDecimal", 1]
+    ]
+  }
+}

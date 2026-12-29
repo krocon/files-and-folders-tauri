@@ -12,7 +12,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownOverride: (id: string) => `Fitxer de dreceres: s’ha ignorat l’acció desconeguda ${id}.`,
   conflict: (s: string, owner: string, id: string) =>
     `${owner} i ${id} fan servir la drecera ${s}; es queda per a ${owner}.`,
-  chordBlocked: (first: string, s: string) => `La drecera ${first} bloqueja la combinació ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: la drecera «${shortcut}» no és vàlida.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

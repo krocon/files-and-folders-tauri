@@ -96,10 +96,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Módosítás',
   pressShortcut: 'Nyomja le az új gyorsbillentyűt… (Esc: mégse)',
   changed: 'módosítva',
-  record: 'Felvétel',
-  remove: 'Eltávolítás',
   reset: 'Visszaállítás',
-  recordFor: (label: string) => `Gyorsbillentyű felvétele: ${label}`,
-  removeFor: (label: string) => `Gyorsbillentyűk eltávolítása: ${label}`,
   resetFor: (label: string) => `Visszaállítás: ${label}`,
 };

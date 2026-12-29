@@ -100,10 +100,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Endre',
   pressShortcut: 'Trykk den nye hurtigtasten… (Esc avbryter)',
   changed: 'endret',
-  record: 'Ta opp',
-  remove: 'Fjern',
   reset: 'Tilbakestill',
-  recordFor: (label: string) => `Ta opp hurtigtast for ${label}`,
-  removeFor: (label: string) => `Fjern hurtigtastene for ${label}`,
   resetFor: (label: string) => `Tilbakestill ${label}`,
 };

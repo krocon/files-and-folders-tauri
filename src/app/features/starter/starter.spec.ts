@@ -272,6 +272,15 @@ describe('starter menu (design 032)', () => {
     type(inputs[4], 'F5');
     fixture.detectChanges();
     expect(el.querySelector('.details')!.textContent).toContain('Already used by “Copy…”');
+    // neither the first key of a chord nor a chord would ever run the entry (092)
+    actions.platform.set('macos');
+    type(inputs[4], 'Ctrl+K');
+    fixture.detectChanges();
+    expect(el.querySelector('.details')!.textContent).toContain('Already used by “Actions menu”');
+    type(inputs[4], 'Alt+X F5');
+    fixture.detectChanges();
+    expect(inputs[4].getAttribute('aria-invalid')).toBe('true');
+    actions.platform.set('linux');
     type(inputs[4], 'Alt+Shift+2');
     // add a folder after the selection, move it into the submenu "Projects"
     const button = (label: string) =>

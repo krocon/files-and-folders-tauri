@@ -101,10 +101,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Изменить',
   pressShortcut: 'Нажмите новое сочетание… (Esc — отмена)',
   changed: 'изменено',
-  record: 'Записать',
-  remove: 'Удалить',
   reset: 'Сбросить',
-  recordFor: (label) => `Записать сочетание для «${label}»`,
-  removeFor: (label) => `Удалить сочетания для «${label}»`,
   resetFor: (label) => `Сбросить «${label}»`,
 };

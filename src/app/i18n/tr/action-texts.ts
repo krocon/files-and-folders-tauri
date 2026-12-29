@@ -12,7 +12,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownOverride: (id: string) => `Kısayol dosyası: bilinmeyen eylem yok sayıldı: ${id}.`,
   conflict: (s: string, owner: string, id: string) =>
     `${s} kısayolunu hem ${owner} hem ${id} kullanıyor; kısayol şu eylemde kalır: ${owner}.`,
-  chordBlocked: (first: string, s: string) => `${first} kısayolu şu tuş dizisini engelliyor: ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: “${shortcut}” kısayolu geçerli değil.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

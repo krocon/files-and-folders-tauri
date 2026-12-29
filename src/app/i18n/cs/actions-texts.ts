@@ -102,10 +102,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Změna',
   pressShortcut: 'Stiskněte novou zkratku… (Esc ruší)',
   changed: 'změněno',
-  record: 'Zaznamenat',
-  remove: 'Odebrat',
   reset: 'Obnovit',
-  recordFor: (label: string) => `Zaznamenat zkratku pro ${label}`,
-  removeFor: (label: string) => `Odebrat zkratky pro ${label}`,
   resetFor: (label: string) => `Obnovit výchozí pro ${label}`,
 };

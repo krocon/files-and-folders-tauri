@@ -95,10 +95,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Muutmine',
   pressShortcut: 'Vajutage uut kiirklahvi… (Esc loobub)',
   changed: 'muudetud',
-  record: 'Määra klahv',
-  remove: 'Eemalda',
   reset: 'Lähtesta',
-  recordFor: (label: string) => `Määra kiirklahv: ${label}`,
-  removeFor: (label: string) => `Eemalda kiirklahvid: ${label}`,
   resetFor: (label: string) => `Lähtesta: ${label}`,
 };

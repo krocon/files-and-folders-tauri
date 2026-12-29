@@ -22,6 +22,7 @@ import {
   toNativeSpec,
 } from './menu-model';
 import { actionsMenuIds } from '../actions/actions-menu-def';
+import { resolveKeymap } from '../../core/actions/keymap';
 import { ACT_TEXTS } from '../actions/actions-texts';
 import { MenuItem } from '../workspace/context-menu';
 
@@ -381,6 +382,28 @@ describe('menu model', () => {
     expect(open.find((n) => n.id === 'OPEN_PACK_DLG')?.enabled).toBe(false);
     expect(open.find((n) => n.id === 'tool:edit')).toMatchObject({ accelerator: 'Mod+E' });
     expect(items(true).every((n) => !n.enabled)).toBe(true);
+  });
+
+  it('native spec: no accelerator that macOS moves to another key (092 E11)', () => {
+    // AppKit makes ⌘Ö of ⌘[ on a German keyboard – the menu would claim a key the keymap denies
+    const tools = [tool('tool:a', true, 'Mod+/'), tool('tool:b', true, 'Mod+Alt+.')];
+    const found = new Map<string, string | null>();
+    const walk = (n: readonly NativeMenuNode[]) =>
+      n.forEach((x) =>
+        x.kind === 'submenu' ? walk(x.items) : x.kind === 'item' && found.set(x.id, x.accelerator),
+      );
+    const src: MenuSource = {
+      ...source({}, tools),
+      shortcuts: (id) => resolveKeymap('macos').bindings[id] ?? [],
+      extraShortcutLabel: () => 'shown',
+    };
+    walk(toNativeSpec(src, 'macos', false).menus);
+    expect(found.get('NAVIGATE_BACK')).toBeNull();
+    expect(found.get('NAVIGATE_FORWARD')).toBeNull();
+    expect(found.get('tool:a')).toBeNull();
+    // the same key on every layout
+    expect(found.get('tool:b')).toBe('Mod+Alt+.');
+    expect(found.get('OPEN_SETUP_DLG')).toBe('Mod+,');
   });
 
   it('native spec: tool labels lose control characters (review 014 #4)', () => {

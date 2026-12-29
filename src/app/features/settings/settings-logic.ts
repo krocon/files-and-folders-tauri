@@ -1,3 +1,4 @@
+import { LayoutId, layoutName } from '../../core/actions/keyboard-layout';
 import { Language, LANGUAGES } from '../../core/i18n/languages';
 import { SCHEMA, SettingKey } from '../../core/settings/settings.models';
 import { SETTINGS_TEXTS } from './settings-texts';
@@ -99,7 +100,7 @@ export const SECTIONS: readonly Section[] = [
   },
   // design 071: off by default; the names under "always" are revoked by deleting a line
   { id: 'mcp', keys: ['mcp.enabled', 'mcp.allowContent', 'mcp.roots', 'mcp.clients'] },
-  { id: 'keyboard', keys: [] },
+  { id: 'keyboard', keys: ['keyboard.layout', 'keyboard.showMap'] },
   // designs 078 and 083: external programs (empty = searched)
   {
     id: 'tools',
@@ -210,6 +211,9 @@ export function hitCount(hits: readonly SearchHitSection[]): number {
 export function valueLabel(key: SettingKey, value: string, web: boolean): string {
   if (key === 'general.language' && value in LANGUAGES) {
     return LANGUAGES[value as Language].name; // a language is always listed by its own name
+  }
+  if (key === 'keyboard.layout' && value !== 'auto') {
+    return layoutName(value as LayoutId);
   }
   const { values } = SETTINGS_TEXTS;
   const name = web && key === 'behavior.doubleClick' && value === 'open' ? 'download' : value;

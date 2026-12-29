@@ -12,8 +12,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownOverride: (id: string) => `Ffeil llwybrau byr: anwybyddwyd y weithred anhysbys ${id}.`,
   conflict: (s: string, owner: string, id: string) =>
     `Mae dwy weithred yn defnyddio’r llwybr byr ${s}: ${owner}, ${id}; mae’n aros gyda ${owner}.`,
-  chordBlocked: (first: string, s: string) =>
-    `Mae’r llwybr byr ${first} yn rhwystro’r cyfuniad ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: nid yw’r llwybr byr “${shortcut}” yn ddilys.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

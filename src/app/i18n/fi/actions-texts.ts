@@ -99,10 +99,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Muuta',
   pressShortcut: 'Paina uutta pikanäppäintä… (Esc peruuttaa)',
   changed: 'muutettu',
-  record: 'Aseta',
-  remove: 'Poista',
   reset: 'Palauta',
-  recordFor: (label: string) => `Aseta pikanäppäin: ${label}`,
-  removeFor: (label: string) => `Poista pikanäppäimet: ${label}`,
   resetFor: (label: string) => `Palauta oletus: ${label}`,
 };

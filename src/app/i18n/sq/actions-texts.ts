@@ -96,10 +96,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Ndrysho',
   pressShortcut: 'Shtypni shkurtoren e re… (Esc anulon)',
   changed: 'e ndryshuar',
-  record: 'Regjistro',
-  remove: 'Hiq',
   reset: 'Rivendos',
-  recordFor: (label: string) => `Regjistro shkurtoren për ${label}`,
-  removeFor: (label: string) => `Hiq shkurtoret për ${label}`,
   resetFor: (label: string) => `Rivendos ${label}`,
 };

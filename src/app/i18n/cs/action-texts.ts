@@ -13,7 +13,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownOverride: (id: string) => `Soubor zkratek: neznámá akce ${id} byla vynechána.`,
   conflict: (s: string, owner: string, id: string) =>
     `Zkratku ${s} používají ${owner} a ${id}; zůstává u ${owner}.`,
-  chordBlocked: (first: string, s: string) => `Zkratka ${first} blokuje kombinaci ${s}.`,
   extraInvalid: (label: string, shortcut: string) => `${label}: zkratka „${shortcut}“ není platná.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>
     `${label}: zkratku ${shortcut} už používá „${owner}“.`,

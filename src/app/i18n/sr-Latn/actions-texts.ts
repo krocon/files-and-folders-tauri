@@ -96,10 +96,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Izmeni',
   pressShortcut: 'Pritisnite novu prečicu… (Esc otkazuje)',
   changed: 'izmenjeno',
-  record: 'Snimi',
-  remove: 'Ukloni',
   reset: 'Resetuj',
-  recordFor: (label: string) => `Snimi prečicu za: ${label}`,
-  removeFor: (label: string) => `Ukloni prečice za: ${label}`,
   resetFor: (label: string) => `Resetuj: ${label}`,
 };

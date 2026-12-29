@@ -13,8 +13,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
     `Fișierul de scurtături: acțiunea necunoscută ${id} a fost ignorată.`,
   conflict: (s: string, owner: string, id: string) =>
     `Scurtătura ${s} este folosită de ${owner} și de ${id}; rămâne la ${owner}.`,
-  chordBlocked: (first: string, s: string) =>
-    `Scurtătura ${first} blochează combinația în doi pași ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: scurtătura „${shortcut}” nu este validă.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

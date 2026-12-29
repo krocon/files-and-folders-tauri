@@ -98,10 +98,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Athraigh',
   pressShortcut: 'Brúigh an t-aicearra nua… (cealaíonn Esc)',
   changed: 'athraithe',
-  record: 'Taifead',
-  remove: 'Bain',
   reset: 'Athshocraigh',
-  recordFor: (label: string) => `Taifead aicearra le haghaidh ${label}`,
-  removeFor: (label: string) => `Bain na haicearraí de ${label}`,
   resetFor: (label: string) => `Athshocraigh ${label}`,
 };

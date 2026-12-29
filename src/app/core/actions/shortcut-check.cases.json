@@ -1,0 +1,265 @@
+[
+  {
+    "name": "a key nobody has",
+    "id": "RELOAD_DIR",
+    "press": "Mod+Shift+9",
+    "expect": { "kind": "free" }
+  },
+  {
+    "name": "the action has it already",
+    "id": "RELOAD_DIR",
+    "press": "Mod+R",
+    "expect": { "kind": "same" }
+  },
+  {
+    "name": "another action has it and keeps the rest (L3)",
+    "platforms": ["macos"],
+    "id": "RELOAD_DIR",
+    "press": "F5",
+    "expect": {
+      "kind": "taken",
+      "owner": { "kind": "action", "id": "OPEN_COPY_DLG", "left": ["Mod+Ctrl+C"] }
+    }
+  },
+  {
+    "name": "another action has it and nothing else",
+    "platforms": ["windows", "linux"],
+    "id": "RELOAD_DIR",
+    "press": "F5",
+    "expect": { "kind": "taken", "owner": { "kind": "action", "id": "OPEN_COPY_DLG", "left": [] } }
+  },
+  {
+    "name": "without an action (the drawn keyboard) an owner is an owner",
+    "id": null,
+    "press": "Mod+R",
+    "platforms": ["windows", "linux"],
+    "expect": { "kind": "taken", "owner": { "kind": "action", "id": "RELOAD_DIR", "left": [] } }
+  },
+  {
+    "name": "a tool has it (L4)",
+    "extras": [{ "id": "tool:vscode", "label": "VS Code", "shortcut": "Mod+Alt+9" }],
+    "id": "RELOAD_DIR",
+    "press": "Mod+Alt+9",
+    "expect": {
+      "kind": "taken",
+      "owner": { "kind": "extra", "id": "tool:vscode", "label": "VS Code" }
+    }
+  },
+  {
+    "name": "a tool that lost its shortcut owns nothing",
+    "platforms": ["windows", "linux"],
+    "extras": [{ "id": "tool:vscode", "label": "VS Code", "shortcut": "F5" }],
+    "id": "RELOAD_DIR",
+    "press": "F5",
+    "expect": { "kind": "taken", "owner": { "kind": "action", "id": "OPEN_COPY_DLG", "left": [] } }
+  },
+  {
+    "name": "macOS menu: close (L2)",
+    "platforms": ["macos"],
+    "id": "RELOAD_DIR",
+    "press": "Mod+W",
+    "expect": { "kind": "reserved", "reason": "system" }
+  },
+  {
+    "name": "macOS menu: quit",
+    "platforms": ["macos"],
+    "id": "RELOAD_DIR",
+    "press": "Mod+Q",
+    "expect": { "kind": "reserved", "reason": "system" }
+  },
+  {
+    "name": "macOS menu: hide others",
+    "platforms": ["macos"],
+    "id": "RELOAD_DIR",
+    "press": "Mod+Alt+H",
+    "expect": { "kind": "reserved", "reason": "system" }
+  },
+  {
+    "name": "not reserved elsewhere",
+    "platforms": ["windows", "linux"],
+    "id": "RELOAD_DIR",
+    "press": "Mod+Q",
+    "override": { "QUIT_APP": [], "QUICK_VIEW": [] },
+    "expect": { "kind": "free" }
+  },
+  {
+    "name": "the list needs it to move",
+    "id": "RELOAD_DIR",
+    "press": "PageDown",
+    "expect": { "kind": "reserved", "reason": "list" }
+  },
+  {
+    "name": "the list, with Mod",
+    "id": "RELOAD_DIR",
+    "press": "Mod+Home",
+    "expect": { "kind": "reserved", "reason": "list" }
+  },
+  {
+    "name": "only that combination: with Shift it is an action",
+    "platforms": ["macos"],
+    "id": "RELOAD_DIR",
+    "press": "Shift+Home",
+    "expect": { "kind": "taken", "owner": { "kind": "action", "id": "MARK_TO_START", "left": [] } }
+  },
+  {
+    "name": "first key of a chord (L8)",
+    "platforms": ["macos"],
+    "id": "RELOAD_DIR",
+    "press": "Ctrl+K",
+    "expect": {
+      "kind": "chordPrefix",
+      "chords": [
+        { "shortcut": "Ctrl+K Ctrl+M", "id": "OPEN_ACTIONS_MENU" },
+        { "shortcut": "Ctrl+K F6", "id": "OPEN_TASK_DLG" }
+      ]
+    }
+  },
+  {
+    "name": "free again without the chords",
+    "platforms": ["macos"],
+    "override": { "OPEN_ACTIONS_MENU": ["Alt+A"], "OPEN_TASK_DLG": [] },
+    "id": "RELOAD_DIR",
+    "press": "Ctrl+K",
+    "expect": { "kind": "free" }
+  },
+  {
+    "name": "a letter starts the quick search (L9)",
+    "id": "RELOAD_DIR",
+    "press": "X",
+    "expect": { "kind": "quickSearch" }
+  },
+  {
+    "name": "a capital letter too",
+    "id": "RELOAD_DIR",
+    "press": "Shift+X",
+    "expect": { "kind": "quickSearch" }
+  },
+  { "name": "a digit", "id": "RELOAD_DIR", "press": "7", "expect": { "kind": "quickSearch" } },
+  {
+    "name": "punctuation",
+    "id": "RELOAD_DIR",
+    "press": "Shift+/",
+    "expect": { "kind": "quickSearch" }
+  },
+  {
+    "name": "a letter from the file stays valid (E1)",
+    "override": { "RELOAD_DIR": ["X"] },
+    "id": "RELOAD_DIR",
+    "press": "X",
+    "expect": { "kind": "same" }
+  },
+  {
+    "name": "without an action a letter from the file belongs to its action",
+    "override": { "RELOAD_DIR": ["X"] },
+    "id": null,
+    "press": "X",
+    "expect": { "kind": "taken", "owner": { "kind": "action", "id": "RELOAD_DIR", "left": [] } }
+  },
+  {
+    "name": "with Alt it is a shortcut",
+    "id": "RELOAD_DIR",
+    "press": "Alt+Shift+X",
+    "expect": { "kind": "free" }
+  },
+  {
+    "name": "the space bar is no character here",
+    "id": "RELOAD_DIR",
+    "press": "Space",
+    "platforms": ["macos"],
+    "expect": {
+      "kind": "taken",
+      "owner": { "kind": "action", "id": "TOGGLE_MARK_AND_ADVANCE", "left": ["Ctrl+0"] }
+    }
+  },
+  {
+    "name": "the number pad is allowed",
+    "id": "RELOAD_DIR",
+    "press": "Numpad5",
+    "expect": { "kind": "free" }
+  },
+  {
+    "name": "a function key alone is allowed",
+    "id": "RELOAD_DIR",
+    "press": "F24",
+    "expect": { "kind": "free" }
+  },
+  {
+    "name": "browser: a new tab",
+    "host": "web",
+    "id": "RELOAD_DIR",
+    "press": "Mod+T",
+    "expect": { "kind": "reserved", "reason": "browser" }
+  },
+  {
+    "name": "browser: switching tabs on a Mac",
+    "host": "web",
+    "platforms": ["macos"],
+    "id": "RELOAD_DIR",
+    "press": "Ctrl+Tab",
+    "expect": { "kind": "reserved", "reason": "browser" }
+  },
+  {
+    "name": "browser: switching tabs elsewhere",
+    "host": "web",
+    "platforms": ["windows", "linux"],
+    "id": "RELOAD_DIR",
+    "press": "Mod+Tab",
+    "expect": { "kind": "reserved", "reason": "browser" }
+  },
+  {
+    "name": "browser: tabs with the arrows, only on a Mac",
+    "host": "web",
+    "platforms": ["macos"],
+    "id": "RELOAD_DIR",
+    "press": "Mod+Alt+ArrowLeft",
+    "expect": { "kind": "reserved", "reason": "browser" }
+  },
+  {
+    "name": "browser: the arrows are free elsewhere",
+    "host": "web",
+    "platforms": ["windows", "linux"],
+    "id": "RELOAD_DIR",
+    "press": "Mod+Alt+ArrowLeft",
+    "expect": { "kind": "free" }
+  },
+  {
+    "name": "browser: closing the window",
+    "host": "web",
+    "platforms": ["windows", "linux"],
+    "id": "RELOAD_DIR",
+    "press": "Alt+F4",
+    "expect": { "kind": "reserved", "reason": "browser" }
+  },
+  {
+    "name": "browser: what the app itself has there",
+    "host": "web",
+    "id": "NEXT_TAB",
+    "press": "Alt+PageDown",
+    "expect": { "kind": "same" }
+  },
+  {
+    "name": "Esc ends the recording, so nobody can press it (review of phase 2 #3)",
+    "id": "RELOAD_DIR",
+    "press": "Escape",
+    "expect": { "kind": "escape" }
+  },
+  {
+    "name": "Esc on the drawn keyboard",
+    "id": null,
+    "press": "Escape",
+    "expect": { "kind": "escape" }
+  },
+  {
+    "name": "Esc in a file is the key of its action, on the drawn keyboard",
+    "override": { "RELOAD_DIR": ["Escape"] },
+    "id": null,
+    "press": "Escape",
+    "expect": { "kind": "taken", "owner": { "kind": "action", "id": "RELOAD_DIR", "left": [] } }
+  },
+  {
+    "name": "Esc with a modifier is a key like others",
+    "id": "RELOAD_DIR",
+    "press": "Shift+Escape",
+    "expect": { "kind": "free" }
+  }
+]

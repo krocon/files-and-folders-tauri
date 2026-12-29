@@ -2,6 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { DialogService } from '../../shared/dialog/dialog.service';
 import { ActionId } from './action-catalog';
 import { ActionService } from './action.service';
+import { KeyboardLayoutStore } from './keyboard-layout.store';
 import {
   hasCommandModifier,
   HeldModifiers,
@@ -66,6 +67,7 @@ export interface DispatchEvent extends KeyEventLike {
 export class KeyboardDispatcher {
   private readonly actions = inject(ActionService);
   private readonly dialogs = inject(DialogService);
+  private readonly layouts = inject(KeyboardLayoutStore);
   private chord: { first: string; timer: ReturnType<typeof setTimeout> } | null = null;
 
   /** Modifiers held right now (button bar sets). */
@@ -74,6 +76,7 @@ export class KeyboardDispatcher {
   attach(doc: Document): () => void {
     const down = (e: KeyboardEvent) => {
       this.updateHeld(e);
+      this.layouts.observe(e);
       this.handle(e);
     };
     const up = (e: KeyboardEvent) =>
@@ -100,7 +103,7 @@ export class KeyboardDispatcher {
       return null;
     }
     const text = strokeToString(stroke);
-    const lookup = this.actions.keymap().lookup;
+    const { lookup, chords } = this.actions.keymap();
     const target = evt.target instanceof Element ? evt.target : null;
 
     if (target?.closest('[role="menu"], [role="menubar"]')) {
@@ -151,7 +154,7 @@ export class KeyboardDispatcher {
       this.noteSuppressed(id);
       return null;
     }
-    if ([...lookup.keys()].some((k) => k.startsWith(`${text} `))) {
+    if (chords.has(text)) {
       evt.preventDefault();
       evt.stopPropagation();
       this.chord = { first: text, timer: setTimeout(() => this.clearChord(), CHORD_TIMEOUT_MS) };
@@ -201,7 +204,22 @@ export class KeyboardDispatcher {
     }
   }
 
-  private updateHeld(e: KeyEventLike): void {
+  /**
+   * Every mouse event knows the modifiers, too: one whose `keyup` got lost goes (092 §4.3). It never
+   * adds one: the pointer also moves over the window while another one has the keyboard.
+   */
+  correct(e: Pick<MouseEvent, 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey'>): void {
+    const { mod, ctrl, alt, shift } = this.held();
+    const mac = this.actions.platform() === 'macos';
+    this.updateHeld({
+      metaKey: e.metaKey && mac && mod,
+      ctrlKey: e.ctrlKey && (mac ? ctrl : mod),
+      altKey: e.altKey && alt,
+      shiftKey: e.shiftKey && shift,
+    });
+  }
+
+  private updateHeld(e: Pick<MouseEvent, 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey'>): void {
     const mac = this.actions.platform() === 'macos';
     const next: HeldModifiers = {
       mod: mac ? e.metaKey : e.ctrlKey,

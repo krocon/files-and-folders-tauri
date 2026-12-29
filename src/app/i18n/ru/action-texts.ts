@@ -13,7 +13,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownOverride: (id) => `Файл сочетаний: неизвестное действие ${id} было проигнорировано.`,
   conflict: (s, owner, id) =>
     `Сочетание ${s} используется для ${owner} и ${id}; оно остаётся за ${owner}.`,
-  chordBlocked: (first, s) => `Сочетание ${first} блокирует последовательность ${s}.`,
   extraInvalid: (label, shortcut) => `${label}: сочетание «${shortcut}» недопустимо.`,
   extraTaken: (label, shortcut, owner) => `${label}: сочетание ${shortcut} уже занято «${owner}».`,
   comingIn: (label, prompt) => `${label} – появится в промпте ${prompt}.`,

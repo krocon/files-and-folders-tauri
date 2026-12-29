@@ -101,10 +101,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Newid',
   pressShortcut: 'Pwyswch y llwybr byr newydd… (Esc i ganslo)',
   changed: 'wedi’i newid',
-  record: 'Recordio',
-  remove: 'Tynnu',
   reset: 'Ailosod',
-  recordFor: (label: string) => `Recordio llwybr byr ar gyfer ${label}`,
-  removeFor: (label: string) => `Tynnu llwybrau byr ${label}`,
   resetFor: (label: string) => `Ailosod ${label}`,
 };

@@ -12,7 +12,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownOverride: (id: string) => `Ficheiro de atallos: ignorouse a acción descoñecida ${id}.`,
   conflict: (s: string, owner: string, id: string) =>
     `O atallo ${s} úsano ${owner} e ${id}; queda para ${owner}.`,
-  chordBlocked: (first: string, s: string) => `O atallo ${first} bloquea a secuencia ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: o atallo «${shortcut}» non é válido.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

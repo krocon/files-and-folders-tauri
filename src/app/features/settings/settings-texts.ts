@@ -107,6 +107,16 @@ export const SETTINGS_EN = {
       help: 'Width of a tile in pixels (64–320) in the thumbnail view of a tab (View → Thumbnails).',
       keywords: 'thumbnails tiles size pictures photos preview view mode',
     },
+    'keyboard.layout': {
+      label: 'Keyboard layout',
+      help: 'Labels of the keys in the “Keyboard shortcuts” dialog. Automatic: found out from the keys you type. If the drawn keyboard has the wrong labels, choose yours here.',
+      keywords: 'keyboard layout qwerty qwertz keys labels',
+    },
+    'keyboard.showMap': {
+      label: 'Show the keyboard in the shortcut dialog',
+      help: 'A drawn keyboard above the list shows what every key does. It needs a window of at least 1000 × 700 pixels.',
+      keywords: 'keyboard drawing map keys shortcuts',
+    },
     'folderMenu.recentOrder': {
       label: 'Recent folders in the folder menu ▾',
       help: 'Alphabetical (folders of the same place stand together) or the most recent first.',
@@ -319,6 +329,7 @@ export const SETTINGS_EN = {
     },
   },
   values: {
+    auto: 'Automatic',
     system: 'System',
     session: 'Restore the tabs',
     home: 'Home folder',

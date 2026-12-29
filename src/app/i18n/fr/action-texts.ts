@@ -13,7 +13,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownOverride: (id) => `Fichier de raccourcis : l’action inconnue ${id} a été ignorée.`,
   conflict: (s, owner, id) =>
     `Le raccourci ${s} est utilisé par ${owner} et ${id} ; ${owner} le conserve.`,
-  chordBlocked: (first, s) => `Le raccourci ${first} bloque la séquence ${s}.`,
   extraInvalid: (label, shortcut) => `${label} : le raccourci « ${shortcut} » n’est pas valide.`,
   extraTaken: (label, shortcut, owner) =>
     `${label} : le raccourci ${shortcut} est déjà pris par « ${owner} ».`,

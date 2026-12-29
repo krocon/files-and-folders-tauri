@@ -1,4 +1,5 @@
 import schemaJson from './settings-schema.json';
+import type { LayoutId } from '../actions/keyboard-layout';
 import { Language } from '../i18n/i18n';
 
 /**
@@ -31,6 +32,9 @@ export interface SettingsValues {
   'view.columns': readonly unknown[];
   /** Tile width of the thumbnail view in px (design 041 E6). */
   'view.thumbnailSize': number;
+  /** The drawn keyboard of the shortcut dialog (design 092): labels, and whether it is shown. */
+  'keyboard.layout': 'auto' | LayoutId;
+  'keyboard.showMap': boolean;
   'folderMenu.recentOrder': 'alpha' | 'recent';
   'behavior.deleteToTrash': boolean;
   'behavior.confirmTrash': boolean;

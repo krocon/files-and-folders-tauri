@@ -99,10 +99,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Ændring',
   pressShortcut: 'Tryk på den nye genvej… (Esc annullerer)',
   changed: 'ændret',
-  record: 'Optag',
-  remove: 'Fjern',
   reset: 'Nulstil',
-  recordFor: (label: string) => `Optag genvej til ${label}`,
-  removeFor: (label: string) => `Fjern genveje til ${label}`,
   resetFor: (label: string) => `Nulstil ${label}`,
 };

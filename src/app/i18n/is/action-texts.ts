@@ -13,8 +13,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownOverride: (id: string) => `Flýtilyklaskrá: óþekkt aðgerð ${id} var hunsuð.`,
   conflict: (s: string, owner: string, id: string) =>
     `Flýtilykillinn ${s} er notaður af ${owner} og ${id}; ${owner} heldur honum.`,
-  chordBlocked: (first: string, s: string) =>
-    `Flýtilykillinn ${first} kemur í veg fyrir lyklarununa ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: flýtilykillinn „${shortcut}“ er ekki gildur.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

@@ -10,7 +10,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownDefault: (id) => `Privzete bližnjice: neznano dejanje ${id}.`,
   unknownOverride: (id) => `Datoteka z bližnjicami: neznano dejanje ${id} je bilo prezrto.`,
   conflict: (s, owner, id) => `Bližnjico ${s} uporabljata ${owner} in ${id}; obdrži jo ${owner}.`,
-  chordBlocked: (first, s) => `Bližnjica ${first} onemogoča zaporedje tipk ${s}.`,
   extraInvalid: (label, shortcut) => `${label}: bližnjica »${shortcut}« ni veljavna.`,
   extraTaken: (label, shortcut, owner) =>
     `${label}: bližnjico ${shortcut} že uporablja »${owner}«.`,

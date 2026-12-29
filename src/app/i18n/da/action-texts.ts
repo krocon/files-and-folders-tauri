@@ -12,7 +12,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownOverride: (id: string) => `Genvejsfil: den ukendte handling ${id} blev ignoreret.`,
   conflict: (s: string, owner: string, id: string) =>
     `Genvejen ${s} bruges af ${owner} og ${id}; ${owner} beholder den.`,
-  chordBlocked: (first: string, s: string) => `Genvejen ${first} blokerer for tastesekvensen ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: genvejen ”${shortcut}” er ikke gyldig.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

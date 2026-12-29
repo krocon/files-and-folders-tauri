@@ -13,8 +13,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
     `Файл с клавишни комбинации: неизвестното действие ${id} беше пренебрегнато.`,
   conflict: (s: string, owner: string, id: string) =>
     `Комбинацията ${s} се използва от ${owner} и ${id}; остава за ${owner}.`,
-  chordBlocked: (first: string, s: string) =>
-    `Комбинацията ${first} блокира поредицата от клавиши ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: клавишната комбинация „${shortcut}“ не е валидна.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

@@ -12,8 +12,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownOverride: (id: string) => `Īsinājumtaustiņu fails: nezināmā darbība ${id} tika ignorēta.`,
   conflict: (s: string, owner: string, id: string) =>
     `Īsinājumtaustiņu ${s} izmanto gan ${owner}, gan ${id}; tas paliek darbībai ${owner}.`,
-  chordBlocked: (first: string, s: string) =>
-    `Īsinājumtaustiņš ${first} bloķē taustiņu secību ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: īsinājumtaustiņš „${shortcut}” nav derīgs.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

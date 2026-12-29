@@ -98,10 +98,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Αλλαγή',
   pressShortcut: 'Πατήστε τη νέα συντόμευση… (το Esc ακυρώνει)',
   changed: 'άλλαξε',
-  record: 'Καταγραφή',
-  remove: 'Αφαίρεση',
   reset: 'Επαναφορά',
-  recordFor: (label: string) => `Καταγραφή συντόμευσης για: ${label}`,
-  removeFor: (label: string) => `Αφαίρεση των συντομεύσεων για: ${label}`,
   resetFor: (label: string) => `Επαναφορά: ${label}`,
 };

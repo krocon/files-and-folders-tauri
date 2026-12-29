@@ -100,10 +100,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Modifica',
   pressShortcut: 'Premi la nuova scorciatoia… (Esc annulla)',
   changed: 'modificata',
-  record: 'Registra',
-  remove: 'Rimuovi',
   reset: 'Ripristina',
-  recordFor: (label: string) => `Registra scorciatoia per ${label}`,
-  removeFor: (label: string) => `Rimuovi scorciatoie di ${label}`,
   resetFor: (label: string) => `Ripristina ${label}`,
 };

@@ -12,7 +12,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownOverride: (id: string) => `Sneltoetsenbestand: onbekende actie ${id} is genegeerd.`,
   conflict: (s: string, owner: string, id: string) =>
     `Sneltoets ${s} wordt gebruikt door ${owner} en ${id}; ${owner} behoudt hem.`,
-  chordBlocked: (first: string, s: string) => `Sneltoets ${first} blokkeert de toetsenreeks ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: de sneltoets “${shortcut}” is niet geldig.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

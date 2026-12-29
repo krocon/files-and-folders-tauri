@@ -13,7 +13,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
     `Pikanäppäintiedosto: tuntematon toiminto ${id} jätettiin huomiotta.`,
   conflict: (s: string, owner: string, id: string) =>
     `Pikanäppäin ${s} on käytössä toiminnoilla ${owner} ja ${id}; se jää toiminnolle ${owner}.`,
-  chordBlocked: (first: string, s: string) => `Pikanäppäin ${first} estää näppäinyhdistelmän ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: pikanäppäin ”${shortcut}” ei kelpaa.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { setLanguage, useLanguage } from '../../core/i18n/i18n';
 import { SETTING_KEYS } from '../../core/settings/settings.models';
 import { describeSettingsWarning } from './settings-warnings';
-import { fold, hitCount, matches, searchSettings, SECTIONS } from './settings-logic';
+import { fold, hitCount, matches, searchSettings, SECTIONS, valueLabel } from './settings-logic';
 
 describe('settings dialog logic', () => {
   afterEach(() => setLanguage('en'));
@@ -29,6 +29,14 @@ describe('settings dialog logic', () => {
     await useLanguage('de');
     expect(searchSettings('papierkorb').flatMap((h) => h.keys)).toContain('behavior.confirmTrash');
     expect(hitCount(searchSettings('kürzel'))).toBeGreaterThan(0);
+  });
+
+  it('lists keyboard layouts by their own names (092)', async () => {
+    const names = () => ['auto', 'de', 'us'].map((v) => valueLabel('keyboard.layout', v, false));
+    expect(names()).toEqual(['Automatic', 'QWERTZ (Deutsch)', 'QWERTY (US)']);
+    await useLanguage('de');
+    expect(names()).toEqual(['Automatisch', 'QWERTZ (Deutsch)', 'QWERTY (US)']);
+    expect(searchSettings('qwertz').flatMap((h) => h.keys)).toEqual(['keyboard.layout']);
   });
 
   it('hides settings of other platforms', () => {

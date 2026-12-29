@@ -14,8 +14,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
     `Файл спалучэнняў клавіш: невядомае дзеянне ${id} праігнаравана.`,
   conflict: (s: string, owner: string, id: string) =>
     `Спалучэнне ${s} выкарыстоўваюць ${owner} і ${id}; яно застаецца за ${owner}.`,
-  chordBlocked: (first: string, s: string) =>
-    `Спалучэнне ${first} блакуе паслядоўнасць клавіш ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: спалучэнне клавіш «${shortcut}» несапраўднае.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

@@ -1,0 +1,18 @@
+{
+  "id": "de",
+  "label": "QWERTZ (Deutsch)",
+  "form": "iso",
+  "caps": {
+    "Backquote": "^",
+    "Minus": "ß",
+    "Equal": "´",
+    "KeyY": "Z",
+    "KeyZ": "Y",
+    "BracketLeft": "Ü",
+    "BracketRight": "+",
+    "Semicolon": "Ö",
+    "Quote": "Ä",
+    "Backslash": "#",
+    "Slash": "-"
+  }
+}

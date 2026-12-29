@@ -77,7 +77,7 @@ test('README pictures (044): known scenes in Norton, one file per feature, every
   // options of a scene: only those the runner and the mock know
   // `platform`: a scene that only exists on one system (082: the Mole dialog on macOS)
   const known = new Set(['name', 'steps', 'prelude', 'mock', 'ready', 'settings', 'platform']);
-  const mocks = new Set(['jobs', 'bigFiles', 'duplicates', 'conflict', 'photoFolders', 'archive', 'remote', 'shellHeight', 'sync', 'invoices', 'manyPhotos', 'mcp', 'download', 'arriving', 'mole']);
+  const mocks = new Set(['jobs', 'bigFiles', 'duplicates', 'conflict', 'photoFolders', 'archive', 'remote', 'shellHeight', 'sync', 'invoices', 'manyPhotos', 'mcp', 'download', 'arriving', 'mole', 'extraShortcuts']);
   for (const s of cfg.scenes) {
     assert.ok(s.platform === undefined || ['linux', 'windows', 'macos'].includes(s.platform), `${s.name}: platform`);
     for (const k of Object.keys(s)) assert.ok(known.has(k), `${s.name}: ${k}`);
@@ -87,7 +87,7 @@ test('README pictures (044): known scenes in Norton, one file per feature, every
 
 test('mock backend: the scene options exist in mock-backend.js', () => {
   const mock = readFileSync(new URL('./screenshots/mock-backend.js', import.meta.url), 'utf8');
-  for (const k of ['conflict', 'photoFolders', 'archive', 'remote', 'shellHeight', 'sync', 'manyPhotos', 'mcp', 'download', 'arriving', 'mole']) {
+  for (const k of ['conflict', 'photoFolders', 'archive', 'remote', 'shellHeight', 'sync', 'manyPhotos', 'mcp', 'download', 'arriving', 'mole', 'extraShortcuts']) {
     assert.ok(mock.includes(`cfg.mock?.${k}`), k);
   }
   for (const cmd of ['run_shell', 'duplicate_thumbnails', 'load_starter', 'image_overview_open', 'subscribe_mcp', 'download_tools', 'download_check', 'mole_status', 'local_server_list']) assert.ok(mock.includes(`${cmd}:`), cmd);

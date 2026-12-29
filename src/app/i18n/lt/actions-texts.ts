@@ -96,10 +96,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Keitimas',
   pressShortcut: 'Paspauskite naują spartųjį klavišą… (Esc atšaukia)',
   changed: 'pakeista',
-  record: 'Priskirti',
-  remove: 'Pašalinti',
   reset: 'Atkurti',
-  recordFor: (label: string) => `Priskirti spartųjį klavišą: ${label}`,
-  removeFor: (label: string) => `Pašalinti sparčiuosius klavišus: ${label}`,
   resetFor: (label: string) => `Atkurti: ${label}`,
 };
