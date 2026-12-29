@@ -37,7 +37,7 @@
       'hero.ctaReleases': 'Download for macOS, Windows, Linux',
       'hero.ctaServer': 'Docker for Unraid and NAS',
       'hero.note': [
-        'Free and open source (MIT). Version 1.21.0 is available – ',
+        'Free and open source (MIT). Version 1.22.0 is available – ',
         link('releases', 'download it from GitHub'),
         ' for macOS, Windows and Linux.',
       ],
@@ -87,6 +87,7 @@
         'I have been building file managers for myself since 2016 – first one that ran in the browser, now a real desktop app. FnF puts two folders side by side, lets you do everything with the keyboard and runs the slow work in the background while you go on.',
 
       'news.title': 'New in the app',
+      'news.shortcuts': 'Shortcuts on a drawn keyboard',
       'news.languages': '41 languages',
       'news.editor': 'Built-in text editor',
       'news.server': 'Docker version for Unraid and NAS',
@@ -490,7 +491,7 @@
         'Yes. Files and Folders is open source under the MIT license – use it at home and at work, read the code, change it.',
       'faq.q2': 'Where can I download it?',
       'faq.a2': [
-        'Version 1.21.0 is on the ',
+        'Version 1.22.0 is on the ',
         link('releases', 'GitHub releases page'),
         ': a .dmg for macOS, an installer or .msi for Windows, and .deb, .rpm or AppImage for Linux. You can also build the app from source with Node.js, pnpm and Rust – the steps are in the ',
         link('readme', 'README'),
@@ -540,7 +541,7 @@
       'hero.ctaReleases': 'Download für macOS, Windows, Linux',
       'hero.ctaServer': 'Docker für Unraid und NAS',
       'hero.note': [
-        'Kostenlos und Open Source (MIT). Version 1.21.0 ist verfügbar – ',
+        'Kostenlos und Open Source (MIT). Version 1.22.0 ist verfügbar – ',
         link('releases', 'auf GitHub herunterladen'),
         ' für macOS, Windows und Linux.',
       ],
@@ -590,6 +591,7 @@
         'Seit 2016 baue ich Dateimanager für mich selbst – zuerst im Browser, jetzt als echte Desktop-App. FnF stellt zwei Ordner nebeneinander, lässt sich komplett mit der Tastatur bedienen und erledigt langwierige Aufgaben im Hintergrund, während du weiterarbeitest.',
 
       'news.title': 'Neu in der App',
+      'news.shortcuts': 'Kürzel auf gezeichneter Tastatur',
       'news.languages': '41 Sprachen',
       'news.editor': 'Eingebauter Texteditor',
       'news.server': 'Docker-Version für Unraid und NAS',
@@ -1007,7 +1009,7 @@
         'Ja. Files and Folders ist Open Source unter der MIT-Lizenz – privat und beruflich nutzbar, Code lesen, anpassen.',
       'faq.q2': 'Wo kann ich es herunterladen?',
       'faq.a2': [
-        'Version 1.21.0 gibt es auf der ',
+        'Version 1.22.0 gibt es auf der ',
         link('releases', 'GitHub-Releases-Seite'),
         ': als .dmg für macOS, als Installer oder .msi für Windows sowie als .deb, .rpm oder AppImage für Linux. Du kannst die App auch mit Node.js, pnpm und Rust selbst bauen – die Schritte stehen in der ',
         link('readme', 'README'),
@@ -1057,7 +1059,7 @@
       'hero.ctaReleases': 'Télécharger pour macOS, Windows, Linux',
       'hero.ctaServer': 'Docker pour Unraid et NAS',
       'hero.note': [
-        'Gratuit et open source (MIT). La version 1.21.0 est disponible – ',
+        'Gratuit et open source (MIT). La version 1.22.0 est disponible – ',
         link('releases', 'téléchargez-la sur GitHub'),
         ' pour macOS, Windows et Linux.',
       ],
@@ -1107,6 +1109,7 @@
         'Je développe des gestionnaires de fichiers pour mon propre usage depuis 2016 – d’abord dans le navigateur, aujourd’hui comme une vraie application de bureau. FnF place deux dossiers côte à côte, permet de tout faire au clavier et exécute les tâches longues en arrière-plan pendant que vous continuez.',
 
       'news.title': 'Nouveautés',
+      'news.shortcuts': 'Raccourcis sur un clavier dessiné',
       'news.languages': '41 langues',
       'news.editor': 'Éditeur de texte intégré',
       'news.server': 'Version Docker pour Unraid et NAS',
@@ -1525,7 +1528,7 @@
         'Oui. Files and Folders est open source sous licence MIT – utilisez-le chez vous et au travail, lisez le code, modifiez-le.',
       'faq.q2': 'Où puis-je le télécharger ?',
       'faq.a2': [
-        'La version 1.21.0 est sur la ',
+        'La version 1.22.0 est sur la ',
         link('releases', 'page des versions GitHub'),
         ' : un .dmg pour macOS, un installeur ou .msi pour Windows et .deb, .rpm ou AppImage pour Linux. Vous pouvez aussi compiler l’application depuis les sources avec Node.js, pnpm et Rust – les étapes figurent dans le ',
         link('readme', 'README'),
@@ -1575,7 +1578,7 @@
       'hero.ctaReleases': 'Descargar para macOS, Windows, Linux',
       'hero.ctaServer': 'Docker para Unraid y NAS',
       'hero.note': [
-        'Gratis y de código abierto (MIT). La versión 1.21.0 está disponible – ',
+        'Gratis y de código abierto (MIT). La versión 1.22.0 está disponible – ',
         link('releases', 'descárgala desde GitHub'),
         ' para macOS, Windows y Linux.',
       ],
@@ -1625,6 +1628,7 @@
         'Llevo creando gestores de archivos para uso propio desde 2016 – primero uno que funcionaba en el navegador, ahora una aplicación de escritorio real. FnF coloca dos carpetas lado a lado, te permite hacerlo todo con el teclado y ejecuta las tareas lentas en segundo plano mientras sigues trabajando.',
 
       'news.title': 'Novedades',
+      'news.shortcuts': 'Atajos en un teclado dibujado',
       'news.languages': '41 idiomas',
       'news.editor': 'Editor de texto integrado',
       'news.server': 'Versión Docker para Unraid y NAS',
@@ -2043,7 +2047,7 @@
         'Sí. Files and Folders es código abierto bajo licencia MIT – úsalo en casa y en el trabajo, lee el código, modifícalo.',
       'faq.q2': '¿Dónde puedo descargarlo?',
       'faq.a2': [
-        'La versión 1.21.0 está en la ',
+        'La versión 1.22.0 está en la ',
         link('releases', 'página de versiones de GitHub'),
         ': un .dmg para macOS, un instalador o .msi para Windows y .deb, .rpm o AppImage para Linux. También puedes compilarla desde el código fuente con Node.js, pnpm y Rust – los pasos están en el ',
         link('readme', 'README'),
@@ -2093,7 +2097,7 @@
       'hero.ctaReleases': 'Pobierz dla macOS, Windows, Linux',
       'hero.ctaServer': 'Docker dla Unraid i NAS',
       'hero.note': [
-        'Darmowy i open source (MIT). Wersja 1.21.0 jest dostępna – ',
+        'Darmowy i open source (MIT). Wersja 1.22.0 jest dostępna – ',
         link('releases', 'pobierz ją z GitHuba'),
         ' dla macOS, Windows i Linux.',
       ],
@@ -2143,6 +2147,7 @@
         'Buduję menedżery plików dla siebie od 2016 roku – najpierw w przeglądarce, dziś jako prawdziwą aplikację desktopową. FnF stawia dwa foldery obok siebie, pozwala zrobić wszystko z klawiatury i wykonuje wolniejsze zadania w tle, podczas gdy pracujesz dalej.',
 
       'news.title': 'Nowości',
+      'news.shortcuts': 'Skróty na rysowanej klawiaturze',
       'news.languages': '41 języków',
       'news.editor': 'Wbudowany edytor tekstu',
       'news.server': 'Wersja Docker dla Unraid i NAS',
@@ -2560,7 +2565,7 @@
         'Tak. Files and Folders to oprogramowanie open source na licencji MIT – używaj go w domu i w pracy, czytaj kod, modyfikuj.',
       'faq.q2': 'Skąd mogę to pobrać?',
       'faq.a2': [
-        'Wersja 1.21.0 jest na ',
+        'Wersja 1.22.0 jest na ',
         link('releases', 'stronie wydań na GitHubie'),
         ': .dmg dla macOS, instalator lub .msi dla Windows oraz .deb, .rpm lub AppImage dla Linuxa. Możesz też zbudować aplikację ze źródeł za pomocą Node.js, pnpm i Rusta – instrukcja jest w ',
         link('readme', 'README'),
@@ -2610,7 +2615,7 @@
       'hero.ctaReleases': 'Скачать для macOS, Windows, Linux',
       'hero.ctaServer': 'Docker для Unraid и NAS',
       'hero.note': [
-        'Бесплатно и с открытым исходным кодом (MIT). Доступна версия 1.21.0 – ',
+        'Бесплатно и с открытым исходным кодом (MIT). Доступна версия 1.22.0 – ',
         link('releases', 'скачайте её на GitHub'),
         ' для macOS, Windows и Linux.',
       ],
@@ -2660,6 +2665,7 @@
         'Я делаю файловые менеджеры для себя с 2016 года – сначала версию в браузере, теперь полноценное настольное приложение. FnF ставит две папки рядом, позволяет выполнять всё с клавиатуры и переносит долгие операции в фон, пока вы продолжаете работу.',
 
       'news.title': 'Новое',
+      'news.shortcuts': 'Сочетания на нарисованной клавиатуре',
       'news.languages': '41 язык',
       'news.editor': 'Встроенный текстовый редактор',
       'news.server': 'Версия Docker для Unraid и NAS',
@@ -3077,7 +3083,7 @@
         'Да. Files and Folders распространяется с открытым исходным кодом под лицензией MIT – пользуйтесь дома и на работе, читайте код, изменяйте его.',
       'faq.q2': 'Где скачать?',
       'faq.a2': [
-        'Версия 1.21.0 выложена на ',
+        'Версия 1.22.0 выложена на ',
         link('releases', 'странице релизов GitHub'),
         ': .dmg для macOS, установщик или .msi для Windows и .deb, .rpm или AppImage для Linux. Приложение также можно собрать из исходников с помощью Node.js, pnpm и Rust – шаги описаны в ',
         link('readme', 'README'),
