@@ -236,5 +236,30 @@
     "id": "NEXT_TAB",
     "press": "Alt+PageDown",
     "expect": { "kind": "same" }
+  },
+  {
+    "name": "Esc ends the recording, so nobody can press it (review of phase 2 #3)",
+    "id": "RELOAD_DIR",
+    "press": "Escape",
+    "expect": { "kind": "escape" }
+  },
+  {
+    "name": "Esc on the drawn keyboard",
+    "id": null,
+    "press": "Escape",
+    "expect": { "kind": "escape" }
+  },
+  {
+    "name": "Esc in a file is the key of its action, on the drawn keyboard",
+    "override": { "RELOAD_DIR": ["Escape"] },
+    "id": null,
+    "press": "Escape",
+    "expect": { "kind": "taken", "owner": { "kind": "action", "id": "RELOAD_DIR", "left": [] } }
+  },
+  {
+    "name": "Esc with a modifier is a key like others",
+    "id": "RELOAD_DIR",
+    "press": "Shift+Escape",
+    "expect": { "kind": "free" }
   }
 ]

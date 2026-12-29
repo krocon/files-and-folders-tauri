@@ -10,11 +10,12 @@ import {
   signal,
 } from '@angular/core';
 import { ActionService } from '../../core/actions/action.service';
-import { ActionCategory, CATEGORY_LABELS } from '../../core/actions/action-catalog';
+import { ActionCategory, ActionId, CATEGORY_LABELS } from '../../core/actions/action-catalog';
 import { KeyboardDispatcher } from '../../core/actions/keyboard-dispatcher';
 import { LAYOUT_IDS, layoutName, shortcutLabel } from '../../core/actions/keyboard-layout';
 import { KeyboardLayoutStore } from '../../core/actions/keyboard-layout.store';
 import { HeldModifiers, NO_MODIFIERS } from '../../core/actions/shortcut';
+import { checkShortcut } from '../../core/actions/shortcut-check';
 import { SettingsStore } from '../../core/settings/settings.store';
 import { SettingsValues } from '../../core/settings/settings.models';
 import { Tips } from '../../shared/tooltip/tips';
@@ -25,16 +26,16 @@ import { describeRefusal, isRefusal } from './shortcut-refusal';
 type Modifier = keyof HeldModifiers;
 
 /** In the order they are written: ⌃⌥⇧⌘ on the Mac, Ctrl+Alt+Shift elsewhere. */
-const MODIFIERS_MAC: readonly (readonly [Modifier, string, string])[] = [
-  ['ctrl', '⌃', 'Control'],
-  ['alt', '⌥', 'Option'],
-  ['shift', '⇧', 'Shift'],
-  ['mod', '⌘', 'Command'],
+const MODIFIERS_MAC: readonly (readonly [Modifier, string])[] = [
+  ['ctrl', '⌃'],
+  ['alt', '⌥'],
+  ['shift', '⇧'],
+  ['mod', '⌘'],
 ];
 const MODIFIERS_PC: typeof MODIFIERS_MAC = [
-  ['mod', 'Ctrl', 'Ctrl'],
-  ['alt', 'Alt', 'Alt'],
-  ['shift', 'Shift', 'Shift'],
+  ['mod', 'Ctrl'],
+  ['alt', 'Alt'],
+  ['shift', 'Shift'],
 ];
 
 const CATEGORIES: readonly ActionCategory[] = ['navigation', 'selection', 'files', 'config'];
@@ -69,7 +70,7 @@ export interface MapFocus {
           <button
             type="button"
             aria-describedby="fnf-keyboard-count"
-            [attr.aria-label]="m[2]"
+            [attr.aria-label]="mac() ? t.modifierNames[m[0]] : null"
             [attr.aria-pressed]="layer()[m[0]]"
             (click)="toggle(m[0])"
           >
@@ -172,8 +173,8 @@ export class KeyboardMapView {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   readonly numpad = input(false);
-  /** The next key press is recorded: keys that nobody can have are locked. */
-  readonly recording = input(false);
+  /** The action whose next key press is recorded: keys it cannot have are locked. */
+  readonly recording = input<ActionId | null>(null);
   /** The key the list is filtered by. */
   readonly filter = input<string | null>(null);
   readonly focus = input<MapFocus | null>(null);
@@ -184,9 +185,8 @@ export class KeyboardMapView {
   /** The key the arrows are on. */
   protected readonly current = signal('Escape');
 
-  protected readonly modifiers = computed(() =>
-    this.actions.platform() === 'macos' ? MODIFIERS_MAC : MODIFIERS_PC,
-  );
+  protected readonly mac = computed(() => this.actions.platform() === 'macos');
+  protected readonly modifiers = computed(() => (this.mac() ? MODIFIERS_MAC : MODIFIERS_PC));
   protected readonly layer = computed(() => {
     const held = this.keyboard.held();
     const onlyShift = held.shift && !held.mod && !held.ctrl && !held.alt;
@@ -225,7 +225,7 @@ export class KeyboardMapView {
 
   protected readonly layerName = computed(() => {
     const names = this.modifiers().flatMap(([id, cap]) => (this.layer()[id] ? [cap] : []));
-    const plus = this.actions.platform() === 'macos' ? '' : '+';
+    const plus = this.mac() ? '' : '+';
     return names.length > 0 ? names.join(plus) : ACT_TEXTS.noModifier;
   });
 
@@ -279,19 +279,22 @@ export class KeyboardMapView {
     return `${this.show(e.shortcut)}: ${e.label}`;
   }
 
-  private describe({ shortcut, check, owner, changed, others }: MapKey) {
-    if (shortcut === null || check === null) {
+  private describe({ shortcut, check: now, owner, changed, others }: MapKey) {
+    if (shortcut === null || now === null) {
       return { look: '', tip: null, says: null, locked: false };
     }
+    const id = this.recording();
+    const check = id ? checkShortcut(this.actions.editing(), id, shortcut) : now;
     const locked = isRefusal(check);
+    const refusal = isRefusal(check)
+      ? describeRefusal(check, shortcut, this.actions.platform(), (s) => this.show(s))
+      : '';
     const head = owner
       ? this.line(owner)
-      : isRefusal(check)
-        ? describeRefusal(check, shortcut, this.actions.platform(), (s) => this.show(s))
-        : `${this.show(shortcut)}: ${ACT_TEXTS.keyFree}`;
+      : refusal || `${this.show(shortcut)}: ${ACT_TEXTS.keyFree}`;
     const group =
       owner && (owner.category ? CATEGORY_LABELS[owner.category] : ACT_TEXTS.extrasGroup);
-    const note = changed ? [ACT_TEXTS.changed] : [];
+    const note = [...(changed ? [ACT_TEXTS.changed] : []), ...(owner && refusal ? [refusal] : [])];
     return {
       look: owner ? (owner.category ?? 'extra') : locked ? 'locked' : 'free',
       tip: [head, ...(group ? [group] : []), ...note, ...others.map((e) => this.line(e))].join(

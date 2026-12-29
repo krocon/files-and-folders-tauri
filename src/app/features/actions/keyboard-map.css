@@ -170,7 +170,7 @@
     border-color: var(--color-focus);
   }
 
-  .cell button[aria-disabled='true'] {
+  .cell button[aria-disabled='true']:not(.lit) {
     opacity: 0.45;
     cursor: not-allowed;
   }

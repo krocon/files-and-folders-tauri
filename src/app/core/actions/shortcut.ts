@@ -89,8 +89,20 @@ export const CODE_PUNCTUATION: Readonly<Record<string, string>> = {
  * WebKit on macOS swaps its code (`IntlBackslash`) with the one of the key above Tab (`Backquote`).
  */
 const ISO_KEY = '<>≤≥|';
+/**
+ * What the key above Tab of a German Mac types. Only these characters are renamed: British, French
+ * and other keyboards have `§` or `@` there, which keep the name they always had.
+ */
+const CARET_KEY = '^°„“';
 /** The names older versions gave these two keys, depending on the modifiers (design 092 M7). */
-const OLD_NAMES: Readonly<Record<string, string>> = { '^': '`', '°': '`', '>': '<', '|': '<' };
+const OLD_NAMES: Readonly<Record<string, string>> = {
+  '^': '`',
+  '°': '`',
+  '„': '`',
+  '“': '`',
+  '>': '<',
+  '|': '<',
+};
 const MODIFIER_KEYS = new Set([
   'Shift',
   'Control',
@@ -234,11 +246,12 @@ export function eventKey(
   if (code.startsWith('Key') && code.length === 4) {
     return code.slice(3); // macOS ⌥ / dead keys change `key`
   }
-  if ((code === 'IntlBackslash' || code === 'Backquote') && ISO_KEY.includes(key)) {
+  const mac = platform === 'macos';
+  if ((code === 'IntlBackslash' || (mac && code === 'Backquote')) && ISO_KEY.includes(key)) {
     return '<';
   }
-  if (code === 'IntlBackslash' && key !== '\\') {
-    return platform === 'macos' ? '`' : '<';
+  if (mac && code === 'IntlBackslash' && (key === 'Dead' || CARET_KEY.includes(key))) {
+    return '`';
   }
   if (CODE_PUNCTUATION[code]) {
     return CODE_PUNCTUATION[code];

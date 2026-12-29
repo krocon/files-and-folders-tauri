@@ -71,7 +71,7 @@ type Edit =
       @if (drawn()) {
         <app-keyboard-map
           [numpad]="numpad()"
-          [recording]="edit()?.kind === 'record'"
+          [recording]="recordingId()"
           [filter]="filter()"
           [focus]="focused()"
           (picked)="onKey($event)"
@@ -238,8 +238,8 @@ type Edit =
             </tbody>
           }
         </table>
-        @if (filter() && !query() && !rows().length && !extras().length) {
-          <p class="nothing">{{ t.nothingOnKey }}</p>
+        @if (!rows().length && !extras().length) {
+          <p class="nothing">{{ query() ? t.noAction : t.nothingOnKey }}</p>
         }
       </div>
       @if (problems().length) {
@@ -277,7 +277,7 @@ type Edit =
   host: {
     '(click)': 'onClick($event)',
     '(focusin)': 'onFocus($event)',
-    '(window:resize)': 'size.set(windowSize())',
+    '(window:resize)': 'resized()',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -295,6 +295,12 @@ export class ShortcutDialog {
   /** Only what is on this key (`KeyboardEvent.code`), on all layers. */
   protected readonly filter = signal<string | null>(null);
   protected readonly edit = signal<Edit | null>(null);
+  /** The row that records or asks: always in the list, whatever it is filtered by. */
+  private readonly editedId = computed(() => this.edit()?.id ?? null);
+  protected readonly recordingId = computed(() => {
+    const e = this.edit();
+    return e?.kind === 'record' ? e.id : null;
+  });
   /** What the last recording did, for screen readers. */
   private readonly done = signal('');
   /** The key this dialog took last: as long as it is held, its repeats belong to it, too. */
@@ -326,8 +332,8 @@ export class ShortcutDialog {
     return ACTION_IDS.filter(
       (id) =>
         this.actions.offered(id) &&
-        this.found(ACTIONS[id].label) &&
-        this.onKeyFilter(this.actions.shortcuts(id)),
+        (id === this.editedId() ||
+          (this.found(ACTIONS[id].label) && this.onKeyFilter(this.actions.shortcuts(id)))),
     ).map((id) => {
       const shortcuts = this.actions.shortcuts(id);
       return {
@@ -358,7 +364,7 @@ export class ShortcutDialog {
           label: x.label,
           category: x.category ?? ACT_TEXTS.tools,
           shortcut: works.get(x.id) ?? '',
-          problem: this.actions.extraProblem(x.id),
+          problem: this.actions.extraProblem(x.id, (s) => this.show(s)),
           dialog: tool ? ('tool-config' as const) : ('starter-config' as const),
           change: tool ? ACT_TEXTS.changeInTools : ACT_TEXTS.changeInStarter,
         };
@@ -499,6 +505,7 @@ export class ShortcutDialog {
    */
   protected onClick(evt: Event): void {
     const e = this.edit();
+    this.keepFocus(evt.target instanceof Element ? evt.target.closest('button') : null);
     if (evt.target instanceof Element && evt.target.closest('app-keyboard-map')) {
       return; // choosing a layer is part of the recording
     }
@@ -509,6 +516,27 @@ export class ShortcutDialog {
         this.stop();
       }
     }
+  }
+
+  protected resized(): void {
+    this.size.set(this.windowSize());
+    this.keepFocus();
+  }
+
+  /**
+   * On the page the focus is lost for the dialog: it would hear neither Esc nor ⌘K. It gets there
+   * when the focused key is no longer drawn, and in WebKit on macOS with every click on a button.
+   */
+  private keepFocus(button: HTMLElement | null = null): void {
+    afterNextRender(
+      () => {
+        if (document.activeElement === document.body) {
+          const search = this.host.querySelector<HTMLElement>('.search');
+          (button?.isConnected ? button : search)?.focus();
+        }
+      },
+      { injector: this.injector },
+    );
   }
 
   protected onFocus(evt: Event): void {

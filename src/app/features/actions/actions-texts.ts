@@ -112,6 +112,7 @@ export const ACT_EN = {
   reservedSystem: (s: string) => `${s} belongs to the macOS menu.`,
   reservedList: (s: string) => `${s} moves the cursor in the file list.`,
   reservedBrowser: (s: string) => `The browser keeps ${s} for itself.`,
+  escapeCancels: (s: string) => `${s} cancels everywhere and cannot be given to an action.`,
   startsChord: (s: string, chords: string) =>
     `${s} is the first key of ${chords} and cannot stand alone.`,
   chordOf: (chord: string, action: string) => `${chord} (“${action}”)`,
@@ -135,6 +136,8 @@ export const ACT_EN = {
   keyboardNoRoom: 'A larger window shows a keyboard here.',
   modifiersLabel: 'Modifier keys',
   noModifier: 'Without modifier',
+  // what a screen reader says for ⌃ ⌥ ⇧ ⌘
+  modifierNames: { ctrl: 'Control', alt: 'Option', shift: 'Shift', mod: 'Command' },
   layer: (modifiers: string, n: number) =>
     `${modifiers} · ${n} ${n === 1 ? 'shortcut' : 'shortcuts'}`,
   layoutLabel: 'Layout',

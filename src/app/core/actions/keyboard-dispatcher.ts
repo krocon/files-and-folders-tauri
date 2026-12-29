@@ -204,9 +204,19 @@ export class KeyboardDispatcher {
     }
   }
 
-  /** Every mouse event knows the modifiers, too: one whose `keyup` got lost goes (092 §4.3). */
+  /**
+   * Every mouse event knows the modifiers, too: one whose `keyup` got lost goes (092 §4.3). It never
+   * adds one: the pointer also moves over the window while another one has the keyboard.
+   */
   correct(e: Pick<MouseEvent, 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey'>): void {
-    this.updateHeld(e);
+    const { mod, ctrl, alt, shift } = this.held();
+    const mac = this.actions.platform() === 'macos';
+    this.updateHeld({
+      metaKey: e.metaKey && mac && mod,
+      ctrlKey: e.ctrlKey && (mac ? ctrl : mod),
+      altKey: e.altKey && alt,
+      shiftKey: e.shiftKey && shift,
+    });
   }
 
   private updateHeld(e: Pick<MouseEvent, 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey'>): void {

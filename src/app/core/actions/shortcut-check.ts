@@ -22,7 +22,9 @@ export type ShortcutCheck =
   /** The first stroke of these chords: the dispatcher waits for the second one. */
   | { readonly kind: 'chordPrefix'; readonly chords: readonly Chord[] }
   /** A character alone starts the quick search of the list. */
-  | { readonly kind: 'quickSearch' };
+  | { readonly kind: 'quickSearch' }
+  /** Esc alone ends the recording and whatever else is open. */
+  | { readonly kind: 'escape' };
 
 export interface CheckContext {
   readonly platform: Platform;
@@ -56,8 +58,13 @@ export function checkShortcut(
   }
   const owner = ownerOf(ctx, shortcut);
   // a file may give an action a letter (E1): then the key is that action, but nobody gets a new one
-  if (isPlainCharacter(shortcut, ctx.platform) && (id !== null || !owner)) {
-    return { kind: 'quickSearch' };
+  if (id !== null || !owner) {
+    if (shortcut === 'Escape') {
+      return { kind: 'escape' };
+    }
+    if (isPlainCharacter(shortcut, ctx.platform)) {
+      return { kind: 'quickSearch' };
+    }
   }
   return owner ? { kind: 'taken', owner } : { kind: 'free' };
 }

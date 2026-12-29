@@ -108,6 +108,7 @@ export const ACT_DE: Translation<typeof ACT_EN> = {
   reservedSystem: (s) => `${s} gehört zum macOS-Menü.`,
   reservedList: (s) => `${s} bewegt den Cursor in der Dateiliste.`,
   reservedBrowser: (s) => `${s} behält der Browser für sich.`,
+  escapeCancels: (s) => `${s} bricht überall ab und lässt sich keiner Aktion geben.`,
   startsChord: (s, chords) =>
     `${s} ist die erste Taste von ${chords} und kann nicht allein stehen.`,
   chordOf: (chord, action) => `${chord} („${action}“)`,
@@ -128,6 +129,12 @@ export const ACT_DE: Translation<typeof ACT_EN> = {
   keyboardNoRoom: 'Ein größeres Fenster zeigt hier eine Tastatur.',
   modifiersLabel: 'Zusatztasten',
   noModifier: 'Ohne Zusatztaste',
+  modifierNames: {
+    ctrl: 'Control-Taste',
+    alt: 'Wahltaste',
+    shift: 'Umschalttaste',
+    mod: 'Befehlstaste',
+  },
   layer: (modifiers, n) => `${modifiers} · ${n} Kürzel`,
   layoutLabel: 'Tastaturlayout',
   layoutAuto: (layout) => `Automatisch: ${layout}`,

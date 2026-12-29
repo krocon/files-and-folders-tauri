@@ -94,19 +94,7 @@ export class ActionService {
     const platform = this.platform();
     const { lookup, lost } = indexExtras(platform, this.keymap(), this.extras());
     const labels = new Map([...lookup].map(([s, x]) => [x.id, formatShortcut(s, platform)]));
-    const problems = new Map(
-      lost.map(({ extra, owner }) => [
-        extra.id,
-        owner === null
-          ? ACTION_TEXTS.extraInvalid(extra.label, extra.shortcut!)
-          : ACTION_TEXTS.extraTaken(
-              extra.label,
-              formatShortcut(extra.shortcut!, platform),
-              typeof owner === 'string' ? ACTIONS[owner].label : owner.label,
-            ),
-      ]),
-    );
-    return { lookup, labels, problems };
+    return { lookup, labels, lost };
   });
 
   /** What the shortcut dialog checks and changes (design 092). */
@@ -115,11 +103,24 @@ export class ActionService {
   );
 
   /** Problems with the shortcuts of the extra actions. */
-  readonly extraProblems = computed(() => [...this.extraIndex().problems.values()]);
+  readonly extraProblems = computed(() =>
+    this.extraIndex().lost.map(({ extra }) => this.extraProblem(extra.id)),
+  );
 
-  /** Why the shortcut of this extra action does nothing, `''` if it works. */
-  extraProblem(id: string): string {
-    return this.extraIndex().problems.get(id) ?? '';
+  /** Why the shortcut of this extra action does nothing, `''` if it works; `show` writes it. */
+  extraProblem(id: string, show = (s: string) => formatShortcut(s, this.platform())): string {
+    const found = this.extraIndex().lost.find(({ extra }) => extra.id === id);
+    if (!found) {
+      return '';
+    }
+    const { extra, owner } = found;
+    return owner === null
+      ? ACTION_TEXTS.extraInvalid(extra.label, extra.shortcut!)
+      : ACTION_TEXTS.extraTaken(
+          extra.label,
+          show(extra.shortcut!),
+          typeof owner === 'string' ? ACTIONS[owner].label : owner.label,
+        );
   }
 
   /** Replaces the extra actions of one source (default: the tools). */

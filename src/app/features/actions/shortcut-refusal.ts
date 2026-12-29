@@ -32,6 +32,8 @@ export function describeRefusal(
       );
       return ACT_TEXTS.startsChord(key, chords.join(', '));
     }
+    case 'escape':
+      return ACT_TEXTS.escapeCancels(key);
     case 'quickSearch': {
       const modifiers = platform === 'macos' ? ACT_TEXTS.modifiersMac : ACT_TEXTS.modifiersPc;
       return ACT_TEXTS.startsSearch(key, modifiers);

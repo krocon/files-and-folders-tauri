@@ -125,6 +125,18 @@ describe('keyboard layouts (design 092 §4.1)', () => {
     // what older versions wrote for the same keys still works
     expect(canonicalShortcut('Mod+^', 'macos')).toBe('Mod+`');
     expect(canonicalShortcut('Mod+Shift+>', 'windows')).toBe('Mod+Shift+<');
+    expect(canonicalShortcut('Alt+„', 'macos')).toBe('Alt+`');
+  });
+
+  // review of phase 2 #1: an entry of an older version must not go dead on another keyboard
+  it.each([
+    ['British Mac, § left of 1', '§', 'IntlBackslash', 'macos', '§'],
+    ['French Mac, @ left of 1', '@', 'IntlBackslash', 'macos', '@'],
+    ['Norwegian PC, | left of 1', '|', 'Backquote', 'windows', '`'],
+    ['Latin American PC on Linux, | left of 1', '|', 'Backquote', 'linux', '`'],
+    ['Canadian PC, ù left of Z', 'ù', 'IntlBackslash', 'windows', 'ù'],
+  ] as const)('%s keeps its name', (_, key, code, platform, name) => {
+    expect(eventKey(ev(key, code), platform)).toBe(name);
   });
 
   it('a key has the same name as the event it sends', () => {
