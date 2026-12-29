@@ -3,7 +3,7 @@
 > **Slug:** `kuerzel-editor` · **Braucht:** 002 (Keymaps, Override), 011/032 (Kürzel von Tools und Startmenü), 014
 > (natives Menü), 015/091 (Texte), 057/076 (Dialog-Tasten), 089 (Browser-Version) · **Umfang:** M (Phase 1: S, Phase 2:
 > S–M; reines Frontend, kein Rust)
-> Lies zuerst `prompts/000-arbeitsweise.md`, dann [`done/002-aktionen-tastatur.design.md`](done/002-aktionen-tastatur.design.md) (D2 Notation, D4/D5 Override, D6 Tasten der
+> Lies zuerst `prompts/000-arbeitsweise.md`, dann [`done/002-aktionen-tastatur.design.md`](002-aktionen-tastatur.design.md) (D2 Notation, D4/D5 Override, D6 Tasten der
 > Table).
 > **Ablauf:** erst ein gemeinsames Design-Dokument für beide Phasen 🛑, dann Phase 1, dann Phase 2. Phase 1 ist für sich
 > fertig und nutzbar (eigene Commits, grüner `pnpm check`) – sie darf auch allein nach `main`.

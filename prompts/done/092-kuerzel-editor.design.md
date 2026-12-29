@@ -278,7 +278,8 @@ function keyboardMap(ctx: CheckContext, layout, layer: HeldModifiers, parts: { n
 - **Hängende Zusatztaste:** `blur` setzt zurück (vorhanden), jeder Tastendruck korrigiert (vorhanden), neu korrigiert auch
   eine Mausbewegung über der Karte anhand ihrer Zusatztasten.
 - **Karte:** `role="group"`, ein Tab-Stopp, Pfeile wandern nach Lage, Pos1/Ende in der Reihe. Enter, Leertaste oder Klick
-  filtert die Liste (Chip „Key: R ×“); während der Aufnahme belegt es die Taste (E7).
+  filtert die Liste (Chip „Key: R ×“); während der Aufnahme belegt ein **Klick** die Taste (E7). Die Tasten selbst gehören
+  dann der Aufnahme.
 - **Liste → Karte:** Die Zeile mit Fokus hebt ihre Tasten hervor. Liegen sie auf anderen Ebenen, nennt der Text neben den
   Schaltern die Kürzel.
 - Wer die Aufnahme per Klick auf die Karte bedient, verlässt sie nicht: Die Karte zählt nicht als „Klick woanders“.
@@ -297,8 +298,8 @@ exportiert: Sie sind harmlos, ein falsches Layout sieht man sofort, und `auto` l
   Taste, die man drücken muss (`Alt+Y` = ⌥Z). Der Rest der App zeigt dort weiter ⌥Y; kein Default ist betroffen.
 - **`^` und `<` haben jetzt je einen Namen.** Gemessen: `^` kam je nach Zusatztaste als `^`, `°`, `„` oder gar nicht, `<` als
   `<`, `>` oder `≤`. `eventKey` nennt sie `` ` `` und `<`, erkannt am Zeichen, weil WebKit unter macOS die Codes
-  vertauscht. Alte Einträge mit `^`, `°`, `>` und `|` werden beim Lesen übersetzt. Nur ein altes ⌘< vom Mac
-  (gespeichert als ``Mod+` ``) liegt danach auf `^`.
+  vertauscht. Alte Einträge mit `^`, `°`, `„`, `“`, `>` und `|` werden beim Lesen übersetzt. Nur ein altes ⌘< vom Mac
+  (gespeichert als ``Mod+` ``) liegt danach auf `^`, auf Tastaturen ohne diese Taste auf keiner.
 - **Layout-Beweis nur aus A–Z auf Buchstabentasten.** `ü` auf `BracketLeft` gibt es auch auf Estnisch, `ö` auf
   `Semicolon` auch auf Schwedisch, beide mit QWERTY.
 - Das Layout einer weiteren Sprache ist eine Datei plus ein Wert in `settings-schema.json` und `LAYOUTS`.
@@ -315,6 +316,29 @@ exportiert: Sie sind harmlos, ein falsches Layout sieht man sofort, und `auto` l
 Mausklick auf F5 filtert, `→` und Enter filtern F6, Klick auf 8 belegt ⌘8, Klick auf W wird abgewiesen und die Aufnahme
 läuft weiter. Einmal in 18 Läufen fiel die Ebene beim Halten zurück, ohne `keyup` oder `blur`; vermutlich bewegte sich die
 echte Maus über der Karte, die von den simulierten Zusatztasten nichts weiß. Mit echter Tastatur prüfen.
+
+### 4.6 Review durch einen frischen Reviewer (29.12.2026)
+
+Jeder Befund zuerst als roter Test (`keyboard-map.spec.ts` › „review of phase 2“, `keyboard-layout.spec.ts`,
+`shortcut-check.cases.json`).
+
+| Befund | Lösung |
+|---|---|
+| **1. Die neuen Namen für `^` und `<` galten für alle Tastaturen.** `Mod+§` (britischer Mac), `Mod+@` (französischer Mac) und ``Mod+` `` auf der Taste `\|` (norwegischer PC) liefen ohne Meldung ins Leere. | Umbenannt wird nur noch, was die deutsche Taste am Mac schreibt; `„` und `“` werden beim Lesen übersetzt |
+| **2. Der Fokus fiel auf die Seite, danach wirkten weder Esc noch ⌘K:** nach einem Mausklick auf eine Ebene oder „Hide keyboard“ (WebKit) und wenn die Taste mit dem Fokus nicht mehr gezeichnet wird. | Nach jedem Klick und jeder Größenänderung holt der Dialog einen verlorenen Fokus zurück |
+| **3. Ein Klick auf das gezeichnete Esc belegte Esc,** das man nie drücken kann, und nahm der Liste ihren Ausweg. | `checkShortcut` lehnt Esc allein ab; von Hand in der Datei bleibt es möglich (wie E1) |
+| 4. Die Korrektur per Mausbewegung konnte eine Zusatztaste auch setzen. | Sie nimmt nur noch weg |
+| 5. Ein Wechsel des Layouts konnte bei aktivem Filter die aufnehmende Zeile verstecken. | Die Zeile bleibt immer in der Liste |
+| 6. Beim Aufnehmen sahen eigene und von Hand belegte Tasten frei aus. | Gesperrt wird nach der Prüfung für genau diese Aktion, Tooltip und `aria-label` nennen den Grund |
+| 7. Die Zeile eines Tools nannte `⌘[`, die Aktion darüber `⌘Ü`. | eine Schreibweise |
+| 8. Mit der Tastatur lässt sich beim Aufnehmen keine gezeichnete Taste wählen. | bleibt so (siehe 7), 4.3 berichtigt |
+| 9. Filter plus Suche ohne Treffer zeigte nichts; Namen der Zusatztasten standen nicht im Katalog. | Satz in der Liste; `modifierNames` |
+
+Befund 2 ist auch im echten WebKit-Fenster geprüft: Fokus auf der Seite, Klick auf eine Ebene oder „Hide keyboard“, danach
+schließt ein natives Esc den Dialog. Der Klick kam dabei aus einem Skript, nicht von der Maus (Bildschirm gesperrt).
+
+Vom Reviewer geprüft und in Ordnung: 1337 zufällige Änderungen auf drei Plattformen ohne stillen Verlust; 11 648 Vergleiche zwischen Klick
+und Tastendruck ohne Unterschied; keine Taste verlässt die Aufnahme, wo auch immer der Fokus steht.
 
 ## 5. Tests
 
@@ -347,6 +371,11 @@ Linux kompiliert und testet nur die CI.
   `Strg+C`. Das gilt schon heute für jede Änderung; „Use here“ schreibt zusätzlich die andere Aktion. Getrennte Dateien je
   Betriebssystem wären ein eigenes Thema.
 - Menüs, Button-Leiste und Palette zeigen weiter `⌘[` statt `⌘Ü` (im Prompt ausgeschlossen).
+- **Aufnahme per Klick geht nur mit der Maus:** Solange aufgenommen wird, ist jeder Tastendruck das neue Kürzel, auch Enter
+  auf einer gezeichneten Taste.
+- Windows mit NumLock: Das System nimmt Shift bei den Ziffern des Nummernblocks weg, ein angeklicktes `Shift+Num4` löst
+  dort vermutlich nicht aus (nicht gemessen).
+- VoiceOver benutzt ⌃⌥: Beim Erkunden kann die Karte auf diese Ebene wechseln (nicht gemessen).
 
 ## Fortschritt
 
@@ -354,4 +383,4 @@ Linux kompiliert und testet nur die CI.
 - [x] 🛑 Freigabe durch Marc (29.12.2026, E1–E13 wie empfohlen)
 - [x] Phase 1 (29.12.2026), mit Review; Abnahme mit der Tastatur von Marc offen
 - [x] Phase 2 (29.12.2026); Abnahme mit der Tastatur von Marc offen
-- [ ] Review, Doku, Abschluss
+- [x] Review (4.6), Doku, Abschluss (29.12.2026)
