@@ -404,8 +404,8 @@ przez powłokę – albo, per pozycja, w oknie terminala, które pokazuje wynik 
 ## Schematy kolorów
 
 **Błękit Nortona? Biel papieru? Ciemny motyw? Twój wybór – albo własny projekt.**
-Dwadzieścia pięć wbudowanych schematów: osiem klasycznych z wcześniejszych wersji (Light, Paper, Bitbucket, Cypress,
-Blackboard, Coffee, Combat, Norton) plus nowoczesne Light, Dark, Crimson, One Dark, One Dark Vivid, True Dark, True
+Dwadzieścia siedem wbudowanych schematów: osiem klasycznych z wcześniejszych wersji (Light, Paper, Bitbucket, Cypress,
+Blackboard, Coffee, Combat, Norton) plus nowoczesne Light, Dark, Crimson, Combat 2, G-Man, One Dark, One Dark Vivid, True Dark, True
 Black, True Light, Matrix, Amber, Solarized Light, Mystico – C64 oraz pięć motywów Rainglow (Bold, Earthsong, Legacy,
 Heroku, Piggy). _Zgodnie z systemem_ przełącza między jasnym a ciemnym schematem. Edytor na żywo sprawdza każdą parę
 kolorów pod kątem kontrastu WCAG; schematy można eksportować i importować.
@@ -426,9 +426,9 @@ _Widok ▸ Schemat kolorów ▸ Edytuj kolory na żywo…_ · Wskaźnik `Ctrl+Sh
 
 ![Edytor kolorów na żywo obok głównego okna w błękicie Nortona: wskaźnik podaje kolory listy plików](docs/screenshots/readme/live-colour-editor.png)
 
-Wszystkie jedenaście schematów:
+Wszystkie dwadzieścia siedem schematów:
 
-![Główne okno we wszystkich jedenastu schematach kolorów](docs/screenshots/colour-schemes-overview.png)
+![Główne okno we wszystkich dwudziestu siedmiu schematach kolorów](docs/screenshots/colour-schemes-overview.png)
 
 ## I jeszcze więcej
 

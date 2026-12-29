@@ -415,8 +415,8 @@ affiche la sortie et reste ouverte.
 ## Thèmes de couleurs
 
 **Bleu Norton ? Blanc papier ? Sombre ? À vous de choisir – ou créez le vôtre.**
-Vingt-cinq thèmes intégrés : les huit thèmes classiques des versions précédentes (Light, Paper, Bitbucket, Cypress,
-Blackboard, Coffee, Combat, Norton) plus les thèmes modernes Light, Dark, Crimson, One Dark, One Dark Vivid, True Dark,
+Vingt-sept thèmes intégrés : les huit thèmes classiques des versions précédentes (Light, Paper, Bitbucket, Cypress,
+Blackboard, Coffee, Combat, Norton) plus les thèmes modernes Light, Dark, Crimson, Combat 2, G-Man, One Dark, One Dark Vivid, True Dark,
 True Black, True Light, Matrix, Amber, Solarized Light, Mystico – C64 et cinq thèmes Rainglow (Bold, Earthsong, Legacy,
 Heroku, Piggy). _Suivre le système_ alterne entre un thème clair et un thème sombre. L'éditeur en direct vérifie le
 contraste WCAG de chaque paire de couleurs ; les thèmes s'exportent et s'importent.
@@ -438,9 +438,9 @@ _Affichage ▸ Thème de couleurs ▸ Modifier les couleurs en direct…_ · Poi
 
 ![L'éditeur de couleurs en direct à côté de la fenêtre principale en bleu Norton : le pointeur nomme les couleurs de la liste de fichiers](docs/screenshots/readme/live-colour-editor.png)
 
-Les onze thèmes :
+Les vingt-sept thèmes :
 
-![La fenêtre principale dans les onze thèmes de couleurs](docs/screenshots/colour-schemes-overview.png)
+![La fenêtre principale dans les vingt-sept thèmes de couleurs](docs/screenshots/colour-schemes-overview.png)
 
 ## Et plus encore
 

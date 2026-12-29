@@ -468,7 +468,7 @@ scripts/                     version.mjs (eine Version), release-notes.mjs, lice
                              image-drop-app-check.mjs (Bild-Drop in der echten Debug-App, 088);
                              screenshots/ (Playwright + Mock-Backend + Demo-Dateisystem, Szenen in scenes.json);
                              site.mjs + site-lib.mjs (Werbeseite zusammenstellen, Bild-/Ankerprüfung, 044)
-site/                        Werbeseite für krocon.de/products/fnf: index.html (statisch, ohne JS), README.md (Hochladen)
+site/                        Werbeseite für krocon.de/products/fnf: index.html + i18n.js (statisch, sechs Sprachen), README.md (Bilder, Release)
 Dockerfile, docker/          Image der Server-Version (089): entrypoint.sh, smoke-test.sh, docker-compose.yml
 docs/                        architecture.md, roadmap.md, feature-parity.md, ui-layout.md, release.md, licenses.md,
                              server.md, unraid.md (089),

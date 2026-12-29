@@ -410,8 +410,8 @@ direkt – nie über eine Shell – oder je Eintrag in einem Terminalfenster, da
 ## Farbschemata
 
 **Norton-Blau? Papierweiß? Dunkel? Deine Wahl – oder dein eigenes.**
-Fünfundzwanzig eingebaute Schemata: die acht klassischen Designs der früheren Versionen (Light, Paper, Bitbucket,
-Cypress, Blackboard, Coffee, Combat, Norton) plus modernes Light, Dark, Crimson, One Dark, One Dark Vivid, True Dark,
+Siebenundzwanzig eingebaute Schemata: die acht klassischen Designs der früheren Versionen (Light, Paper, Bitbucket,
+Cypress, Blackboard, Coffee, Combat, Norton) plus modernes Light, Dark, Crimson, Combat 2, G-Man, One Dark, One Dark Vivid, True Dark,
 True Black, True Light, Matrix, Amber, Solarized Light, Mystico – C64 sowie fünf Rainglow-Schemata (Bold, Earthsong,
 Legacy, Heroku, Piggy). _Dem System folgen_ wechselt zwischen einem hellen und einem dunklen Schema. Der Live-Editor
 prüft jedes Farbpaar auf WCAG-Kontrast; Schemata lassen sich exportieren und importieren.
@@ -433,9 +433,9 @@ _Ansicht ▸ Farbschema ▸ Farben live bearbeiten…_ · Zeiger `Strg+Shift+E` 
 
 ![Der Live-Farbeditor neben dem Hauptfenster in Norton-Blau: der Zeiger nennt die Farben der Dateiliste](docs/screenshots/readme/live-colour-editor.png)
 
-Alle elf Schemata:
+Alle siebenundzwanzig Schemata:
 
-![Das Hauptfenster in allen elf Farbschemata](docs/screenshots/colour-schemes-overview.png)
+![Das Hauptfenster in allen siebenundzwanzig Farbschemata](docs/screenshots/colour-schemes-overview.png)
 
 ## Und noch mehr
 

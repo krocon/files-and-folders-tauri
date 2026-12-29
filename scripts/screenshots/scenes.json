@@ -1250,8 +1250,8 @@
     "overview": {
       "file": "colour-schemes-overview.png",
       "scene": "main",
-      "columns": 4,
-      "tileWidth": 480
+      "columns": 6,
+      "tileWidth": 330
     }
   },
   "themeNames": {

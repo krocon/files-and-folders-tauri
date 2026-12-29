@@ -403,8 +403,8 @@ shell — или, для отдельного пункта, в окне терм
 ## Цветовые схемы
 
 **Синий Norton? Белая бумага? Тёмная тема? Ваш выбор — или собственная схема.**
-Двадцать пять встроенных схем: восемь классических из ранних версий (Light, Paper, Bitbucket, Cypress, Blackboard,
-Coffee, Combat, Norton) плюс современные Light, Dark, Crimson, One Dark, One Dark Vivid, True Dark, True Black, True
+Двадцать семь встроенных схем: восемь классических из ранних версий (Light, Paper, Bitbucket, Cypress, Blackboard,
+Coffee, Combat, Norton) плюс современные Light, Dark, Crimson, Combat 2, G-Man, One Dark, One Dark Vivid, True Dark, True Black, True
 Light, Matrix, Amber, Solarized Light, Mystico – C64 и пять тем Rainglow (Bold, Earthsong, Legacy, Heroku, Piggy).
 _Следовать системе_ переключает между светлой и тёмной схемой. Живой редактор проверяет каждую пару цветов на контраст
 WCAG; схемы можно экспортировать и импортировать.
@@ -425,9 +425,9 @@ _Вид ▸ Цветовая схема ▸ Изменить цвета вжив
 
 ![Живой редактор цветов рядом с главным окном в синих тонах Norton: указатель называет цвета списка файлов](docs/screenshots/readme/live-colour-editor.png)
 
-Все одиннадцать схем:
+Все двадцать семь схем:
 
-![Главное окно во всех одиннадцати цветовых схемах](docs/screenshots/colour-schemes-overview.png)
+![Главное окно во всех двадцати семи цветовых схемах](docs/screenshots/colour-schemes-overview.png)
 
 ## И многое другое
 
