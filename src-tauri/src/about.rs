@@ -22,6 +22,17 @@ pub struct AppInfo {
     pub debug: bool,
 }
 
+/// The pages the About dialog links to: the page sends a name, never an address.
+/// Keep in sync with `ABOUT_LINKS` in `src/app/core/about/about.models.ts` (its spec compares).
+pub fn link_url(name: &str) -> Option<&'static str> {
+    match name {
+        "author" => Some("https://krocon.de"),
+        "source" => Some("https://github.com/krocon/files-and-folders-tauri"),
+        "table" => Some("https://gui.expert"),
+        _ => None,
+    }
+}
+
 pub fn app_info(name: &str, version: &str) -> AppInfo {
     AppInfo {
         name: name.to_owned(),
@@ -54,6 +65,16 @@ mod tests {
         );
         assert_eq!(info.os, std::env::consts::OS);
         assert_eq!(info.arch, std::env::consts::ARCH);
+    }
+
+    #[test]
+    fn links_are_a_fixed_list() {
+        for name in ["author", "source", "table"] {
+            assert!(link_url(name).unwrap().starts_with("https://"), "{name}");
+        }
+        for name in ["", "Author", "https://example.com", "file:///etc/passwd"] {
+            assert_eq!(link_url(name), None, "{name}");
+        }
     }
 
     #[test]

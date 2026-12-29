@@ -12,3 +12,12 @@ export interface AppInfo {
   readonly arch: string;
   readonly debug: boolean;
 }
+
+/** The pages the About dialog links to; keep in sync with `link_url` in `src-tauri/src/about.rs`. */
+export const ABOUT_LINKS = {
+  author: 'https://krocon.de',
+  source: 'https://github.com/krocon/files-and-folders-tauri',
+  table: 'https://gui.expert',
+} as const;
+
+export type AboutLink = keyof typeof ABOUT_LINKS;

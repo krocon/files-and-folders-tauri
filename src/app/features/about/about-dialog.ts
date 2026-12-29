@@ -7,7 +7,8 @@ import {
   signal,
 } from '@angular/core';
 import { AboutApi } from '../../core/about/about-api';
-import { AppInfo } from '../../core/about/about.models';
+import { ABOUT_LINKS, AboutLink, AppInfo } from '../../core/about/about.models';
+import { errorText, toFsError } from '../../core/fs/fs-error';
 import { HOST } from '../../core/host/host';
 import { ClipboardApi } from '../../core/os/clipboard';
 import { DialogService } from '../../shared/dialog/dialog.service';
@@ -21,6 +22,8 @@ import { UpdateStore } from '../update/update.store';
 export interface AboutRow {
   readonly label: string;
   readonly value: string;
+  /** A web page after the value. */
+  readonly link?: AboutLink;
 }
 
 /** Rows of the About dialog (pure; tested). */
@@ -34,16 +37,22 @@ export function aboutRows(info: AppInfo): AboutRow[] {
     { label: t.version, value: version },
     { label: t.build, value: info.debug ? t.buildDebug : t.buildRelease },
     { label: t.platform, value: `${t.os[info.os] ?? info.os} · ${info.arch}` },
-    { label: t.tauri, value: info.tauriVersion },
-    { label: t.author, value: t.authorValue },
-    { label: t.source, value: t.sourceValue },
-    { label: t.credits, value: t.creditsValue },
+    { label: t.author, value: t.authorValue, link: 'author' },
+    { label: t.source, value: '', link: 'source' },
+    { label: t.credits, value: t.creditsValue, link: 'table' },
+    { label: t.editor, value: t.editorValue },
   ];
 }
 
 /** Plain text for bug reports (Copy button). */
+/** Value and address of a row as text. */
+function plain(r: AboutRow): string {
+  const url = r.link ? ABOUT_LINKS[r.link] : '';
+  return r.value && url ? `${r.value} (${url})` : r.value || url;
+}
+
 export function aboutText(info: AppInfo): string {
-  return [info.name, ...aboutRows(info).map((r) => `${r.label}: ${r.value}`)].join('\n');
+  return [info.name, ...aboutRows(info).map((r) => `${r.label}: ${plain(r)}`)].join('\n');
 }
 
 /** About (action OPEN_ABOUT_DLG; on macOS also the native "About" item) – design 017. */
@@ -65,7 +74,20 @@ export function aboutText(info: AppInfo): string {
         <dl class="rows">
           @for (r of rows(); track r.label) {
             <dt>{{ r.label }}</dt>
-            <dd>{{ r.value }}</dd>
+            <dd>
+              @if (r.value) {
+                <span>{{ r.value }}</span>
+              }
+              @if (r.link; as link) {
+                <a
+                  [href]="links[link]"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  (click)="openLink($event, link)"
+                  >{{ links[link] }}</a
+                >
+              }
+            </dd>
           }
         </dl>
       } @else if (failed()) {
@@ -74,6 +96,9 @@ export function aboutText(info: AppInfo): string {
         <p class="hint">{{ t.loading }}</p>
       }
       <p class="sr-only" aria-live="polite">{{ status() }}</p>
+      @if (error(); as e) {
+        <p class="hint" role="alert">{{ e }}</p>
+      }
       <div class="buttons">
         @if (info()) {
           @if (updates) {
@@ -130,9 +155,15 @@ export function aboutText(info: AppInfo): string {
       color: var(--color-muted);
     }
     dd {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: var(--spacing-3);
       margin: 0;
       overflow-wrap: anywhere;
       user-select: text;
+    }
+    a {
+      color: var(--color-accent);
     }
     .hint {
       color: var(--color-muted);
@@ -150,6 +181,8 @@ export class AboutDialog implements OnInit {
   protected readonly t = ABOUT_TEXTS;
   protected readonly ut = UPDATE_TEXTS;
   private readonly update = inject(UpdateStore);
+  protected readonly links = ABOUT_LINKS;
+  private readonly web = inject(HOST).web;
   /** On a server the image is updated, not the app (design 089 E9). */
   protected readonly updates = !inject(HOST).offActions.has('CHECK_FOR_UPDATES');
   private readonly api = inject(AboutApi);
@@ -159,6 +192,7 @@ export class AboutDialog implements OnInit {
   protected readonly info = signal<AppInfo | null>(null);
   protected readonly failed = signal(false);
   protected readonly status = signal('');
+  protected readonly error = signal('');
   protected readonly rows = computed(() => {
     const i = this.info();
     return i ? aboutRows(i) : [];
@@ -179,6 +213,20 @@ export class AboutDialog implements OnInit {
       this.status.set(this.t.copied);
     } catch {
       // clipboard not available – nothing to report beyond the visible text
+    }
+  }
+
+  /** The webview of the desktop app opens no web pages: the backend asks the default browser. */
+  protected async openLink(evt: Event, link: AboutLink): Promise<void> {
+    if (this.web) {
+      return;
+    }
+    evt.preventDefault();
+    this.error.set('');
+    try {
+      await this.api.openLink(link);
+    } catch (err) {
+      this.error.set(errorText(toFsError(err)));
     }
   }
 

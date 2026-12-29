@@ -182,6 +182,7 @@ pub fn run() {
         commands::terminal::terminal_quote_package_script,
         commands::package_scripts::read_package_scripts,
         commands::get_app_info,
+        commands::about::open_about_link,
         commands::url_download::download_tools,
         commands::url_download::download_presets,
         commands::url_download::download_check,

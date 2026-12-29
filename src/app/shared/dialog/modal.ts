@@ -440,7 +440,7 @@ export class Modal {
     return [
       ...this.host.nativeElement.querySelectorAll<HTMLElement>(
         // not the inactive tabs of a tab list (roving tabindex): Tab skips them
-        'button:not([disabled]):not([tabindex="-1"]), input:not([disabled]), select, textarea, [tabindex="0"]',
+        'a[href], button:not([disabled]):not([tabindex="-1"]), input:not([disabled]), select, textarea, [tabindex="0"]',
       ),
     ];
   }

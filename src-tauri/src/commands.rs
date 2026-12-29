@@ -1,6 +1,7 @@
 //! Tauri command layer. Kept thin: validate input, resolve defaults, run the
 //! blocking file-system work off the async runtime threads.
 
+pub mod about;
 pub mod clipboard;
 pub mod config;
 pub mod disk_access;
@@ -1721,7 +1722,7 @@ pub fn close_main_window<R: Runtime>(app: AppHandle<R>) -> Result<(), FsError> {
 /// slow call there freezes the whole window. Only the menu/window commands may.
 #[cfg(test)]
 mod command_rules {
-    const SOURCES: [(&str, &str); 26] = [
+    const SOURCES: [(&str, &str); 27] = [
         ("commands/editor.rs", include_str!("commands/editor.rs")),
         (
             "commands/web_image.rs",
@@ -1770,6 +1771,7 @@ mod command_rules {
         ("commands/palette.rs", include_str!("commands/palette.rs")),
         ("commands/shell.rs", include_str!("commands/shell.rs")),
         ("commands/os_drag.rs", include_str!("commands/os_drag.rs")),
+        ("commands/about.rs", include_str!("commands/about.rs")),
         (
             "commands/clipboard.rs",
             include_str!("commands/clipboard.rs"),

@@ -222,7 +222,8 @@ src/                         Angular 22 (zoneless, Signals, OnPush, Standalone)
                              mit Rust), palette-logic.ts (rein: Gruppen, Fenster der virtuellen Liste), palette-actions.ts
                              (`PALETTE_*`, Tasten = Panel-Aktionen über `HIT_ACTIONS.via`); die Palette selbst bleibt
                              `features/actions/command-palette.ts`
-  app/core/about/, features/about/  AboutApi (get_app_info), About-Dialog (Version, Plattform, Kopieren)
+  app/core/about/, features/about/  AboutApi (`get_app_info`, `open_about_link(name)` – nie eine Adresse),
+                             About-Dialog (Version, Plattform, Links, Kopieren)
   app/core/update/, features/update/  Nach Updates suchen (075): UpdateApi (`check_for_update`, `load_update_state`,
                              `skip_update_version`, `open_release_page`), UpdateStore (Root: Dialog-Zustand, Hinweis,
                              tägliche Prüfung nur mit `general.checkForUpdates`), Dialog, Aktion CHECK_FOR_UPDATES
