@@ -5,7 +5,40 @@
   min-height: 0;
 }
 
+/* the search, the key the list is filtered by, and the switch of the keyboard */
+.find {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+
+  .search {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding-left: var(--spacing-1);
+  white-space: nowrap;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.no-room {
+  font-size: var(--font-size-xs);
+  color: var(--color-muted);
+}
+
+.nothing {
+  padding: var(--spacing-2);
+  margin: 0;
+  color: var(--color-muted);
+}
+
 table {
+  --row-control: 28px; /* lower than elsewhere: five rows have to fit below the keyboard */
   width: 100%;
   border-collapse: collapse;
   font-size: var(--font-size-sm);
@@ -13,7 +46,7 @@ table {
 
 th,
 td {
-  padding: 3px var(--spacing-2);
+  padding: 2px var(--spacing-2);
   text-align: left;
   border-bottom: var(--border-width) solid var(--color-border);
   vertical-align: baseline; /* a row grows below its first line when it asks something */
@@ -76,13 +109,16 @@ tbody tr {
   flex-wrap: wrap;
   align-items: center;
   gap: 2px var(--spacing-2);
-  min-height: var(--control-height);
+  min-height: var(--row-control);
 }
 
 .key {
   display: inline-flex;
   align-items: center;
+}
 
+.key,
+.chip {
   button {
     display: grid;
     place-items: center;
@@ -148,6 +184,7 @@ tbody tr {
   white-space: nowrap;
 
   .btn {
+    min-height: var(--row-control);
     padding: 0 var(--spacing-2);
 
     & + .btn {
@@ -177,7 +214,8 @@ tbody tr {
 
 .buttons {
   display: flex;
-  justify-content: flex-end;
+  align-items: flex-end;
+  justify-content: space-between;
 }
 
 /* "In dialogs" (design 057): the key rule of every dialog, below the table */

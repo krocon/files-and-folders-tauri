@@ -11,7 +11,7 @@ import {
 } from '../../core/actions/shortcut-edit';
 import { DESKTOP } from '../../core/host/host';
 import { WEB } from '../../../web/web-host';
-import { codeOf, keyboardMap, MapKey } from './keyboard-map-logic';
+import { codeOf, keyboardMap, MapKey, neighbour } from './keyboard-map-logic';
 
 const PLATFORMS: readonly Platform[] = ['macos', 'windows', 'linux'];
 const EXTRAS: readonly ExtraShortcut[] = [
@@ -123,7 +123,7 @@ describe('keyboard map (design 092 §4.2)', () => {
             const next = state(platform, applyPatch({}, addShortcut(s, id, k.shortcut!)));
             const where = `${platform} ${layout} ${k.shortcut}`;
             expect(next.keymap.lookup.get(k.shortcut!), where).toBe(id);
-            expect(codeOf(k.shortcut!, next, layout), where).toBe(
+            expect(codeOf(k.shortcut!, platform, layout), where).toBe(
               k.code === 'NumpadEnter' ? 'Enter' : k.code,
             );
           }
@@ -152,5 +152,27 @@ describe('keyboard map (design 092 §4.2)', () => {
     expect(ids.filter((id) => WEB.offActions.has(id as ActionId))).toEqual([]);
     const t = map.rows.flat().find((k) => 'code' in k && k.code === 'KeyT') as MapKey;
     expect(t.check).toEqual({ kind: 'reserved', reason: 'browser' });
+  });
+});
+
+describe('moving on the keyboard by position', () => {
+  const rows = keyboardMap(state('macos'), 'de', MOD, false).rows;
+  it.each([
+    ['KeyR', 'ArrowRight', 'KeyT'],
+    ['KeyR', 'ArrowLeft', 'KeyE'],
+    ['KeyR', 'ArrowDown', 'KeyF'],
+    ['KeyR', 'ArrowUp', 'Digit4'], // between 4 and 5
+    ['KeyG', 'ArrowDown', 'KeyV'],
+    ['Space', 'ArrowUp', 'KeyB'], // between B and N
+    ['Space', 'ArrowDown', 'Space'], // the last row
+    ['KeyA', 'ArrowLeft', 'KeyA'], // Caps Lock has no name
+    ['Backspace', 'ArrowRight', 'Insert'],
+    ['Escape', 'ArrowLeft', 'Escape'],
+    ['ArrowUp', 'ArrowUp', 'End'], // over the row that has nothing there
+    ['KeyD', 'Home', 'KeyA'],
+    ['KeyD', 'End', 'Backslash'],
+    ['Numpad7', 'ArrowLeft', 'Escape'], // no longer drawn: the first key
+  ] as const)('%s %s → %s', (from, step, to) => {
+    expect(neighbour(rows, from, step)).toBe(to);
   });
 });

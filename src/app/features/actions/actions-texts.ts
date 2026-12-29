@@ -128,6 +128,28 @@ export const ACT_EN = {
   changeInTools: 'Change in Tools…',
   changeInStarter: 'Change in starter menu…',
   shortcutProblems: 'Problems with the shortcuts',
+  // the drawn keyboard (092 phase 2)
+  keyboardLabel: 'Keyboard',
+  showKeyboard: 'Show keyboard',
+  hideKeyboard: 'Hide keyboard',
+  keyboardNoRoom: 'A larger window shows a keyboard here.',
+  modifiersLabel: 'Modifier keys',
+  noModifier: 'Without modifier',
+  layer: (modifiers: string, n: number) =>
+    `${modifiers} · ${n} ${n === 1 ? 'shortcut' : 'shortcuts'}`,
+  layoutLabel: 'Layout',
+  layoutAuto: (layout: string) => `Automatic: ${layout}`,
+  keyFree: 'free',
+  legendReserved: 'reserved',
+  legendTool: 'tool or starter menu',
+  notOnKeyboard: 'Not on this keyboard:',
+  shortcutsOf: (action: string, shortcuts: string) => `“${action}”: ${shortcuts}`,
+  filterKey: (key: string) => `Key: ${key}`,
+  clearFilter: (key: string) => `Show all keys again, not only ${key}`,
+  nothingOnKey: 'This key has no shortcut.',
+  usKeyboard: (s: string) => `On a US keyboard: ${s}`,
+  systemKeysMap:
+    'Or click it on the keyboard above. What the system keeps for itself never arrives and works only once it is free there.',
 };
 
 export const ACT_TEXTS = translatable('actionsUi', ACT_EN);

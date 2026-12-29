@@ -1,6 +1,6 @@
 # Design 092: Kürzel-Editor – Lücken schließen, dann Tastatur-Ansicht
 
-> **Status:** freigegeben von Marc am 29.12.2026 (E1–E13 wie empfohlen). Phase 1 fertig, Phase 2 offen.
+> **Status:** freigegeben von Marc am 29.12.2026 (E1–E13 wie empfohlen). Beide Phasen fertig, Abnahme mit echter Tastatur offen.
 > **Datum:** 29.12.2026 · **Branch:** `feat/kuerzel-editor` von `main` · **Auftrag:**
 > [092-kuerzel-editor.md](092-kuerzel-editor.md)
 > **Grundlage:** Design 002 (D2 Notation, D4/D5 Override, D6 Tasten der Table), 014 E6 (natives Menü), 057/076
@@ -302,6 +302,19 @@ exportiert: Sie sind harmlos, ein falsches Layout sieht man sofort, und `auto` l
 - **Layout-Beweis nur aus A–Z auf Buchstabentasten.** `ü` auf `BracketLeft` gibt es auch auf Estnisch, `ö` auf
   `Semicolon` auch auf Schwedisch, beide mit QWERTY.
 - Das Layout einer weiteren Sprache ist eine Datei plus ein Wert in `settings-schema.json` und `LAYOUTS`.
+- **„In dialogs“ steht neben „Close“** statt unter der Liste, Listenzeilen sind 33 px hoch, der Abstand unter dem Titel
+  entfällt (`compact`): Erst damit bleiben bei 1100 × 720 fünf Zeilen.
+- **E7, Hinweis beim Aufnehmen:** Ein Klick kann eine Taste belegen, die das System schluckt; das Kürzel wirkt aber erst,
+  wenn das System sie freigibt. Der Satz sagt das, statt den Klick nur zu empfehlen.
+- Die Pfeiltasten überspringen eine Reihe, in der an dieser Stelle nichts steht (zwischen `↑` und `End`).
+- Namen auf den Tasten trennt der Browser (`hyphens: auto`), sonst brach „Vollansicht“ mitten im Wort um.
+- Die Begründung einer Ablehnung liegt in `shortcut-refusal.ts`; Zeile, Tooltip und `aria-label` sagen denselben Satz.
+
+**Gemessen** (Chrome mit Mock-Backend und echtes Fenster unter macOS mit nativen Ereignissen): 1100 × 720 fünf Zeilen,
+1360 × 768 sechs, 640 × 400 nur die Liste, nie seitliches Rollen. Im echten Fenster: ⌘ und ⇧⌘ halten und loslassen,
+Mausklick auf F5 filtert, `→` und Enter filtern F6, Klick auf 8 belegt ⌘8, Klick auf W wird abgewiesen und die Aufnahme
+läuft weiter. Einmal in 18 Läufen fiel die Ebene beim Halten zurück, ohne `keyup` oder `blur`; vermutlich bewegte sich die
+echte Maus über der Karte, die von den simulierten Zusatztasten nichts weiß. Mit echter Tastatur prüfen.
 
 ## 5. Tests
 
@@ -340,5 +353,5 @@ Linux kompiliert und testet nur die CI.
 - [x] Phase 0: Bestand, Messungen M1–M8, Entwurf
 - [x] 🛑 Freigabe durch Marc (29.12.2026, E1–E13 wie empfohlen)
 - [x] Phase 1 (29.12.2026), mit Review; Abnahme mit der Tastatur von Marc offen
-- [ ] Phase 2
+- [x] Phase 2 (29.12.2026); Abnahme mit der Tastatur von Marc offen
 - [ ] Review, Doku, Abschluss

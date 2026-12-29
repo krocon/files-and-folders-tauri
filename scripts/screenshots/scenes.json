@@ -620,6 +620,13 @@
       ]
     },
     {
+      "name": "shortcuts-keyboard",
+      "steps": [
+        { "action": "OPEN_SHORTCUT_DLG" },
+        { "click": "[data-row='RELOAD_DIR'] [data-add]" }
+      ]
+    },
+    {
       "name": "shortcuts-question",
       "steps": [
         { "action": "OPEN_SHORTCUT_DLG" },

@@ -1,0 +1,228 @@
+:host {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  font-size: var(--font-size-sm);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.layers {
+  display: flex;
+  gap: 3px;
+
+  button {
+    min-width: 32px;
+    height: 26px;
+    padding: 0 var(--spacing-1);
+    font: inherit;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      color: var(--color-shortcut-text);
+      background: var(--color-shortcut-bg);
+      border-color: var(--color-shortcut-bg);
+    }
+  }
+}
+
+.count {
+  white-space: nowrap;
+}
+
+.where {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bar .layout {
+  min-height: 0;
+  white-space: nowrap;
+
+  select {
+    height: 26px; /* as high as the modifiers */
+    padding-block: 0;
+  }
+}
+
+/* a row is a number of units wide, the same for all: the keys stand below each other */
+.line {
+  display: flex;
+}
+
+.cell {
+  flex: 0 0 0;
+  min-width: 0;
+  padding: 1.5px;
+}
+
+.cell button,
+.plain {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  padding: 1px 4px;
+  overflow: hidden;
+  font: 11px/1.1 var(--font-sans);
+  text-align: left;
+  border: var(--border-width) solid var(--color-border);
+  border-bottom-width: 3px;
+  border-radius: 4px;
+}
+
+.plain {
+  color: var(--color-muted);
+  opacity: 0.55;
+}
+
+.cell button {
+  color: var(--color-text);
+  background: var(--color-surface);
+  cursor: pointer;
+
+  b {
+    font-weight: 600;
+    line-height: 14px;
+    color: var(--color-muted);
+  }
+
+  span {
+    display: -webkit-box;
+    overflow: hidden;
+    hyphens: auto;
+    overflow-wrap: anywhere; /* where the browser knows no hyphenation of the language */
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  &:hover {
+    background: var(--color-row-hover);
+  }
+
+  &:focus-visible {
+    z-index: 1;
+    outline: 2px solid var(--color-focus);
+    outline-offset: 0;
+  }
+
+  .dot,
+  .fa {
+    position: absolute;
+    top: 3px;
+    right: 4px;
+  }
+
+  .fa + .dot,
+  .dot + .fa {
+    right: 14px;
+  }
+}
+
+/* the group is only an edge: text keeps its contrast in every scheme (E6) */
+.navigation {
+  --edge: var(--color-usage-1);
+}
+.selection {
+  --edge: var(--color-usage-2);
+}
+.files {
+  --edge: var(--color-usage-3);
+}
+.config {
+  --edge: var(--color-usage-4);
+}
+
+.cell button:is(.navigation, .selection, .files, .config) {
+  border-bottom-color: var(--edge);
+}
+
+.cell button.locked,
+.edge.locked {
+  background: repeating-linear-gradient(135deg, transparent 0 4px, var(--color-border) 4px 5px)
+    var(--color-surface);
+}
+
+.cell button.lit,
+.cell button[aria-pressed='true'] {
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 1px var(--color-focus);
+}
+
+/* while a key is recorded: what is free stands out, what nobody can have steps back */
+.recording {
+  .cell button.free {
+    border-style: dashed;
+    border-color: var(--color-focus);
+  }
+
+  .cell button[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  background: var(--color-text);
+  border-radius: 50%;
+}
+
+.fa {
+  font-size: 10px;
+}
+
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--spacing-3);
+  font-size: var(--font-size-xs);
+  color: var(--color-muted);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--spacing-2);
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+
+.edge {
+  width: 14px;
+  height: 3px;
+  background: var(--edge);
+
+  &.locked {
+    height: 10px;
+    border: var(--border-width) solid var(--color-border);
+  }
+}
+
+.rest kbd {
+  padding: 0 3px;
+  margin-right: 2px;
+  font-family: var(--font-mono);
+  color: var(--color-shortcut-text);
+  background: var(--color-shortcut-bg);
+  border-radius: 3px;
+}

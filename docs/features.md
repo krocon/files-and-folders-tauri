@@ -294,6 +294,21 @@ ends the recording first, then the dialog. Shortcuts of tools and the starter me
 their own dialogs; actions win over them. Everything works with the keyboard and is announced to screen readers. On a German
 keyboard `⌘[` `⌘]` are `⌘Ü` `⌘+`, and `⌘;` `⌘'` are `⌘Ö` `⌘Ä`.
 
+Above the list the dialog draws the **keyboard** and what every key does (windows from 1000 × 700, with the number pad
+from 1360; `Ctrl/⌘+K` hides it, the setting stays):
+
+- One **layer** at a time: choose the modifiers next to the keyboard, or just hold them down. The number of shortcuts on
+  the layer stands beside it.
+- A key shows the name of its action, the coloured edge its group. Empty = free, hatched = reserved, a dot = changed, a
+  wrench = tool or starter menu. The tooltip has the full name and what the key does on the other layers.
+- **Click a key** (or arrows and `Enter`) to list only what is on this key, on all layers; the chip _Key: F5 ×_ takes the
+  filter away. The row with the focus lights up its keys.
+- **While recording** a click on a key records it, too, with the layer that is shown and the same check as for a pressed
+  key. This is the way for a key that the system keeps for itself; it works only once the system lets it go.
+- **Layout** is QWERTZ (German) or QWERTY (US). _Automatic_ recognises it by the keys you type. It changes the labels of
+  this dialog, not the shortcuts; menus and the palette keep the US notation, which the tooltip names here.
+- What is on no key of the drawing (chords like `⌃K F6`, the number pad in a small window) is listed below it.
+
 | Action                                | Windows / Linux                                                | macOS                    |
 | ------------------------------------- | -------------------------------------------------------------- | ------------------------ |
 | Open                                  | `Enter`                                                        | `Enter`                  |

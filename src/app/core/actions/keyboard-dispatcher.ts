@@ -204,7 +204,12 @@ export class KeyboardDispatcher {
     }
   }
 
-  private updateHeld(e: KeyEventLike): void {
+  /** Every mouse event knows the modifiers, too: one whose `keyup` got lost goes (092 §4.3). */
+  correct(e: Pick<MouseEvent, 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey'>): void {
+    this.updateHeld(e);
+  }
+
+  private updateHeld(e: Pick<MouseEvent, 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey'>): void {
     const mac = this.actions.platform() === 'macos';
     const next: HeldModifiers = {
       mod: mac ? e.metaKey : e.ctrlKey,

@@ -232,9 +232,12 @@ export function hostKeymap(platform: Platform, host: Host, override: RawBindings
  * A problem in words: actions by name, keys as shown everywhere (design 092 L7). Only what has
  * no name or no display form is quoted as it stands in the file, or nobody finds it there (E12).
  */
-export function describeProblem(p: KeymapProblem, platform: Platform): string {
+export function describeProblem(
+  p: KeymapProblem,
+  platform: Platform,
+  show = (s: string) => formatShortcut(s, platform),
+): string {
   const t = ACTION_TEXTS;
-  const show = (s: string) => formatShortcut(s, platform);
   const name = (id: ActionId) => ACTIONS[id].label;
   switch (p.kind) {
     case 'unknown':

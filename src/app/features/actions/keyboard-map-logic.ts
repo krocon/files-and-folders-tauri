@@ -9,6 +9,7 @@ import {
   LayoutId,
 } from '../../core/actions/keyboard-layout';
 import { isChord } from '../../core/actions/keymap';
+import type { Platform } from '../../core/actions/platform';
 import { HeldModifiers, parseShortcut, strokeToString } from '../../core/actions/shortcut';
 import { checkShortcut, ShortcutCheck } from '../../core/actions/shortcut-check';
 import type { EditState } from '../../core/actions/shortcut-edit';
@@ -64,7 +65,7 @@ export function keyboardMap(
   const byShortcut = new Map<string, MapEntry>();
   for (const entry of entries(state)) {
     byShortcut.set(entry.shortcut, entry);
-    const code = isChord(entry.shortcut) ? null : codeOf(entry.shortcut, state, layout);
+    const code = isChord(entry.shortcut) ? null : codeOf(entry.shortcut, platform, layout);
     if (code && codes.has(code)) {
       byKey.set(code, [...(byKey.get(code) ?? []), entry]);
     } else {
@@ -111,9 +112,9 @@ export function keyboardMap(
 }
 
 /** The key a shortcut starts on, for the filter and the highlight of the list. */
-export function codeOf(shortcut: string, state: EditState, layout: LayoutId): string | null {
-  const strokes = parseShortcut(shortcut, state.platform);
-  return strokes && keyOf(strokes[0], layout, state.platform);
+export function codeOf(shortcut: string, platform: Platform, layout: LayoutId): string | null {
+  const strokes = parseShortcut(shortcut, platform);
+  return strokes && keyOf(strokes[0], layout, platform);
 }
 
 function entries({ keymap, extras }: EditState): MapEntry[] {
@@ -133,4 +134,56 @@ function entries({ keymap, extras }: EditState): MapEntry[] {
       category: null,
     })),
   ];
+}
+
+export type Step = 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown' | 'Home' | 'End';
+
+/** The key the focus moves to: the next one in the row, or the one above or below by position. */
+export function neighbour(rows: KeyboardMap['rows'], from: string, step: Step): string {
+  const lines = rows.map(namedKeys).filter((line) => line.length > 0);
+  const y = lines.findIndex((line) => line.some((k) => k.code === from));
+  if (y < 0) {
+    return lines[0][0].code;
+  }
+  const line = lines[y];
+  const x = line.findIndex((k) => k.code === from);
+  const next = {
+    ArrowLeft: () => line[x - 1],
+    ArrowRight: () => line[x + 1],
+    Home: () => line[0],
+    End: () => line[line.length - 1],
+    ArrowUp: () => across(lines.slice(0, y).reverse(), line[x].middle),
+    ArrowDown: () => across(lines.slice(y + 1), line[x].middle),
+  }[step]();
+  return next?.code ?? from;
+}
+
+interface Spot {
+  readonly code: string;
+  readonly middle: number;
+}
+
+function namedKeys(row: KeyboardMap['rows'][number]): Spot[] {
+  const out: Spot[] = [];
+  let x = 0;
+  for (const item of row) {
+    if ('code' in item) {
+      if (item.shortcut !== null) {
+        out.push({ code: item.code, middle: x + item.width / 2 });
+      }
+      x += item.width;
+    } else {
+      x += item.gap;
+    }
+  }
+  return out;
+}
+
+/** The key above or below: the arrow keys and the block over them have an empty row between them. */
+function across(lines: readonly (readonly Spot[])[], x: number): Spot | undefined {
+  const distance = (k: Spot) => Math.abs(k.middle - x);
+  const nearest = lines.map((l) =>
+    l.reduce((best, k) => (distance(k) < distance(best) ? k : best)),
+  );
+  return nearest.find((k) => distance(k) <= 2) ?? nearest[0];
 }

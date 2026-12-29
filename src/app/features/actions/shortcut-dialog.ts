@@ -12,8 +12,10 @@ import {
 import { ActionService } from '../../core/actions/action.service';
 import { ACTION_IDS, ACTIONS, ActionId, CATEGORY_LABELS } from '../../core/actions/action-catalog';
 import { describeProblem } from '../../core/actions/keymap';
+import { capOf, shortcutLabel } from '../../core/actions/keyboard-layout';
+import { KeyboardLayoutStore } from '../../core/actions/keyboard-layout.store';
 import { formatShortcut, strokeFromEvent, strokeToString } from '../../core/actions/shortcut';
-import { checkShortcut, Owner, ShortcutCheck } from '../../core/actions/shortcut-check';
+import { checkShortcut, Owner } from '../../core/actions/shortcut-check';
 import {
   addShortcut,
   MAX_SHORTCUTS,
@@ -22,6 +24,7 @@ import {
   resetShortcuts,
   sameKeys,
 } from '../../core/actions/shortcut-edit';
+import { SettingsStore } from '../../core/settings/settings.store';
 import { DialogService } from '../../shared/dialog/dialog.service';
 import { Modal } from '../../shared/dialog/modal';
 import { DialogKey } from '../../shared/dialog/dialog-key';
@@ -30,6 +33,9 @@ import { Tips } from '../../shared/tooltip/tips';
 import { TOOL_PREFIX } from '../osintegration/os.store';
 import { ACT_TEXTS } from './actions-texts';
 import { fuzzyMatch } from './fuzzy';
+import { KeyboardMapView, MapFocus } from './keyboard-map';
+import { codeOf, MapKey } from './keyboard-map-logic';
+import { describeRefusal } from './shortcut-refusal';
 
 /** The one row that is being changed. */
 type Edit =
@@ -52,24 +58,56 @@ type Edit =
  */
 @Component({
   selector: 'app-shortcut-dialog',
-  imports: [Modal, DialogKey, Tips],
+  imports: [Modal, DialogKey, Tips, KeyboardMapView],
   template: `
     <app-modal
       [heading]="t.shortcutsTitle"
-      width="66rem"
+      [width]="numpad() ? '82rem' : '66rem'"
+      [compact]="true"
       [fill]="true"
       [compact]="true"
       (closed)="dialogs.close()"
     >
-      <input
-        data-autofocus
-        class="search"
-        type="search"
-        [attr.aria-label]="t.searchActionsLabel"
-        [placeholder]="t.searchPlaceholder"
-        [value]="query()"
-        (input)="search($any($event.target).value)"
-      />
+      @if (drawn()) {
+        <app-keyboard-map
+          [numpad]="numpad()"
+          [recording]="edit()?.kind === 'record'"
+          [filter]="filter()"
+          [focus]="focused()"
+          (picked)="onKey($event)"
+        />
+      }
+      <div class="find">
+        <input
+          data-autofocus
+          class="search"
+          type="search"
+          [attr.aria-label]="t.searchActionsLabel"
+          [placeholder]="t.searchPlaceholder"
+          [value]="query()"
+          (input)="search($any($event.target).value)"
+        />
+        @if (filterName(); as key) {
+          <span class="chip">
+            {{ t.filterKey(key) }}
+            <button
+              data-no-dialog-key
+              type="button"
+              [attr.aria-label]="t.clearFilter(key)"
+              (click)="clearFilter()"
+            >
+              <i class="fa fa-times" aria-hidden="true"></i>
+            </button>
+          </span>
+        }
+        @if (roomy()) {
+          <button appDialogKey="secondary:K" type="button" class="btn" (click)="toggleKeyboard()">
+            {{ drawn() ? t.hideKeyboard : t.showKeyboard }}
+          </button>
+        } @else {
+          <span class="no-room">{{ t.keyboardNoRoom }}</span>
+        }
+      </div>
       <div class="scroll" appTips>
         <table>
           <thead>
@@ -96,7 +134,7 @@ type Edit =
                   <div class="keys">
                     @for (s of row.shortcuts; track s) {
                       <span class="key">
-                        <kbd>{{ show(s) }}</kbd>
+                        <kbd [attr.data-tip]="usLabel(s)">{{ show(s) }}</kbd>
                         <button
                           data-no-dialog-key
                           type="button"
@@ -112,7 +150,8 @@ type Edit =
                   </div>
                   @if (state?.kind === 'record') {
                     <p class="message">
-                      <em>{{ t.pressShortcut }}</em> {{ t.systemKeys }}
+                      <em>{{ t.pressShortcut }}</em>
+                      {{ drawn() ? t.systemKeysMap : t.systemKeys }}
                       @if (refused()) {
                         <strong>{{ refused() }}</strong>
                       }
@@ -177,8 +216,8 @@ type Edit =
                     <span class="cat">{{ x.category }}</span>
                   </th>
                   <td>
-                    @if (x.shortcut) {
-                      <kbd>{{ x.shortcut }}</kbd>
+                    @if (x.shortcut; as s) {
+                      <kbd [attr.data-tip]="usLabel(s)">{{ show(s) }}</kbd>
                     } @else {
                       <span class="lost">{{ x.problem }}</span>
                     }
@@ -199,18 +238,10 @@ type Edit =
             </tbody>
           }
         </table>
+        @if (filter() && !query() && !rows().length && !extras().length) {
+          <p class="nothing">{{ t.nothingOnKey }}</p>
+        }
       </div>
-      <details class="in-dialogs">
-        <summary>{{ k.inDialogs }}</summary>
-        <dl>
-          @for (row of dialogKeys(); track row.keys) {
-            <dt>
-              <kbd>{{ row.keys }}</kbd>
-            </dt>
-            <dd>{{ row.text }}</dd>
-          }
-        </dl>
-      </details>
       @if (problems().length) {
         <div class="problems" role="status">
           <ul [attr.aria-label]="t.shortcutProblems">
@@ -225,6 +256,17 @@ type Edit =
       }
       <p class="sr-only" aria-live="assertive">{{ live() }}</p>
       <div class="buttons">
+        <details class="in-dialogs">
+          <summary>{{ k.inDialogs }}</summary>
+          <dl>
+            @for (row of dialogKeys(); track row.keys) {
+              <dt>
+                <kbd>{{ row.keys }}</kbd>
+              </dt>
+              <dd>{{ row.text }}</dd>
+            }
+          </dl>
+        </details>
         <button appDialogKey="cancel" type="button" class="btn" (click)="dialogs.close()">
           {{ t.close }}
         </button>
@@ -232,7 +274,11 @@ type Edit =
     </app-modal>
   `,
   styleUrl: './shortcut-dialog.css',
-  host: { '(click)': 'onClick($event)' },
+  host: {
+    '(click)': 'onClick($event)',
+    '(focusin)': 'onFocus($event)',
+    '(window:resize)': 'size.set(windowSize())',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShortcutDialog {
@@ -241,59 +287,89 @@ export class ShortcutDialog {
   protected readonly max = MAX_SHORTCUTS;
   protected readonly actions = inject(ActionService);
   protected readonly dialogs = inject(DialogService);
+  private readonly settings = inject(SettingsStore);
+  private readonly layouts = inject(KeyboardLayoutStore);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly query = signal('');
+  /** Only what is on this key (`KeyboardEvent.code`), on all layers. */
+  protected readonly filter = signal<string | null>(null);
   protected readonly edit = signal<Edit | null>(null);
   /** What the last recording did, for screen readers. */
   private readonly done = signal('');
   /** The key this dialog took last: as long as it is held, its repeats belong to it, too. */
   private held = '';
 
+  protected readonly windowSize = () => ({ width: innerWidth, height: innerHeight });
+  protected readonly size = signal(this.windowSize());
+  /** The keyboard fits: keys wide enough for two lines, and five rows of the list below it. */
+  protected readonly roomy = computed(() => this.size().width >= 1000 && this.size().height >= 700);
+  protected readonly numpad = computed(() => this.roomy() && this.size().width >= 1360);
+  protected readonly drawn = computed(() => this.roomy() && this.settings.get('keyboard.showMap'));
+  private readonly focusedRow = signal<string | null>(null);
+  /** The row with the focus, for the keyboard. */
+  protected readonly focused = computed<MapFocus | null>(() => {
+    const id = this.focusedRow();
+    const extra = this.extras().find((x) => x.id === id);
+    return extra
+      ? { ...extra, shortcuts: extra.shortcut ? [extra.shortcut] : [] }
+      : (this.rows().find((r) => r.id === id) ?? null);
+  });
+  protected readonly filterName = computed(() => {
+    const code = this.filter();
+    return code && capOf(this.layouts.layout(), code, this.actions.platform());
+  });
+
   protected readonly rows = computed(() => {
     const override = this.actions.override();
     const { defaults } = this.actions.editing();
-    return ACTION_IDS.filter((id) => this.actions.offered(id) && this.found(ACTIONS[id].label)).map(
-      (id) => {
-        const shortcuts = this.actions.shortcuts(id);
-        return {
-          id,
-          label: ACTIONS[id].label,
-          category: CATEGORY_LABELS[ACTIONS[id].category],
-          shortcuts,
-          full: shortcuts.length >= MAX_SHORTCUTS,
-          // also without an entry: a file may give a default of this action to another one
-          overridden:
-            Object.prototype.hasOwnProperty.call(override, id) ||
-            !sameKeys(shortcuts, defaults[id] ?? []),
-          ready: this.actions.state(id) !== 'unavailable',
-        };
-      },
-    );
+    return ACTION_IDS.filter(
+      (id) =>
+        this.actions.offered(id) &&
+        this.found(ACTIONS[id].label) &&
+        this.onKeyFilter(this.actions.shortcuts(id)),
+    ).map((id) => {
+      const shortcuts = this.actions.shortcuts(id);
+      return {
+        id,
+        label: ACTIONS[id].label,
+        category: CATEGORY_LABELS[ACTIONS[id].category],
+        shortcuts,
+        full: shortcuts.length >= MAX_SHORTCUTS,
+        // also without an entry: a file may give a default of this action to another one
+        overridden:
+          Object.prototype.hasOwnProperty.call(override, id) ||
+          !sameKeys(shortcuts, defaults[id] ?? []),
+        ready: this.actions.state(id) !== 'unavailable',
+      };
+    });
   });
 
   /** Tools and Start menu entries with a shortcut: shown here, changed in their own dialogs. */
-  protected readonly extras = computed(() =>
-    this.actions
+  protected readonly extras = computed(() => {
+    const works = new Map([...this.actions.editing().extras].map(([s, x]) => [x.id, s]));
+    return this.actions
       .extras()
-      .filter((x) => x.shortcut && this.found(x.label))
+      .filter((x) => x.shortcut && this.found(x.label) && this.onKeyFilter([x.shortcut]))
       .map((x) => {
         const tool = x.id.startsWith(TOOL_PREFIX);
         return {
           id: x.id,
           label: x.label,
           category: x.category ?? ACT_TEXTS.tools,
-          shortcut: this.actions.extraShortcutLabel(x.id),
+          shortcut: works.get(x.id) ?? '',
           problem: this.actions.extraProblem(x.id),
           dialog: tool ? ('tool-config' as const) : ('starter-config' as const),
           change: tool ? ACT_TEXTS.changeInTools : ACT_TEXTS.changeInStarter,
         };
-      }),
-  );
+      });
+  });
 
   protected readonly problems = computed(() => {
     const platform = this.actions.platform();
-    return [...new Set(this.actions.keymap().problems.map((p) => describeProblem(p, platform)))];
+    const show = (s: string) => this.show(s);
+    const { problems } = this.actions.keymap();
+    return [...new Set(problems.map((p) => describeProblem(p, platform, show)))];
   });
 
   /** Why the last key was refused, `''` if none was. */
@@ -333,7 +409,34 @@ export class ShortcutDialog {
   }
 
   protected show(shortcut: string): string {
-    return formatShortcut(shortcut, this.actions.platform());
+    return shortcutLabel(shortcut, this.actions.platform(), this.layouts.layout());
+  }
+
+  /** The rest of the app writes ⌘[ for what is ⌘Ü here. */
+  protected usLabel(shortcut: string): string | null {
+    const us = formatShortcut(shortcut, this.actions.platform());
+    return us === this.show(shortcut) ? null : ACT_TEXTS.usKeyboard(us);
+  }
+
+  protected toggleKeyboard(): void {
+    this.settings.set('keyboard.showMap', !this.drawn());
+  }
+
+  /** A click on the keyboard: a press while recording, else the filter of the list. */
+  protected onKey(key: MapKey): void {
+    const e = this.edit();
+    if (e?.kind === 'record' && key.shortcut) {
+      this.pressed(e.id, e.tries, key.shortcut);
+      return;
+    }
+    this.stop();
+    const code = key.code === 'NumpadEnter' ? 'Enter' : key.code;
+    this.filter.update((f) => (f === code ? null : code));
+  }
+
+  protected clearFilter(): void {
+    this.filter.set(null);
+    this.host.querySelector<HTMLElement>('.search')?.focus();
   }
 
   /** Section "In dialogs" (design 057): the one key rule of all dialogs. */
@@ -396,11 +499,21 @@ export class ShortcutDialog {
    */
   protected onClick(evt: Event): void {
     const e = this.edit();
+    if (evt.target instanceof Element && evt.target.closest('app-keyboard-map')) {
+      return; // choosing a layer is part of the recording
+    }
+    this.onFocus(evt); // WebKit on macOS moves no focus with a click
     // a button that this click has replaced is not in its row any more
     if (e && evt.target instanceof Element && evt.target.isConnected) {
       if (evt.target.closest('[data-row]')?.getAttribute('data-row') !== e.id) {
         this.stop();
       }
+    }
+  }
+
+  protected onFocus(evt: Event): void {
+    if (evt.target instanceof Element && evt.target.isConnected) {
+      this.focusedRow.set(evt.target.closest('[data-row]')?.getAttribute('data-row') ?? null);
     }
   }
 
@@ -466,37 +579,10 @@ export class ShortcutDialog {
         this.edit.set({
           kind: 'record',
           id,
-          why: this.refusal(check, this.show(shortcut)),
+          why: describeRefusal(check, shortcut, state.platform, (s) => this.show(s)),
           tries: tries + 1,
         });
         this.focusIn(id);
-    }
-  }
-
-  private refusal(
-    check: Exclude<ShortcutCheck, { kind: 'free' | 'taken' }>,
-    shortcut: string,
-  ): string {
-    switch (check.kind) {
-      case 'same':
-        return ACT_TEXTS.alreadyHere(shortcut);
-      case 'reserved':
-        return {
-          system: ACT_TEXTS.reservedSystem,
-          list: ACT_TEXTS.reservedList,
-          browser: ACT_TEXTS.reservedBrowser,
-        }[check.reason](shortcut);
-      case 'chordPrefix': {
-        const chords = check.chords.map((c) =>
-          ACT_TEXTS.chordOf(this.show(c.shortcut), ACTIONS[c.id].label),
-        );
-        return ACT_TEXTS.startsChord(shortcut, chords.join(', '));
-      }
-      case 'quickSearch': {
-        const mac = this.actions.platform() === 'macos';
-        const modifiers = mac ? ACT_TEXTS.modifiersMac : ACT_TEXTS.modifiersPc;
-        return ACT_TEXTS.startsSearch(shortcut, modifiers);
-      }
     }
   }
 
@@ -541,11 +627,18 @@ export class ShortcutDialog {
         const button =
           row?.querySelector<HTMLElement>(selector) ??
           row?.querySelector<HTMLElement>('[data-add]');
-        button?.focus();
+        (button ?? this.host.querySelector<HTMLElement>('.search'))?.focus(); // filtered away
         row?.scrollIntoView?.({ block: 'nearest' }); // the message below the button, too
       },
       { injector: this.injector },
     );
+  }
+
+  private onKeyFilter(shortcuts: readonly string[]): boolean {
+    const code = this.filter();
+    const { platform } = this.actions.editing();
+    const layout = this.layouts.layout();
+    return code === null || shortcuts.some((s) => codeOf(s, platform, layout) === code);
   }
 
   private found(label: string): boolean {
