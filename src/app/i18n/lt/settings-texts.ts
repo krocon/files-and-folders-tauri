@@ -29,7 +29,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (DI agentai)',
     keyboard: 'Klaviatūra',
     tools: 'Įrankiai',
-    colors: 'Spalvos',
     customize: 'Mygtukai ir failų tipai',
     data: 'Duomenys',
   },
@@ -426,9 +425,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
   editTools: 'Įrankių konfigūracija…',
   toolCount: (n: number) =>
     `${n} ${form(n, { one: 'įrankis', few: 'įrankiai', other: 'įrankių' })}`,
-  colorsIntro: 'Spalvų schemos: įtaisytosios, jūsų pačių arba pagal sistemą.',
-  editColors: 'Spalvų schemos…',
-  currentScheme: (name: string, system: boolean) => (system ? `${name} (pagal sistemą)` : name),
   customizeIntro:
     'Apatinės juostos mygtukai (buttons.json) ir failų tipai piktogramoms bei žymėjimui (filetypes.json).',
   editButtons: 'Mygtukų konfigūracija…',

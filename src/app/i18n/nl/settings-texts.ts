@@ -23,7 +23,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (AI-agenten)',
     keyboard: 'Toetsenbord',
     tools: 'Hulpprogramma’s',
-    colors: 'Kleuren',
     customize: 'Knoppen en bestandstypen',
     data: 'Gegevens',
   },
@@ -401,9 +400,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     'Externe hulpprogramma’s worden geconfigureerd in tools.json (geen shell, lijsten met argumenten).',
   editTools: 'Hulpprogramma’s configureren…',
   toolCount: (n: number) => (n === 1 ? '1 hulpprogramma' : `${n} hulpprogramma’s`),
-  colorsIntro: 'Kleurenschema’s: ingebouwd, je eigen, of volgens het systeem.',
-  editColors: 'Kleurenschema’s…',
-  currentScheme: (name: string, system: boolean) => (system ? `${name} (volgt het systeem)` : name),
   customizeIntro:
     'De knoppen van de balk onderaan (buttons.json) en de bestandstypen voor pictogrammen en markeren (filetypes.json).',
   editButtons: 'Knoppen configureren…',

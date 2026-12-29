@@ -25,7 +25,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (AI агенти)',
     keyboard: 'Клавиатура',
     tools: 'Инструменти',
-    colors: 'Цветове',
     customize: 'Бутони и типове файлове',
     data: 'Данни',
   },
@@ -407,10 +406,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     'Външните инструменти се конфигурират в tools.json (без обвивка, списъци с аргументи).',
   editTools: 'Конфигуриране на инструментите…',
   toolCount: (n: number) => `${n} ${form(n, { one: 'инструмент', other: 'инструмента' })}`,
-  // colours
-  colorsIntro: 'Цветови схеми: вградени, ваши собствени или според системата.',
-  editColors: 'Цветови схеми…',
-  currentScheme: (name: string, system: boolean) => (system ? `${name} (според системата)` : name),
   // buttons & file types (design 022)
   customizeIntro:
     'Бутоните в долната лента (buttons.json) и типовете файлове за иконите и маркирането (filetypes.json).',

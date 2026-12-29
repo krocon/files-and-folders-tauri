@@ -24,7 +24,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (asiantau AI)',
     keyboard: 'Bysellfwrdd',
     tools: 'Offer',
-    colors: 'Lliwiau',
     customize: 'Botymau a mathau o ffeiliau',
     data: 'Data',
   },
@@ -400,10 +399,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
   toolsIntro: 'Ffurfweddir offer allanol yn tools.json (dim cragen, rhestrau argumentau).',
   editTools: 'Ffurfweddu offer…',
   toolCount: (n: number) => `${n} offeryn`,
-  // colours
-  colorsIntro: 'Cynlluniau lliw: rhai mewnol, eich rhai eich hun, neu’n dilyn y system.',
-  editColors: 'Cynlluniau lliw…',
-  currentScheme: (name: string, system: boolean) => (system ? `${name} (yn dilyn y system)` : name),
   // buttons & file types (design 022)
   customizeIntro:
     'Botymau’r bar gwaelod (buttons.json) a’r mathau o ffeiliau ar gyfer eiconau a marcio (filetypes.json).',

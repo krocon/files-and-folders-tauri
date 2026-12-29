@@ -26,7 +26,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (gervigreind)',
     keyboard: 'Lyklaborð',
     tools: 'Verkfæri',
-    colors: 'Litir',
     customize: 'Hnappar og skráategundir',
     data: 'Gögn',
   },
@@ -403,10 +402,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
   toolsIntro: 'Utanaðkomandi verkfæri eru stillt í tools.json (engin skel, listar viðfanga).',
   editTools: 'Stillingar verkfæra…',
   toolCount: (n: number) => `${n} verkfæri`,
-  // colours
-  colorsIntro: 'Litastef: innbyggð, þín eigin eða samkvæmt kerfinu.',
-  editColors: 'Litastef…',
-  currentScheme: (name: string, system: boolean) => (system ? `${name} (fylgir kerfinu)` : name),
   // buttons & file types (design 022)
   customizeIntro:
     'Hnapparnir í stikunni neðst (buttons.json) og skráategundir fyrir táknmyndir og merkingar (filetypes.json).',

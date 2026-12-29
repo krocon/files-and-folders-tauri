@@ -26,7 +26,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (agenti AI)',
     keyboard: 'Klávesnice',
     tools: 'Nástroje',
-    colors: 'Barvy',
     customize: 'Tlačítka a typy souborů',
     data: 'Data',
   },
@@ -413,10 +412,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
   editTools: 'Konfigurace nástrojů…',
   toolCount: (n: number) =>
     `${n} ${form(n, { one: 'nástroj', few: 'nástroje', other: 'nástrojů' })}`,
-  // colours
-  colorsIntro: 'Barevná schémata: vestavěná, vaše vlastní, nebo podle systému.',
-  editColors: 'Barevná schémata…',
-  currentScheme: (name: string, system: boolean) => (system ? `${name} (podle systému)` : name),
   // buttons & file types (design 022)
   customizeIntro:
     'Tlačítka spodní lišty (buttons.json) a typy souborů pro ikony a označování (filetypes.json).',

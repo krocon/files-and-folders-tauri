@@ -24,7 +24,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (KI-Agenten)',
     keyboard: 'Tastatur',
     tools: 'Tools',
-    colors: 'Faarwen',
     customize: 'Knäpp & Fichierstyppen',
     data: 'Daten',
   },
@@ -409,11 +408,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     'Extern Tools ginn an der tools.json konfiguréiert (keng Shell, Lëschte vun Argumenter).',
   editTools: 'Tools konfiguréieren…',
   toolCount: (n: number) => (n === 1 ? '1 Tool' : `${n} Tools`),
-  // colours
-  colorsIntro: 'Faarfschemaen: agebaut, Är eegen oder wéi de System.',
-  editColors: 'Faarfschemaen…',
-  currentScheme: (name: string, system: boolean) =>
-    system ? `${name} (riicht sech nom System)` : name,
   // buttons & file types (design 022)
   customizeIntro:
     'D’Knäpp vun der Leescht ënnen (buttons.json) an d’Fichierstyppe fir Symboler a fir d’Markéieren (filetypes.json).',

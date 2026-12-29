@@ -23,7 +23,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (AA agenteak)',
     keyboard: 'Teklatua',
     tools: 'Tresnak',
-    colors: 'Koloreak',
     customize: 'Botoiak eta fitxategi motak',
     data: 'Datuak',
   },
@@ -407,11 +406,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     'Kanpoko tresnak tools.json fitxategian konfiguratzen dira (shell-ik gabe, argumentuen zerrendak).',
   editTools: 'Tresnen konfigurazioa…',
   toolCount: (n: number) => (n === 1 ? 'tresna 1' : `${n} tresna`),
-  // colours
-  colorsIntro: 'Kolore-eskemak: integratuak, zureak edo sistemari jarraitzen diotenak.',
-  editColors: 'Kolore-eskemak…',
-  currentScheme: (name: string, system: boolean) =>
-    system ? `${name} (sistemari jarraitzen dio)` : name,
   // buttons & file types (design 022)
   customizeIntro:
     'Beheko barrako botoiak (buttons.json) eta ikonoetarako eta markatzeko fitxategi motak (filetypes.json).',

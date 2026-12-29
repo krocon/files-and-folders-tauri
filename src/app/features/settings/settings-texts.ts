@@ -23,7 +23,6 @@ export const SETTINGS_EN = {
     mcp: 'MCP (AI agents)',
     keyboard: 'Keyboard',
     tools: 'Tools',
-    colors: 'Colours',
     customize: 'Buttons & file types',
     data: 'Data',
   },
@@ -398,10 +397,6 @@ export const SETTINGS_EN = {
   editTools: 'Tool configuration…',
   toolCount: (n: number) => (n === 1 ? '1 tool' : `${n} tools`),
   // colours
-  colorsIntro: 'Colour schemes: built-in, your own, or following the system.',
-  editColors: 'Colour schemes…',
-  currentScheme: (name: string, system: boolean) =>
-    system ? `${name} (follows the system)` : name,
   // buttons & file types (design 022)
   customizeIntro:
     'The buttons of the bottom bar (buttons.json) and the file types for icons and marking (filetypes.json).',

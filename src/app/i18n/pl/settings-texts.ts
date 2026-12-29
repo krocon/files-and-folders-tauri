@@ -37,7 +37,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (agenci AI)',
     keyboard: 'Klawiatura',
     tools: 'Narzędzia',
-    colors: 'Kolory',
     customize: 'Przyciski i typy plików',
     data: 'Dane',
   },
@@ -411,9 +410,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
   toolsIntro: 'Zewnętrzne narzędzia konfiguruje się w tools.json (bez powłoki, listy argumentów).',
   editTools: 'Konfiguracja narzędzi…',
   toolCount: (n) => `${n} ${pl(n, 'narzędzie', 'narzędzia', 'narzędzi')}`,
-  colorsIntro: 'Schematy kolorów: wbudowane, własne lub zgodne z systemem.',
-  editColors: 'Schematy kolorów…',
-  currentScheme: (name, system) => (system ? `${name} (zgodnie z systemem)` : name),
   customizeIntro:
     'Przyciski dolnego paska (buttons.json) oraz typy plików dla ikon i zaznaczania (filetypes.json).',
   editButtons: 'Konfiguracja przycisków…',

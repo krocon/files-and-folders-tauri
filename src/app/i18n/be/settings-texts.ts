@@ -26,7 +26,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (ШІ-агенты)',
     keyboard: 'Клавіятура',
     tools: 'Інструменты',
-    colors: 'Колеры',
     customize: 'Кнопкі і тыпы файлаў',
     data: 'Даныя',
   },
@@ -404,10 +403,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     'Вонкавыя інструменты настройваюцца ў tools.json (без абалонкі, са спісамі аргументаў).',
   editTools: 'Налады інструментаў…',
   toolCount: (n: number) => counted('інструмент', 'інструменты', 'інструментаў')(n),
-  // colours
-  colorsIntro: 'Каляровыя схемы: убудаваныя, вашы ўласныя або як у сістэме.',
-  editColors: 'Каляровыя схемы…',
-  currentScheme: (name: string, system: boolean) => (system ? `${name} (як у сістэме)` : name),
   // buttons & file types (design 022)
   customizeIntro:
     'Кнопкі ніжняга радка (buttons.json) і тыпы файлаў для значкоў і пазначэння (filetypes.json).',

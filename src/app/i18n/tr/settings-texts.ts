@@ -23,7 +23,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (yapay zekâ aracıları)',
     keyboard: 'Klavye',
     tools: 'Araçlar',
-    colors: 'Renkler',
     customize: 'Düğmeler ve dosya türleri',
     data: 'Veriler',
   },
@@ -397,9 +396,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     'Harici araçlar tools.json dosyasında yapılandırılır (kabuk yok, bağımsız değişken listeleri).',
   editTools: 'Araç yapılandırması…',
   toolCount: (n: number) => `${n} araç`,
-  colorsIntro: 'Renk şemaları: yerleşik, kendi şemalarınız veya sistemi izleyen.',
-  editColors: 'Renk şemaları…',
-  currentScheme: (name: string, system: boolean) => (system ? `${name} (sistemi izler)` : name),
   customizeIntro:
     'Alt çubuktaki düğmeler (buttons.json) ve simgeler ile işaretleme için dosya türleri (filetypes.json).',
   editButtons: 'Düğme yapılandırması…',

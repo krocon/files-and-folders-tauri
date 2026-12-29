@@ -24,7 +24,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (AI-agenter)',
     keyboard: 'Tangentbord',
     tools: 'Verktyg',
-    colors: 'Färger',
     customize: 'Knappar och filtyper',
     data: 'Data',
   },
@@ -398,10 +397,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
   toolsIntro: 'Externa verktyg konfigureras i tools.json (inget skal, argumentlistor).',
   editTools: 'Konfigurera verktyg…',
   toolCount: (n: number) => `${n} verktyg`,
-  // colours
-  colorsIntro: 'Färgscheman: inbyggda, egna eller enligt systemet.',
-  editColors: 'Färgscheman…',
-  currentScheme: (name: string, system: boolean) => (system ? `${name} (följer systemet)` : name),
   // buttons & file types (design 022)
   customizeIntro:
     'Knapparna i den nedre knappraden (buttons.json) och filtyperna för ikoner och markering (filetypes.json).',

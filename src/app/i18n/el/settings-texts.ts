@@ -23,7 +23,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (πράκτορες AI)',
     keyboard: 'Πληκτρολόγιο',
     tools: 'Εργαλεία',
-    colors: 'Χρώματα',
     customize: 'Κουμπιά και τύποι αρχείων',
     data: 'Δεδομένα',
   },
@@ -405,11 +404,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     'Τα εξωτερικά εργαλεία διαμορφώνονται στο tools.json (χωρίς κέλυφος, με λίστες ορισμάτων).',
   editTools: 'Διαμόρφωση εργαλείων…',
   toolCount: (n: number) => (n === 1 ? '1 εργαλείο' : `${n} εργαλεία`),
-  // colours
-  colorsIntro: 'Χρωματικά σχήματα: ενσωματωμένα, δικά σας ή όπως το σύστημα.',
-  editColors: 'Χρωματικά σχήματα…',
-  currentScheme: (name: string, system: boolean) =>
-    system ? `${name} (ακολουθεί το σύστημα)` : name,
   // buttons & file types (design 022)
   customizeIntro:
     'Τα κουμπιά της κάτω γραμμής (buttons.json) και οι τύποι αρχείων για εικονίδια και επιλογή (filetypes.json).',

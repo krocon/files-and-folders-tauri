@@ -32,7 +32,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (aġenti tal-IA)',
     keyboard: 'Tastiera',
     tools: 'Għodod',
-    colors: 'Kuluri',
     customize: 'Buttuni u tipi ta’ fajls',
     data: 'Data',
   },
@@ -407,10 +406,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     'L-għodod esterni huma kkonfigurati f’tools.json (mingħajr shell, listi ta’ argumenti).',
   editTools: 'Konfigurazzjoni tal-għodod…',
   toolCount: (n: number) => tools(n),
-  // colours
-  colorsIntro: 'Skemi tal-kuluri: integrati, tiegħek, jew skont is-sistema.',
-  editColors: 'Skemi tal-kuluri…',
-  currentScheme: (name: string, system: boolean) => (system ? `${name} (issegwi s-sistema)` : name),
   // buttons & file types (design 022)
   customizeIntro:
     'Il-buttuni tal-barra t’isfel (buttons.json) u t-tipi ta’ fajls għall-ikoni u għall-immarkar (filetypes.json).',

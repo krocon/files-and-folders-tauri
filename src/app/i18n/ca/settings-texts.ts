@@ -23,7 +23,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (agents d’IA)',
     keyboard: 'Teclat',
     tools: 'Eines',
-    colors: 'Colors',
     customize: 'Botons i tipus de fitxer',
     data: 'Dades',
   },
@@ -397,10 +396,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     'Les eines externes es configuren a tools.json (sense shell, amb llistes d’arguments).',
   editTools: 'Configuració de les eines…',
   toolCount: (n: number) => (n === 1 ? '1 eina' : `${n} eines`),
-  colorsIntro: 'Esquemes de colors: integrats, propis o segons el sistema.',
-  editColors: 'Esquemes de colors…',
-  currentScheme: (name: string, system: boolean) =>
-    system ? `${name} (segueix el sistema)` : name,
   customizeIntro:
     'Els botons de la barra inferior (buttons.json) i els tipus de fitxer per a les icones i les marques (filetypes.json).',
   editButtons: 'Configuració dels botons…',

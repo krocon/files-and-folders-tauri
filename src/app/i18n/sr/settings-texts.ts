@@ -29,7 +29,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (AI агенти)',
     keyboard: 'Тастатура',
     tools: 'Алатке',
-    colors: 'Боје',
     customize: 'Дугмад и типови датотека',
     data: 'Подаци',
   },
@@ -422,9 +421,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
   toolsIntro: 'Спољне алатке се конфигуришу у датотеци tools.json (без љуске, листе аргумената).',
   editTools: 'Конфигурација алатки…',
   toolCount: (n: number) => `${n} ${form(n, { one: 'алатка', few: 'алатке', other: 'алатки' })}`,
-  colorsIntro: 'Шеме боја: уграђене, ваше или по систему.',
-  editColors: 'Шеме боја…',
-  currentScheme: (name: string, system: boolean) => (system ? `${name} (прати систем)` : name),
   customizeIntro:
     'Дугмад доње траке (buttons.json) и типови датотека за иконице и означавање (filetypes.json).',
   editButtons: 'Конфигурација дугмади…',

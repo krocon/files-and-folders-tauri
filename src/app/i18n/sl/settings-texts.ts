@@ -31,7 +31,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (agenti UI)',
     keyboard: 'Tipkovnica',
     tools: 'Orodja',
-    colors: 'Barve',
     customize: 'Gumbi in vrste datotek',
     data: 'Podatki',
   },
@@ -426,9 +425,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
   toolsIntro: 'Zunanja orodja se konfigurirajo v tools.json (brez lupine, seznami argumentov).',
   editTools: 'Konfiguracija orodij…',
   toolCount: (n) => counted({ one: 'orodje', two: 'orodji', few: 'orodja', other: 'orodij' })(n),
-  colorsIntro: 'Barvne sheme: vgrajene, lastne ali kot v sistemu.',
-  editColors: 'Barvne sheme…',
-  currentScheme: (name, system) => (system ? `${name} (kot v sistemu)` : name),
   customizeIntro:
     'Gumbi spodnje vrstice (buttons.json) in vrste datotek za ikone ter označevanje (filetypes.json).',
   editButtons: 'Konfiguracija gumbov…',

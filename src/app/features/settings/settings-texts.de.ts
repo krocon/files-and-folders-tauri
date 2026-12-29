@@ -23,7 +23,6 @@ export const SETTINGS_DE: Translation<typeof SETTINGS_EN> = {
     mcp: 'MCP (KI-Agenten)',
     keyboard: 'Tastatur',
     tools: 'Tools',
-    colors: 'Farben',
     customize: 'Buttons & Dateitypen',
     data: 'Daten',
   },
@@ -397,9 +396,6 @@ export const SETTINGS_DE: Translation<typeof SETTINGS_EN> = {
   toolsIntro: 'Externe Tools stehen in tools.json (keine Shell, Argumentlisten).',
   editTools: 'Tool-Konfiguration…',
   toolCount: (n) => (n === 1 ? '1 Tool' : `${n} Tools`),
-  colorsIntro: 'Farbschemata: eingebaut, eigene oder dem System folgend.',
-  editColors: 'Farbschemata…',
-  currentScheme: (name, system) => (system ? `${name} (folgt dem System)` : name),
   customizeIntro:
     'Die Buttons der unteren Leiste (buttons.json) und die Dateitypen für Symbole und Markieren (filetypes.json).',
   editButtons: 'Button-Konfiguration…',

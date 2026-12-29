@@ -24,7 +24,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (tekoälyagentit)',
     keyboard: 'Näppäimistö',
     tools: 'Työkalut',
-    colors: 'Värit',
     customize: 'Painikkeet ja tiedostotyypit',
     data: 'Tiedot',
   },
@@ -401,11 +400,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     'Ulkoiset työkalut määritetään tiedostossa tools.json (ei komentotulkkia, argumenttiluettelot).',
   editTools: 'Työkalujen määritykset…',
   toolCount: (n: number) => count(n, 'työkalu', 'työkalua'),
-  // colours
-  colorsIntro: 'Väriteemat: sisäiset, omat tai järjestelmää seuraavat.',
-  editColors: 'Väriteemat…',
-  currentScheme: (name: string, system: boolean) =>
-    system ? `${name} (seuraa järjestelmää)` : name,
   // buttons & file types (design 022)
   customizeIntro:
     'Alapalkin painikkeet (buttons.json) sekä tiedostotyypit kuvakkeita ja valitsemista varten (filetypes.json).',

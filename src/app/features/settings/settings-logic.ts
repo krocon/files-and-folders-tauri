@@ -12,7 +12,6 @@ export type SectionId =
   | 'mcp'
   | 'keyboard'
   | 'tools'
-  | 'colors'
   | 'customize'
   | 'data';
 
@@ -111,13 +110,17 @@ export const SECTIONS: readonly Section[] = [
       'metadata.exiftoolPath',
     ],
   },
-  { id: 'colors', keys: [] },
   { id: 'customize', keys: [] },
   { id: 'data', keys: [] },
 ];
 
-/** Sections about programs of this computer – a browser page has none (design 089 E9). */
-const DESKTOP_SECTIONS: ReadonlySet<SectionId> = new Set<SectionId>(['shell', 'mcp', 'tools']);
+/** Sections about programs and files of this computer – a browser page has none (design 089 E9). */
+const DESKTOP_SECTIONS: ReadonlySet<SectionId> = new Set<SectionId>([
+  'shell',
+  'mcp',
+  'tools',
+  'data',
+]);
 
 export function sectionsFor(web: boolean): readonly Section[] {
   return web ? SECTIONS.filter((s) => !DESKTOP_SECTIONS.has(s.id)) : SECTIONS;
@@ -151,12 +154,10 @@ export function sectionText(id: SectionId): string {
       return [t.cat.keyboard, t.keyboardIntro, t.editShortcuts, t.resetShortcuts].join(' ');
     case 'tools':
       return [t.cat.tools, t.toolsIntro, t.editTools].join(' ');
-    case 'colors':
-      return [t.cat.colors, t.colorsIntro, t.editColors].join(' ');
     case 'customize':
       return [t.cat.customize, t.customizeIntro, t.editButtons, t.editFileTypes].join(' ');
     case 'data':
-      return [t.cat.data, t.dataIntro, t.export, t.import, t.resetAll].join(' ');
+      return [t.cat.data, t.dataIntro, t.export, t.import].join(' ');
     case 'shell':
       return [t.cat.shell, t.shellIntro, t.clearShellHistory].join(' ');
     case 'mcp':
@@ -176,7 +177,7 @@ export function matches(query: string, text: string): boolean {
 export interface SearchHitSection {
   readonly id: SectionId;
   readonly keys: readonly SettingKey[];
-  /** The section's own content matched (keyboard, tools, colours, data). */
+  /** The section's own content matched (keyboard, tools, data). */
   readonly content: boolean;
 }
 

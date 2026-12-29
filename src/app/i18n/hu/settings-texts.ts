@@ -23,7 +23,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (AI-ügynökök)',
     keyboard: 'Billentyűzet',
     tools: 'Eszközök',
-    colors: 'Színek',
     customize: 'Gombok és fájltípusok',
     data: 'Adatok',
   },
@@ -400,10 +399,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     'A külső eszközök a tools.json fájlban állíthatók be (shell nélkül, argumentumlistákkal).',
   editTools: 'Eszközök beállítása…',
   toolCount: (n: number) => `${n} eszköz`,
-  colorsIntro: 'Színsémák: beépített, saját vagy a rendszert követő.',
-  editColors: 'Színsémák…',
-  currentScheme: (name: string, system: boolean) =>
-    system ? `${name} (a rendszert követi)` : name,
   customizeIntro:
     'Az alsó sáv gombjai (buttons.json), valamint a fájltípusok az ikonokhoz és a kijelöléshez (filetypes.json).',
   editButtons: 'Gombok beállítása…',

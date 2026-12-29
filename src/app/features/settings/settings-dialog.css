@@ -8,7 +8,10 @@
 }
 
 .search {
+  /* never squeezed by a long section */
+  flex: none;
   width: 100%;
+  height: 2.5rem;
 }
 
 .body {
@@ -71,7 +74,22 @@
   font-size: var(--font-size-md);
 }
 
+/* two columns where the dialog is wide enough, one in a small window */
+.items {
+  display: grid;
+  /* 40%: never a third column */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(24rem, 40%)), 1fr));
+  gap: var(--spacing-3) var(--spacing-4);
+  align-items: start;
+
+  /* the grid spaces the rows: fields and checkboxes side by side start at one height */
+  .field {
+    margin-top: 0;
+  }
+}
+
 .item {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -104,11 +122,6 @@
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--spacing-2);
-
-  &.end {
-    justify-content: flex-end;
-    margin-top: auto;
-  }
 }
 
 .help,
@@ -154,7 +167,13 @@
 
 .buttons {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: var(--spacing-2);
+}
+
+.reset-all {
+  margin-right: auto;
 }
 
 .empty {

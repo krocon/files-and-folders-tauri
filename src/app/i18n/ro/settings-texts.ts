@@ -24,7 +24,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (agenți AI)',
     keyboard: 'Tastatură',
     tools: 'Instrumente',
-    colors: 'Culori',
     customize: 'Butoane și tipuri de fișiere',
     data: 'Date',
   },
@@ -402,9 +401,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     'Instrumentele externe se configurează în tools.json (fără shell, cu liste de argumente).',
   editTools: 'Configurarea instrumentelor…',
   toolCount: (n: number) => counted('instrument', 'instrumente')(n),
-  colorsIntro: 'Scheme de culori: integrate, proprii sau ca în sistem.',
-  editColors: 'Scheme de culori…',
-  currentScheme: (name: string, system: boolean) => (system ? `${name} (ca în sistem)` : name),
   customizeIntro:
     'Butoanele din bara de jos (buttons.json) și tipurile de fișiere pentru pictograme și selectare (filetypes.json).',
   editButtons: 'Configurarea butoanelor…',

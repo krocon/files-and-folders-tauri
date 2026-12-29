@@ -115,6 +115,26 @@ describe('SettingsDialog', () => {
     expect(TestBed.inject(SettingsStore).get('view.sizeFormat')).toBe('binary');
   });
 
+  it('has the resets in the footer: everything left, the section only where it has settings', async () => {
+    const { fixture, el } = await render();
+    const footer = () =>
+      [...el.querySelectorAll('.buttons button')].map((b) => b.textContent?.trim());
+    el.querySelector<HTMLElement>('[data-section="view"]')!.click();
+    fixture.detectChanges();
+    expect(footer()).toEqual(['Reset all settings', 'Reset section', 'Close']);
+    expect(el.querySelector('.buttons .primary')?.textContent?.trim()).toBe('Close');
+    el.querySelector<HTMLElement>('[data-section="keyboard"]')!.click();
+    fixture.detectChanges();
+    expect(footer()).toEqual(['Reset all settings', 'Close']);
+  });
+
+  it('has no section for colours, and none for data in a browser', () => {
+    const ids = (web: boolean): string[] => sectionsFor(web).map((s) => s.id);
+    expect(ids(false)).not.toContain('colors');
+    expect(ids(false)).toContain('data');
+    expect(ids(true)).not.toContain('data');
+  });
+
   it('switches the language without a restart', async () => {
     const { fixture, el } = await render();
     el.querySelector<HTMLElement>('[data-section="general"]')!.click();

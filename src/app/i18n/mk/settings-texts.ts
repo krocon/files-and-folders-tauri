@@ -25,7 +25,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (AI-агенти)',
     keyboard: 'Тастатура',
     tools: 'Алатки',
-    colors: 'Бои',
     customize: 'Копчиња и типови датотеки',
     data: 'Податоци',
   },
@@ -403,9 +402,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     'Надворешните алатки се конфигурираат во tools.json (без школка, списоци на аргументи).',
   editTools: 'Конфигурација на алатките…',
   toolCount: (n: number) => `${n} ${form(n, { one: 'алатка', other: 'алатки' })}`,
-  colorsIntro: 'Шеми на бои: вградени, ваши сопствени или според системот.',
-  editColors: 'Шеми на бои…',
-  currentScheme: (name: string, system: boolean) => (system ? `${name} (го следи системот)` : name),
   customizeIntro:
     'Копчињата на долната лента (buttons.json) и типовите датотеки за икони и означување (filetypes.json).',
   editButtons: 'Конфигурација на копчињата…',

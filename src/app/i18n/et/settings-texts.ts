@@ -23,7 +23,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (TI-agendid)',
     keyboard: 'Klaviatuur',
     tools: 'Tööriistad',
-    colors: 'Värvid',
     customize: 'Nupud ja failitüübid',
     data: 'Andmed',
   },
@@ -400,9 +399,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     'Välised tööriistad seadistatakse failis tools.json (ilma kestata, argumentide loendid).',
   editTools: 'Tööriistade seadistus…',
   toolCount: (n: number) => (n === 1 ? '1 tööriist' : `${n} tööriista`),
-  colorsIntro: 'Värviskeemid: sisseehitatud, teie oma või süsteemi järgiv.',
-  editColors: 'Värviskeemid…',
-  currentScheme: (name: string, system: boolean) => (system ? `${name} (järgib süsteemi)` : name),
   customizeIntro:
     'Alumise riba nupud (buttons.json) ning ikoonide ja märkimise failitüübid (filetypes.json).',
   editButtons: 'Nuppude seadistus…',

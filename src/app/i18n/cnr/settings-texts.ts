@@ -29,7 +29,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (AI agenti)',
     keyboard: 'Tastatura',
     tools: 'Alatke',
-    colors: 'Boje',
     customize: 'Dugmad i tipovi datoteka',
     data: 'Podaci',
   },
@@ -422,9 +421,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
   toolsIntro: 'Spoljne alatke se konfigurišu u datoteci tools.json (bez ljuske, liste argumenata).',
   editTools: 'Konfiguracija alatki…',
   toolCount: (n: number) => `${n} ${form(n, { one: 'alatka', few: 'alatke', other: 'alatki' })}`,
-  colorsIntro: 'Šeme boja: ugrađene, vaše ili po sistemu.',
-  editColors: 'Šeme boja…',
-  currentScheme: (name: string, system: boolean) => (system ? `${name} (prati sistem)` : name),
   customizeIntro:
     'Dugmad donje trake (buttons.json) i tipovi datoteka za ikonice i označavanje (filetypes.json).',
   editButtons: 'Konfiguracija dugmadi…',

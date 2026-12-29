@@ -23,7 +23,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (agenti IA)',
     keyboard: 'Tastiera',
     tools: 'Strumenti',
-    colors: 'Colori',
     customize: 'Pulsanti e tipi di file',
     data: 'Dati',
   },
@@ -402,10 +401,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     'Gli strumenti esterni si configurano in tools.json (nessuna shell, elenchi di argomenti).',
   editTools: 'Configurazione strumenti…',
   toolCount: (n: number) => (n === 1 ? '1 strumento' : `${n} strumenti`),
-  // colours
-  colorsIntro: 'Temi: integrati, creati da te o in base al sistema.',
-  editColors: 'Temi…',
-  currentScheme: (name: string, system: boolean) => (system ? `${name} (segue il sistema)` : name),
   // buttons & file types (design 022)
   customizeIntro:
     'I pulsanti della barra in basso (buttons.json) e i tipi di file per icone e selezione (filetypes.json).',

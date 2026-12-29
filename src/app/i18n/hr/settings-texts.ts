@@ -26,7 +26,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (AI agenti)',
     keyboard: 'Tipkovnica',
     tools: 'Alati',
-    colors: 'Boje',
     customize: 'Gumbi i vrste datoteka',
     data: 'Podaci',
   },
@@ -402,10 +401,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
   toolsIntro: 'Vanjski alati konfiguriraju se u tools.json (bez ljuske, popisi argumenata).',
   editTools: 'Konfiguracija alata…',
   toolCount: (n) => `${n} ${form(n, { one: 'alat', few: 'alata', other: 'alata' })}`,
-  // colours
-  colorsIntro: 'Sheme boja: ugrađene, vlastite ili prema sustavu.',
-  editColors: 'Sheme boja…',
-  currentScheme: (name, system) => (system ? `${name} (prati sustav)` : name),
   // buttons & file types (design 022)
   customizeIntro:
     'Gumbi donje trake (buttons.json) i vrste datoteka za ikone i označavanje (filetypes.json).',

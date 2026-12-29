@@ -37,7 +37,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (gníomhairí IS)',
     keyboard: 'Méarchlár',
     tools: 'Uirlisí',
-    colors: 'Dathanna',
     customize: 'Cnaipí agus cineálacha comhad',
     data: 'Sonraí',
   },
@@ -411,10 +410,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     'Cumraítear uirlisí seachtracha sa chomhad tools.json (gan bhlaosc, liostaí argóintí).',
   editTools: 'Cumraíocht uirlisí…',
   toolCount: (n: number) => tools(n),
-  colorsIntro: 'Scéimeanna dathanna: ionsuite, do chuid féin, nó ag leanúint an chórais.',
-  editColors: 'Scéimeanna dathanna…',
-  currentScheme: (name: string, system: boolean) =>
-    system ? `${name} (leanann sé an córas)` : name,
   customizeIntro:
     'Cnaipí an bharra ag an mbun (buttons.json) agus na cineálacha comhad le haghaidh deilbhíní agus marcála (filetypes.json).',
   editButtons: 'Cumraíocht cnaipí…',

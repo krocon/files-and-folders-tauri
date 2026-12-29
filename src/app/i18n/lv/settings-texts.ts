@@ -25,7 +25,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (MI aģenti)',
     keyboard: 'Tastatūra',
     tools: 'Rīki',
-    colors: 'Krāsas',
     customize: 'Pogas un failu tipi',
     data: 'Dati',
   },
@@ -409,11 +408,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
   toolsIntro: 'Ārējos rīkus konfigurē failā tools.json (bez čaulas, argumentu saraksti).',
   editTools: 'Rīku konfigurācija…',
   toolCount: (n: number) => `${n} ${form(n, { zero: 'rīku', one: 'rīks', other: 'rīki' })}`,
-  // colours
-  colorsIntro: 'Krāsu shēmas: iebūvētās, jūsu pašu vai atbilstoši sistēmai.',
-  editColors: 'Krāsu shēmas…',
-  currentScheme: (name: string, system: boolean) =>
-    system ? `${name} (atbilstoši sistēmai)` : name,
   // buttons & file types (design 022)
   customizeIntro:
     'Apakšējās joslas pogas (buttons.json) un failu tipi ikonām un atzīmēšanai (filetypes.json).',

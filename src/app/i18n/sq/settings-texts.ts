@@ -23,7 +23,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (agjentë IA)',
     keyboard: 'Tastiera',
     tools: 'Mjetet',
-    colors: 'Ngjyrat',
     customize: 'Butonat dhe llojet e skedarëve',
     data: 'Të dhënat',
   },
@@ -398,9 +397,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
   toolsIntro: 'Mjetet e jashtme konfigurohen në tools.json (pa shell, me lista argumentesh).',
   editTools: 'Konfigurimi i mjeteve…',
   toolCount: (n: number) => (n === 1 ? '1 mjet' : `${n} mjete`),
-  colorsIntro: 'Skemat e ngjyrave: të integruara, tuajat, ose sipas sistemit.',
-  editColors: 'Skemat e ngjyrave…',
-  currentScheme: (name: string, system: boolean) => (system ? `${name} (ndjek sistemin)` : name),
   customizeIntro:
     'Butonat e shiritit të poshtëm (buttons.json) dhe llojet e skedarëve për ikonat dhe shënimin (filetypes.json).',
   editButtons: 'Konfigurimi i butonave…',

@@ -23,7 +23,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     mcp: 'MCP (AI-agenter)',
     keyboard: 'Tastatur',
     tools: 'Værktøjer',
-    colors: 'Farver',
     customize: 'Knapper og filtyper',
     data: 'Data',
   },
@@ -398,10 +397,6 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
   toolsIntro: 'Eksterne værktøjer konfigureres i tools.json (ingen shell, argumentlister).',
   editTools: 'Konfiguration af værktøjer…',
   toolCount: (n: number) => (n === 1 ? '1 værktøj' : `${n} værktøjer`),
-  // colours
-  colorsIntro: 'Farveskemaer: indbyggede, dine egne eller efter systemet.',
-  editColors: 'Farveskemaer…',
-  currentScheme: (name: string, system: boolean) => (system ? `${name} (følger systemet)` : name),
   // buttons & file types (design 022)
   customizeIntro:
     'Knapperne i den nederste linje (buttons.json) og filtyperne til ikoner og markering (filetypes.json).',

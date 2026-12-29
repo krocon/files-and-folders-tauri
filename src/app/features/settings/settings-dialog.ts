@@ -65,14 +65,21 @@ const LINE_LISTS: ReadonlySet<SettingKey> = new Set<SettingKey>([
 
 /**
  * Settings… (Mod+,, design 015 E6): sections as vertical tabs (APG), a search over
- * all settings, every change applies at once, reset per section. Keyboard, tools
- * and colours link to their own dialogs; Data exports/imports everything.
+ * all settings, every change applies at once, reset (section, everything) in the footer.
+ * Keyboard and tools link to their own dialogs; Data exports/imports everything.
  */
 @Component({
   selector: 'app-settings-dialog',
   imports: [Modal, DialogKey, NgTemplateOutlet],
   template: `
-    <app-modal [heading]="t.title" width="54rem" minHeight="38rem" (closed)="dialogs.close()">
+    <app-modal
+      [heading]="t.title"
+      width="88rem"
+      minHeight="72rem"
+      [centered]="true"
+      [compact]="true"
+      (closed)="dialogs.close()"
+    >
       <div class="settings">
         <input
           data-autofocus
@@ -143,7 +150,26 @@ const LINE_LISTS: ReadonlySet<SettingKey> = new Set<SettingKey>([
           <p class="message" role="status">{{ m }}</p>
         }
         <div class="buttons">
-          <button appDialogKey="cancel" type="button" class="btn" (click)="dialogs.close()">
+          <button
+            appDialogKey="destructive:R"
+            type="button"
+            class="btn danger reset-all"
+            (click)="resetAll()"
+          >
+            {{ t.resetAll }}
+          </button>
+          @if (!searching() && resettable(current())) {
+            <button
+              appDialogKey="secondary:R"
+              type="button"
+              class="btn"
+              [attr.aria-label]="t.resetSectionOf(catLabel(current()))"
+              (click)="resetSection(current())"
+            >
+              {{ t.resetSection }}
+            </button>
+          }
+          <button appDialogKey="cancel" type="button" class="btn primary" (click)="dialogs.close()">
             {{ t.close }}
           </button>
         </div>
@@ -151,127 +177,131 @@ const LINE_LISTS: ReadonlySet<SettingKey> = new Set<SettingKey>([
     </app-modal>
 
     <ng-template #sectionTpl let-id="id" let-keys="keys" let-content="content" let-search="search">
-      @for (key of keys; track key) {
-        <div class="item" [attr.data-key]="key">
-          @switch (kindOf(key)) {
-            @case ('bool') {
-              <label class="check">
-                <input
-                  type="checkbox"
-                  [checked]="value(key)"
-                  [attr.aria-describedby]="helpId(key)"
-                  (change)="setBool(key, $event)"
-                />
-                <span>{{ label(key) }}</span>
-              </label>
-            }
-            @case ('enum') {
-              <label class="field">
-                <span>{{ label(key) }}</span>
-                <select [attr.aria-describedby]="helpId(key)" (change)="setEnum(key, $event)">
-                  @for (v of valuesOf(key); track v) {
-                    <option
-                      [value]="v"
-                      [attr.lang]="key === 'general.language' && v !== 'system' ? v : null"
-                      [selected]="value(key) === v"
-                    >
-                      {{ valueLabel(key, v, web) }}
-                    </option>
-                  }
-                </select>
-              </label>
-            }
-            @case ('lines') {
-              <label class="field">
-                <span>{{ label(key) }}</span>
-                <textarea
-                  rows="3"
-                  spellcheck="false"
-                  [placeholder]="t.linesPlaceholder"
-                  [attr.aria-describedby]="helpId(key)"
-                  [value]="linesOf(key)"
-                  (change)="setLines(key, $event)"
-                ></textarea>
-              </label>
-            }
-            @case ('int') {
-              <label class="field">
-                <span>{{ label(key) }}</span>
-                <input
-                  type="number"
-                  [min]="intRange(key)[0]"
-                  [max]="intRange(key)[1]"
-                  [value]="value(key)"
-                  [attr.aria-describedby]="helpId(key)"
-                  (change)="setInt(key, $event)"
-                />
-              </label>
-            }
-            @case ('string') {
-              <label class="field">
-                <span>{{ label(key) }}</span>
-                <input
-                  type="text"
-                  spellcheck="false"
-                  autocomplete="off"
-                  [attr.maxlength]="maxLength(key)"
-                  [value]="value(key)"
-                  [attr.aria-describedby]="helpId(key)"
-                  (change)="setString(key, $event)"
-                />
-              </label>
-            }
-            @case ('columns') {
-              <div class="field">
-                <span>{{ label(key) }}</span>
-                <span class="row">
-                  <span>{{ columnNames() }}</span>
-                  <button
-                    data-no-dialog-key
-                    type="button"
-                    class="btn"
-                    [attr.aria-describedby]="helpId(key)"
-                    (click)="columns.open()"
-                  >
-                    {{ t.editColumns }}
-                  </button>
-                </span>
-              </div>
-            }
-            @case ('json') {
-              <div class="field">
-                <span>{{ label(key) }}</span>
-                <span class="row">
-                  <span>{{
-                    key === 'search.recent'
-                      ? t.recentCount(listCount(key))
-                      : key === 'dialogs.recent'
-                        ? t.dialogCount(listCount(key))
-                        : t.templateCount(listCount(key))
-                  }}</span>
-                  <button
-                    data-no-dialog-key
-                    type="button"
-                    class="btn"
-                    [disabled]="listCount(key) === 0"
-                    [attr.aria-describedby]="helpId(key)"
-                    (click)="settings.reset([key])"
-                  >
-                    {{ t.clearRecent }}
-                  </button>
-                </span>
-              </div>
-            }
+      @if (keys.length > 0) {
+        <div class="items">
+          @for (key of keys; track key) {
+            <div class="item" [attr.data-key]="key">
+              @switch (kindOf(key)) {
+                @case ('bool') {
+                  <label class="check">
+                    <input
+                      type="checkbox"
+                      [checked]="value(key)"
+                      [attr.aria-describedby]="helpId(key)"
+                      (change)="setBool(key, $event)"
+                    />
+                    <span>{{ label(key) }}</span>
+                  </label>
+                }
+                @case ('enum') {
+                  <label class="field">
+                    <span>{{ label(key) }}</span>
+                    <select [attr.aria-describedby]="helpId(key)" (change)="setEnum(key, $event)">
+                      @for (v of valuesOf(key); track v) {
+                        <option
+                          [value]="v"
+                          [attr.lang]="key === 'general.language' && v !== 'system' ? v : null"
+                          [selected]="value(key) === v"
+                        >
+                          {{ valueLabel(key, v, web) }}
+                        </option>
+                      }
+                    </select>
+                  </label>
+                }
+                @case ('lines') {
+                  <label class="field">
+                    <span>{{ label(key) }}</span>
+                    <textarea
+                      rows="3"
+                      spellcheck="false"
+                      [placeholder]="t.linesPlaceholder"
+                      [attr.aria-describedby]="helpId(key)"
+                      [value]="linesOf(key)"
+                      (change)="setLines(key, $event)"
+                    ></textarea>
+                  </label>
+                }
+                @case ('int') {
+                  <label class="field">
+                    <span>{{ label(key) }}</span>
+                    <input
+                      type="number"
+                      [min]="intRange(key)[0]"
+                      [max]="intRange(key)[1]"
+                      [value]="value(key)"
+                      [attr.aria-describedby]="helpId(key)"
+                      (change)="setInt(key, $event)"
+                    />
+                  </label>
+                }
+                @case ('string') {
+                  <label class="field">
+                    <span>{{ label(key) }}</span>
+                    <input
+                      type="text"
+                      spellcheck="false"
+                      autocomplete="off"
+                      [attr.maxlength]="maxLength(key)"
+                      [value]="value(key)"
+                      [attr.aria-describedby]="helpId(key)"
+                      (change)="setString(key, $event)"
+                    />
+                  </label>
+                }
+                @case ('columns') {
+                  <div class="field">
+                    <span>{{ label(key) }}</span>
+                    <span class="row">
+                      <span>{{ columnNames() }}</span>
+                      <button
+                        data-no-dialog-key
+                        type="button"
+                        class="btn"
+                        [attr.aria-describedby]="helpId(key)"
+                        (click)="columns.open()"
+                      >
+                        {{ t.editColumns }}
+                      </button>
+                    </span>
+                  </div>
+                }
+                @case ('json') {
+                  <div class="field">
+                    <span>{{ label(key) }}</span>
+                    <span class="row">
+                      <span>{{
+                        key === 'search.recent'
+                          ? t.recentCount(listCount(key))
+                          : key === 'dialogs.recent'
+                            ? t.dialogCount(listCount(key))
+                            : t.templateCount(listCount(key))
+                      }}</span>
+                      <button
+                        data-no-dialog-key
+                        type="button"
+                        class="btn"
+                        [disabled]="listCount(key) === 0"
+                        [attr.aria-describedby]="helpId(key)"
+                        (click)="settings.reset([key])"
+                      >
+                        {{ t.clearRecent }}
+                      </button>
+                    </span>
+                  </div>
+                }
+              }
+              <p class="help" [id]="helpId(key)">
+                {{ help(key) }}
+                @if (note(key); as n) {
+                  <em class="note">{{ n }}</em>
+                }
+                @if (settings.isChanged(key)) {
+                  <span class="changed">{{ t.changed }}</span>
+                }
+              </p>
+            </div>
           }
-          <p class="help" [id]="helpId(key)">
-            {{ help(key) }}
-            @if (note(key); as n) {
-              <em class="note">{{ n }}</em>
-            }
-            @if (settings.isChanged(key)) {
-              <span class="changed">{{ t.changed }}</span>
-            }
-          </p>
         </div>
       }
       @if (!search || content) {
@@ -397,24 +427,6 @@ const LINE_LISTS: ReadonlySet<SettingKey> = new Set<SettingKey>([
               </button>
             </div>
           }
-          @case ('colors') {
-            <p>{{ t.colorsIntro }}</p>
-            <p>
-              <strong>{{
-                t.currentScheme(theme.active().name, theme.selection().mode === 'system')
-              }}</strong>
-            </p>
-            <div class="row">
-              <button
-                appDialogKey="secondary:O"
-                type="button"
-                class="btn"
-                (click)="actions.run('OPEN_THEMES_DLG')"
-              >
-                {{ t.editColors }}
-              </button>
-            </div>
-          }
           @case ('customize') {
             <p>{{ t.customizeIntro }}</p>
             <p>{{ t.buttonSetsChanged(buttonSetsChanged()) }}</p>
@@ -439,101 +451,76 @@ const LINE_LISTS: ReadonlySet<SettingKey> = new Set<SettingKey>([
             </div>
           }
           @case ('data') {
-            @if (!web) {
-              <p>{{ t.dataIntro }}</p>
-              <p class="hint">{{ t.fileHint }}</p>
-              <div class="row">
-                <label class="field grow">
-                  <span>{{ t.exportTo }}</span>
+            <p>{{ t.dataIntro }}</p>
+            <p class="hint">{{ t.fileHint }}</p>
+            <div class="row">
+              <label class="field grow">
+                <span>{{ t.exportTo }}</span>
+                <input
+                  type="text"
+                  spellcheck="false"
+                  [value]="exportDir()"
+                  (input)="exportDir.set($any($event.target).value)"
+                />
+              </label>
+              <button
+                appDialogKey="secondary:E"
+                type="button"
+                class="btn"
+                [disabled]="!exportDir().trim() || busy()"
+                (click)="exportAll()"
+              >
+                {{ t.export }}
+              </button>
+            </div>
+            <div class="row">
+              <label class="field grow">
+                <span>{{ t.importFrom }}</span>
+                <input
+                  type="text"
+                  spellcheck="false"
+                  [value]="importPath()"
+                  (input)="importPath.set($any($event.target).value)"
+                />
+              </label>
+              <button
+                appDialogKey="secondary:P"
+                type="button"
+                class="btn"
+                [disabled]="!importPath().trim() || parts().size === 0 || busy()"
+                (click)="importAll()"
+              >
+                {{ t.import }}
+              </button>
+            </div>
+            <fieldset class="parts">
+              <legend>{{ t.importParts }}</legend>
+              @for (p of allParts; track p) {
+                <label class="check">
                   <input
-                    type="text"
-                    spellcheck="false"
-                    [value]="exportDir()"
-                    (input)="exportDir.set($any($event.target).value)"
+                    type="checkbox"
+                    [checked]="parts().has(p)"
+                    (change)="togglePart(p, $event)"
                   />
+                  <span>{{ t.parts[p] }}</span>
                 </label>
-                <button
-                  appDialogKey="secondary:E"
-                  type="button"
-                  class="btn"
-                  [disabled]="!exportDir().trim() || busy()"
-                  (click)="exportAll()"
-                >
-                  {{ t.export }}
-                </button>
-              </div>
-              <div class="row">
-                <label class="field grow">
-                  <span>{{ t.importFrom }}</span>
-                  <input
-                    type="text"
-                    spellcheck="false"
-                    [value]="importPath()"
-                    (input)="importPath.set($any($event.target).value)"
-                  />
-                </label>
-                <button
-                  appDialogKey="secondary:P"
-                  type="button"
-                  class="btn"
-                  [disabled]="!importPath().trim() || parts().size === 0 || busy()"
-                  (click)="importAll()"
-                >
-                  {{ t.import }}
-                </button>
-              </div>
-              <fieldset class="parts">
-                <legend>{{ t.importParts }}</legend>
-                @for (p of allParts; track p) {
-                  <label class="check">
-                    <input
-                      type="checkbox"
-                      [checked]="parts().has(p)"
-                      (change)="togglePart(p, $event)"
-                    />
-                    <span>{{ t.parts[p] }}</span>
-                  </label>
-                }
-              </fieldset>
-              @if (parts().has('tools') || parts().has('starter') || parts().has('fileActions')) {
-                <p class="warn" role="note">{{ t.toolsWarning }}</p>
               }
-              <div class="row">
-                <button
-                  appDialogKey="secondary:D"
-                  type="button"
-                  class="btn"
-                  (click)="actions.run('OPEN_IMPORT_OLD_CONFIG_DLG')"
-                >
-                  {{ importOldLabel }}
-                </button>
-              </div>
+            </fieldset>
+            @if (parts().has('tools') || parts().has('starter') || parts().has('fileActions')) {
+              <p class="warn" role="note">{{ t.toolsWarning }}</p>
             }
             <div class="row">
               <button
-                appDialogKey="destructive:R"
+                appDialogKey="secondary:D"
                 type="button"
-                class="btn danger"
-                (click)="resetAll()"
+                class="btn"
+                (click)="actions.run('OPEN_IMPORT_OLD_CONFIG_DLG')"
               >
-                {{ t.resetAll }}
+                {{ importOldLabel }}
               </button>
             </div>
           }
         }
-      }
-      @if (!search && resettable(id)) {
-        <div class="row end">
-          <button
-            appDialogKey="secondary:R"
-            type="button"
-            class="btn"
-            [attr.aria-label]="t.resetSectionOf(catLabel(id))"
-            (click)="resetSection(id)"
-          >
-            {{ t.resetSection }}
-          </button>
-        </div>
       }
     </ng-template>
   `,
@@ -545,7 +532,7 @@ export class SettingsDialog {
   protected readonly settings = inject(SettingsStore);
   protected readonly dialogs = inject(DialogService);
   protected readonly actions = inject(ActionService);
-  protected readonly theme = inject(ThemeService);
+  private readonly theme = inject(ThemeService);
   protected readonly os = inject(OsStore);
   private readonly starter = inject(StarterStore);
   private readonly fileActions = inject(FileActionsStore);
