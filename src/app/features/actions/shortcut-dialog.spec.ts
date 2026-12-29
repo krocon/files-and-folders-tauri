@@ -127,6 +127,8 @@ describe('shortcut dialog (design 092 phase 1)', () => {
     it(`L2: ${name} is refused with the reason, nothing is saved, recording goes on`, async () => {
       await record('RELOAD_DIR', key, init);
       expect(message('RELOAD_DIR')).toContain(why);
+      // the reason takes the place of the general hint: below it, it was cut off in long languages
+      expect(message('RELOAD_DIR')).not.toContain('the system keeps');
       expect(live()).toContain(why);
       expect(api.saved).toEqual([]);
       expect(keys('RELOAD_DIR')).toEqual(['⌘R', '⌃⌘R']);
@@ -134,6 +136,11 @@ describe('shortcut dialog (design 092 phase 1)', () => {
       expect(keys('RELOAD_DIR')).toEqual(['⌘R', '⌃⌘R', 'F9']);
     });
   }
+
+  it('while recording, a hint says which keys never arrive', async () => {
+    await click(button('RELOAD_DIR', '+ Add'));
+    expect(message('RELOAD_DIR')).toContain('the system keeps');
+  });
 
   it('L3: a taken key asks in the row; Cancel changes nothing', async () => {
     await record('RELOAD_DIR', 'F5', { code: 'F5' });
