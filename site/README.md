@@ -6,7 +6,7 @@ Eine statische Seite in sechs Sprachen (Prompt 044), ohne Build und ohne Bibliot
 | ------------ | ------------------------------------------------------------------------------------------------------------------------ |
 | `index.html` | alle Texte auf Englisch, CSS inline – ohne JavaScript bleibt die Seite vollständig lesbar                                |
 | `i18n.js`    | die Texte für en, de, fr, es, pl und ru, Sprachwahl                                                                      |
-| `page.js`    | alles, was sich bewegt: Schriftzug, Dateimanager zum Ausprobieren, Umbenennen, Palette, Funktions-Tour, Farben, Tastatur |
+| `page.js`    | interaktive Teile: Hell/Dunkel-Schalter, Dateimanager zum Ausprobieren, Umbenennen, Palette, Kapitel-Tabs + Lightbox, 27 Farben, Tastatur |
 | `themes.js`  | die Farben aller Schemata, **erzeugt** aus der App (`scripts/site-themes.mjs`)                                           |
 | `img/`       | Bilder, Ordner für `pnpm site`                                                                                           |
 

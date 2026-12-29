@@ -1,6 +1,8 @@
-// The moving parts of the landing page: the wordmark, the file manager to try out, the live
-// rename and palette, the feature tour, the colour schemes and the keyboard. Without this file
-// the page still says everything – pictures and texts are in index.html.
+// Interactive parts of the Precision Studio landing page:
+// colour-scheme toggle, interactive hero file manager with quick themes, live multi rename &
+// command palette, accessible chapter tabs, native screenshot lightbox, 27-theme preview,
+// interactive keyboard, clipboard copy buttons and active navigation tracking.
+// Without JavaScript the page stays complete – texts and pictures are in index.html.
 (() => {
   'use strict';
 
@@ -10,6 +12,7 @@
   const $ = (sel, from = document) => from.querySelector(sel);
   const $$ = (sel, from = document) => [...from.querySelectorAll(sel)];
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
@@ -24,6 +27,7 @@
     node.append(...children.filter((c) => c != null));
     return node;
   }
+
   function icon(name) {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
@@ -35,6 +39,7 @@
     svg.append(path);
     return svg;
   }
+
   const ICONS = {
     up: 'M7 14V6H4l4.5-5L13 6h-3v8z',
     dir: 'M1 3h5l1.5 2H15v9H1z',
@@ -50,12 +55,12 @@
         ? 'video'
         : 'file';
 
-  /** Runs `change(isVisible)` whenever the element enters or leaves the window. */
+  /** Runs `change(isVisible)` whenever the element enters or leaves the viewport. */
   function whenSeen(node, change, options = { threshold: 0.25 }) {
     new IntersectionObserver((list) => change(list.at(-1).isIntersecting), options).observe(node);
   }
 
-  /** A script of steps that waits while its scene is out of sight and stops for the visitor. */
+  /** A script of steps that waits while its scene is out of sight and stops on visitor input. */
   class Show {
     #run = 0;
     #seen = false;
@@ -105,7 +110,6 @@
       this.playing = false;
       this.#label();
     }
-    /** The visitor took over: no more moves on its own. */
     leave() {
       this.used = true;
       if (this.playing) this.stop();
@@ -113,162 +117,60 @@
   }
   const STOPPED = Symbol('stopped');
 
-  // ---- wordmark: the letters of the text mode, one square per pixel ------------------------
+  // ---- 2-state color-scheme toggle (system default vs. opposite override) --------------------
 
-  const GLYPHS = {
-    F: '7f 33 31 34 3c 34 30 30 30 78',
-    i: '18 18 00 38 18 18 18 18 18 3c',
-    l: '38 18 18 18 18 18 18 18 18 3c',
-    e: '00 00 00 3e 63 7f 60 60 63 3e',
-    s: '00 00 00 3e 63 30 1c 06 63 3e',
-    a: '00 00 00 3c 06 3e 66 66 66 3b',
-    n: '00 00 00 6e 33 33 33 33 33 33',
-    d: '0e 06 06 1e 36 66 66 66 66 3b',
-    o: '00 00 00 3e 63 63 63 63 63 3e',
-    r: '00 00 00 6e 3b 33 30 30 30 78',
-    ' ': '00 00 00 00 00 00 00 00 00 00',
-    _: '00 00 00 00 00 00 00 00 00 ff',
-  };
+  const SCHEME_KEY = 'fnf-color-scheme';
 
-  function wordmark(h1) {
-    const canvas = el('canvas', { 'aria-hidden': 'true' });
-    const label = el('span', { class: 'sr-only' }, 'Files and Folders');
-    h1.replaceChildren(label, canvas);
-    const ctx = canvas.getContext('2d');
-    const RATIO = 1.28; // the pixels of the text mode were taller than wide
-    let dots = [];
-    let size = 1;
-    let frame = 0;
-    let start = 0;
-    let cursor = null;
-    const mouse = { x: -1e4, y: -1e4 };
+  function schemeToggle() {
+    const meta = $('meta[name="color-scheme"]');
+    const btn = $('#theme-toggle');
+    if (!meta) return;
 
-    function layout() {
-      const width = h1.clientWidth;
-      if (!width) return;
-      const lines = width < 720 ? ['Files and', 'Folders_'] : ['Files and Folders_'];
-      const columns = Math.max(...lines.map((l) => l.length)) * 8 - 1;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      size = (width * dpr) / (columns + 0.5);
-      const tall = size * RATIO;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.ceil((lines.length * 12.4 - 1.6) * tall);
-      const old = dots;
-      dots = [];
-      cursor = null;
-      lines.forEach((line, row) =>
-        [...line].forEach((letter, n) =>
-          GLYPHS[letter].split(' ').forEach((hex, y) => {
-            const bits = parseInt(hex, 16);
-            for (let x = 0; x < 8; x++) {
-              if (!(bits & (0x80 >> x))) continue;
-              const hx = (n * 8 + x - 0.5) * size;
-              const hy = (row * 12.4 + y) * tall;
-              if (letter === '_') {
-                cursor ??= { x: hx, y: hy - 0.6 * tall, w: 0, h: 1.6 * tall };
-                cursor.w = Math.min(hx + size, canvas.width) - cursor.x;
-                continue;
-              }
-              const i = dots.length;
-              // every square waits on the left and is copied over, column by column
-              const from = old[i] ?? {
-                x: -size * (4 + Math.random() * 60),
-                y: hy + (Math.random() - 0.5) * tall * 5,
-              };
-              dots.push({
-                hx,
-                hy,
-                x: from.x,
-                y: from.y,
-                sx: from.x,
-                sy: from.y,
-                vx: 0,
-                vy: 0,
-                delay: (n * 8 + x) * 6 + Math.random() * 160,
-              });
-            }
-          }),
-        ),
-      );
-    }
-    function draw(now) {
-      frame = 0;
-      const t = still.matches ? 1e9 : now - start;
-      const tall = size * RATIO;
-      const w = Math.max(1, size * 0.92);
-      const h = Math.max(1, tall * 0.94);
-      const reach = size * 13;
-      let busy = t < 2400;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (const d of dots) {
-        const p = clamp((t - d.delay) / 760, 0, 1);
-        if (p < 1) {
-          const k = 1 - (1 - p) ** 4;
-          d.x = d.sx + (d.hx - d.sx) * k;
-          d.y = d.sy + (d.hy - d.sy) * k;
-        } else {
-          const dx = d.x - mouse.x;
-          const dy = d.y - mouse.y;
-          const far = Math.hypot(dx, dy) || 1;
-          if (far < reach && !still.matches) {
-            const push = (1 - far / reach) ** 2 * size * 1.5;
-            d.vx += (dx / far) * push;
-            d.vy += (dy / far) * push;
-          }
-          d.vx = (d.vx + (d.hx - d.x) * 0.09) * 0.8;
-          d.vy = (d.vy + (d.hy - d.y) * 0.09) * 0.8;
-          d.x += d.vx;
-          d.y += d.vy;
-          if (Math.abs(d.vx) + Math.abs(d.vy) > 0.06 || Math.abs(d.hx - d.x) > 0.3) busy = true;
-          else [d.x, d.y, d.vx, d.vy] = [d.hx, d.hy, 0, 0];
-        }
+    const read = () => {
+      try {
+        const v = localStorage.getItem(SCHEME_KEY);
+        return v === 'light' || v === 'dark' ? v : null;
+      } catch {
+        return null;
       }
-      ctx.fillStyle = '#000';
-      for (const d of dots) ctx.fillRect(d.x + size * 0.62, d.y + size * 0.62, w, h);
-      ctx.fillStyle = '#ffff54';
-      for (const d of dots) ctx.fillRect(d.x, d.y, w, h);
-      if (cursor && (still.matches || t > 1500) && blink) {
-        ctx.fillStyle = '#54ffff';
-        ctx.fillRect(cursor.x, cursor.y, cursor.w, cursor.h);
-      }
-      if (busy) ask();
-    }
-    const ask = () => (frame ||= requestAnimationFrame(draw));
-    let blink = true;
-    let seen = true;
-    const move = (e) => {
-      const box = canvas.getBoundingClientRect();
-      const k = canvas.width / box.width;
-      mouse.x = (e.clientX - box.left) * k;
-      mouse.y = (e.clientY - box.top) * k;
-      ask();
     };
-    h1.addEventListener('pointermove', move);
-    h1.addEventListener('pointerleave', () => {
-      mouse.x = -1e4;
-      ask();
+    const write = (v) => {
+      try {
+        if (v) localStorage.setItem(SCHEME_KEY, v);
+        else localStorage.removeItem(SCHEME_KEY);
+      } catch {
+        // Ignore blocked storage; override still applies to current session.
+      }
+    };
+    const apply = (v) => {
+      meta.setAttribute('content', v ?? 'light dark');
+    };
+
+    apply(read());
+
+    if (btn) {
+      btn.addEventListener('click', () => {
+        const current = meta.getAttribute('content');
+        const rendered =
+          current === 'dark' || current === 'light'
+            ? current
+            : darkQuery.matches
+              ? 'dark'
+              : 'light';
+        const target = rendered === 'dark' ? 'light' : 'dark';
+        const system = darkQuery.matches ? 'dark' : 'light';
+        const next = target === system ? null : target;
+        write(next);
+        apply(next);
+      });
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === SCHEME_KEY) apply(read());
     });
-    whenSeen(canvas, (now) => (seen = now), { threshold: 0 });
-    setInterval(() => {
-      if (!seen || still.matches) return;
-      blink = !blink;
-      ask();
-    }, 560);
-    layout();
-    start = performance.now() + 120;
-    ask();
-    let width = h1.clientWidth;
-    new ResizeObserver(() => {
-      if (h1.clientWidth === width) return;
-      width = h1.clientWidth;
-      dots = [];
-      layout();
-      for (const d of dots) [d.x, d.y, d.sx, d.sy] = [d.hx, d.hy, d.hx, d.hy];
-      ask();
-    }).observe(h1);
   }
 
-  // ---- colour schemes -----------------------------------------------------------------------
+  // ---- colour schemes ------------------------------------------------------------------------
 
   const THEMES = (window.FNF_THEMES?.list ?? []).map(([id, name, colours]) => {
     const names = window.FNF_THEMES.names.split(' ');
@@ -277,12 +179,14 @@
     return { id, name, c };
   });
   const themeOf = (id) => THEMES.find((t) => t.id === id);
+
   function wear(node, theme) {
+    if (!theme) return;
     for (const [name, value] of Object.entries(theme.c))
       node.style.setProperty(`--t-${name}`, value);
   }
 
-  // ---- the file manager to try out ------------------------------------------------------------
+  // ---- interactive two-panel commander -------------------------------------------------------
 
   const HOME = '/home/marc';
   const PHOTOS = `${HOME}/Pictures/Italy 2026`;
@@ -343,7 +247,7 @@
   };
 
   class Commander {
-    constructor(host, { rows = 13, theme = 'classic-norton', foot = true } = {}) {
+    constructor(host, { rows = 12, theme = 'dark', foot = true } = {}) {
       this.host = host;
       this.onUse = () => {};
       this.reset();
@@ -406,7 +310,7 @@
       this.inner.append(...heads, ...tabs, ...bodies, ...stats, ...(foot ? [bar] : []));
       host.classList.add('cmd');
       host.replaceChildren(this.inner, this.said);
-      wear(this.inner, themeOf(theme));
+      wear(this.inner, themeOf(theme) ?? THEMES[0]);
       host.addEventListener('keydown', (e) => {
         if (e.ctrlKey || e.metaKey || e.altKey || !this.knows(e.key)) return;
         e.preventDefault();
@@ -437,7 +341,6 @@
       }
       this.render();
     }
-    /** Folders first, then by name; folders known only by what lies in them are derived. */
     entries(path) {
       const own = (this.files[path] ??= []);
       const names = new Set(own.map((e) => e[0]));
@@ -518,7 +421,6 @@
       const same = this.act === side && pane.cur === index;
       this.act = side;
       pane.cur = index;
-      // a finger has no Space key: the second tap marks
       if ((event.pointerType === 'touch' && same) || event.shiftKey) this.mark(false);
       this.render();
     }
@@ -543,7 +445,7 @@
       this.inner.append(this.hud);
       const button = this.buttons.get(key);
       button?.classList.add('hit');
-      setTimeout(() => button?.classList.remove('hit'), 420);
+      setTimeout(() => button?.classList.remove('hit'), 400);
     }
     press(key, byHand = false) {
       if (byHand) this.onUse();
@@ -682,7 +584,6 @@
         for (const key of Object.keys(this.files))
           if (`${key}/`.startsWith(`${pane.path}/${name}/`)) delete this.files[key];
     }
-    /** The files really cross the window: one label per file, in a bow, a little after another. */
     async fly(list, starts, landed, to, target) {
       const base = this.inner.getBoundingClientRect();
       const frame = this.view[to].list.getBoundingClientRect();
@@ -700,14 +601,14 @@
             const y1 = clamp(end.top, frame.top, frame.bottom - end.height) - base.top;
             const ghost = el('div', { class: 'ghost' }, list[i][0]);
             this.inner.append(ghost);
-            const lift = 34 + 16 * (i % 3);
+            const lift = 30 + 14 * (i % 3);
             const path = [0, 0.25, 0.5, 0.75, 1].map((k) => ({
-              transform: `translate(${x0 + (x1 - x0) * k}px, ${y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * lift}px) rotate(${Math.sin(k * Math.PI) * -3}deg)`,
+              transform: `translate(${x0 + (x1 - x0) * k}px, ${y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * lift}px)`,
             }));
             await ghost
               .animate(path, {
-                duration: 780,
-                delay: i * 130,
+                duration: 720,
+                delay: i * 110,
                 easing: 'cubic-bezier(.45,.05,.3,1)',
                 fill: 'both',
               })
@@ -718,7 +619,7 @@
           if (row) {
             row.style.visibility = '';
             row.classList.add('new');
-            setTimeout(() => row.classList.remove('new'), 950);
+            setTimeout(() => row.classList.remove('new'), 850);
           }
           done++;
           const percent = Math.round((done / landed.length) * 100);
@@ -729,7 +630,7 @@
       setTimeout(() => {
         bar.style.setProperty('--p', 0);
         label.textContent = 'Tasks';
-      }, 1100);
+      }, 1000);
     }
     mkdir() {
       const pane = this.panes[this.act];
@@ -750,7 +651,7 @@
         return;
       if (!still.matches) {
         for (const [name] of list) this.view[side].rows.get(name)?.classList.add('gone');
-        await new Promise((ok) => setTimeout(ok, 330));
+        await new Promise((ok) => setTimeout(ok, 300));
       }
       this.drop(pane, list);
       pane.marks.clear();
@@ -762,26 +663,63 @@
     const host = $('#demo');
     if (!host || !THEMES.length) return;
     const phone = window.matchMedia('(max-width: 720px)').matches;
-    const cmd = new Commander(host, { rows: phone ? 9 : 13 });
+    const startTheme = darkQuery.matches ? 'dark' : 'classic-norton';
+    const cmd = new Commander(host, { rows: phone ? 8 : 11, theme: startTheme });
     host.tabIndex = 0;
     host.setAttribute('role', 'application');
+
+    // Quick theme pillbar right above the Hero commander
+    const bar = $('#hero-themes');
+    if (bar) {
+      const picks = [
+        'dark',
+        'classic-norton',
+        'light',
+        'classic-paper',
+        'one-dark',
+        'matrix',
+        'amber',
+      ];
+      let activeId = startTheme;
+      const pills = picks
+        .map((id) => themeOf(id))
+        .filter(Boolean)
+        .map((theme) => {
+          const btn = el(
+            'button',
+            {
+              type: 'button',
+              'aria-pressed': String(theme.id === activeId),
+              onclick: () => {
+                activeId = theme.id;
+                wear(cmd.inner, theme);
+                for (const p of pills) p.setAttribute('aria-pressed', String(p === btn));
+              },
+            },
+            theme.name,
+          );
+          return btn;
+        });
+      bar.replaceChildren(...pills, el('a', { href: '#colours' }, `+${THEMES.length - pills.length}`));
+    }
+
     const show = new Show(host, async (wait) => {
       cmd.restart();
-      await wait(1700);
+      await wait(1600);
       for (const [key, ms] of [
+        ['ArrowDown', 360],
+        ['ArrowDown', 360],
+        [' ', 320],
+        [' ', 320],
+        [' ', 480],
+        ['ArrowDown', 380],
+        [' ', 640],
+        ['F5', 1200],
+        ['Enter', 2300],
+        ['ArrowRight', 650],
+        ['Home', 380],
         ['ArrowDown', 380],
         ['ArrowDown', 380],
-        [' ', 340],
-        [' ', 340],
-        [' ', 520],
-        ['ArrowDown', 420],
-        [' ', 700],
-        ['F5', 1250],
-        ['Enter', 2500],
-        ['ArrowRight', 700],
-        ['Home', 420],
-        ['ArrowDown', 420],
-        ['ArrowDown', 420],
       ]) {
         cmd.press(key);
         await wait(ms);
@@ -791,7 +729,7 @@
     cmd.onUse = () => show.leave();
   }
 
-  // ---- rename: names change while the pattern is typed --------------------------------------
+  // ---- live multi rename ---------------------------------------------------------------------
 
   const RENAME = [
     ['IMG_4738.jpg', '2026-09-03_18-45-00'],
@@ -799,9 +737,9 @@
     ['IMG_4741.jpg', '2026-09-04_15-50-00'],
     ['IMG_4752.jpg', '2026-09-04_18-04-00'],
     ['IMG_4753.jpg', '2026-09-05_11-46-00'],
-    ['IMG_4760.jpg', '2026-09-05_12-58-00'],
     ['VID_4744.mp4', '2026-09-05_19-41-00'],
   ];
+
   function newName(pattern, [name, taken], index) {
     const dot = name.lastIndexOf('.');
     const part = { N: name.slice(0, dot), E: name.slice(dot + 1), P: 'Italy 2026' };
@@ -818,28 +756,7 @@
     );
     return out.replace(/[/\\:*?"<>|]/g, '_').trim();
   }
-  /** Letters settle from left to right; a newer text overtakes the running one. */
-  function settle(node, text) {
-    node.dataset.to = text;
-    if (still.matches) {
-      node.textContent = text;
-      return;
-    }
-    const noise = '░▒▓█#=+<>/';
-    const start = performance.now();
-    const tick = (now) => {
-      if (node.dataset.to !== text) return;
-      const fixed = Math.floor((now - start) / 17);
-      node.textContent =
-        text.slice(0, fixed) +
-        [...text.slice(fixed, fixed + 5)]
-          .map(() => noise[(Math.random() * noise.length) | 0])
-          .join('');
-      if (fixed < text.length) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
-  /** Types into a field like a person: remove what is there, then letter by letter. */
+
   async function type(input, text, wait, changed) {
     while (input.value) {
       input.value = input.value.slice(0, -2);
@@ -848,9 +765,10 @@
     for (const letter of text) {
       input.value += letter;
       changed();
-      await wait(46);
+      await wait(40);
     }
   }
+
   function rename() {
     const scene = $('#rename-live');
     if (!scene) return;
@@ -866,15 +784,17 @@
     const update = () => {
       if (input.value === last) return;
       last = input.value;
-      RENAME.forEach((file, i) => settle(cells[i], newName(input.value, file, i) || file[0]));
+      RENAME.forEach((file, i) => {
+        cells[i].textContent = newName(input.value, file, i) || file[0];
+      });
       for (const chip of chips)
         chip.setAttribute('aria-pressed', String(chip.textContent === input.value));
     };
     const show = new Show(scene, async (wait) => {
-      await wait(500);
+      await wait(600);
       for (const chip of chips) {
         await type(input, chip.textContent, wait, update);
-        await wait(2600);
+        await wait(2400);
       }
       await type(input, chips[0].textContent, wait, update);
     });
@@ -890,7 +810,7 @@
     }
   }
 
-  // ---- palette -------------------------------------------------------------------------------
+  // ---- live command palette ------------------------------------------------------------------
 
   const HITS = [
     ['file', 'invoice_2025_03.pdf', `${HOME}/Downloads`, 0.212, 2025],
@@ -908,26 +828,22 @@
     ['file', 'Winter Songs.flac', `${HOME}/Downloads`, 393, 2026],
     ['file', 'docker-compose.yml', `${HOME}/Projects/website`, 0.002, 2026],
     ['file', 'README.md', `${HOME}/Projects/files-and-folders-tauri`, 0.047, 2026],
-    ['file', 'LICENSE', `${HOME}/Projects/files-and-folders-tauri`, 0.001, 2026],
     ['dir', 'Italy 2026', `${HOME}/Pictures`],
     ['dir', 'Invoices', `${HOME}/Documents`],
     ['dir', 'Taxes 2025', `${HOME}/Documents`],
     ['dir', 'Downloads', HOME],
-    ['dir', 'website', `${HOME}/Projects`],
     ['action', 'Copy…', '', 'F5', 'F5'],
     ['action', 'Move…', '', 'F6', 'F6'],
-    ['action', 'Create folder…', '', 'F7', 'F7'],
     ['action', 'Connect to server…', '', 'Ctrl+K', '⌘K'],
     ['action', 'Disk usage', '', 'Ctrl+Shift+D', '⌘⇧D'],
     ['action', 'Multi rename…', '', 'Ctrl+M', '⌘F6'],
     ['action', 'Find duplicates…', '', 'Alt+Shift+F7', '⌥⇧F7'],
     ['action', 'Synchronise folders…', '', 'Ctrl+Shift+S', '⌘⇧S'],
     ['action', 'Terminal', '', 'Ctrl+J', '⌘J'],
-    ['action', 'Flat view', '', 'Ctrl+B', '⌘B'],
-    ['action', 'Image overview', '', 'Ctrl+Shift+I', '⌘⇧I'],
-    ['action', 'Edit colours live…', '', '', ''],
+    ['action', 'Edit colours live…', '', 'Ctrl+Shift+E', '⌘⇧E'],
   ];
   const UNIT = { k: 0.001, m: 1, g: 1000 };
+
   function search(query) {
     const words = [];
     const tests = [];
@@ -957,6 +873,7 @@
       words.length && words.every((w) => h[1].toLowerCase().includes(w)) ? 0 : 1;
     return { words, hits: hits.sort((a, b) => rank(a) - rank(b)) };
   }
+
   function marked(name, words) {
     const low = name.toLowerCase();
     const on = new Array(name.length).fill(false);
@@ -972,6 +889,7 @@
     }
     return out;
   }
+
   function palette() {
     const scene = $('#palette-live');
     if (!scene) return;
@@ -987,9 +905,9 @@
       const rows = [];
       let n = 0;
       for (const [kind, title, max] of [
-        ['action', 'Actions', words.length ? 4 : 3],
+        ['action', 'Actions', words.length ? 3 : 2],
         ['dir', 'Folders', 2],
-        ['file', 'Files', 6],
+        ['file', 'Files', 5],
       ]) {
         const all = hits.filter((h) => h[0] === kind);
         if (!all.length) continue;
@@ -1016,10 +934,10 @@
         chip.setAttribute('aria-pressed', String(chip.textContent === input.value));
     };
     const show = new Show(scene, async (wait) => {
-      await wait(400);
+      await wait(700);
       for (const chip of [...chips, chips[0]]) {
         await type(input, chip.textContent, wait, update);
-        await wait(2300);
+        await wait(2200);
       }
     });
     update();
@@ -1040,133 +958,176 @@
     }
   }
 
-  // ---- the tour ------------------------------------------------------------------------------
+  // ---- accessible feature chapter tabs (zero scroll-hijack) ----------------------------------
 
-  function tour() {
-    const section = $('.tour');
-    const stage = $('.tour-stage', section);
-    const list = $('.tour-list ul', section);
-    const features = $$('.feature', section);
-    const wide = window.matchMedia('(min-width: 1100px) and (min-height: 680px)');
-    section.style.setProperty('--steps', features.length);
-    const bar = el('li', { class: 'bar', role: 'presentation' });
-    list.append(bar);
-    const buttons = [];
-    for (const chapter of $$('.chapter', section)) {
-      // the clones keep data-i18n: the language switch reaches them like any other text
-      const title = $('h3', chapter);
-      list.append(
-        el(
-          'li',
-          { class: 'group' },
-          el('span', { 'data-i18n': title.dataset.i18n }, title.textContent),
-        ),
+  function featureTabs() {
+    const tablist = $('#feature-tabs');
+    const panels = $$('.chapter-panel');
+    if (!tablist || !panels.length) return;
+
+    const tabs = panels.map((panel, i) => {
+      const heading = $('.chapter-title', panel);
+      const count = $$('.feature', panel).length;
+      const tabId = `tab-${panel.dataset.chapter}`;
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tabId);
+
+      const label = el('span', {}, heading.textContent);
+      const tab = el(
+        'button',
+        {
+          type: 'button',
+          role: 'tab',
+          id: tabId,
+          'aria-selected': String(i === 0),
+          tabindex: i === 0 ? '0' : '-1',
+          onclick: () => activate(i, { focus: false, scrollTab: true }),
+        },
+        label,
+        el('span', { class: 'tab-count' }, String(count)),
       );
-      for (const feature of $$('.feature', chapter)) {
-        const name = $('h4', feature);
-        const at = buttons.length;
-        const button = el(
-          'button',
-          { type: 'button', 'data-i18n': name.dataset.i18n, onclick: () => go(at) },
-          name.textContent,
-        );
-        buttons.push(button);
-        list.append(el('li', {}, button));
-      }
-    }
-    let now = -1;
-    const step = () => window.innerHeight * 0.24;
-    const top = () => section.getBoundingClientRect().top + window.scrollY;
-    const go = (i, smooth = true) =>
-      window.scrollTo({
-        top: top() + (i + 0.5) * step(),
-        behavior: smooth && !still.matches ? 'smooth' : 'instant',
+      tab._heading = heading;
+      tab._label = label;
+      tablist.append(tab);
+
+      // Reveal matching tab when browser Find-in-Page matches hidden="until-found" content.
+      panel.addEventListener('beforematch', () => activate(i, { focus: false, scrollTab: true }));
+      return tab;
+    });
+
+    function activate(index, { focus = false, scrollTab = false } = {}) {
+      tabs.forEach((tab, i) => {
+        const on = i === index;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        if (on) {
+          panels[i].removeAttribute('hidden');
+          if (focus) tab.focus({ preventScroll: true });
+          if (scrollTab) {
+            const box = tablist.getBoundingClientRect();
+            const r = tab.getBoundingClientRect();
+            if (r.left < box.left) tablist.scrollLeft -= box.left - r.left + 16;
+            else if (r.right > box.right) tablist.scrollLeft += r.right - box.right + 16;
+          }
+        } else {
+          panels[i].setAttribute('hidden', 'until-found');
+        }
       });
-    function select(i) {
-      const down = i > now;
-      const moved = now >= 0;
-      features[now]?.classList.remove('on', 'move');
-      buttons[now]?.removeAttribute('aria-current');
-      now = i;
-      const feature = features[i];
-      feature.style.setProperty('--from-top', down ? '100%' : '0');
-      feature.style.setProperty('--from-bottom', down ? '0' : '100%');
-      feature.style.setProperty('--dir', down ? 1 : -1);
-      feature.classList.add('on');
-      if (moved) feature.classList.add('move');
-      buttons[i].setAttribute('aria-current', 'true');
-      for (const next of features.slice(i, i + 3)) $('img', next).loading = 'eager';
-      place();
     }
-    function place() {
-      const button = buttons[now];
-      if (!button) return;
-      const y =
-        button.offsetTop +
-        button.parentNode.offsetTop -
-        (button.offsetParent === list ? button.parentNode.offsetTop : 0);
-      bar.style.setProperty('--h', `${button.offsetHeight}px`);
-      bar.style.transform = `translateY(${y}px)`;
-      const room = list.parentNode.clientHeight;
-      const over = Math.max(0, list.scrollHeight - room);
-      list.style.transform = `translateY(${-clamp(y - room * 0.45, 0, over)}px)`;
-    }
-    function scroll() {
-      if (!wide.matches) return;
-      const at = clamp((window.scrollY - top()) / step(), 0, features.length - 0.001);
-      const i = Math.floor(at);
-      if (i !== now) select(i);
-      // the picture is taller than its frame on wide screens: scrolling pans over it
-      const pan = clamp((at - i) * 1.5 - 0.25, 0, 1);
-      $('img', features[i]).style.objectPosition = `50% ${Math.round(pan * 1000) / 10}%`;
-    }
-    function jump(hash, smooth) {
-      if (!wide.matches) return false;
-      const i = features.findIndex((f) => `#${f.id}` === hash);
-      if (i < 0) return false;
-      go(i, smooth);
+
+    tablist.addEventListener('keydown', (e) => {
+      const current = tabs.indexOf(document.activeElement);
+      if (current < 0) return;
+      let next = current;
+      if (e.key === 'ArrowRight') next = (current + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabs.length - 1;
+      else return;
+      e.preventDefault();
+      activate(next, { focus: true, scrollTab: true });
+    });
+
+    // Keep tab titles synchronized when language switcher updates the underlying <h3> headings.
+    const syncLabels = () => {
+      for (const tab of tabs) tab._label.textContent = tab._heading.textContent;
+    };
+    $('#site-lang-select')?.addEventListener('change', () => setTimeout(syncLabels, 0));
+
+    // When clicking an anchor link to a specific feature (#f-editor, #f-mole, etc.), open its tab first.
+    function revealTarget(hash) {
+      if (!hash || hash.length < 2) return false;
+      const target = document.getElementById(hash.slice(1));
+      const panel = target?.closest?.('.chapter-panel');
+      if (!panel) return false;
+      const i = panels.indexOf(panel);
+      if (i >= 0) activate(i, { focus: false, scrollTab: true });
       return true;
     }
+
     document.addEventListener('click', (e) => {
       const link = e.target.closest?.('a[href^="#f-"]');
-      if (link && jump(link.hash, true)) {
-        e.preventDefault();
-        window.history.replaceState(null, '', link.hash);
+      if (link && revealTarget(link.hash)) {
+        const target = document.getElementById(link.hash.slice(1));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: still.matches ? 'instant' : 'smooth', block: 'center' });
+          window.history.replaceState(null, '', link.hash);
+        }
       }
     });
-    list.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-      const i = clamp(
-        buttons.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1),
-        0,
-        buttons.length - 1,
-      );
-      e.preventDefault();
-      buttons[i].focus({ preventScroll: true });
-      go(i);
-    });
-    new ResizeObserver(() => (scroll(), place())).observe(stage);
-    $('#site-lang-select')?.addEventListener('change', () => setTimeout(place));
-    onScroll(scroll);
-    if (location.hash.startsWith('#f-')) requestAnimationFrame(() => jump(location.hash, false));
+
+    activate(0, { focus: false, scrollTab: false });
+    if (location.hash.startsWith('#f-')) {
+      revealTarget(location.hash);
+    }
   }
 
-  // ---- colours ---------------------------------------------------------------------------------
+  // ---- native modal lightbox for full-resolution screenshots ---------------------------------
+
+  function lightbox() {
+    const dialog = $('#lightbox');
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+    const cap = $('#lightbox-cap');
+    const body = $('.lightbox-body', dialog);
+
+    // Light-dismiss fallback for browsers without native closedby="any" (e.g. Safari).
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => {
+        pressedOutside = outside(e);
+      });
+      dialog.addEventListener('pointerup', (e) => {
+        if (pressedOutside && outside(e)) dialog.close();
+      });
+    }
+
+    dialog.addEventListener('close', () => {
+      dialog.returnValue = '';
+      body.replaceChildren();
+    });
+
+    for (const link of $$('a[data-zoom]')) {
+      link.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        const thumb = $('img', link);
+        const alt = thumb?.getAttribute('alt') ?? '';
+        cap.textContent = alt;
+        body.replaceChildren(
+          el('img', {
+            src: link.getAttribute('href'),
+            alt,
+            width: thumb?.getAttribute('width') ?? '',
+            height: thumb?.getAttribute('height') ?? '',
+          }),
+        );
+        dialog.showModal();
+      });
+    }
+  }
+
+  // ---- 27 colour schemes (updates commander preview only; page background stays constant) ----
 
   function colours() {
     const section = $('#colours');
     const host = $('#scheme-demo');
     if (!host || !THEMES.length) return;
     const name = $('.scheme', section);
-    const wash = $('.wash', section);
     const cmd = new Commander(host, {
-      rows: window.matchMedia('(max-width: 720px)').matches ? 7 : 11,
+      rows: window.matchMedia('(max-width: 720px)').matches ? 7 : 10,
+      theme: 'classic-norton',
     });
     host.tabIndex = 0;
     host.setAttribute('role', 'application');
     cmd.act = 1;
     for (const n of ['IMG_4712.jpg', 'IMG_4715.jpg']) cmd.panes[1].marks.add(n);
     cmd.render();
+
     let now = themeOf('classic-norton');
     const buttons = THEMES.map((theme) => {
       const button = el('button', {
@@ -1184,63 +1145,20 @@
         button.style.setProperty(`--${v}`, theme.c[key]);
       button.addEventListener('click', () => {
         show.leave();
-        wearAll(theme, button);
+        selectTheme(theme);
       });
       return button;
     });
     $('.swatches', section).append(...buttons);
-    function wearAll(theme, button) {
-      if (theme === now) return;
+
+    function selectTheme(theme) {
+      if (!theme || theme === now) return;
       now = theme;
-      buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(THEMES[i] === theme)));
-      settle(name, theme.name);
-      const at = button.getBoundingClientRect();
-      const x = at.left + at.width / 2;
-      const y = at.top + at.height / 2;
-      const paint = () => {
-        section.style.setProperty('--fg', theme.c.text);
-        section.style.setProperty('--bg', theme.c.bg);
-        root.style.setProperty('--scheme', theme.c.bg);
-      };
-      if (still.matches) {
-        wear(cmd.inner, theme);
-        paint();
-        return;
-      }
-      const grow = (node) => {
-        const box = node.getBoundingClientRect();
-        const cx = x - box.left;
-        const cy = y - box.top;
-        const r = Math.hypot(Math.max(cx, box.width - cx), Math.max(cy, box.height - cy));
-        return node.animate(
-          { clipPath: [`circle(0 at ${cx}px ${cy}px)`, `circle(${r}px at ${cx}px ${cy}px)`] },
-          { duration: 760, easing: 'cubic-bezier(.4,0,.2,1)' },
-        );
-      };
-      wash.style.setProperty('--wash', theme.c.bg);
-      wash.hidden = false;
-      const running = grow(wash);
-      setTimeout(() => section.style.setProperty('--fg', theme.c.text), 260);
-      running.finished.then(
-        () => {
-          if (now !== theme) return;
-          paint();
-          wash.hidden = true;
-        },
-        () => {},
-      );
-      // the old window stays below while the new colours open up from the swatch
-      const old = cmd.inner.cloneNode(true);
-      old.classList.add('old-look');
-      old.setAttribute('aria-hidden', 'true');
-      $('.old-look', host)?.remove();
-      host.prepend(old);
       wear(cmd.inner, theme);
-      grow(cmd.inner).finished.then(
-        () => old.remove(),
-        () => old.remove(),
-      );
+      name.textContent = theme.name;
+      buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(THEMES[i] === theme)));
     }
+
     const show = new Show(host, async (wait) => {
       await wait(1200);
       for (const id of [
@@ -1256,8 +1174,8 @@
         'classic-norton',
       ]) {
         const i = THEMES.findIndex((t) => t.id === id);
-        wearAll(THEMES[i], buttons[i]);
-        await wait(2100);
+        if (i >= 0) selectTheme(THEMES[i]);
+        await wait(2000);
       }
     });
     show.bind($('#scheme-toggle'));
@@ -1266,7 +1184,7 @@
     buttons[THEMES.indexOf(now)].setAttribute('aria-pressed', 'true');
   }
 
-  // ---- keyboard ----------------------------------------------------------------------------------
+  // ---- interactive keyboard ------------------------------------------------------------------
 
   function keyboard() {
     const board = $('.board');
@@ -1311,7 +1229,6 @@
         board.append(key);
       }),
     );
-    // which keys a line of the list uses, on the visitor's system
     const uses = lines.map((line) => {
       const all = $$('kbd', line).map((k) => k.textContent);
       const symbols = all.filter((t) => /[⌘⌥⇧^]/.test(t));
@@ -1373,25 +1290,15 @@
     });
   }
 
-  // ---- the server: the window comes up, commands can be copied -------------------------------------
+  // ---- copy buttons & OS highlight -----------------------------------------------------------
 
-  function server() {
-    const frame = $('.browser');
-    if (frame && !still.matches) {
-      onScroll(() => {
-        const top = frame.getBoundingClientRect().top;
-        const k = clamp((window.innerHeight - top) / (window.innerHeight * 0.75), 0, 1);
-        const e = 1 - (1 - k) ** 2;
-        frame.style.transform = `perspective(1600px) rotateX(${(1 - e) * 22}deg) scale(${0.86 + 0.14 * e})`;
-      });
-    }
+  function copyButtons() {
     for (const button of $$('.term button')) {
       button.addEventListener('click', async () => {
         const code = $('code', button.parentNode);
         try {
           await navigator.clipboard.writeText(code.textContent);
         } catch {
-          // no clipboard (a page opened from disk): select it, the visitor copies
           const range = document.createRange();
           range.selectNodeContents(code);
           window.getSelection().removeAllRanges();
@@ -1404,51 +1311,61 @@
     }
   }
 
-  // ---- shared: one scroll listener, headings, the key bar -------------------------------------------
-
-  const scrollers = [];
-  const onScroll = (fn) => (scrollers.push(fn), fn());
-  let asked = 0;
-  const scrolled = () => {
-    asked = 0;
-    for (const fn of scrollers) fn();
-  };
-  const later = () => (asked ||= requestAnimationFrame(scrolled));
-  window.addEventListener('scroll', later, { passive: true });
-  window.addEventListener('resize', later);
-
-  function headings() {
-    let waiting = $$('.sweep');
-    onScroll(() => {
-      const line = window.innerHeight * 0.88;
-      waiting = waiting.filter((h) => {
-        const here = h.getBoundingClientRect().top < line;
-        h.classList.toggle('in', here);
-        return !here;
-      });
-    });
+  function highlightOs() {
+    const ua = navigator.userAgent;
+    const os = /Mac|iPhone|iPad/.test(navigator.platform)
+      ? 'mac'
+      : /Win/.test(ua)
+        ? 'win'
+        : /Linux/.test(ua)
+          ? 'linux'
+          : null;
+    if (os) $(`tr[data-os="${os}"]`)?.classList.add('os-match');
   }
-  function keyBar() {
-    const links = $$('.fkeys a[href^="#"]')
+
+  // ---- active topnav indicator ---------------------------------------------------------------
+
+  function navTrack() {
+    const links = $$('.topnav a[href^="#"]')
       .map((a) => [a, $(a.hash)])
       .filter(([, section]) => section);
-    onScroll(() => {
-      const line = window.innerHeight * 0.4;
-      let on = null;
-      for (const [a, section] of links)
+    if (!links.length) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const line = window.innerHeight * 0.35;
+      let current = null;
+      for (const [a, section] of links) {
         if (
           section.getBoundingClientRect().top <= line &&
           section.getBoundingClientRect().bottom > line
         )
-          on = a;
+          current = a;
+      }
       for (const [a] of links) {
-        if (a === on) a.setAttribute('aria-current', 'true');
+        if (a === current) a.setAttribute('aria-current', 'location');
         else a.removeAttribute('aria-current');
       }
-    });
+    };
+    const later = () => (raf ||= requestAnimationFrame(update));
+    window.addEventListener('scroll', later, { passive: true });
+    window.addEventListener('resize', later);
+    update();
   }
 
-  wordmark($('h1'));
-  for (const part of [hero, rename, tour, palette, server, colours, keyboard, headings, keyBar])
+  for (const part of [
+    schemeToggle,
+    hero,
+    rename,
+    palette,
+    featureTabs,
+    lightbox,
+    colours,
+    keyboard,
+    copyButtons,
+    highlightOs,
+    navTrack,
+  ]) {
     part();
+  }
 })();

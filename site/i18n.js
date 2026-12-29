@@ -70,7 +70,10 @@
       'palette.field': 'Search a few demo files – type your own words',
       'code.copy': 'Copy',
       'code.copied': 'Copied',
-      'colours.pick': 'Pick a scheme, the whole page section wears it.',
+      'colours.pick': 'Pick a scheme to preview it live in the file manager.',
+      'theme.toDark': 'Switch to dark theme',
+      'theme.toLight': 'Switch to light theme',
+      'lightbox.close': 'Close preview',
 
       'nav.ariaLabel': 'Sections',
       'nav.features': 'Features',
@@ -288,6 +291,7 @@
       'server.unraid.3': 'Enter a long password. It is the only field you have to fill in.',
       'server.unraid.4': ['Click ', b('Apply'), ', then the icon and ', b('WebUI'), '.'],
       'server.docker.title': 'On any other server',
+      'server.docker.1': 'Run Docker:',
       'server.docker.body': [
         'Replace ',
         code('/path/to/shares'),
@@ -569,7 +573,10 @@
       'palette.field': 'Durchsuche ein paar Beispieldateien – tipp eigene Wörter',
       'code.copy': 'Kopieren',
       'code.copied': 'Kopiert',
-      'colours.pick': 'Wähl ein Schema, der ganze Abschnitt zieht es an.',
+      'colours.pick': 'Wähle ein Schema für die Live-Vorschau im Dateimanager.',
+      'theme.toDark': 'Zum dunklen Design wechseln',
+      'theme.toLight': 'Zum hellen Design wechseln',
+      'lightbox.close': 'Vorschau schließen',
 
       'nav.ariaLabel': 'Abschnitte',
       'nav.features': 'Funktionen',
@@ -790,6 +797,7 @@
       'server.unraid.3': 'Ein langes Passwort eintragen. Mehr musst du nicht ausfüllen.',
       'server.unraid.4': ['Auf ', b('Apply'), ' klicken, dann auf das Icon und ', b('WebUI'), '.'],
       'server.docker.title': 'Auf jedem anderen Server',
+      'server.docker.1': 'Docker starten:',
       'server.docker.body': [
         'Ersetze ',
         code('/path/to/shares'),
@@ -1082,7 +1090,10 @@
       'palette.field': 'Cherchez parmi quelques fichiers d’exemple – saisissez vos mots',
       'code.copy': 'Copier',
       'code.copied': 'Copié',
-      'colours.pick': 'Choisissez un thème, toute la section le porte.',
+      'colours.pick': 'Choisissez un thème pour l’aperçu en direct dans le gestionnaire.',
+      'theme.toDark': 'Passer au thème sombre',
+      'theme.toLight': 'Passer au thème clair',
+      'lightbox.close': 'Fermer l’aperçu',
 
       'nav.ariaLabel': 'Sections',
       'nav.features': 'Fonctions',
@@ -1303,6 +1314,7 @@
       'server.unraid.3': 'Saisissez un long mot de passe. C’est le seul champ à remplir.',
       'server.unraid.4': ['Cliquez sur ', b('Apply'), ', puis sur l’icône et ', b('WebUI'), '.'],
       'server.docker.title': 'Sur tout autre serveur',
+      'server.docker.1': 'Lancer Docker :',
       'server.docker.body': [
         'Remplacez ',
         code('/path/to/shares'),
@@ -1596,7 +1608,10 @@
       'palette.field': 'Busca entre unos archivos de ejemplo – escribe tus palabras',
       'code.copy': 'Copiar',
       'code.copied': 'Copiado',
-      'colours.pick': 'Elige un esquema y toda la sección se lo pone.',
+      'colours.pick': 'Elige un esquema para verlo en directo en el gestor.',
+      'theme.toDark': 'Cambiar al tema oscuro',
+      'theme.toLight': 'Cambiar al tema claro',
+      'lightbox.close': 'Cerrar vista previa',
 
       'nav.ariaLabel': 'Secciones',
       'nav.features': 'Funciones',
@@ -1818,6 +1833,7 @@
       'server.unraid.3': 'Escribe una contraseña larga. Es el único campo que tienes que rellenar.',
       'server.unraid.4': ['Haz clic en ', b('Apply'), ', luego en el icono y en ', b('WebUI'), '.'],
       'server.docker.title': 'En cualquier otro servidor',
+      'server.docker.1': 'Ejecutar Docker:',
       'server.docker.body': [
         'Cambia ',
         code('/path/to/shares'),
@@ -2110,7 +2126,10 @@
       'palette.field': 'Przeszukaj kilka przykładowych plików – wpisz własne słowa',
       'code.copy': 'Kopiuj',
       'code.copied': 'Skopiowano',
-      'colours.pick': 'Wybierz schemat, a cała sekcja go założy.',
+      'colours.pick': 'Wybierz schemat, aby zobaczyć go na żywo w menedżerze.',
+      'theme.toDark': 'Przełącz na ciemny motyw',
+      'theme.toLight': 'Przełącz na jasny motyw',
+      'lightbox.close': 'Zamknij podgląd',
 
       'nav.ariaLabel': 'Sekcje',
       'nav.features': 'Funkcje',
@@ -2331,6 +2350,7 @@
       'server.unraid.3': 'Wpisz długie hasło. To jedyne pole, które musisz wypełnić.',
       'server.unraid.4': ['Kliknij ', b('Apply'), ', potem ikonę i ', b('WebUI'), '.'],
       'server.docker.title': 'Na każdym innym serwerze',
+      'server.docker.1': 'Uruchom Dockera:',
       'server.docker.body': [
         'Zastąp ',
         code('/path/to/shares'),
@@ -2623,7 +2643,10 @@
       'palette.field': 'Поищите среди нескольких примеров – введите свои слова',
       'code.copy': 'Копировать',
       'code.copied': 'Скопировано',
-      'colours.pick': 'Выберите схему, и весь раздел её наденет.',
+      'colours.pick': 'Выберите схему для предпросмотра прямо в файловом менеджере.',
+      'theme.toDark': 'Переключить на тёмную тему',
+      'theme.toLight': 'Переключить на светлую тему',
+      'lightbox.close': 'Закрыть просмотр',
 
       'nav.ariaLabel': 'Разделы',
       'nav.features': 'Функции',
@@ -2844,6 +2867,7 @@
       'server.unraid.3': 'Введите длинный пароль. Это единственное обязательное поле.',
       'server.unraid.4': ['Нажмите ', b('Apply'), ', затем значок и ', b('WebUI'), '.'],
       'server.docker.title': 'На любом другом сервере',
+      'server.docker.1': 'Запустите Docker:',
       'server.docker.body': [
         'Замените ',
         code('/path/to/shares'),
