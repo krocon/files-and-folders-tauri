@@ -110,6 +110,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Breet vun enger Kachel a Pixelen (64–320) an der Miniaturusiicht vun engem Tab (Usiicht → Miniaturusiicht).',
       keywords: 'miniaturen kachelen gréisst biller fotoen virschau usiicht modus',
     },
+    'keyboard.layout': {
+      label: 'Tastaturlayout',
+      help: 'Beschrëftung vun den Tasten am Dialog „Raccourcien“. Automatesch: gëtt un den Tasten erkannt, déi Dir tippt. Wann d’Beschrëftung vun der gezeechenter Tastatur net stëmmt, wielt hei Äre Layout aus.',
+      keywords: 'tastatur layout qwertz qwerty tasten beschrëftung',
+    },
+    'keyboard.showMap': {
+      label: 'Tastatur am Dialog mat de Raccourcië weisen',
+      help: 'Eng gezeechent Tastatur iwwer der Lëscht weist, wat all Tast mécht. Si brauch eng Fënster vu mindestens 1000 × 700 Pixelen.',
+      keywords: 'tastatur zeechnung kaart tasten raccourcien',
+    },
     'folderMenu.recentOrder': {
       label: 'Zulescht benotzt Dossieren am Dossiersmenü ▾',
       help: 'Alphabetesch (Dossiere vun der selwechter Plaz stinn zesummen) oder déi lescht fir d’éischt.',
@@ -323,6 +333,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automatesch',
     system: 'System',
     session: 'D’Tabs restauréieren',
     home: 'Home-Dossier',

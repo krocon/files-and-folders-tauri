@@ -1,6 +1,8 @@
 import type { ACT_EN } from '../../features/actions/actions-texts';
 import type { PartialTranslation } from '../../core/i18n/i18n';
-import { entries } from './words';
+import { entries, noun } from './words';
+
+const countShortcuts = noun('aicearra', 'aicearra', 'n-aicearra', 'aicearra');
 
 export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   cancel: 'Cealaigh',
@@ -100,4 +102,52 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   changed: 'athraithe',
   reset: 'Athshocraigh',
   resetFor: (label: string) => `Athshocraigh ${label}`,
+  addShortcut: '+ Cuir leis',
+  addShortcutFor: (label: string) => `Cuir aicearra leis an ngníomh ${label}`,
+  removeOne: (shortcut: string, label: string) => `Bain ${shortcut} den ghníomh ${label}`,
+  shortcutLimit: (n: number) => `Ní féidir níos mó ná ${countShortcuts(n)} a bheith ag gníomh.`,
+  systemKeys: 'Ní shroicheann na heochracha a choinníonn an córas dó féin an áit seo choíche.',
+  useHere: 'Úsáid anseo',
+  alreadyHere: (s: string) => `Tá ${s} ag an ngníomh seo cheana féin.`,
+  reservedSystem: (s: string) => `Is le roghchlár macOS an t-aicearra ${s}.`,
+  reservedList: (s: string) => `Bogann ${s} an cúrsóir sa liosta comhad.`,
+  reservedBrowser: (s: string) => `Coinníonn an brabhsálaí ${s} dó féin.`,
+  escapeCancels: (s: string) =>
+    `Cealaíonn ${s} i ngach áit agus ní féidir é a thabhairt do ghníomh.`,
+  startsChord: (s: string, chords: string) =>
+    `Is í ${s} an chéad eochair de ${chords} agus ní féidir í a úsáid ina haonar.`,
+  chordOf: (chord: string, action: string) => `${chord} (“${action}”)`,
+  startsSearch: (s: string, modifiers: string) =>
+    `Tosaíonn ${s} ina haonar an mearchuardach sa liosta. Coinnigh ${modifiers} síos léi.`,
+  modifiersMac: '⌘, ⌃ nó ⌥',
+  modifiersPc: 'Ctrl nó Alt',
+  belongsTo: (s: string, owner: string) => `Is le “${owner}” an t-aicearra ${s}.`,
+  keeps: (owner: string, shortcuts: string) => `Coinníonn “${owner}” ${shortcuts}.`,
+  keepsNone: (owner: string) => `Beidh “${owner}” gan aicearra ansin.`,
+  nowRuns: (s: string, action: string) => `Ritheann ${s} “${action}” anois.`,
+  extrasGroup: 'Uirlisí agus roghchlár tosaithe',
+  changeInTools: 'Athraigh sna huirlisí…',
+  changeInStarter: 'Athraigh sa roghchlár tosaithe…',
+  shortcutProblems: 'Fadhbanna leis na haicearraí',
+  keyboardLabel: 'Méarchlár',
+  showKeyboard: 'Taispeáin an méarchlár',
+  hideKeyboard: 'Folaigh an méarchlár',
+  keyboardNoRoom: 'I bhfuinneog níos mó, taispeántar méarchlár anseo.',
+  modifiersLabel: 'Eochracha modhnúcháin',
+  noModifier: 'Gan eochair mhodhnúcháin',
+  modifierNames: { ctrl: 'Control', alt: 'Option', shift: 'Shift', mod: 'Command' },
+  layer: (modifiers: string, n: number) => `${modifiers} · ${countShortcuts(n)}`,
+  layoutLabel: 'Leagan amach an mhéarchláir',
+  layoutAuto: (layout: string) => `Uathoibríoch: ${layout}`,
+  keyFree: 'saor',
+  legendReserved: 'in áirithe',
+  legendTool: 'uirlis nó roghchlár tosaithe',
+  notOnKeyboard: 'Níl siad ar an méarchlár seo:',
+  shortcutsOf: (action: string, shortcuts: string) => `“${action}”: ${shortcuts}`,
+  filterKey: (key: string) => `Eochair: ${key}`,
+  clearFilter: (key: string) => `Taispeáin gach eochair arís, ní hamháin ${key}`,
+  nothingOnKey: 'Níl aon aicearra ag an eochair seo.',
+  usKeyboard: (s: string) => `Ar mhéarchlár Meiriceánach: ${s}`,
+  systemKeysMap:
+    'Nó cliceáil ar an eochair ar an méarchlár thuas. An rud a choinníonn an córas dó féin, ní shroicheann sé an áit seo choíche agus ní oibríonn sé go dtí go bhfuil sé saor sa chóras.',
 };

@@ -109,6 +109,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Sīktēla platums pikseļos (64–320) cilnes sīktēlu skatā (Skats → Sīktēli).',
       keywords: 'sīktēli izmērs attēli fotoattēli priekšskatījums skats režīms',
     },
+    'keyboard.layout': {
+      label: 'Tastatūras izkārtojums',
+      help: 'Taustiņu uzraksti dialoglodziņā „Īsinājumtaustiņi”. Automātiski: tiek noteikts pēc taustiņiem, kurus spiežat. Ja uzzīmētās tastatūras uzraksti nav pareizi, izvēlieties savu izkārtojumu šeit.',
+      keywords: 'tastatūra izkārtojums qwerty qwertz taustiņi uzraksti',
+    },
+    'keyboard.showMap': {
+      label: 'Rādīt tastatūru īsinājumtaustiņu dialoglodziņā',
+      help: 'Virs saraksta uzzīmētā tastatūra rāda, ko dara katrs taustiņš. Vajadzīgs vismaz 1000 × 700 pikseļu logs.',
+      keywords: 'tastatūra zīmējums karte taustiņi īsinājumtaustiņi',
+    },
     'folderMenu.recentOrder': {
       label: 'Nesenās mapes mapju izvēlnē ▾',
       help: 'Alfabētiski (vienas vietas mapes ir blakus) vai vispirms pēdējās lietotās.',
@@ -321,6 +331,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automātiski',
     system: 'Atbilstoši sistēmai',
     session: 'Atjaunot cilnes',
     home: 'Mājas mape',

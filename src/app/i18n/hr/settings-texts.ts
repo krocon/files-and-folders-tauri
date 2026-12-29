@@ -110,6 +110,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Širina pločice u pikselima (64–320) u prikazu minijatura kartice (Prikaz → Prikaz minijatura).',
       keywords: 'minijature pločice veličina slike fotografije pretpregled prikaz način',
     },
+    'keyboard.layout': {
+      label: 'Raspored tipkovnice',
+      help: 'Oznake tipki u dijalogu „Tipkovnički prečaci”. Automatski: raspored se prepoznaje prema tipkama koje pritišćete. Ako su oznake na nacrtanoj tipkovnici pogrešne, ovdje odaberite svoj raspored.',
+      keywords: 'tipkovnica raspored qwerty qwertz tipke oznake',
+    },
+    'keyboard.showMap': {
+      label: 'Prikaži tipkovnicu u dijalogu prečaca',
+      help: 'Nacrtana tipkovnica iznad popisa pokazuje što radi koja tipka. Potreban je prozor od najmanje 1000 × 700 piksela.',
+      keywords: 'tipkovnica crtež prikaz tipke prečaci',
+    },
     'folderMenu.recentOrder': {
       label: 'Nedavne mape u izborniku mapa ▾',
       help: 'Abecedno (mape istog mjesta stoje zajedno) ili najnovije najprije.',
@@ -322,6 +332,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automatski',
     system: 'Sustav',
     session: 'Vrati kartice',
     home: 'Osobna mapa',

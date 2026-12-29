@@ -116,6 +116,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Wisa’ ta’ maduma f’pixels (64–320) fid-dehra tal-minjaturi ta’ tab (Dehra → Minjaturi).',
       keywords: 'minjaturi madum daqs immaġnijiet ritratti dehra thumbnails tiles',
     },
+    'keyboard.layout': {
+      label: 'Tqassim tat-tastiera',
+      help: 'It-tikketti tat-tasti fid-djalogu “Shortcuts tat-tastiera”. Awtomatiku: jinstab mit-tasti li tittajpja. Jekk it-tastiera mpinġija għandha tikketti ħżiena, agħżel it-tqassim tiegħek hawn.',
+      keywords: 'tastiera tqassim qwerty qwertz tasti tikketti keyboard layout',
+    },
+    'keyboard.showMap': {
+      label: 'Uri t-tastiera fid-djalogu tax-shortcuts',
+      help: 'Tastiera mpinġija ’il fuq mil-lista turi x’jagħmel kull tast. Teħtieġ tieqa ta’ mill-inqas 1000 × 700 pixel.',
+      keywords: 'tastiera tpinġija mappa tasti shortcuts keyboard map',
+    },
     'folderMenu.recentOrder': {
       label: 'Folders riċenti fil-menu tal-folders ▾',
       help: 'Alfabetikament (folders tal-istess post ikunu flimkien) jew l-aktar riċenti l-ewwel.',
@@ -328,6 +338,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Awtomatiku',
     system: 'Sistema',
     session: 'Irrestawra t-tabs',
     home: 'Folder personali',

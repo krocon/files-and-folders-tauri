@@ -110,6 +110,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Lauza baten zabalera pixeletan (64–320) fitxa baten miniaturen ikuspegian (Ikusi → Miniaturen ikuspegia).',
       keywords: 'miniaturak lauzak tamaina irudiak argazkiak aurrebista ikuspegia thumbnails',
     },
+    'keyboard.layout': {
+      label: 'Teklatuaren diseinua',
+      help: 'Teklen etiketak “Laster-teklak” elkarrizketa-koadroan. Automatikoa: sakatzen dituzun tekletatik ondorioztatzen da. Marraztutako teklatuak etiketa okerrak baditu, aukeratu hemen zure diseinua.',
+      keywords: 'teklatua diseinua banaketa qwerty qwertz teklak etiketak keyboard layout',
+    },
+    'keyboard.showMap': {
+      label: 'Erakutsi teklatua laster-teklen elkarrizketa-koadroan',
+      help: 'Zerrendaren gainean marraztutako teklatu batek tekla bakoitzak zer egiten duen erakusten du. Gutxienez 1000 × 700 pixeleko leihoa behar du.',
+      keywords: 'teklatua marrazkia mapa teklak laster-teklak keyboard shortcuts',
+    },
     'folderMenu.recentOrder': {
       label: 'Azken karpetak ▾ karpeten menuan',
       help: 'Alfabetikoa (leku bereko karpetak elkarrekin daude) edo berrienak lehenik.',
@@ -325,6 +335,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automatikoa',
     system: 'Sistema',
     session: 'Leheneratu fitxak',
     home: 'Karpeta nagusia',

@@ -4,14 +4,16 @@ import type { PartialTranslation } from '../../core/i18n/i18n';
 export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   defaultKeymap: 'Standardgenveje',
   shortcutFile: 'Genvejsfil',
-  invalidShortcut: (source: string, raw: string, id: string) =>
-    `${source}: ”${raw}” for ${id} er ikke en gyldig genvej.`,
-  reservedShortcut: (source: string, raw: string, id: string) =>
-    `${source}: ”${raw}” for ${id} er reserveret og blev ignoreret.`,
-  unknownDefault: (id: string) => `Standardgenveje: ukendt handling ${id}.`,
-  unknownOverride: (id: string) => `Genvejsfil: den ukendte handling ${id} blev ignoreret.`,
-  conflict: (s: string, owner: string, id: string) =>
-    `Genvejen ${s} bruges af ${owner} og ${id}; ${owner} beholder den.`,
+  invalidShortcut: (source: string, raw: string, action: string) =>
+    `${source}: ”${raw}” for ”${action}” er ikke en gyldig genvej.`,
+  reservedShortcut: (source: string, shortcut: string, action: string) =>
+    `${source}: ${shortcut} for ”${action}” er reserveret og blev ignoreret.`,
+  unknownDefault: (id: string) => `Standardgenveje: ukendt handling ”${id}”.`,
+  unknownOverride: (id: string) => `Genvejsfil: den ukendte handling ”${id}” blev ignoreret.`,
+  conflict: (s: string, owner: string, action: string) =>
+    `Genvejen ${s} bruges af ”${owner}” og ”${action}”; ”${owner}” beholder den.`,
+  chordWins: (s: string, action: string, chord: string, owner: string) =>
+    `Genvejen ${s} for ”${action}” har ingen virkning: Den indleder ${chord} (”${owner}”).`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: genvejen ”${shortcut}” er ikke gyldig.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

@@ -4,14 +4,16 @@ import type { PartialTranslation } from '../../core/i18n/i18n';
 export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   defaultKeymap: 'Προεπιλεγμένες συντομεύσεις',
   shortcutFile: 'Αρχείο συντομεύσεων',
-  invalidShortcut: (source: string, raw: string, id: string) =>
-    `${source}: το «${raw}» για ${id} δεν είναι έγκυρη συντόμευση.`,
-  reservedShortcut: (source: string, raw: string, id: string) =>
-    `${source}: το «${raw}» για ${id} είναι δεσμευμένο και αγνοήθηκε.`,
-  unknownDefault: (id: string) => `Προεπιλεγμένες συντομεύσεις: άγνωστη ενέργεια ${id}.`,
-  unknownOverride: (id: string) => `Αρχείο συντομεύσεων: η άγνωστη ενέργεια ${id} αγνοήθηκε.`,
-  conflict: (s: string, owner: string, id: string) =>
-    `Η συντόμευση ${s} χρησιμοποιείται από ${owner} και ${id}. Τη διατηρεί: ${owner}.`,
+  invalidShortcut: (source: string, raw: string, action: string) =>
+    `${source}: το «${raw}» για την ενέργεια «${action}» δεν είναι έγκυρη συντόμευση.`,
+  reservedShortcut: (source: string, shortcut: string, action: string) =>
+    `${source}: η συντόμευση ${shortcut} για την ενέργεια «${action}» είναι δεσμευμένη και αγνοήθηκε.`,
+  unknownDefault: (id: string) => `Προεπιλεγμένες συντομεύσεις: άγνωστη ενέργεια «${id}».`,
+  unknownOverride: (id: string) => `Αρχείο συντομεύσεων: η άγνωστη ενέργεια «${id}» αγνοήθηκε.`,
+  conflict: (s: string, owner: string, action: string) =>
+    `Η συντόμευση ${s} χρησιμοποιείται από τις ενέργειες «${owner}» και «${action}». Τη διατηρεί η ενέργεια «${owner}».`,
+  chordWins: (s: string, action: string, chord: string, owner: string) =>
+    `Η συντόμευση ${s} για την ενέργεια «${action}» δεν έχει αποτέλεσμα: με αυτήν αρχίζει το ${chord} («${owner}»).`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: η συντόμευση «${shortcut}» δεν είναι έγκυρη.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

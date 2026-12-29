@@ -107,6 +107,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Bir sekmenin küçük resim görünümünde kutucuğun piksel olarak genişliği (64–320) (Görünüm → Küçük resimler).',
       keywords: 'küçük resim kutucuk boyut resimler fotoğraflar önizleme görünüm',
     },
+    'keyboard.layout': {
+      label: 'Klavye düzeni',
+      help: '“Klavye kısayolları” iletişim kutusundaki tuşların etiketleri. Otomatik: bastığınız tuşlardan anlaşılır. Çizili klavyedeki etiketler yanlışsa kendi düzeninizi buradan seçin.',
+      keywords: 'klavye düzeni qwerty qwertz tuşlar etiketler',
+    },
+    'keyboard.showMap': {
+      label: 'Kısayol iletişim kutusunda klavyeyi göster',
+      help: 'Listenin üzerindeki çizili klavye, her tuşun ne yaptığını gösterir. En az 1000 × 700 piksellik bir pencere gerekir.',
+      keywords: 'klavye çizim harita tuşlar kısayollar',
+    },
     'folderMenu.recentOrder': {
       label: 'Klasör menüsünde son klasörler ▾',
       help: 'Alfabetik (aynı yerdeki klasörler bir arada durur) veya en son kullanılan önce.',
@@ -320,6 +330,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Otomatik',
     system: 'Sistem',
     session: 'Sekmeleri geri yükle',
     home: 'Ana klasör',

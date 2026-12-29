@@ -1,5 +1,6 @@
 import type { ACT_EN } from '../../features/actions/actions-texts';
 import type { PartialTranslation } from '../../core/i18n/i18n';
+import { form } from './words';
 
 /** Texts of the palette, the pattern and shortcut dialogs, the Actions menu (design 015). */
 export const actionsUi: PartialTranslation<typeof ACT_EN> = {
@@ -102,4 +103,51 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   changed: 'promijenjeno',
   reset: 'Vrati zadano',
   resetFor: (label) => `Vrati zadano za ${label}`,
+  addShortcut: '+ Dodaj',
+  addShortcutFor: (label) => `Dodaj prečac za radnju „${label}”`,
+  removeOne: (shortcut, label) => `Ukloni prečac ${shortcut} za radnju „${label}”`,
+  shortcutLimit: (n) => `Radnja može imati najviše ${n} prečaca.`,
+  systemKeys: 'Tipke koje sustav zadržava za sebe ovdje nikad ne stižu.',
+  useHere: 'Upotrijebi ovdje',
+  alreadyHere: (s) => `Ova radnja već ima prečac ${s}.`,
+  reservedSystem: (s) => `${s} pripada izborniku sustava macOS.`,
+  reservedList: (s) => `${s} pomiče kursor u popisu datoteka.`,
+  reservedBrowser: (s) => `Preglednik zadržava ${s} za sebe.`,
+  escapeCancels: (s) => `${s} svugdje znači odustajanje i ne može se dodijeliti radnji.`,
+  startsChord: (s, chords) => `${s} ne može biti samostalan prečac: to je prva tipka za ${chords}.`,
+  chordOf: (chord, action) => `${chord} („${action}”)`,
+  startsSearch: (s, modifiers) =>
+    `Sama tipka ${s} pokreće brzo traženje u popisu. Uz nju držite ${modifiers}.`,
+  modifiersMac: '⌘, ⌃ ili ⌥',
+  modifiersPc: 'Ctrl ili Alt',
+  belongsTo: (s, owner) => `„${owner}” već upotrebljava prečac ${s}.`,
+  keeps: (owner, shortcuts) => `„${owner}” zadržava ${shortcuts}.`,
+  keepsNone: (owner) => `„${owner}” ostaje bez prečaca.`,
+  nowRuns: (s, action) => `${s} sada pokreće „${action}”.`,
+  extrasGroup: 'Alati i izbornik Start',
+  changeInTools: 'Promijeni u alatima…',
+  changeInStarter: 'Promijeni u izborniku Start…',
+  shortcutProblems: 'Problemi s prečacima',
+  keyboardLabel: 'Tipkovnica',
+  showKeyboard: 'Prikaži tipkovnicu',
+  hideKeyboard: 'Sakrij tipkovnicu',
+  keyboardNoRoom: 'U većem prozoru ovdje se prikazuje tipkovnica.',
+  modifiersLabel: 'Modifikacijske tipke',
+  noModifier: 'Bez modifikacijske tipke',
+  modifierNames: { ctrl: 'Control', alt: 'Option', shift: 'Shift', mod: 'Command' },
+  layer: (modifiers, n) =>
+    `${modifiers} · ${n} ${form(n, { one: 'prečac', few: 'prečaca', other: 'prečaca' })}`,
+  layoutLabel: 'Raspored tipki',
+  layoutAuto: (layout) => `Automatski: ${layout}`,
+  keyFree: 'slobodna',
+  legendReserved: 'rezervirana',
+  legendTool: 'alat ili izbornik Start',
+  notOnKeyboard: 'Nema na ovoj tipkovnici:',
+  shortcutsOf: (action, shortcuts) => `„${action}”: ${shortcuts}`,
+  filterKey: (key) => `Tipka: ${key}`,
+  clearFilter: (key) => `Ponovno prikaži sve tipke, ne samo ${key}`,
+  nothingOnKey: 'Ova tipka nema prečac.',
+  usKeyboard: (s) => `Na američkoj tipkovnici: ${s}`,
+  systemKeysMap:
+    'Ili kliknite tipku na tipkovnici iznad. Tipke koje sustav zadržava za sebe ovdje nikad ne stižu i rade tek kad se oslobode u sustavu.',
 };

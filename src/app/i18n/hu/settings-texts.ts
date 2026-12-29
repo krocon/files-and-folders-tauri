@@ -109,6 +109,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Egy csempe szélessége képpontban (64–320) egy lap miniatűr nézetében (Nézet → Miniatűr nézet).',
       keywords: 'miniatűrök csempék méret képek fényképek előnézet nézet mód',
     },
+    'keyboard.layout': {
+      label: 'Billentyűzetkiosztás',
+      help: 'A billentyűk feliratai a „Gyorsbillentyűk” párbeszédablakban. Automatikus: a program a leütött billentyűkből ismeri fel. Ha a kirajzolt billentyűzeten nem a megfelelő feliratok láthatók, itt válassza ki a saját kiosztását.',
+      keywords: 'billentyűzet kiosztás qwerty qwertz billentyűk feliratok',
+    },
+    'keyboard.showMap': {
+      label: 'Billentyűzet megjelenítése a gyorsbillentyűk párbeszédablakában',
+      help: 'A lista fölött kirajzolt billentyűzet megmutatja, melyik billentyű mit csinál. Legalább 1000 × 700 képpontos ablak kell hozzá.',
+      keywords: 'billentyűzet rajz térkép billentyűk gyorsbillentyűk',
+    },
     'folderMenu.recentOrder': {
       label: 'Legutóbbi mappák a mappamenüben ▾',
       help: 'Betűrendben (az azonos helyen lévő mappák egymás mellett állnak), vagy a legutóbbi elöl.',
@@ -322,6 +332,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automatikus',
     system: 'Rendszer',
     session: 'Lapok visszaállítása',
     home: 'Saját mappa',

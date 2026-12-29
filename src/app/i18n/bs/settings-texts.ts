@@ -114,6 +114,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Širina pločice u pikselima (64–320) u prikazu minijatura jedne kartice (Prikaz → Minijature).',
       keywords: 'minijature pločice veličina slike fotografije pregled prikaz',
     },
+    'keyboard.layout': {
+      label: 'Raspored tastature',
+      help: 'Oznake tipki u dijalogu „Prečice na tastaturi”. Automatski: raspored se prepoznaje po tipkama koje pritiskate. Ako su oznake na nacrtanoj tastaturi pogrešne, ovdje izaberite svoj raspored.',
+      keywords: 'tastatura raspored qwerty qwertz tipke oznake',
+    },
+    'keyboard.showMap': {
+      label: 'Prikaži tastaturu u dijalogu s prečicama',
+      help: 'Nacrtana tastatura iznad liste pokazuje šta radi svaka tipka. Potreban je prozor od najmanje 1000 × 700 piksela.',
+      keywords: 'tastatura crtež mapa tipke prečice',
+    },
     'folderMenu.recentOrder': {
       label: 'Nedavne fascikle u meniju fascikli ▾',
       help: 'Po abecedi (fascikle s istog mjesta stoje zajedno) ili najnovije prvo.',
@@ -326,6 +336,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automatski',
     system: 'Sistem',
     session: 'Vrati kartice',
     home: 'Lična fascikla',

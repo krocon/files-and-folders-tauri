@@ -107,6 +107,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Amplada d’una miniatura en píxels (64–320) a la vista de miniatures d’una pestanya (Visualitza → Miniatures).',
       keywords: 'miniatures mosaic mida imatges fotos previsualització vista mode',
     },
+    'keyboard.layout': {
+      label: 'Disposició del teclat',
+      help: 'Etiquetes de les tecles al diàleg «Dreceres de teclat». Automàtica: es dedueix de les tecles que premeu. Si el teclat dibuixat té etiquetes incorrectes, trieu aquí la vostra disposició.',
+      keywords: 'teclat disposició distribució qwerty qwertz tecles etiquetes',
+    },
+    'keyboard.showMap': {
+      label: 'Mostra el teclat al diàleg de dreceres',
+      help: 'Un teclat dibuixat damunt de la llista mostra què fa cada tecla. Cal una finestra de com a mínim 1000 × 700 píxels.',
+      keywords: 'teclat dibuix mapa tecles dreceres',
+    },
     'folderMenu.recentOrder': {
       label: 'Carpetes recents al menú de carpetes ▾',
       help: 'Per ordre alfabètic (les carpetes del mateix lloc queden juntes) o primer les més recents.',
@@ -319,6 +329,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automàtica',
     system: 'Sistema',
     session: 'Restaura les pestanyes',
     home: 'Carpeta personal',

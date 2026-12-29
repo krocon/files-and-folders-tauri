@@ -4,15 +4,17 @@ import type { PartialTranslation } from '../../core/i18n/i18n';
 export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   defaultKeymap: 'Alapértelmezett billentyűkiosztás',
   shortcutFile: 'Gyorsbillentyűk fájlja',
-  invalidShortcut: (source: string, raw: string, id: string) =>
-    `${source}: „${raw}” nem érvényes gyorsbillentyű (művelet: ${id}).`,
-  reservedShortcut: (source: string, raw: string, id: string) =>
-    `${source}: „${raw}” foglalt gyorsbillentyű, ezért figyelmen kívül maradt (művelet: ${id}).`,
-  unknownDefault: (id: string) => `Alapértelmezett billentyűkiosztás: ismeretlen művelet: ${id}.`,
+  invalidShortcut: (source: string, raw: string, action: string) =>
+    `${source}: „${raw}” nem érvényes gyorsbillentyű (művelet: „${action}”).`,
+  reservedShortcut: (source: string, shortcut: string, action: string) =>
+    `${source}: ${shortcut} fenntartott gyorsbillentyű, ezért figyelmen kívül maradt (művelet: „${action}”).`,
+  unknownDefault: (id: string) => `Alapértelmezett billentyűkiosztás: ismeretlen művelet: „${id}”.`,
   unknownOverride: (id: string) =>
-    `Gyorsbillentyűk fájlja: egy ismeretlen művelet figyelmen kívül maradt: ${id}.`,
-  conflict: (s: string, owner: string, id: string) =>
-    `Ugyanaz a gyorsbillentyű (${s}) két művelethez tartozik: ${owner} és ${id}. Ez tartja meg: ${owner}.`,
+    `Gyorsbillentyűk fájlja: egy ismeretlen művelet figyelmen kívül maradt: „${id}”.`,
+  conflict: (s: string, owner: string, action: string) =>
+    `Ugyanaz a gyorsbillentyű (${s}) két művelethez tartozik: „${owner}” és „${action}”. Ez tartja meg: „${owner}”.`,
+  chordWins: (s: string, action: string, chord: string, owner: string) =>
+    `${s} hatástalan (művelet: „${action}”), mert ezzel kezdődik egy másik gyorsbillentyű: ${chord} („${owner}”).`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: „${shortcut}” nem érvényes gyorsbillentyű.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

@@ -108,6 +108,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Et felts bredde i pixels (64–320) i en fanes miniaturevisning (Vis → Miniaturevisning).',
       keywords: 'miniaturer felter størrelse billeder fotos forhåndsvisning visning',
     },
+    'keyboard.layout': {
+      label: 'Tastaturlayout',
+      help: 'Teksten på tasterne i dialogen ”Tastaturgenveje”. Automatisk: udledes af de taster, du trykker på. Hvis teksten på det tegnede tastatur er forkert, kan du vælge dit layout her.',
+      keywords: 'tastatur tastaturlayout layout qwerty qwertz taster tekst',
+    },
+    'keyboard.showMap': {
+      label: 'Vis tastaturet i dialogen med genveje',
+      help: 'Et tegnet tastatur over listen viser, hvad hver tast gør. Det kræver et vindue på mindst 1000 × 700 pixels.',
+      keywords: 'tastatur tegning oversigt taster genveje',
+    },
     'folderMenu.recentOrder': {
       label: 'Seneste mapper i mappemenuen ▾',
       help: 'Alfabetisk (mapper fra samme sted står sammen) eller de seneste først.',
@@ -320,6 +330,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automatisk',
     system: 'System',
     session: 'Gendan fanerne',
     home: 'Hjemmemappe',

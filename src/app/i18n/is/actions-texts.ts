@@ -1,6 +1,6 @@
 import type { ACT_EN } from '../../features/actions/actions-texts';
 import type { PartialTranslation } from '../../core/i18n/i18n';
-import { entryWordDat } from './words';
+import { entryWordDat, form } from './words';
 
 /** Texts of the palette, the pattern and shortcut dialogs, the Actions menu (design 015). */
 export const actionsUi: PartialTranslation<typeof ACT_EN> = {
@@ -104,4 +104,57 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   changed: 'breytt',
   reset: 'Endurstilla',
   resetFor: (label: string) => `Endurstilla ${label}`,
+  addShortcut: '+ Bæta við',
+  addShortcutFor: (label: string) => `Bæta við flýtilykli fyrir „${label}“`,
+  removeOne: (shortcut: string, label: string) => `Fjarlægja ${shortcut} af „${label}“`,
+  shortcutLimit: (n: number) => `Hver aðgerð má hafa að hámarki ${n} flýtilykla.`,
+  systemKeys: 'Lyklar sem kerfið heldur fyrir sig berast aldrei hingað.',
+  useHere: 'Nota hér',
+  // why a key is refused
+  alreadyHere: (s: string) => `Þessi aðgerð er þegar með ${s}.`,
+  reservedSystem: (s: string) => `${s} tilheyrir valmyndastikunni í macOS.`,
+  reservedList: (s: string) => `${s} færir bendilinn í skráalistanum.`,
+  reservedBrowser: (s: string) => `Vafrinn heldur ${s} fyrir sig.`,
+  escapeCancels: (s: string) =>
+    `${s} hættir alls staðar við og því er ekki hægt að nota hann fyrir aðgerð.`,
+  startsChord: (s: string, chords: string) =>
+    `${s} er fyrsti lykillinn í ${chords} og getur ekki staðið einn.`,
+  chordOf: (chord: string, action: string) => `${chord} („${action}“)`,
+  startsSearch: (s: string, modifiers: string) =>
+    `Ef aðeins er ýtt á ${s} hefst flýtileit í listanum. Haltu líka ${modifiers} niðri.`,
+  modifiersMac: '⌘, ⌃ eða ⌥',
+  modifiersPc: 'Ctrl eða Alt',
+  // the question before a shortcut moves
+  belongsTo: (s: string, owner: string) => `${s} tilheyrir „${owner}“.`,
+  keeps: (owner: string, shortcuts: string) => `„${owner}“ heldur ${shortcuts}.`,
+  keepsNone: (owner: string) => `„${owner}“ verður án flýtilykils.`,
+  nowRuns: (s: string, action: string) => `${s} keyrir nú „${action}“.`,
+  extrasGroup: 'Verkfæri og ræsivalmynd',
+  changeInTools: 'Breyta í verkfærum…',
+  changeInStarter: 'Breyta í ræsivalmynd…',
+  shortcutProblems: 'Vandamál með flýtilyklana',
+  // the drawn keyboard
+  keyboardLabel: 'Lyklaborð',
+  showKeyboard: 'Sýna lyklaborð',
+  hideKeyboard: 'Fela lyklaborð',
+  keyboardNoRoom: 'Í stærri glugga birtist lyklaborð hér.',
+  modifiersLabel: 'Breytilyklar',
+  noModifier: 'Án breytilykils',
+  // what a screen reader says for ⌃ ⌥ ⇧ ⌘
+  modifierNames: { ctrl: 'Control', alt: 'Option', shift: 'Shift', mod: 'Command' },
+  layer: (modifiers: string, n: number) =>
+    `${modifiers} · ${n} ${form(n, { one: 'flýtilykill', other: 'flýtilyklar' })}`,
+  layoutLabel: 'Lyklaskipan',
+  layoutAuto: (layout: string) => `Sjálfvirkt: ${layout}`,
+  keyFree: 'laus',
+  legendReserved: 'frátekinn',
+  legendTool: 'verkfæri eða ræsivalmynd',
+  notOnKeyboard: 'Ekki á þessu lyklaborði:',
+  shortcutsOf: (action: string, shortcuts: string) => `„${action}“: ${shortcuts}`,
+  filterKey: (key: string) => `Lykill: ${key}`,
+  clearFilter: (key: string) => `Sýna aftur alla lykla, ekki bara ${key}`,
+  nothingOnKey: 'Enginn flýtilykill er á þessum lykli.',
+  usKeyboard: (s: string) => `Á bandarísku lyklaborði: ${s}`,
+  systemKeysMap:
+    'Eða smelltu á lykilinn á lyklaborðinu fyrir ofan. Lyklar sem kerfið heldur fyrir sig berast aldrei hingað og virka ekki fyrr en þeir hafa verið losaðir í kerfinu.',
 };

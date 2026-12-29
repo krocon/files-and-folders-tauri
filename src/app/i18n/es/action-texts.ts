@@ -5,12 +5,16 @@ import type { ACTION_EN } from '../../core/actions/action-texts';
 export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   defaultKeymap: 'Atajos predeterminados',
   shortcutFile: 'Archivo de atajos',
-  invalidShortcut: (source, raw, id) => `${source}: «${raw}» para ${id} no es un atajo válido.`,
-  reservedShortcut: (source, raw, id) =>
-    `${source}: «${raw}» para ${id} está reservado y se ha ignorado.`,
-  unknownDefault: (id) => `Atajos predeterminados: acción desconocida ${id}.`,
-  unknownOverride: (id) => `Archivo de atajos: se ha ignorado la acción desconocida ${id}.`,
-  conflict: (s, owner, id) => `El atajo ${s} lo usan ${owner} y ${id}; ${owner} lo conserva.`,
+  invalidShortcut: (source, raw, action) =>
+    `${source}: «${raw}» para «${action}» no es un atajo válido.`,
+  reservedShortcut: (source, shortcut, action) =>
+    `${source}: el atajo ${shortcut} para «${action}» está reservado y se ha ignorado.`,
+  unknownDefault: (id) => `Atajos predeterminados: acción desconocida «${id}».`,
+  unknownOverride: (id) => `Archivo de atajos: se ha ignorado la acción desconocida «${id}».`,
+  conflict: (s, owner, action) =>
+    `El atajo ${s} lo usa «${owner}» y también «${action}»; lo conserva «${owner}».`,
+  chordWins: (s, action, chord, owner) =>
+    `El atajo ${s} para «${action}» no tiene efecto: es el comienzo de ${chord} («${owner}»).`,
   extraInvalid: (label, shortcut) => `${label}: el atajo «${shortcut}» no es válido.`,
   extraTaken: (label, shortcut, owner) => `${label}: el atajo ${shortcut} ya lo usa «${owner}».`,
   comingIn: (label, prompt) => `${label} – llegará en el prompt ${prompt}.`,

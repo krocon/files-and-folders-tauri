@@ -1,5 +1,8 @@
 import type { ACT_EN } from '../../features/actions/actions-texts';
 import type { PartialTranslation } from '../../core/i18n/i18n';
+import { counted } from './words';
+
+const countShortcuts = counted('shortcut', 'shortcuts');
 
 export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   cancel: 'Ikkanċella',
@@ -101,4 +104,51 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   changed: 'mibdul',
   reset: 'Irrisettja',
   resetFor: (label: string) => `Irrisettja ${label}`,
+  addShortcut: '+ Żid',
+  addShortcutFor: (label: string) => `Żid shortcut għal ${label}`,
+  removeOne: (shortcut: string, label: string) => `Neħħi ${shortcut} minn ${label}`,
+  shortcutLimit: (n: number) => `Azzjoni jista’ jkollha massimu ta’ ${countShortcuts(n)}.`,
+  systemKeys: 'It-tasti li s-sistema żżomm għaliha qatt ma jaslu hawn.',
+  useHere: 'Uża hawn',
+  alreadyHere: (s: string) => `Din l-azzjoni diġà għandha ${s}.`,
+  reservedSystem: (s: string) => `${s} huwa tal-menu ta’ macOS.`,
+  reservedList: (s: string) => `${s} imexxi l-kursur fil-lista tal-fajls.`,
+  reservedBrowser: (s: string) => `Il-brawżer iżomm ${s} għalih.`,
+  escapeCancels: (s: string) => `${s} jikkanċella kullimkien u ma jistax jingħata lil azzjoni.`,
+  startsChord: (s: string, chords: string) =>
+    `${s} huwa l-ewwel tast ta’ ${chords} u ma jistax jintuża waħdu.`,
+  chordOf: (chord: string, action: string) => `${chord} (“${action}”)`,
+  startsSearch: (s: string, modifiers: string) =>
+    `${s} waħdu jibda t-tiftix rapidu fil-lista. Żomm magħfus ${modifiers} miegħu.`,
+  modifiersMac: '⌘, ⌃ jew ⌥',
+  modifiersPc: 'Ctrl jew Alt',
+  belongsTo: (s: string, owner: string) => `${s} huwa ta’ “${owner}”.`,
+  keeps: (owner: string, shortcuts: string) => `L-azzjoni “${owner}” iżżomm ${shortcuts}.`,
+  keepsNone: (owner: string) => `“${owner}” jibqa’ mingħajr shortcut.`,
+  nowRuns: (s: string, action: string) => `${s} issa jħaddem “${action}”.`,
+  extrasGroup: 'Għodod u menu tal-bidu',
+  changeInTools: 'Biddel fl-għodod…',
+  changeInStarter: 'Biddel fil-menu tal-bidu…',
+  shortcutProblems: 'Problemi bix-shortcuts',
+  keyboardLabel: 'Tastiera',
+  showKeyboard: 'Uri t-tastiera',
+  hideKeyboard: 'Aħbi t-tastiera',
+  keyboardNoRoom: 'F’tieqa akbar tidher tastiera hawn.',
+  modifiersLabel: 'Tasti modifikaturi',
+  noModifier: 'Mingħajr modifikatur',
+  modifierNames: { ctrl: 'Control', alt: 'Option', shift: 'Shift', mod: 'Command' },
+  layer: (modifiers: string, n: number) => `${modifiers} · ${countShortcuts(n)}`,
+  layoutLabel: 'Tqassim tat-tastiera',
+  layoutAuto: (layout: string) => `Awtomatiku: ${layout}`,
+  keyFree: 'liberu',
+  legendReserved: 'riżervat',
+  legendTool: 'għodda jew menu tal-bidu',
+  notOnKeyboard: 'Mhux fuq din it-tastiera:',
+  shortcutsOf: (action: string, shortcuts: string) => `“${action}”: ${shortcuts}`,
+  filterKey: (key: string) => `Tast: ${key}`,
+  clearFilter: (key: string) => `Erġa’ uri t-tasti kollha, mhux ${key} biss`,
+  nothingOnKey: 'Dan it-tast m’għandux shortcut.',
+  usKeyboard: (s: string) => `Fuq tastiera Amerikana: ${s}`,
+  systemKeysMap:
+    'Jew ikklikkja t-tast fuq it-tastiera ta’ hawn fuq. Dak li s-sistema żżomm għaliha qatt ma jasal hawn u jaħdem biss wara li jinħeles fis-sistema.',
 };

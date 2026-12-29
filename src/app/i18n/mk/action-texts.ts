@@ -4,15 +4,17 @@ import type { PartialTranslation } from '../../core/i18n/i18n';
 export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   defaultKeymap: 'Стандардни кратенки',
   shortcutFile: 'Датотека со кратенки',
-  invalidShortcut: (source: string, raw: string, id: string) =>
-    `${source}: „${raw}“ за ${id} не е важечка кратенка.`,
-  reservedShortcut: (source: string, raw: string, id: string) =>
-    `${source}: „${raw}“ за ${id} е резервирана и беше игнорирана.`,
-  unknownDefault: (id: string) => `Стандардни кратенки: непознато дејство ${id}.`,
+  invalidShortcut: (source: string, raw: string, action: string) =>
+    `${source}: „${raw}“ за дејството „${action}“ не е важечка кратенка.`,
+  reservedShortcut: (source: string, shortcut: string, action: string) =>
+    `${source}: кратенката ${shortcut} за дејството „${action}“ е резервирана и беше игнорирана.`,
+  unknownDefault: (id: string) => `Стандардни кратенки: непознато дејство „${id}“.`,
   unknownOverride: (id: string) =>
-    `Датотека со кратенки: непознатото дејство ${id} беше игнорирано.`,
-  conflict: (s: string, owner: string, id: string) =>
-    `Кратенката ${s} ја користат ${owner} и ${id}; ја задржува ${owner}.`,
+    `Датотека со кратенки: непознатото дејство „${id}“ беше игнорирано.`,
+  conflict: (s: string, owner: string, action: string) =>
+    `Кратенката ${s} ја користат „${owner}“ и „${action}“; ја задржува „${owner}“.`,
+  chordWins: (s: string, action: string, chord: string, owner: string) =>
+    `Кратенката ${s} за дејството „${action}“ не работи: со неа почнува ${chord} („${owner}“).`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: кратенката „${shortcut}“ не е важечка.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

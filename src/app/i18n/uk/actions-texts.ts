@@ -1,5 +1,8 @@
 import type { ACT_EN } from '../../features/actions/actions-texts';
 import type { PartialTranslation } from '../../core/i18n/i18n';
+import { counted } from './words';
+
+const countShortcuts = counted('сполучення', 'сполучення', 'сполучень');
 
 /** Texts of the palette, the pattern and shortcut dialogs, the Actions menu (design 015). */
 export const actionsUi: PartialTranslation<typeof ACT_EN> = {
@@ -102,4 +105,52 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   changed: 'змінено',
   reset: 'Скинути',
   resetFor: (label: string) => `Скинути «${label}»`,
+  addShortcut: '+ Додати',
+  addShortcutFor: (label: string) => `Додати сполучення клавіш для «${label}»`,
+  removeOne: (shortcut: string, label: string) => `Вилучити сполучення ${shortcut} для «${label}»`,
+  shortcutLimit: (n: number) => `Дія може мати не більше ніж ${n} сполучень клавіш.`,
+  systemKeys: 'Клавіші, які система залишає за собою, сюди не доходять.',
+  useHere: 'Використати тут',
+  alreadyHere: (s: string) => `Ця дія вже має сполучення ${s}.`,
+  reservedSystem: (s: string) => `${s} належить меню macOS.`,
+  reservedList: (s: string) => `${s} переміщує курсор у списку файлів.`,
+  reservedBrowser: (s: string) => `Браузер залишає ${s} за собою.`,
+  escapeCancels: (s: string) =>
+    `${s} усюди означає скасування, тому цю клавішу не можна призначити дії.`,
+  startsChord: (s: string, chords: string) =>
+    `${s} – перше натискання в ${chords}, тому окремо це сполучення призначити не можна.`,
+  chordOf: (chord: string, action: string) => `${chord} («${action}»)`,
+  startsSearch: (s: string, modifiers: string) =>
+    `${s} без модифікатора запускає швидкий пошук у списку. Утримуйте також ${modifiers}.`,
+  modifiersMac: '⌘, ⌃ або ⌥',
+  modifiersPc: 'Ctrl або Alt',
+  belongsTo: (s: string, owner: string) => `Сполучення ${s} уже зайняте: «${owner}».`,
+  keeps: (owner: string, shortcuts: string) => `«${owner}» і далі матиме ${shortcuts}.`,
+  keepsNone: (owner: string) => `«${owner}» залишиться без сполучення клавіш.`,
+  nowRuns: (s: string, action: string) => `${s} тепер викликає «${action}».`,
+  extrasGroup: 'Інструменти та меню запуску',
+  changeInTools: 'Змінити в інструментах…',
+  changeInStarter: 'Змінити в меню запуску…',
+  shortcutProblems: 'Проблеми зі сполученнями клавіш',
+  keyboardLabel: 'Клавіатура',
+  showKeyboard: 'Показати клавіатуру',
+  hideKeyboard: 'Сховати клавіатуру',
+  keyboardNoRoom: 'У більшому вікні тут з’явиться клавіатура.',
+  modifiersLabel: 'Клавіші-модифікатори',
+  noModifier: 'Без модифікатора',
+  modifierNames: { ctrl: 'Control', alt: 'Option', shift: 'Shift', mod: 'Command' },
+  layer: (modifiers: string, n: number) => `${modifiers} · ${countShortcuts(n)}`,
+  layoutLabel: 'Розкладка',
+  layoutAuto: (layout: string) => `Автоматично: ${layout}`,
+  keyFree: 'вільна',
+  legendReserved: 'зарезервована',
+  legendTool: 'інструмент або меню запуску',
+  notOnKeyboard: 'Немає на цій клавіатурі:',
+  shortcutsOf: (action: string, shortcuts: string) => `«${action}»: ${shortcuts}`,
+  filterKey: (key: string) => `Клавіша: ${key}`,
+  clearFilter: (key: string) => `Знову показати всі клавіші, а не лише ${key}`,
+  nothingOnKey: 'Сполучень із цією клавішею немає.',
+  usKeyboard: (s: string) => `На американській клавіатурі: ${s}`,
+  systemKeysMap:
+    'Або клацніть потрібну клавішу на клавіатурі вище. Сполучення, які система залишає за собою, сюди не доходять і працюють, лише якщо звільнити їх у системі.',
 };

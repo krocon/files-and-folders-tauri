@@ -5,15 +5,17 @@ import type { PartialTranslation } from '../../core/i18n/i18n';
 export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   defaultKeymap: 'Standardbeleeung vun den Tasten',
   shortcutFile: 'Fichier mat de Raccourcien',
-  invalidShortcut: (source: string, raw: string, id: string) =>
-    `${source}: „${raw}“ fir ${id} ass kee valabele Raccourci.`,
-  reservedShortcut: (source: string, raw: string, id: string) =>
-    `${source}: „${raw}“ fir ${id} ass reservéiert a gouf ignoréiert.`,
-  unknownDefault: (id: string) => `Standardbeleeung vun den Tasten: onbekannt Aktioun ${id}.`,
+  invalidShortcut: (source: string, raw: string, action: string) =>
+    `${source}: „${raw}“ fir „${action}“ ass kee valabele Raccourci.`,
+  reservedShortcut: (source: string, shortcut: string, action: string) =>
+    `${source}: ${shortcut} fir „${action}“ ass reservéiert a gouf ignoréiert.`,
+  unknownDefault: (id: string) => `Standardbeleeung vun den Tasten: onbekannt Aktioun „${id}“.`,
   unknownOverride: (id: string) =>
-    `Fichier mat de Raccourcien: déi onbekannt Aktioun ${id} gouf ignoréiert.`,
-  conflict: (s: string, owner: string, id: string) =>
-    `De Raccourci ${s} gëtt vun ${owner} a vun ${id} benotzt; ${owner} behält en.`,
+    `Fichier mat de Raccourcien: déi onbekannt Aktioun „${id}“ gouf ignoréiert.`,
+  conflict: (s: string, owner: string, action: string) =>
+    `De Raccourci ${s} gëtt vun „${owner}“ a vun „${action}“ benotzt; „${owner}“ behält en.`,
+  chordWins: (s: string, action: string, chord: string, owner: string) =>
+    `De Raccourci ${s} fir „${action}“ huet keng Wierkung: domat fänkt ${chord} („${owner}“) un.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: de Raccourci „${shortcut}“ ass net valabel.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

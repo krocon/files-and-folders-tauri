@@ -5,14 +5,16 @@ import type { PartialTranslation } from '../../core/i18n/i18n';
 export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   defaultKeymap: 'Типові сполучення клавіш',
   shortcutFile: 'Файл сполучень клавіш',
-  invalidShortcut: (source: string, raw: string, id: string) =>
-    `${source}: «${raw}» для ${id} – недійсне сполучення клавіш.`,
-  reservedShortcut: (source: string, raw: string, id: string) =>
-    `${source}: «${raw}» для ${id} зарезервовано, його проігноровано.`,
-  unknownDefault: (id: string) => `Типові сполучення клавіш: невідома дія ${id}.`,
-  unknownOverride: (id: string) => `Файл сполучень клавіш: невідому дію ${id} проігноровано.`,
-  conflict: (s: string, owner: string, id: string) =>
-    `Сполучення ${s} використовують ${owner} і ${id}; воно залишається за ${owner}.`,
+  invalidShortcut: (source: string, raw: string, action: string) =>
+    `${source}: «${raw}» для дії «${action}» – недійсне сполучення клавіш.`,
+  reservedShortcut: (source: string, shortcut: string, action: string) =>
+    `${source}: сполучення ${shortcut} для дії «${action}» зарезервоване, його проігноровано.`,
+  unknownDefault: (id: string) => `Типові сполучення клавіш: невідома дія «${id}».`,
+  unknownOverride: (id: string) => `Файл сполучень клавіш: невідому дію «${id}» проігноровано.`,
+  conflict: (s: string, owner: string, action: string) =>
+    `Сполучення ${s} використовують дії «${owner}» і «${action}»; воно залишається за «${owner}».`,
+  chordWins: (s: string, action: string, chord: string, owner: string) =>
+    `Сполучення ${s} для дії «${action}» не працює: з нього починається ${chord} («${owner}»).`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: сполучення клавіш «${shortcut}» недійсне.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

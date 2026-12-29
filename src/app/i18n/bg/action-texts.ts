@@ -4,15 +4,17 @@ import type { PartialTranslation } from '../../core/i18n/i18n';
 export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   defaultKeymap: 'Клавиши по подразбиране',
   shortcutFile: 'Файл с клавишни комбинации',
-  invalidShortcut: (source: string, raw: string, id: string) =>
-    `${source}: „${raw}“ за ${id} не е валидна клавишна комбинация.`,
-  reservedShortcut: (source: string, raw: string, id: string) =>
-    `${source}: „${raw}“ за ${id} е запазена и беше пренебрегната.`,
-  unknownDefault: (id: string) => `Клавиши по подразбиране: неизвестно действие ${id}.`,
+  invalidShortcut: (source: string, raw: string, action: string) =>
+    `${source}: „${raw}“ за действието „${action}“ не е валидна клавишна комбинация.`,
+  reservedShortcut: (source: string, shortcut: string, action: string) =>
+    `${source}: комбинацията ${shortcut} за действието „${action}“ е запазена и беше пренебрегната.`,
+  unknownDefault: (id: string) => `Клавиши по подразбиране: неизвестно действие „${id}“.`,
   unknownOverride: (id: string) =>
-    `Файл с клавишни комбинации: неизвестното действие ${id} беше пренебрегнато.`,
-  conflict: (s: string, owner: string, id: string) =>
-    `Комбинацията ${s} се използва от ${owner} и ${id}; остава за ${owner}.`,
+    `Файл с клавишни комбинации: неизвестното действие „${id}“ беше пренебрегнато.`,
+  conflict: (s: string, owner: string, action: string) =>
+    `Комбинацията ${s} се използва от „${owner}“ и „${action}“; остава за „${owner}“.`,
+  chordWins: (s: string, action: string, chord: string, owner: string) =>
+    `Комбинацията ${s} за действието „${action}“ не работи: с нея започва ${chord} („${owner}“).`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: клавишната комбинация „${shortcut}“ не е валидна.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

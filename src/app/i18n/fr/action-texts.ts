@@ -5,14 +5,16 @@ import type { ACTION_EN } from '../../core/actions/action-texts';
 export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   defaultKeymap: 'Raccourcis par défaut',
   shortcutFile: 'Fichier de raccourcis',
-  invalidShortcut: (source, raw, id) =>
-    `${source} : « ${raw} » pour ${id} n’est pas un raccourci valide.`,
-  reservedShortcut: (source, raw, id) =>
-    `${source} : « ${raw} » pour ${id} est réservé et a été ignoré.`,
-  unknownDefault: (id) => `Raccourcis par défaut : action inconnue ${id}.`,
-  unknownOverride: (id) => `Fichier de raccourcis : l’action inconnue ${id} a été ignorée.`,
-  conflict: (s, owner, id) =>
-    `Le raccourci ${s} est utilisé par ${owner} et ${id} ; ${owner} le conserve.`,
+  invalidShortcut: (source, raw, action) =>
+    `${source} : « ${raw} » pour « ${action} » n’est pas un raccourci valide.`,
+  reservedShortcut: (source, shortcut, action) =>
+    `${source} : le raccourci ${shortcut} pour « ${action} » est réservé et a été ignoré.`,
+  unknownDefault: (id) => `Raccourcis par défaut : action inconnue « ${id} ».`,
+  unknownOverride: (id) => `Fichier de raccourcis : l’action inconnue « ${id} » a été ignorée.`,
+  conflict: (s, owner, action) =>
+    `Le raccourci ${s} est utilisé par « ${owner} » et « ${action} » ; « ${owner} » le conserve.`,
+  chordWins: (s, action, chord, owner) =>
+    `Le raccourci ${s} pour « ${action} » est sans effet : c’est le début de ${chord} (« ${owner} »).`,
   extraInvalid: (label, shortcut) => `${label} : le raccourci « ${shortcut} » n’est pas valide.`,
   extraTaken: (label, shortcut, owner) =>
     `${label} : le raccourci ${shortcut} est déjà pris par « ${owner} ».`,

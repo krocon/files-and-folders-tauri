@@ -97,4 +97,57 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   changed: 'gewijzigd',
   reset: 'Terugzetten',
   resetFor: (label: string) => `${label} terugzetten`,
+  addShortcut: '+ Nieuw',
+  addShortcutFor: (label: string) => `Nieuwe sneltoets voor ${label}`,
+  removeOne: (shortcut: string, label: string) => `${shortcut} verwijderen bij ${label}`,
+  shortcutLimit: (n: number) => `Een actie kan maximaal ${n} sneltoetsen hebben.`,
+  systemKeys: 'Toetsen die het systeem zelf gebruikt, komen hier nooit aan.',
+  useHere: 'Hier gebruiken',
+  // why a key is refused
+  alreadyHere: (s: string) => `Deze actie heeft ${s} al.`,
+  reservedSystem: (s: string) => `${s} hoort bij de menubalk van macOS.`,
+  reservedList: (s: string) => `${s} verplaatst de cursor in de bestandslijst.`,
+  reservedBrowser: (s: string) => `De browser gebruikt ${s} zelf.`,
+  escapeCancels: (s: string) =>
+    `${s} annuleert overal en kan niet aan een actie worden toegewezen.`,
+  startsChord: (s: string, chords: string) =>
+    `${s} is de eerste toets van ${chords} en kan niet op zichzelf staan.`,
+  chordOf: (chord: string, action: string) => `${chord} (“${action}”)`,
+  startsSearch: (s: string, modifiers: string) =>
+    `Met alleen ${s} start je snelzoeken in de lijst. Houd ook ${modifiers} ingedrukt.`,
+  modifiersMac: '⌘, ⌃ of ⌥',
+  modifiersPc: 'Ctrl of Alt',
+  // the question before a shortcut moves
+  belongsTo: (s: string, owner: string) => `${s} hoort bij “${owner}”.`,
+  keeps: (owner: string, shortcuts: string) => `“${owner}” behoudt ${shortcuts}.`,
+  keepsNone: (owner: string) => `“${owner}” heeft dan geen sneltoets meer.`,
+  nowRuns: (s: string, action: string) => `${s} voert nu “${action}” uit.`,
+  extrasGroup: 'Hulpprogramma’s en snelstartmenu',
+  changeInTools: 'Wijzigen bij Hulpprogramma’s…',
+  changeInStarter: 'Wijzigen in snelstartmenu…',
+  shortcutProblems: 'Problemen met de sneltoetsen',
+  // the drawn keyboard
+  keyboardLabel: 'Toetsenbord',
+  showKeyboard: 'Toetsenbord tonen',
+  hideKeyboard: 'Toetsenbord verbergen',
+  keyboardNoRoom: 'In een groter venster staat hier een toetsenbord.',
+  modifiersLabel: 'Combinatietoetsen',
+  noModifier: 'Zonder combinatietoets',
+  // what a screen reader says for ⌃ ⌥ ⇧ ⌘
+  modifierNames: { ctrl: 'Control', alt: 'Option', shift: 'Shift', mod: 'Command' },
+  layer: (modifiers: string, n: number) =>
+    `${modifiers} · ${n} ${n === 1 ? 'sneltoets' : 'sneltoetsen'}`,
+  layoutLabel: 'Toetsenbordindeling',
+  layoutAuto: (layout: string) => `Automatisch: ${layout}`,
+  keyFree: 'vrij',
+  legendReserved: 'gereserveerd',
+  legendTool: 'hulpprogramma of snelstartmenu',
+  notOnKeyboard: 'Niet op dit toetsenbord:',
+  shortcutsOf: (action: string, shortcuts: string) => `“${action}”: ${shortcuts}`,
+  filterKey: (key: string) => `Toets: ${key}`,
+  clearFilter: (key: string) => `Weer alle toetsen tonen, niet alleen ${key}`,
+  nothingOnKey: 'Er is geen sneltoets met deze toets.',
+  usKeyboard: (s: string) => `Op een Amerikaans toetsenbord: ${s}`,
+  systemKeysMap:
+    'Of klik de toets aan op het toetsenbord hierboven. Toetsen die het systeem zelf gebruikt, komen hier nooit aan en werken pas als ze in het systeem zijn vrijgegeven.',
 };

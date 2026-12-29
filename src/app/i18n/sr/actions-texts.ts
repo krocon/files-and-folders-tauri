@@ -1,5 +1,6 @@
 import type { ACT_EN } from '../../features/actions/actions-texts';
 import type { PartialTranslation } from '../../core/i18n/i18n';
+import { form } from './words';
 
 export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   cancel: 'Откажи',
@@ -97,4 +98,52 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   changed: 'измењено',
   reset: 'Ресетуј',
   resetFor: (label: string) => `Ресетуј: ${label}`,
+  addShortcut: '+ Додај',
+  addShortcutFor: (label: string) => `Додај пречицу за „${label}“`,
+  removeOne: (shortcut: string, label: string) => `Уклони пречицу ${shortcut} за „${label}“`,
+  shortcutLimit: (n: number) => `Радња може да има највише ${n} пречица.`,
+  systemKeys: 'Тастери које систем задржава за себе не стижу довде.',
+  useHere: 'Користи овде',
+  alreadyHere: (s: string) => `Ова радња већ има пречицу ${s}.`,
+  reservedSystem: (s: string) => `${s} припада менију система macOS.`,
+  reservedList: (s: string) => `${s} помера курсор у списку датотека.`,
+  reservedBrowser: (s: string) => `Прегледач задржава ${s} за себе.`,
+  escapeCancels: (s: string) => `${s} свуда значи отказивање и не може да се додели радњи.`,
+  startsChord: (s: string, chords: string) =>
+    `${s} је први тастер у ${chords} и не може да се користи самостално.`,
+  chordOf: (chord: string, action: string) => `${chord} („${action}“)`,
+  startsSearch: (s: string, modifiers: string) =>
+    `${s} без модификатора покреће брзу претрагу списка. Држите и ${modifiers}.`,
+  modifiersMac: '⌘, ⌃ или ⌥',
+  modifiersPc: 'Ctrl или Alt',
+  belongsTo: (s: string, owner: string) => `Пречицу ${s} већ користи „${owner}“.`,
+  keeps: (owner: string, shortcuts: string) => `„${owner}“ задржава ${shortcuts}.`,
+  keepsNone: (owner: string) => `„${owner}“ остаје без пречице.`,
+  nowRuns: (s: string, action: string) => `${s} сада покреће радњу „${action}“.`,
+  extrasGroup: 'Алатке и стартни мени',
+  changeInTools: 'Измени у алаткама…',
+  changeInStarter: 'Измени у стартном менију…',
+  shortcutProblems: 'Проблеми са пречицама',
+  keyboardLabel: 'Тастатура',
+  showKeyboard: 'Прикажи тастатуру',
+  hideKeyboard: 'Сакриј тастатуру',
+  keyboardNoRoom: 'У већем прозору овде се приказује тастатура.',
+  modifiersLabel: 'Модификаторски тастери',
+  noModifier: 'Без модификатора',
+  modifierNames: { ctrl: 'Control', alt: 'Option', shift: 'Shift', mod: 'Command' },
+  layer: (modifiers: string, n: number) =>
+    `${modifiers} · ${n} ${form(n, { one: 'пречица', few: 'пречице', other: 'пречица' })}`,
+  layoutLabel: 'Распоред',
+  layoutAuto: (layout: string) => `Аутоматски: ${layout}`,
+  keyFree: 'слободан',
+  legendReserved: 'резервисан',
+  legendTool: 'алатка или стартни мени',
+  notOnKeyboard: 'Нема на овој тастатури:',
+  shortcutsOf: (action: string, shortcuts: string) => `„${action}“: ${shortcuts}`,
+  filterKey: (key: string) => `Тастер: ${key}`,
+  clearFilter: (key: string) => `Поново прикажи све тастере, а не само ${key}`,
+  nothingOnKey: 'Нема пречица са овим тастером.',
+  usKeyboard: (s: string) => `На америчкој тастатури: ${s}`,
+  systemKeysMap:
+    'Или кликните на тастер на тастатури изнад. Пречице које систем задржава за себе не стижу довде и раде тек када их ослободите у систему.',
 };

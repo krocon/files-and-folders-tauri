@@ -110,6 +110,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       keywords:
         'miniaturi dale mărime dimensiune imagini fotografii previzualizare vizualizare mod',
     },
+    'keyboard.layout': {
+      label: 'Aranjamentul tastaturii',
+      help: 'Etichetele tastelor în fereastra „Scurtături de la tastatură”. Automat: se deduce din tastele pe care le apăsați. Dacă tastatura desenată are etichete greșite, alegeți aici aranjamentul dumneavoastră.',
+      keywords: 'tastatură aranjament dispunere qwerty qwertz taste etichete',
+    },
+    'keyboard.showMap': {
+      label: 'Afișează tastatura în fereastra de scurtături',
+      help: 'O tastatură desenată deasupra listei arată ce face fiecare tastă. Necesită o fereastră de cel puțin 1000 × 700 de pixeli.',
+      keywords: 'tastatură desen hartă taste scurtături',
+    },
     'folderMenu.recentOrder': {
       label: 'Dosare recente în meniul dosarelor ▾',
       help: 'Alfabetic (dosarele din același loc stau împreună) sau cele mai recente primele.',
@@ -323,6 +333,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automat',
     system: 'Sistem',
     session: 'Restaurează filele',
     home: 'Dosarul personal',

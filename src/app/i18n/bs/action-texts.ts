@@ -4,14 +4,16 @@ import type { PartialTranslation } from '../../core/i18n/i18n';
 export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   defaultKeymap: 'Zadane prečice',
   shortcutFile: 'Datoteka s prečicama',
-  invalidShortcut: (source: string, raw: string, id: string) =>
-    `${source}: „${raw}” za ${id} nije ispravna prečica.`,
-  reservedShortcut: (source: string, raw: string, id: string) =>
-    `${source}: „${raw}” za ${id} je rezervirana prečica i zanemarena je.`,
-  unknownDefault: (id: string) => `Zadane prečice: nepoznata akcija ${id}.`,
-  unknownOverride: (id: string) => `Datoteka s prečicama: nepoznata akcija ${id} je zanemarena.`,
-  conflict: (s: string, owner: string, id: string) =>
-    `Prečicu ${s} koriste ${owner} i ${id}; zadržava je ${owner}.`,
+  invalidShortcut: (source: string, raw: string, action: string) =>
+    `${source}: „${raw}” za akciju „${action}” nije ispravna prečica.`,
+  reservedShortcut: (source: string, shortcut: string, action: string) =>
+    `${source}: prečica ${shortcut} za akciju „${action}” je rezervirana i zanemarena je.`,
+  unknownDefault: (id: string) => `Zadane prečice: nepoznata akcija „${id}”.`,
+  unknownOverride: (id: string) => `Datoteka s prečicama: nepoznata akcija „${id}” je zanemarena.`,
+  conflict: (s: string, owner: string, action: string) =>
+    `Prečicu ${s} koriste „${owner}” i „${action}”; zadržava je „${owner}”.`,
+  chordWins: (s: string, action: string, chord: string, owner: string) =>
+    `Prečica ${s} za akciju „${action}” nema učinka: njome počinje ${chord} („${owner}”).`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: prečica „${shortcut}” nije ispravna.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

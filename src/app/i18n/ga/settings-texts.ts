@@ -121,6 +121,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Leithead tíle ina picteilíní (64–320) in amharc mionsamhlacha cluaisín (Amharc → Mionsamhlacha).',
       keywords: 'mionsamhlacha tíleanna méid pictiúir grianghraif réamhamharc amharc',
     },
+    'keyboard.layout': {
+      label: 'Leagan amach an mhéarchláir',
+      help: 'Lipéid na n-eochracha sa dialóg “Aicearraí méarchláir”. Uathoibríoch: aithnítear é ó na heochracha a chlóscríobhann tú. Má tá na lipéid mícheart sa phictiúr den mhéarchlár, roghnaigh do leagan amach féin anseo.',
+      keywords: 'méarchlár leagan amach qwerty qwertz eochracha lipéid',
+    },
+    'keyboard.showMap': {
+      label: 'Taispeáin an méarchlár sa dialóg aicearraí',
+      help: 'Léiríonn pictiúr de mhéarchlár os cionn an liosta cad a dhéanann gach eochair. Teastaíonn fuinneog 1000 × 700 picteilín ar a laghad.',
+      keywords: 'méarchlár pictiúr léarscáil eochracha aicearraí',
+    },
     'folderMenu.recentOrder': {
       label: 'Fillteáin le déanaí i roghchlár na bhfillteán ▾',
       help: 'In ord aibítre (bíonn fillteáin ón áit chéanna le chéile) nó an ceann is déanaí ar dtús.',
@@ -333,6 +343,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Uathoibríoch',
     system: 'An córas',
     session: 'Aischuir na cluaisíní',
     home: 'Fillteán baile',

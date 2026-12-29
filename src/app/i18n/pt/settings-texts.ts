@@ -109,6 +109,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Largura de um mosaico em píxeis (64–320) na vista de miniaturas de um separador (Ver → Vista de miniaturas).',
       keywords: 'miniaturas mosaicos tamanho imagens fotos fotografias pré-visualização vista modo',
     },
+    'keyboard.layout': {
+      label: 'Disposição do teclado',
+      help: 'Etiquetas das teclas na caixa de diálogo “Atalhos de teclado”. Automática: determinada pelas teclas que pressiona. Se o teclado desenhado tiver as etiquetas erradas, escolha aqui a sua disposição.',
+      keywords: 'teclado disposição esquema qwerty qwertz teclas etiquetas',
+    },
+    'keyboard.showMap': {
+      label: 'Mostrar o teclado na caixa de diálogo dos atalhos',
+      help: 'Um teclado desenhado por cima da lista mostra o que faz cada tecla. Precisa de uma janela com, pelo menos, 1000 × 700 píxeis.',
+      keywords: 'teclado desenho mapa teclas atalhos',
+    },
     'folderMenu.recentOrder': {
       label: 'Pastas recentes no menu de pastas ▾',
       help: 'Por ordem alfabética (as pastas do mesmo local ficam juntas) ou as mais recentes primeiro.',
@@ -323,6 +333,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automática',
     system: 'Sistema',
     session: 'Restaurar os separadores',
     home: 'Pasta pessoal',

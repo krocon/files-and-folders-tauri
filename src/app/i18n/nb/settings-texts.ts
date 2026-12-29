@@ -108,6 +108,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Bredden på en flis i piksler (64–320) i miniatyrvisningen av en fane (Vis → Miniatyrvisning).',
       keywords: 'miniatyrbilder miniatyrer fliser størrelse bilder foto forhåndsvisning visning',
     },
+    'keyboard.layout': {
+      label: 'Tastaturoppsett',
+      help: 'Teksten på tastene i dialogen «Hurtigtaster». Automatisk: bestemmes ut fra tastene du trykker på. Hvis teksten på det tegnede tastaturet er feil, kan du velge ditt eget oppsett her.',
+      keywords: 'tastatur tastaturoppsett layout qwerty qwertz taster tekst',
+    },
+    'keyboard.showMap': {
+      label: 'Vis tastaturet i dialogen for hurtigtaster',
+      help: 'Et tegnet tastatur over listen viser hva hver tast gjør. Det krever et vindu på minst 1000 × 700 piksler.',
+      keywords: 'tastatur tegning oversikt taster hurtigtaster',
+    },
     'folderMenu.recentOrder': {
       label: 'Nylig brukte mapper i mappemenyen ▾',
       help: 'Alfabetisk (mapper fra samme sted står sammen) eller de siste først.',
@@ -320,6 +330,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automatisk',
     system: 'System',
     session: 'Gjenopprett fanene',
     home: 'Hjemmemappen',

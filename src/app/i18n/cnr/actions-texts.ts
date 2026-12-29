@@ -1,5 +1,6 @@
 import type { ACT_EN } from '../../features/actions/actions-texts';
 import type { PartialTranslation } from '../../core/i18n/i18n';
+import { form } from './words';
 
 export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   cancel: 'Otkaži',
@@ -97,4 +98,52 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   changed: 'izmijenjeno',
   reset: 'Resetuj',
   resetFor: (label: string) => `Resetuj: ${label}`,
+  addShortcut: '+ Dodaj',
+  addShortcutFor: (label: string) => `Dodaj prečicu za radnju „${label}“`,
+  removeOne: (shortcut: string, label: string) => `Ukloni prečicu ${shortcut} za radnju „${label}“`,
+  shortcutLimit: (n: number) => `Radnja može imati najviše ${n} prečica.`,
+  systemKeys: 'Tasteri koje sistem zadržava za sebe ovdje nikad ne stižu.',
+  useHere: 'Koristi ovdje',
+  alreadyHere: (s: string) => `Ova radnja već ima prečicu ${s}.`,
+  reservedSystem: (s: string) => `${s} pripada meniju sistema macOS.`,
+  reservedList: (s: string) => `${s} pomjera kursor u spisku datoteka.`,
+  reservedBrowser: (s: string) => `Pregledač zadržava ${s} za sebe.`,
+  escapeCancels: (s: string) => `${s} svuda znači otkazivanje i ne može se dodijeliti radnji.`,
+  startsChord: (s: string, chords: string) =>
+    `${s} ne može biti samostalna prečica: to je prvi taster za ${chords}.`,
+  chordOf: (chord: string, action: string) => `${chord} („${action}“)`,
+  startsSearch: (s: string, modifiers: string) =>
+    `Sam taster ${s} pokreće brzu pretragu spiska. Uz njega držite ${modifiers}.`,
+  modifiersMac: '⌘, ⌃ ili ⌥',
+  modifiersPc: 'Ctrl ili Alt',
+  belongsTo: (s: string, owner: string) => `Prečicu ${s} koristi „${owner}“.`,
+  keeps: (owner: string, shortcuts: string) => `„${owner}“ zadržava ${shortcuts}.`,
+  keepsNone: (owner: string) => `„${owner}“ ostaje bez prečice.`,
+  nowRuns: (s: string, action: string) => `${s} sada pokreće „${action}“.`,
+  extrasGroup: 'Alatke i startni meni',
+  changeInTools: 'Izmijeni u alatkama…',
+  changeInStarter: 'Izmijeni u startnom meniju…',
+  shortcutProblems: 'Problemi sa prečicama',
+  keyboardLabel: 'Tastatura',
+  showKeyboard: 'Prikaži tastaturu',
+  hideKeyboard: 'Sakrij tastaturu',
+  keyboardNoRoom: 'U većem prozoru se ovdje prikazuje tastatura.',
+  modifiersLabel: 'Modifikatori',
+  noModifier: 'Bez modifikatora',
+  modifierNames: { ctrl: 'Control', alt: 'Option', shift: 'Shift', mod: 'Command' },
+  layer: (modifiers: string, n: number) =>
+    `${modifiers} · ${n} ${form(n, { one: 'prečica', few: 'prečice', other: 'prečica' })}`,
+  layoutLabel: 'Raspored tastera',
+  layoutAuto: (layout: string) => `Automatski: ${layout}`,
+  keyFree: 'slobodan',
+  legendReserved: 'rezervisan',
+  legendTool: 'alatka ili startni meni',
+  notOnKeyboard: 'Nema na ovoj tastaturi:',
+  shortcutsOf: (action: string, shortcuts: string) => `„${action}“: ${shortcuts}`,
+  filterKey: (key: string) => `Taster: ${key}`,
+  clearFilter: (key: string) => `Ponovo prikaži sve tastere, ne samo ${key}`,
+  nothingOnKey: 'Ovaj taster nema prečicu.',
+  usKeyboard: (s: string) => `Na američkoj tastaturi: ${s}`,
+  systemKeysMap:
+    'Ili kliknite na taster na tastaturi iznad. Tasteri koje sistem zadržava za sebe ovdje nikad ne stižu i rade tek kada se oslobode u sistemu.',
 };

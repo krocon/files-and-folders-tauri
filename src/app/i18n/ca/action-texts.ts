@@ -4,14 +4,16 @@ import type { PartialTranslation } from '../../core/i18n/i18n';
 export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   defaultKeymap: 'Dreceres per defecte',
   shortcutFile: 'Fitxer de dreceres',
-  invalidShortcut: (source: string, raw: string, id: string) =>
-    `${source}: «${raw}» per a ${id} no és una drecera vàlida.`,
-  reservedShortcut: (source: string, raw: string, id: string) =>
-    `${source}: «${raw}» per a ${id} està reservada i s’ha ignorat.`,
-  unknownDefault: (id: string) => `Dreceres per defecte: acció desconeguda ${id}.`,
-  unknownOverride: (id: string) => `Fitxer de dreceres: s’ha ignorat l’acció desconeguda ${id}.`,
-  conflict: (s: string, owner: string, id: string) =>
-    `${owner} i ${id} fan servir la drecera ${s}; es queda per a ${owner}.`,
+  invalidShortcut: (source: string, raw: string, action: string) =>
+    `${source}: «${raw}» per a «${action}» no és una drecera vàlida.`,
+  reservedShortcut: (source: string, shortcut: string, action: string) =>
+    `${source}: la drecera ${shortcut} per a «${action}» està reservada i s’ha ignorat.`,
+  unknownDefault: (id: string) => `Dreceres per defecte: acció desconeguda «${id}».`,
+  unknownOverride: (id: string) => `Fitxer de dreceres: s’ha ignorat l’acció desconeguda «${id}».`,
+  conflict: (s: string, owner: string, action: string) =>
+    `«${owner}» i «${action}» fan servir la drecera ${s}; la conserva «${owner}».`,
+  chordWins: (s: string, action: string, chord: string, owner: string) =>
+    `La drecera ${s} per a «${action}» no té cap efecte: és l’inici de ${chord} («${owner}»).`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: la drecera «${shortcut}» no és vàlida.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

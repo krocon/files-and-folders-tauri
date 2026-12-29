@@ -107,6 +107,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Breedte van een tegel in pixels (64–320) in de miniatuurweergave van een tabblad (Weergave → Miniatuurweergave).',
       keywords: 'miniaturen tegels grootte afbeeldingen foto weergave modus',
     },
+    'keyboard.layout': {
+      label: 'Toetsenbordindeling',
+      help: 'Opschriften van de toetsen in het dialoogvenster “Sneltoetsen”. Automatisch: afgeleid van de toetsen die je typt. Kloppen de opschriften van het getekende toetsenbord niet, kies dan hier je eigen indeling.',
+      keywords: 'toetsenbord indeling qwerty qwertz toetsen opschrift',
+    },
+    'keyboard.showMap': {
+      label: 'Toetsenbord tonen in het dialoogvenster met sneltoetsen',
+      help: 'Een getekend toetsenbord boven de lijst laat zien wat elke toets doet. Het venster moet daarvoor minstens 1000 × 700 pixels groot zijn.',
+      keywords: 'toetsenbord tekening overzicht toetsen sneltoetsen',
+    },
     'folderMenu.recentOrder': {
       label: 'Recente mappen in het mappenmenu ▾',
       help: 'Alfabetisch (mappen van dezelfde plek staan bij elkaar) of de meest recente eerst.',
@@ -320,6 +330,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automatisch',
     system: 'Systeem',
     session: 'Tabbladen herstellen',
     home: 'Thuismap',

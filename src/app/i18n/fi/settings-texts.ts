@@ -108,6 +108,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Ruudun leveys kuvapisteinä (64–320) välilehden pienoiskuvanäkymässä (Näytä → Pienoiskuvanäkymä).',
       keywords: 'pienoiskuvat ruudut koko kuvat valokuvat esikatselu näkymä',
     },
+    'keyboard.layout': {
+      label: 'Näppäimistöasettelu',
+      help: 'Näppäinten merkinnät valintaikkunassa ”Pikanäppäimet”. Automaattinen: päätellään näppäimistä, joita painat. Jos piirretyn näppäimistön merkinnät ovat väärät, valitse oma asettelusi tästä.',
+      keywords: 'näppäimistö asettelu qwerty qwertz näppäimet merkinnät',
+    },
+    'keyboard.showMap': {
+      label: 'Näytä näppäimistö pikanäppäinten valintaikkunassa',
+      help: 'Luettelon yläpuolelle piirretty näppäimistö näyttää, mitä kukin näppäin tekee. Ikkunan koon on oltava vähintään 1000 × 700 kuvapistettä.',
+      keywords: 'näppäimistö piirros kartta näppäimet pikanäppäimet',
+    },
     'folderMenu.recentOrder': {
       label: 'Viimeisimmät kansiot kansiovalikossa ▾',
       help: 'Aakkosjärjestyksessä (saman paikan kansiot vierekkäin) tai viimeksi käytetty ensin.',
@@ -320,6 +330,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automaattinen',
     system: 'Järjestelmä',
     session: 'Palauta välilehdet',
     home: 'Kotikansio',

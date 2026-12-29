@@ -108,6 +108,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Lled teilsen mewn picseli (64–320) yng ngolwg mân-luniau tab (Golwg → Mân-luniau).',
       keywords: 'mân-luniau teils maint lluniau rhagolwg golwg modd thumbnails',
     },
+    'keyboard.layout': {
+      label: 'Cynllun y bysellfwrdd',
+      help: 'Labeli’r bysellau yn y deialog “Llwybrau byr bysellfwrdd”. Awtomatig: fe’i canfyddir o’r bysellau rydych yn eu teipio. Os yw’r labeli yn y llun o’r bysellfwrdd yn anghywir, dewiswch eich cynllun chi yma.',
+      keywords: 'bysellfwrdd cynllun qwerty qwertz bysellau labeli keyboard layout',
+    },
+    'keyboard.showMap': {
+      label: 'Dangos y bysellfwrdd yn y deialog llwybrau byr',
+      help: 'Mae llun o fysellfwrdd uwchben y rhestr yn dangos beth mae pob bysell yn ei wneud. Mae angen ffenestr o 1000 × 700 picsel o leiaf.',
+      keywords: 'bysellfwrdd llun map bysellau llwybrau byr',
+    },
     'folderMenu.recentOrder': {
       label: 'Ffolderi diweddar yn y ddewislen ffolderi ▾',
       help: 'Yn nhrefn yr wyddor (mae ffolderi o’r un lle’n sefyll gyda’i gilydd) neu’r diweddaraf yn gyntaf.',
@@ -320,6 +330,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Awtomatig',
     system: 'System',
     session: 'Adfer y tabiau',
     home: 'Ffolder gartref',

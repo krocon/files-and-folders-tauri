@@ -116,6 +116,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Širina ploščice v slikovnih pikah (64–320) v pogledu s sličicami (Pogled → Sličice).',
       keywords: 'sličice ploščice velikost slike fotografije predogled pogled način',
     },
+    'keyboard.layout': {
+      label: 'Razporeditev tipkovnice',
+      help: 'Oznake tipk v oknu »Bližnjice na tipkovnici«. Samodejno: razporeditev se prepozna po tipkah, ki jih pritiskate. Če so oznake na narisani tipkovnici napačne, tukaj izberite svojo razporeditev.',
+      keywords: 'tipkovnica razporeditev qwerty qwertz tipke oznake',
+    },
+    'keyboard.showMap': {
+      label: 'Pokaži tipkovnico v oknu z bližnjicami',
+      help: 'Narisana tipkovnica nad seznamom pokaže, kaj naredi posamezna tipka. Potrebno je okno velikosti vsaj 1000 × 700 slikovnih pik.',
+      keywords: 'tipkovnica risba prikaz tipke bližnjice',
+    },
     'folderMenu.recentOrder': {
       label: 'Nedavne mape v meniju map ▾',
       help: 'Po abecedi (mape istega mesta so skupaj) ali najprej najnovejše.',
@@ -328,6 +338,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Samodejno',
     system: 'Sistemski',
     session: 'Obnovi zavihke',
     home: 'Domača mapa',

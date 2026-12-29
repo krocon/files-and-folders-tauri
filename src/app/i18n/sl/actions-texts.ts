@@ -1,6 +1,6 @@
 import type { ACT_EN } from '../../features/actions/actions-texts';
 import type { PartialTranslation } from '../../core/i18n/i18n';
-import { entriesGen } from './words';
+import { entriesGen, form } from './words';
 
 export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   cancel: 'Prekliči',
@@ -98,4 +98,52 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   changed: 'spremenjeno',
   reset: 'Ponastavi',
   resetFor: (label) => `Ponastavi ${label}`,
+  addShortcut: '+ Dodaj',
+  addShortcutFor: (label) => `Dodaj bližnjico za dejanje »${label}«`,
+  removeOne: (shortcut, label) => `Odstrani bližnjico ${shortcut} za dejanje »${label}«`,
+  shortcutLimit: (n) => `Dejanje ima lahko največ ${n} bližnjic.`,
+  systemKeys: 'Tipke, ki jih sistem zadrži zase, sem nikoli ne pridejo.',
+  useHere: 'Uporabi tukaj',
+  alreadyHere: (s) => `To dejanje že ima bližnjico ${s}.`,
+  reservedSystem: (s) => `${s} pripada meniju sistema macOS.`,
+  reservedList: (s) => `${s} premika kazalec na seznamu datotek.`,
+  reservedBrowser: (s) => `Brskalnik zadrži ${s} zase.`,
+  escapeCancels: (s) => `${s} povsod pomeni preklic in ne more biti bližnjica dejanja.`,
+  startsChord: (s, chords) =>
+    `${s} ne more biti samostojna bližnjica: to je prva tipka za ${chords}.`,
+  chordOf: (chord, action) => `${chord} (»${action}«)`,
+  startsSearch: (s, modifiers) =>
+    `Sama tipka ${s} sproži hitro iskanje po seznamu. Zraven držite ${modifiers}.`,
+  modifiersMac: '⌘, ⌃ ali ⌥',
+  modifiersPc: 'Ctrl ali Alt',
+  belongsTo: (s, owner) => `Bližnjico ${s} uporablja »${owner}«.`,
+  keeps: (owner, shortcuts) => `»${owner}« obdrži ${shortcuts}.`,
+  keepsNone: (owner) => `»${owner}« ostane brez bližnjice.`,
+  nowRuns: (s, action) => `${s} zdaj sproži »${action}«.`,
+  extrasGroup: 'Orodja in zagonski meni',
+  changeInTools: 'Spremeni v orodjih…',
+  changeInStarter: 'Spremeni v zagonskem meniju…',
+  shortcutProblems: 'Težave z bližnjicami',
+  keyboardLabel: 'Tipkovnica',
+  showKeyboard: 'Pokaži tipkovnico',
+  hideKeyboard: 'Skrij tipkovnico',
+  keyboardNoRoom: 'V večjem oknu se tukaj prikaže tipkovnica.',
+  modifiersLabel: 'Modifikacijske tipke',
+  noModifier: 'Brez modifikacijske tipke',
+  modifierNames: { ctrl: 'Control', alt: 'Option', shift: 'Shift', mod: 'Command' },
+  layer: (modifiers, n) =>
+    `${modifiers} · ${n} ${form(n, { one: 'bližnjica', two: 'bližnjici', few: 'bližnjice', other: 'bližnjic' })}`,
+  layoutLabel: 'Razporeditev',
+  layoutAuto: (layout) => `Samodejno: ${layout}`,
+  keyFree: 'prosta',
+  legendReserved: 'rezervirana',
+  legendTool: 'orodje ali zagonski meni',
+  notOnKeyboard: 'Ni na tej tipkovnici:',
+  shortcutsOf: (action, shortcuts) => `»${action}«: ${shortcuts}`,
+  filterKey: (key) => `Tipka: ${key}`,
+  clearFilter: (key) => `Znova pokaži vse tipke, ne le ${key}`,
+  nothingOnKey: 'Ta tipka nima bližnjice.',
+  usKeyboard: (s) => `Na ameriški tipkovnici: ${s}`,
+  systemKeysMap:
+    'Ali pa kliknite tipko na zgornji tipkovnici. Tipke, ki jih sistem zadrži zase, sem nikoli ne pridejo in delujejo šele, ko jih v sistemu sprostite.',
 };

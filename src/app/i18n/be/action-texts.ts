@@ -5,15 +5,17 @@ import type { PartialTranslation } from '../../core/i18n/i18n';
 export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   defaultKeymap: 'Прадвызначаныя спалучэнні клавіш',
   shortcutFile: 'Файл спалучэнняў клавіш',
-  invalidShortcut: (source: string, raw: string, id: string) =>
-    `${source}: «${raw}» для ${id} – несапраўднае спалучэнне клавіш.`,
-  reservedShortcut: (source: string, raw: string, id: string) =>
-    `${source}: «${raw}» для ${id} зарэзервавана, таму праігнаравана.`,
-  unknownDefault: (id: string) => `Прадвызначаныя спалучэнні клавіш: невядомае дзеянне ${id}.`,
+  invalidShortcut: (source: string, raw: string, action: string) =>
+    `${source}: «${raw}» для дзеяння «${action}» – несапраўднае спалучэнне клавіш.`,
+  reservedShortcut: (source: string, shortcut: string, action: string) =>
+    `${source}: спалучэнне ${shortcut} для дзеяння «${action}» зарэзервавана, таму праігнаравана.`,
+  unknownDefault: (id: string) => `Прадвызначаныя спалучэнні клавіш: невядомае дзеянне «${id}».`,
   unknownOverride: (id: string) =>
-    `Файл спалучэнняў клавіш: невядомае дзеянне ${id} праігнаравана.`,
-  conflict: (s: string, owner: string, id: string) =>
-    `Спалучэнне ${s} выкарыстоўваюць ${owner} і ${id}; яно застаецца за ${owner}.`,
+    `Файл спалучэнняў клавіш: невядомае дзеянне «${id}» праігнаравана.`,
+  conflict: (s: string, owner: string, action: string) =>
+    `Спалучэнне ${s} выкарыстоўваюць дзеянні «${owner}» і «${action}»; яно застаецца за «${owner}».`,
+  chordWins: (s: string, action: string, chord: string, owner: string) =>
+    `Спалучэнне ${s} для дзеяння «${action}» не працуе: з яго пачынаецца ${chord} («${owner}»).`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: спалучэнне клавіш «${shortcut}» несапраўднае.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

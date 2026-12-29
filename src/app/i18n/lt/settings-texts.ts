@@ -114,6 +114,16 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
       help: 'Plytelės plotis pikseliais (64–320) kortelės miniatiūrų rodinyje („Rodinys“ → „Miniatiūrų rodinys“).',
       keywords: 'miniatiūros plytelės dydis paveikslėliai nuotraukos peržiūra rodinys',
     },
+    'keyboard.layout': {
+      label: 'Klaviatūros išdėstymas',
+      help: 'Klavišų užrašai dialoge „Spartieji klavišai“. Automatiškai: nustatoma pagal klavišus, kuriuos spaudžiate. Jei nupieštos klaviatūros užrašai neteisingi, pasirinkite savo išdėstymą čia.',
+      keywords: 'klaviatūra išdėstymas qwerty qwertz klavišai užrašai',
+    },
+    'keyboard.showMap': {
+      label: 'Rodyti klaviatūrą sparčiųjų klavišų dialoge',
+      help: 'Virš sąrašo nupiešta klaviatūra rodo, ką atlieka kiekvienas klavišas. Reikia bent 1000 × 700 pikselių lango.',
+      keywords: 'klaviatūra piešinys schema klavišai spartieji klavišai',
+    },
     'folderMenu.recentOrder': {
       label: 'Paskutiniai aplankai aplankų meniu ▾',
       help: 'Abėcėlės tvarka (tos pačios vietos aplankai būna greta) arba pirma patys naujausi.',
@@ -328,6 +338,7 @@ export const settings: PartialTranslation<typeof SETTINGS_EN> = {
     },
   },
   values: {
+    auto: 'Automatiškai',
     system: 'Kaip sistemos',
     session: 'Atkurti korteles',
     home: 'Namų aplankas',
