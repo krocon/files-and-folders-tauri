@@ -96,10 +96,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Değiştir',
   pressShortcut: 'Yeni kısayola basın… (Esc iptal eder)',
   changed: 'değiştirildi',
-  record: 'Ata',
-  remove: 'Kaldır',
   reset: 'Sıfırla',
-  recordFor: (label: string) => `Kısayol ata: ${label}`,
-  removeFor: (label: string) => `Kısayolları kaldır: ${label}`,
   resetFor: (label: string) => `Sıfırla: ${label}`,
 };

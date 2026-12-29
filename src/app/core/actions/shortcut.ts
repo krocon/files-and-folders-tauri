@@ -114,7 +114,11 @@ export function parseStroke(text: string, platform: Platform): Stroke | null {
     return null;
   }
   // a trailing "+" key is written as "Mod++"
-  const parts = raw.endsWith('++') ? [...raw.slice(0, -2).split('+'), '+'] : raw.split('+');
+  const parts = raw.endsWith('++')
+    ? [...raw.slice(0, -2).split('+'), '+']
+    : raw === '+'
+      ? ['+']
+      : raw.split('+');
   const keyToken = parts.pop();
   if (keyToken === undefined || keyToken === '') {
     return null;
@@ -199,14 +203,17 @@ export function modifiersAfter(
   };
 }
 
-/** Key name of an event (rules of D2), `null` for a lone modifier. */
+/**
+ * Key name of an event (rules of D2), `null` for a lone modifier and for a key without a name:
+ * every name returned here can be read back by `parseStroke`, or it could be saved but never work.
+ */
 export function eventKey(evt: Pick<KeyboardEvent, 'key' | 'code'>): string | null {
   const { key, code } = evt;
   if (MODIFIER_KEYS.has(key) || (key === 'Dead' && !code)) {
     return null;
   }
   if (code.startsWith('Numpad')) {
-    return code === 'NumpadEnter' ? 'Enter' : (NAMED.get(code.toLowerCase()) ?? code);
+    return code === 'NumpadEnter' ? 'Enter' : (NAMED.get(code.toLowerCase()) ?? null);
   }
   if (code.startsWith('Digit')) {
     return code.slice(5);
@@ -220,10 +227,10 @@ export function eventKey(evt: Pick<KeyboardEvent, 'key' | 'code'>): string | nul
   if (CODE_PUNCTUATION[code]) {
     return CODE_PUNCTUATION[code];
   }
-  if (key === ' ') {
-    return 'Space';
+  if (code === 'Space' || (key.length === 1 && !key.trim())) {
+    return 'Space'; // macOS ⌥Space types a no-break space
   }
-  return canonicalKey(key) ?? (key.length === 1 ? key : null);
+  return canonicalKey(key);
 }
 
 export function strokeFromEvent(evt: KeyEventLike, platform: Platform): Stroke | null {

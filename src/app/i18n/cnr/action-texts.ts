@@ -12,7 +12,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownOverride: (id: string) => `Datoteka sa prečicama: nepoznata radnja ${id} je zanemarena.`,
   conflict: (s: string, owner: string, id: string) =>
     `Prečicu ${s} koriste ${owner} i ${id}; zadržava je ${owner}.`,
-  chordBlocked: (first: string, s: string) => `Prečica ${first} blokira kombinaciju ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: prečica „${shortcut}“ nije ispravna.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

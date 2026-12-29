@@ -13,7 +13,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownOverride: (id) => `Plik skrótów: nieznana akcja ${id} została zignorowana.`,
   conflict: (s, owner, id) =>
     `Skrót ${s} jest używany przez ${owner} oraz ${id}; zachowuje go ${owner}.`,
-  chordBlocked: (first, s) => `Skrót ${first} blokuje sekwencję ${s}.`,
   extraInvalid: (label, shortcut) => `${label}: skrót „${shortcut}” jest nieprawidłowy.`,
   extraTaken: (label, shortcut, owner) =>
     `${label}: skrót ${shortcut} jest już zajęty przez „${owner}”.`,

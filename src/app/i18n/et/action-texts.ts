@@ -12,7 +12,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownOverride: (id: string) => `Kiirklahvide fail: tundmatut toimingut ${id} eirati.`,
   conflict: (s: string, owner: string, id: string) =>
     `Kiirklahvi ${s} kasutavad ${owner} ja ${id}; see jääb toimingule ${owner}.`,
-  chordBlocked: (first: string, s: string) => `Kiirklahv ${first} blokeerib klahvijärjestuse ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: kiirklahv „${shortcut}” ei ole kehtiv.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

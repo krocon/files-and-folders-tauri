@@ -620,6 +620,19 @@
       ]
     },
     {
+      "name": "shortcuts-question",
+      "steps": [
+        { "action": "OPEN_SHORTCUT_DLG" },
+        { "click": "[data-row='RELOAD_DIR'] [data-add]" },
+        { "key": "F5" }
+      ]
+    },
+    {
+      "name": "shortcuts-tools",
+      "mock": { "extraShortcuts": true },
+      "steps": [{ "action": "OPEN_SHORTCUT_DLG" }, { "type": "open in vs" }]
+    },
+    {
       "name": "colour-schemes-dialog",
       "steps": [
         {

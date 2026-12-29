@@ -14,8 +14,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
     `Fichier mat de Raccourcien: déi onbekannt Aktioun ${id} gouf ignoréiert.`,
   conflict: (s: string, owner: string, id: string) =>
     `De Raccourci ${s} gëtt vun ${owner} a vun ${id} benotzt; ${owner} behält en.`,
-  chordBlocked: (first: string, s: string) =>
-    `De Raccourci ${first} blockéiert d’Tastefolleg ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: de Raccourci „${shortcut}“ ass net valabel.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

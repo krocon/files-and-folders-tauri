@@ -1,6 +1,7 @@
 import { InjectionToken } from '@angular/core';
 import type { ActionId } from '../actions/action-catalog';
 import type { RawBindings } from '../actions/keymap';
+import type { Platform } from '../actions/platform';
 import type { ButtonSetsOverride } from '../config/config.models';
 import type { SettingKey } from '../settings/settings.models';
 
@@ -18,6 +19,8 @@ export interface Host {
   readonly offSettings: ReadonlySet<SettingKey>;
   /** Shortcuts in place of the defaults (a browser keeps some keys to itself). */
   readonly keys: RawBindings;
+  /** Keys that never reach the app here (keymap notation), so nobody can bind them (design 092 E3). */
+  readonly reservedKeys: (platform: Platform) => readonly string[];
   /** Sets of the button bar in place of the built-in ones; the user's own still win. */
   readonly buttons: ButtonSetsOverride;
   /** A button of the first action says the short name of the second. */
@@ -32,6 +35,7 @@ export const DESKTOP: Host = {
   offActions: new Set(),
   offSettings: new Set(),
   keys: {},
+  reservedKeys: () => [],
   buttons: {},
   buttonNames: {},
   metadata: true,

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ACTIONS } from '../../core/actions/action-catalog';
 import { ActionService } from '../../core/actions/action.service';
+import { isChord } from '../../core/actions/keymap';
 import { canonicalShortcut } from '../../core/actions/shortcut';
 import { errorText, toFsError } from '../../core/fs/fs-error';
 import { isParentRow } from '../../core/fs/fs.models';
@@ -422,10 +423,11 @@ export class StarterDialog {
     }
     const platform = this.actions.platform();
     const canon = canonicalShortcut(raw, platform);
-    if (!canon) {
-      return this.t.shortcutInvalid;
+    if (!canon || isChord(canon)) {
+      return this.t.shortcutInvalid; // chords are for actions only
     }
-    const action = this.actions.keymap().lookup.get(canon);
+    const { lookup, chords } = this.actions.keymap();
+    const action = lookup.get(canon) ?? chords.get(canon)?.[0].id;
     if (action) {
       return this.t.shortcutTaken(ACTIONS[action].label);
     }

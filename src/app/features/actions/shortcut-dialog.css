@@ -1,4 +1,6 @@
+/* the dialog has the height of the window: the table takes what the rest leaves */
 .scroll {
+  flex: 1;
   overflow-y: auto;
   min-height: 0;
 }
@@ -14,12 +16,22 @@ td {
   padding: 3px var(--spacing-2);
   text-align: left;
   border-bottom: var(--border-width) solid var(--color-border);
-  vertical-align: middle;
+  vertical-align: baseline; /* a row grows below its first line when it asks something */
+}
+
+/* fixed shares: nothing moves sideways when a row starts to ask */
+th:first-child {
+  width: 40%;
+}
+
+th:last-child {
+  width: 1%;
 }
 
 thead th {
   position: sticky;
   top: 0;
+  z-index: 1;
   background: var(--color-surface);
   color: var(--color-muted);
   font-weight: 600;
@@ -46,7 +58,6 @@ tbody th {
 }
 
 kbd {
-  margin-right: var(--spacing-1);
   padding: 0 4px;
   font-family: var(--font-mono);
   color: var(--color-shortcut-text);
@@ -54,19 +65,114 @@ kbd {
   border-radius: 3px;
 }
 
+/* not under the header when a row is scrolled to */
+tbody tr {
+  scroll-margin-top: 2rem;
+}
+
+/* a shortcut and its × */
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--spacing-2);
+  min-height: var(--control-height);
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    color: var(--color-muted);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--color-text);
+      background: var(--color-row-hover);
+    }
+  }
+}
+
+/* what the row waits for: a key, or an answer */
+.message {
+  margin: 0;
+  padding-bottom: var(--spacing-1);
+
+  strong {
+    display: block;
+    font-weight: 600;
+  }
+}
+
+.question {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1) var(--spacing-2);
+  padding-bottom: var(--spacing-1);
+
+  .message {
+    flex: 1 1 14rem;
+    padding: 0;
+  }
+
+  .answers {
+    display: flex;
+    gap: var(--spacing-1);
+    margin-left: auto;
+  }
+}
+
+.group th {
+  padding-top: var(--spacing-3);
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.lost {
+  font-size: var(--font-size-xs);
+  color: var(--color-dialog-danger-text);
+}
+
 .actions {
+  text-align: right;
   white-space: nowrap;
 
   .btn {
     padding: 0 var(--spacing-2);
+
+    & + .btn {
+      margin-left: var(--spacing-1);
+    }
+
+    /* still focusable, so that its tooltip can say why */
+    &[aria-disabled='true'] {
+      opacity: 0.5;
+      cursor: default;
+    }
   }
 }
 
-.conflicts {
+.problems {
+  max-height: 6rem;
+  margin: 0;
+  overflow-y: auto;
+  font-size: var(--font-size-xs);
+  color: var(--color-dialog-danger-text);
+}
+
+.problems ul {
   margin: 0;
   padding-left: 1.2rem;
-  font-size: var(--font-size-xs);
-  color: var(--color-danger);
 }
 
 .buttons {
@@ -74,26 +180,18 @@ kbd {
   justify-content: flex-end;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
 /* "In dialogs" (design 057): the key rule of every dialog, below the table */
 .in-dialogs {
   font-size: var(--font-size-sm);
 
-  h3 {
-    margin: 0 0 var(--spacing-1);
-    font-size: var(--font-size-sm);
+  summary {
     font-weight: 600;
     color: var(--color-muted);
+    cursor: pointer;
   }
 
   dl {
+    padding-top: var(--spacing-1);
     display: grid;
     grid-template-columns: max-content 1fr;
     gap: 2px var(--spacing-2);

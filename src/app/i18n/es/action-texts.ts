@@ -11,7 +11,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownDefault: (id) => `Atajos predeterminados: acción desconocida ${id}.`,
   unknownOverride: (id) => `Archivo de atajos: se ha ignorado la acción desconocida ${id}.`,
   conflict: (s, owner, id) => `El atajo ${s} lo usan ${owner} y ${id}; ${owner} lo conserva.`,
-  chordBlocked: (first, s) => `El atajo ${first} bloquea la secuencia ${s}.`,
   extraInvalid: (label, shortcut) => `${label}: el atajo «${shortcut}» no es válido.`,
   extraTaken: (label, shortcut, owner) => `${label}: el atajo ${shortcut} ya lo usa «${owner}».`,
   comingIn: (label, prompt) => `${label} – llegará en el prompt ${prompt}.`,

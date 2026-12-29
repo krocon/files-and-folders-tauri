@@ -13,8 +13,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
     `Laster-teklen fitxategia: ${id} ekintza ezezaguna da eta ez ikusi egin zaio.`,
   conflict: (s: string, owner: string, id: string) =>
     `${s} laster-tekla bi ekintzak erabiltzen dute: ${owner} eta ${id}. Honek mantentzen du: ${owner}.`,
-  chordBlocked: (first: string, s: string) =>
-    `${first} laster-teklak ${s} tekla-segida blokeatzen du.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: “${shortcut}” laster-tekla ez da baliozkoa.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

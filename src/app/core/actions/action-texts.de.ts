@@ -4,16 +4,18 @@ import type { ACTION_EN } from './action-texts';
 export const ACTION_DE: Translation<typeof ACTION_EN> = {
   defaultKeymap: 'Standard-Kürzel',
   shortcutFile: 'Kürzel-Datei',
-  invalidShortcut: (source, raw, id) => `${source}: „${raw}“ für ${id} ist kein gültiges Kürzel.`,
-  reservedShortcut: (source, raw, id) =>
-    `${source}: „${raw}“ für ${id} ist reserviert und wurde ignoriert.`,
-  unknownDefault: (id) => `Standard-Kürzel: unbekannte Aktion ${id}.`,
-  unknownOverride: (id) => `Kürzel-Datei: unbekannte Aktion ${id} wurde ignoriert.`,
-  conflict: (s, owner, id) =>
-    `Kürzel ${s} ist für ${owner} und ${id} vergeben; ${owner} behält es.`,
-  chordBlocked: (first, s) => `Kürzel ${first} blockiert die Tastenfolge ${s}.`,
-  extraInvalid: (label, shortcut) => `${label}: das Kürzel „${shortcut}“ ist ungültig.`,
-  extraTaken: (label, shortcut, owner) => `${label}: das Kürzel ${shortcut} hat schon „${owner}“.`,
+  invalidShortcut: (source, raw, action) =>
+    `${source}: „${raw}“ für „${action}“ ist kein gültiges Kürzel.`,
+  reservedShortcut: (source, shortcut, action) =>
+    `${source}: ${shortcut} für „${action}“ ist reserviert und wurde ignoriert.`,
+  unknownDefault: (id) => `Standard-Kürzel: unbekannte Aktion „${id}“.`,
+  unknownOverride: (id) => `Kürzel-Datei: unbekannte Aktion „${id}“ wurde ignoriert.`,
+  conflict: (s, owner, action) =>
+    `Kürzel ${s} ist für „${owner}“ und „${action}“ vergeben; „${owner}“ behält es.`,
+  chordWins: (s, action, chord, owner) =>
+    `${s} für „${action}“ wirkt nicht: Damit beginnt ${chord} („${owner}“).`,
+  extraInvalid: (label, shortcut) => `${label}: Das Kürzel „${shortcut}“ ist ungültig.`,
+  extraTaken: (label, shortcut, owner) => `${label}: Das Kürzel ${shortcut} hat schon „${owner}“.`,
   comingIn: (label, prompt) => `${label} – kommt mit Prompt ${prompt}.`,
   failed: (label, message) => `${label}: ${message}`,
   loadFailed: (message) => `Die Tastenkürzel konnten nicht geladen werden: ${message}`,

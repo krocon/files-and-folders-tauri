@@ -101,10 +101,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Änneren',
   pressShortcut: 'Dréckt deen neie Raccourci… (Esc brécht of)',
   changed: 'geännert',
-  record: 'Ophuelen',
-  remove: 'Ewechhuelen',
   reset: 'Zerécksetzen',
-  recordFor: (label: string) => `Raccourci fir ${label} ophuelen`,
-  removeFor: (label: string) => `Raccourcië vun ${label} ewechhuelen`,
   resetFor: (label: string) => `${label} zerécksetzen`,
 };

@@ -13,7 +13,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
     `Датотека со кратенки: непознатото дејство ${id} беше игнорирано.`,
   conflict: (s: string, owner: string, id: string) =>
     `Кратенката ${s} ја користат ${owner} и ${id}; ја задржува ${owner}.`,
-  chordBlocked: (first: string, s: string) => `Кратенката ${first} ја блокира низата тастери ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: кратенката „${shortcut}“ не е важечка.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

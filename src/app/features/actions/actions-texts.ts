@@ -99,12 +99,35 @@ export const ACT_EN = {
   colChange: 'Change',
   pressShortcut: 'Press the new shortcut… (Esc cancels)',
   changed: 'changed',
-  record: 'Record',
-  remove: 'Remove',
   reset: 'Reset',
-  recordFor: (label: string) => `Record shortcut for ${label}`,
-  removeFor: (label: string) => `Remove shortcuts of ${label}`,
   resetFor: (label: string) => `Reset ${label}`,
+  addShortcut: '+ Add',
+  addShortcutFor: (label: string) => `Add a shortcut for ${label}`,
+  removeOne: (shortcut: string, label: string) => `Remove ${shortcut} from ${label}`,
+  shortcutLimit: (n: number) => `An action can have at most ${n} shortcuts.`,
+  systemKeys: 'Keys that the system keeps for itself never arrive here.',
+  useHere: 'Use here',
+  // why a key is refused; the keys come as they are shown everywhere (⌘W, Ctrl+W)
+  alreadyHere: (s: string) => `This action already has ${s}.`,
+  reservedSystem: (s: string) => `${s} belongs to the macOS menu.`,
+  reservedList: (s: string) => `${s} moves the cursor in the file list.`,
+  reservedBrowser: (s: string) => `The browser keeps ${s} for itself.`,
+  startsChord: (s: string, chords: string) =>
+    `${s} is the first key of ${chords} and cannot stand alone.`,
+  chordOf: (chord: string, action: string) => `${chord} (“${action}”)`,
+  startsSearch: (s: string, modifiers: string) =>
+    `${s} alone starts the quick search of the list. Hold ${modifiers} with it.`,
+  modifiersMac: '⌘, ⌃ or ⌥',
+  modifiersPc: 'Ctrl or Alt',
+  // the question before a shortcut moves
+  belongsTo: (s: string, owner: string) => `${s} belongs to “${owner}”.`,
+  keeps: (owner: string, shortcuts: string) => `“${owner}” keeps ${shortcuts}.`,
+  keepsNone: (owner: string) => `“${owner}” is left without a shortcut.`,
+  nowRuns: (s: string, action: string) => `${s} now runs “${action}”.`,
+  extrasGroup: 'Tools and starter menu',
+  changeInTools: 'Change in Tools…',
+  changeInStarter: 'Change in starter menu…',
+  shortcutProblems: 'Problems with the shortcuts',
 };
 
 export const ACT_TEXTS = translatable('actionsUi', ACT_EN);

@@ -99,10 +99,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Biddel',
   pressShortcut: 'Agħfas ix-shortcut il-ġdid… (Esc jikkanċella)',
   changed: 'mibdul',
-  record: 'Irrekordja',
-  remove: 'Neħħi',
   reset: 'Irrisettja',
-  recordFor: (label: string) => `Irrekordja shortcut għal ${label}`,
-  removeFor: (label: string) => `Neħħi x-shortcuts ta’ ${label}`,
   resetFor: (label: string) => `Irrisettja ${label}`,
 };

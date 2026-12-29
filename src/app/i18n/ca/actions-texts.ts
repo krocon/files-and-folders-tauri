@@ -99,10 +99,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Canvia',
   pressShortcut: 'Premeu la drecera nova… (Esc cancel·la)',
   changed: 'canviada',
-  record: 'Enregistra',
-  remove: 'Elimina',
   reset: 'Restableix',
-  recordFor: (label: string) => `Enregistra la drecera de «${label}»`,
-  removeFor: (label: string) => `Elimina les dreceres de «${label}»`,
   resetFor: (label: string) => `Restableix «${label}»`,
 };

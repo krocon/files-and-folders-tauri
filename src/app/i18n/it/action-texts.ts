@@ -13,7 +13,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
     `File delle scorciatoie: l’azione sconosciuta ${id} è stata ignorata.`,
   conflict: (s: string, owner: string, id: string) =>
     `La scorciatoia ${s} è usata da ${owner} e da ${id}; resta assegnata a ${owner}.`,
-  chordBlocked: (first: string, s: string) => `La scorciatoia ${first} blocca la sequenza ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: la scorciatoia «${shortcut}» non è valida.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

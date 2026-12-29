@@ -13,8 +13,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
     `Gyorsbillentyűk fájlja: egy ismeretlen művelet figyelmen kívül maradt: ${id}.`,
   conflict: (s: string, owner: string, id: string) =>
     `Ugyanaz a gyorsbillentyű (${s}) két művelethez tartozik: ${owner} és ${id}. Ez tartja meg: ${owner}.`,
-  chordBlocked: (first: string, s: string) =>
-    `${first}: ez a gyorsbillentyű akadályozza a következő billentyűsorozatot: ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: „${shortcut}” nem érvényes gyorsbillentyű.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

@@ -104,10 +104,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Mainīt',
   pressShortcut: 'Nospiediet jauno īsinājumtaustiņu… (Esc atceļ)',
   changed: 'mainīts',
-  record: 'Ierakstīt',
-  remove: 'Noņemt',
   reset: 'Atiestatīt',
-  recordFor: (label: string) => `Ierakstīt īsinājumtaustiņu darbībai ${label}`,
-  removeFor: (label: string) => `Noņemt īsinājumtaustiņus darbībai ${label}`,
   resetFor: (label: string) => `Atiestatīt ${label}`,
 };

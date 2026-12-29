@@ -98,10 +98,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Zmień',
   pressShortcut: 'Naciśnij nowy skrót… (Esc anuluje)',
   changed: 'zmieniono',
-  record: 'Nagraj',
-  remove: 'Usuń',
   reset: 'Przywróć',
-  recordFor: (label) => `Nagraj skrót dla ${label}`,
-  removeFor: (label) => `Usuń skróty dla ${label}`,
   resetFor: (label) => `Przywróć ${label}`,
 };

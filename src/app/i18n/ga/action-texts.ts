@@ -13,8 +13,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
     `Comhad aicearraí: rinneadh neamhaird den ghníomh anaithnid ${id}.`,
   conflict: (s: string, owner: string, id: string) =>
     `Tá an t-aicearra ${s} in úsáid ag ${owner} agus ag ${id}; coinníonn ${owner} é.`,
-  chordBlocked: (first: string, s: string) =>
-    `Cuireann an t-aicearra ${first} bac ar an gcorda ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: níl an t-aicearra “${shortcut}” bailí.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

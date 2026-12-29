@@ -98,10 +98,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Промена',
   pressShortcut: 'Притиснете ја новата кратенка… (Esc откажува)',
   changed: 'променето',
-  record: 'Сними',
-  remove: 'Отстрани',
   reset: 'Ресетирај',
-  recordFor: (label: string) => `Сними кратенка за ${label}`,
-  removeFor: (label: string) => `Отстрани ги кратенките за ${label}`,
   resetFor: (label: string) => `Ресетирај ${label}`,
 };

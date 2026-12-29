@@ -75,6 +75,16 @@ describe('mr import planning (design 026)', () => {
     });
   });
 
+  it('shortcuts: the first key of a chord cannot stand alone (092)', () => {
+    const p = planShortcuts(
+      area([sc('OPEN_SETUP_DLG', 'Ctrl+K')]),
+      state({ platform: 'macos' }),
+      'merge',
+    );
+    expect(p.count).toBe(0);
+    expect(p.skipped.map((s) => s.reason)).toEqual(['reserved']);
+  });
+
   it('shortcuts: replace starts from the defaults; nothing new = nothing to write', () => {
     const source = area([sc('OPEN_SETUP_DLG', 'F12')]);
     const own = state({ override: { OPEN_SETUP_DLG: ['F12'], CLONE_TAB: [] } });

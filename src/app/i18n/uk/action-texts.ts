@@ -13,7 +13,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownOverride: (id: string) => `Файл сполучень клавіш: невідому дію ${id} проігноровано.`,
   conflict: (s: string, owner: string, id: string) =>
     `Сполучення ${s} використовують ${owner} і ${id}; воно залишається за ${owner}.`,
-  chordBlocked: (first: string, s: string) => `Сполучення ${first} блокує послідовність ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: сполучення клавіш «${shortcut}» недійсне.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { ActionService } from '../../core/actions/action.service';
+import { describeProblem } from '../../core/actions/keymap';
 import { ACTIONS } from '../../core/actions/action-catalog';
 import { errorText, toFsError } from '../../core/fs/fs-error';
 import { SettingsApi } from '../../core/settings/settings-api';
@@ -595,7 +596,9 @@ export class SettingsDialog {
   protected readonly liveText = computed(() =>
     this.searching() ? this.t.results(hitCount(this.hits())) : '',
   );
-  protected readonly conflicts = computed(() => this.actions.keymap().conflicts);
+  protected readonly conflicts = computed(() =>
+    this.actions.keymap().conflicts.map((c) => describeProblem(c, this.actions.platform())),
+  );
   protected readonly overrideCount = computed(() => Object.keys(this.actions.override()).length);
   private readonly buttonConfig = inject(ButtonConfigStore);
   protected readonly fileTypes = inject(FileTypesStore);

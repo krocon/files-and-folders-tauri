@@ -1,12 +1,8 @@
 import { ActionId, isActionId } from '../../core/actions/action-catalog';
-import {
-  RawBindings,
-  RESERVED_MACOS,
-  resolveKeymap,
-  TABLE_NAVIGATION_KEYS,
-} from '../../core/actions/keymap';
+import { RawBindings, reservedKeys, resolveKeymap } from '../../core/actions/keymap';
 import { Platform } from '../../core/actions/platform';
 import { canonicalShortcut } from '../../core/actions/shortcut';
+import { DESKTOP } from '../../core/host/host';
 import {
   ButtonSetsOverride,
   FileType,
@@ -138,11 +134,8 @@ export function planShortcuts(
   const { platform } = state;
   const base: RawBindings = mode === 'replace' ? {} : state.override;
   const resolved = resolveKeymap(platform, base);
-  const blocked = new Set(
-    [...TABLE_NAVIGATION_KEYS, ...(platform === 'macos' ? RESERVED_MACOS : [])].map(
-      (s) => canonicalShortcut(s, platform) ?? s,
-    ),
-  );
+  // the server version has no import
+  const blocked = reservedKeys(platform, DESKTOP);
   const next: Record<string, readonly string[]> = { ...base };
   const lookup = new Map(resolved.lookup);
   const listOf = (id: ActionId): readonly string[] => next[id] ?? resolved.bindings[id] ?? [];
@@ -166,7 +159,7 @@ export function planShortcuts(
       skip('invalid_shortcut');
       continue;
     }
-    if (blocked.has(c)) {
+    if (blocked.has(c) || resolved.chords.has(c)) {
       skip('reserved');
       continue;
     }

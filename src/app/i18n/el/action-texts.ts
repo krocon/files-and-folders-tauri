@@ -12,7 +12,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownOverride: (id: string) => `Αρχείο συντομεύσεων: η άγνωστη ενέργεια ${id} αγνοήθηκε.`,
   conflict: (s: string, owner: string, id: string) =>
     `Η συντόμευση ${s} χρησιμοποιείται από ${owner} και ${id}. Τη διατηρεί: ${owner}.`,
-  chordBlocked: (first: string, s: string) => `Η συντόμευση ${first} εμποδίζει τον συνδυασμό ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: η συντόμευση «${shortcut}» δεν είναι έγκυρη.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

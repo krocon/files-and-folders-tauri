@@ -252,8 +252,8 @@ describe('OS integration (design 011)', () => {
     expect(actions.extraShortcutLabel('tool:taken')).toBe('');
     const msgs = actions.messages();
     expect(msgs).toContain('Skipped a tool: tool x: …');
-    expect(msgs.some((m) => m.includes('taken by "Copy…"'))).toBe(true);
-    expect(msgs.some((m) => m.includes('"Mod+Banana" is not valid'))).toBe(true);
+    expect(msgs.some((m) => m.includes('taken by “Copy…”'))).toBe(true);
+    expect(msgs.some((m) => m.includes('“Mod+Banana” is not valid'))).toBe(true);
 
     // the dispatcher runs a tool by its shortcut
     const keys = TestBed.inject(KeyboardDispatcher);

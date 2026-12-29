@@ -74,6 +74,27 @@ describe('shortcut notation', () => {
     expect(strokeToString(macCtrl)).toBe('Ctrl+Tab');
   });
 
+  it('never names a key the notation cannot read back (092: ⌥Space, numpad =)', () => {
+    expect(eventKey(ev('\u00a0', 'Space', { altKey: true }))).toBe('Space');
+    expect(eventKey(ev('=', 'NumpadEqual'))).toBeNull();
+    const named = ['Space', 'Tab', 'Enter', 'NumpadEnter', 'NumpadEqual', 'NumpadComma', 'Numpad7'];
+    const codes = [...named, 'KeyQ', 'Digit1', 'Equal', 'IntlBackslash', 'IntlRo', 'F13', ''];
+    const typed = [' ', '\u00a0', '\u3000', '+', '=', '<', 'ß', 'É', 'ф', 'あ', '@', '\t', '😀'];
+    const names = ['Enter', 'Dead', 'Process', 'Unidentified', 'AudioVolumeUp', 'F13'];
+    for (const code of codes) {
+      for (const key of [...typed, ...names]) {
+        for (const init of [{}, { altKey: true }, { metaKey: true, shiftKey: true }]) {
+          for (const platform of ['macos', 'linux'] as const) {
+            const stroke = strokeFromEvent(ev(key, code, init), platform);
+            const text = stroke && strokeToString(stroke);
+            const where = JSON.stringify({ code, key, init, platform, text });
+            expect(text && canonicalShortcut(text, platform), where).toBe(text);
+          }
+        }
+      }
+    }
+  });
+
   it('formats for display per platform', () => {
     expect(formatShortcut('Mod+Shift+P', 'macos')).toBe('⇧⌘P');
     expect(formatShortcut('Mod+Ctrl+Alt+G', 'macos')).toBe('⌃⌥⌘G');

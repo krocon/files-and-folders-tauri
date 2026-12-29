@@ -95,10 +95,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Измени',
   pressShortcut: 'Притисните нову пречицу… (Esc отказује)',
   changed: 'измењено',
-  record: 'Сними',
-  remove: 'Уклони',
   reset: 'Ресетуј',
-  recordFor: (label: string) => `Сними пречицу за: ${label}`,
-  removeFor: (label: string) => `Уклони пречице за: ${label}`,
   resetFor: (label: string) => `Ресетуј: ${label}`,
 };

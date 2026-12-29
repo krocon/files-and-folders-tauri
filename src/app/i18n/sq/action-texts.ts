@@ -12,8 +12,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownOverride: (id: string) => `Skedari i shkurtoreve: veprimi i panjohur ${id} u shpërfill.`,
   conflict: (s: string, owner: string, id: string) =>
     `Shkurtorja ${s} përdoret nga ${owner} dhe ${id}; e mban ${owner}.`,
-  chordBlocked: (first: string, s: string) =>
-    `Shkurtorja ${first} bllokon kombinimin me radhë ${s}.`,
   extraInvalid: (label: string, shortcut: string) =>
     `${label}: shkurtorja „${shortcut}“ nuk është e vlefshme.`,
   extraTaken: (label: string, shortcut: string, owner: string) =>

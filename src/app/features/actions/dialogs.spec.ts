@@ -14,11 +14,9 @@ import { FileBrowserStore } from '../browser/file-browser.store';
 import { FileListController } from '../browser/file-list/file-list-controller';
 import { WorkspaceStore } from '../workspace/workspace.store';
 import { MarkPatternDialog } from './mark-pattern-dialog';
-import { ShortcutDialog } from './shortcut-dialog';
 import { FileTypesStore } from '../config/file-types.store';
 
 describe('dialogs', () => {
-  let keymap: FakeKeymapApi;
   let store: FileBrowserStore;
 
   beforeEach(async () => {
@@ -31,14 +29,13 @@ describe('dialogs', () => {
           entry('Brief.pdf', { path: '/x/3' }),
         ]),
       );
-    keymap = new FakeKeymapApi();
     TestBed.configureTestingModule({
       providers: [
         FileBrowserStore,
         { provide: FsApi, useValue: fs },
         { provide: JobsApi, useValue: new FakeJobsApi() },
         { provide: SessionApi, useValue: new FakeSessionApi() },
-        { provide: KeymapApi, useValue: keymap },
+        { provide: KeymapApi, useValue: new FakeKeymapApi() },
       ],
     });
     store = TestBed.inject(FileBrowserStore);
@@ -102,38 +99,5 @@ describe('dialogs', () => {
     first.click();
     fixture.detectChanges();
     expect(el.querySelector<HTMLInputElement>('input[type="text"]')!.value).toBe('*.cbz *.cbr');
-  });
-
-  it('shortcuts: records a new shortcut into the override, removes and resets', async () => {
-    const fixture = TestBed.createComponent(ShortcutDialog);
-    fixture.detectChanges();
-    await fixture.whenStable();
-    const el = fixture.nativeElement as HTMLElement;
-    const row = () =>
-      [...el.querySelectorAll('tbody tr')].find((r) =>
-        r.querySelector('th')?.textContent?.includes('Reload'),
-      )!;
-    expect(row().querySelector('kbd')?.textContent).toBe('Ctrl+R');
-    (row().querySelector('button') as HTMLButtonElement).click(); // Record
-    fixture.detectChanges();
-    row().dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Shift', shiftKey: true, bubbles: true }),
-    );
-    row().dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'F9', code: 'F9', shiftKey: true, bubbles: true }),
-    );
-    fixture.detectChanges();
-    await fixture.whenStable();
-    expect(keymap.saved.at(-1)).toEqual({ RELOAD_DIR: ['Shift+F9'] });
-    expect(row().querySelector('kbd')?.textContent).toBe('Shift+F9');
-    expect(row().textContent).toContain('changed');
-    const [, remove, reset] = [...row().querySelectorAll('button')] as HTMLButtonElement[];
-    remove.click();
-    fixture.detectChanges();
-    expect(keymap.saved.at(-1)).toEqual({ RELOAD_DIR: [] });
-    reset.click();
-    fixture.detectChanges();
-    expect(keymap.saved.at(-1)).toEqual({});
-    expect(row().querySelector('kbd')?.textContent).toBe('Ctrl+R');
   });
 });

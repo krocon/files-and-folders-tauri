@@ -100,10 +100,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Промяна',
   pressShortcut: 'Натиснете новата комбинация… (Esc отказва)',
   changed: 'променено',
-  record: 'Записване',
-  remove: 'Премахване',
   reset: 'Нулиране',
-  recordFor: (label: string) => `Записване на клавишна комбинация за „${label}“`,
-  removeFor: (label: string) => `Премахване на клавишните комбинации за „${label}“`,
   resetFor: (label: string) => `Нулиране на „${label}“`,
 };

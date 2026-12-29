@@ -102,10 +102,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Breyta',
   pressShortcut: 'Ýttu á nýja flýtilykilinn… (Esc hættir við)',
   changed: 'breytt',
-  record: 'Taka upp',
-  remove: 'Fjarlægja',
   reset: 'Endurstilla',
-  recordFor: (label: string) => `Taka upp flýtilykil fyrir ${label}`,
-  removeFor: (label: string) => `Fjarlægja flýtilykla fyrir ${label}`,
   resetFor: (label: string) => `Endurstilla ${label}`,
 };

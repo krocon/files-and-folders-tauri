@@ -97,10 +97,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Modificare',
   pressShortcut: 'Apăsați noua scurtătură… (Esc anulează)',
   changed: 'modificată',
-  record: 'Înregistrează',
-  remove: 'Elimină',
   reset: 'Resetează',
-  recordFor: (label: string) => `Înregistrează scurtătura pentru ${label}`,
-  removeFor: (label: string) => `Elimină scurtăturile pentru ${label}`,
   resetFor: (label: string) => `Resetează ${label}`,
 };

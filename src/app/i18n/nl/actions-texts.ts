@@ -95,10 +95,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Wijzigen',
   pressShortcut: 'Druk op de nieuwe sneltoets… (Esc annuleert)',
   changed: 'gewijzigd',
-  record: 'Opnemen',
-  remove: 'Verwijderen',
   reset: 'Terugzetten',
-  recordFor: (label: string) => `Sneltoets opnemen voor ${label}`,
-  removeFor: (label: string) => `Sneltoetsen van ${label} verwijderen`,
   resetFor: (label: string) => `${label} terugzetten`,
 };

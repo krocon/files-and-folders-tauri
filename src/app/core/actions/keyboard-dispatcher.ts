@@ -100,7 +100,7 @@ export class KeyboardDispatcher {
       return null;
     }
     const text = strokeToString(stroke);
-    const lookup = this.actions.keymap().lookup;
+    const { lookup, chords } = this.actions.keymap();
     const target = evt.target instanceof Element ? evt.target : null;
 
     if (target?.closest('[role="menu"], [role="menubar"]')) {
@@ -151,7 +151,7 @@ export class KeyboardDispatcher {
       this.noteSuppressed(id);
       return null;
     }
-    if ([...lookup.keys()].some((k) => k.startsWith(`${text} `))) {
+    if (chords.has(text)) {
       evt.preventDefault();
       evt.stopPropagation();
       this.chord = { first: text, timer: setTimeout(() => this.clearChord(), CHORD_TIMEOUT_MS) };

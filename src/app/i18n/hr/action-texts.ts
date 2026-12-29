@@ -11,7 +11,6 @@ export const actionMessages: PartialTranslation<typeof ACTION_EN> = {
   unknownDefault: (id) => `Zadani raspored prečaca: nepoznata radnja ${id}.`,
   unknownOverride: (id) => `Datoteka prečaca: nepoznata radnja ${id} zanemarena je.`,
   conflict: (s, owner, id) => `Prečac ${s} upotrebljavaju ${owner} i ${id}; zadržava ga ${owner}.`,
-  chordBlocked: (first, s) => `Prečac ${first} blokira slijed tipki ${s}.`,
   extraInvalid: (label, shortcut) => `${label}: prečac „${shortcut}” nije valjan.`,
   extraTaken: (label, shortcut, owner) => `${label}: prečac ${shortcut} već zauzima „${owner}”.`,
   comingIn: (label, prompt) => `${label} – u pripremi (prompt ${prompt}).`,

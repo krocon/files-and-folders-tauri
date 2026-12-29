@@ -100,10 +100,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Змінити',
   pressShortcut: 'Натисніть нове сполучення клавіш… (Esc скасовує)',
   changed: 'змінено',
-  record: 'Записати',
-  remove: 'Вилучити',
   reset: 'Скинути',
-  recordFor: (label: string) => `Записати сполучення клавіш для «${label}»`,
-  removeFor: (label: string) => `Вилучити сполучення клавіш для «${label}»`,
   resetFor: (label: string) => `Скинути «${label}»`,
 };

@@ -98,10 +98,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Cambiar',
   pressShortcut: 'Pulsa el nuevo atajo… (Esc cancela)',
   changed: 'modificado',
-  record: 'Grabar',
-  remove: 'Quitar',
   reset: 'Restablecer',
-  recordFor: (label) => `Grabar atajo para ${label}`,
-  removeFor: (label) => `Quitar atajos de ${label}`,
   resetFor: (label) => `Restablecer ${label}`,
 };

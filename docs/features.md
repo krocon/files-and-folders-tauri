@@ -283,8 +283,16 @@ Every feature is an action with a stable ID; shortcuts come from a per-OS keymap
 (`src/app/core/actions/keymaps/`) and can be customized in the **Keyboard shortcuts** dialog (⌨ in the button bar,
 `Ctrl+Shift+K` / `⌘⇧K`) – saved in `keymap.json` in the app config directory. All actions can be found via the
 Command Palette (`Ctrl+Shift+P` / `⌘⇧P`). Actions from upcoming prompts are already listed and dimmed.
-Plain keys (Space, Enter, Tab, letters) only act when the file list has focus; list navigation
+Plain keys (Space, Enter, Tab) only act when the file list has focus; list navigation
 (`↑ ↓ PgUp PgDn Home End`) stays with the table.
+
+In the dialog (Prompt 092) **+ Add** records one more shortcut (at most 8 per action), **×** removes one, **Reset** brings
+the defaults back. Every key is checked before anything is saved: a key that could never work is refused with the reason
+(macOS menu, cursor keys of the list, a single character = quick search, first key of a chord, in the browser version the
+keys the browser keeps), a key that belongs to somebody else asks (**Use here** takes it away there in the same step). `Esc`
+ends the recording first, then the dialog. Shortcuts of tools and the starter menu are listed at the end and changed in
+their own dialogs; actions win over them. Everything works with the keyboard and is announced to screen readers. On a German
+keyboard `⌘[` `⌘]` are `⌘Ü` `⌘+`, and `⌘;` `⌘'` are `⌘Ö` `⌘Ä`.
 
 | Action                                | Windows / Linux                                                | macOS                    |
 | ------------------------------------- | -------------------------------------------------------------- | ------------------------ |
@@ -292,8 +300,8 @@ Plain keys (Space, Enter, Tab, letters) only act when the file list has focus; l
 | Parent folder                         | `Backspace`                                                    | `Backspace`              |
 | Open folder in new tab                | `Ctrl+Enter`                                                   | `⌘Enter`                 |
 | Reload                                | `Ctrl+R`                                                       | `⌘R`                     |
-| History back                          | `Alt+ArrowLeft`                                                | `⌘[`                     |
-| History forward                       | `Alt+ArrowRight`                                               | `⌘]`                     |
+| History back                          | `Alt+ArrowLeft`                                                | `⌘[`, `⌘;`               |
+| History forward                       | `Alt+ArrowRight`                                               | `⌘]`, `⌘'`               |
 | Go to path…                           | `Ctrl+L`, `Ctrl+Alt+D`                                         | `⌘L`, `⌃⌥D`              |
 | Find folder (change dir)…             | `Alt+F10`                                                      | `⌥F10`                   |
 | Go to file (search result)            | `Ctrl+Shift+G`                                                 | `⌘⇧G`                    |

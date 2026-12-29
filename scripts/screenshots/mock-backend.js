@@ -1487,7 +1487,7 @@
         {
           id: 'vscode',
           label: 'Open in VS Code',
-          shortcut: null,
+          shortcut: cfg.mock?.extraShortcuts ? 'Ctrl+Shift+V' : null,
           perFile: false,
           fileLimit: 50,
           needsFiles: true,
@@ -1616,7 +1616,14 @@
     load_starter: () => ({
       items: [
         { id: 's1', kind: 'program', label: 'VS Code', program: 'code', params: '"%P%N"' },
-        { id: 's2', kind: 'program', label: 'GIMP', program: 'gimp', params: '%S' },
+        {
+          id: 's2',
+          kind: 'program',
+          label: 'GIMP',
+          program: 'gimp',
+          params: '%S',
+          shortcut: cfg.mock?.extraShortcuts ? 'F5' : null,
+        },
         {
           id: 's3',
           kind: 'program',

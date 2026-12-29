@@ -99,10 +99,6 @@ export const actionsUi: PartialTranslation<typeof ACT_EN> = {
   colChange: 'Aldaketa',
   pressShortcut: 'Sakatu laster-tekla berria… (Esc uzteko)',
   changed: 'aldatuta',
-  record: 'Grabatu',
-  remove: 'Kendu',
   reset: 'Berrezarri',
-  recordFor: (label: string) => `Grabatu laster-tekla: ${label}`,
-  removeFor: (label: string) => `Kendu laster-teklak: ${label}`,
   resetFor: (label: string) => `Berrezarri: ${label}`,
 };

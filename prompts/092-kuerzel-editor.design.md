@@ -1,6 +1,6 @@
 # Design 092: Kürzel-Editor – Lücken schließen, dann Tastatur-Ansicht
 
-> **Status:** freigegeben von Marc am 29.12.2026 (E1–E13 wie empfohlen). Phase 1 in Arbeit.
+> **Status:** freigegeben von Marc am 29.12.2026 (E1–E13 wie empfohlen). Phase 1 fertig, Phase 2 offen.
 > **Datum:** 29.12.2026 · **Branch:** `feat/kuerzel-editor` von `main` · **Auftrag:**
 > [092-kuerzel-editor.md](092-kuerzel-editor.md)
 > **Grundlage:** Design 002 (D2 Notation, D4/D5 Override, D6 Tasten der Table), 014 E6 (natives Menü), 057/076
@@ -193,6 +193,46 @@ schon in Phase 1, damit sich das Fenster mit Phase 2 nicht ändert.
 - **Texte:** neue Schlüssel (`addShortcut`, `removeOne`, `useHere` …). `record`, `recordFor`, `remove`, `removeFor` und die
   Meldungen mit geänderter Bedeutung entfallen mit `pnpm i18n:drop`.
 
+### 3.7 Abweichungen bei der Umsetzung
+
+- **`reservedKeys` liegt in `keymap.ts`**, nicht in `shortcut-check.ts`: `resolveKeymap` braucht die Liste, und die Prüfung
+  importiert schon die Keymap – sonst ein Kreis.
+- **`Host.reservedKeys` ist eine Funktion der Plattform** (`(platform) => readonly string[]`), weil Chromium je System
+  anderes behält. Am Quelltext geprüft (Dezember 2026: `kReservedCommandIds`, `accelerator_table.cc`,
+  `accelerators_cocoa.mm`, `global_keyboard_shortcuts_mac.mm`); dazu kamen gegenüber 3.4 die Tab-Wechsel von macOS
+  (`⌥⌘←/→`, `⇧⌘[`/`]`, `⌃Bild↑/↓`).
+- **`ResolvedKeymap.chords`**: Der Dispatcher liest die ersten Tasten der Akkorde dort, statt sie selbst zu sammeln.
+- **`ActionService.saveError`** und **`extraProblem(id)`** sind neu (Fehler beim Speichern im Dialog, Grund in der Zeile
+  eines Tools). `setOverride` ist entfallen, alles geht über `changeOverrides`.
+- **„Use here“ und „Cancel“ stehen unter der Frage** in der Spalte der Kürzel, nicht in der Spalte der Knöpfe: Dort hätte
+  sich die Spaltenbreite mit jeder Rückfrage geändert. „Use here“ hat die Rolle `primary` (057) und zeigt ↩.
+- **„In dialogs“** ist ein `<details>` unter der Liste, zugeklappt.
+- Begriff im UI ist „starter menu“ / „Startermenü“ wie im Rest der App, nicht „Start menu“.
+
+**Gemessen im echten Fenster** (macOS, Debug-Build, 23 echte Tastenereignisse): ⌘Ö und ⌘Ü gehen zurück, ⌘Ä vor – jedes
+erreicht die Seite, das Menü fragt nicht mehr danach. In der Aufnahme kommen ⌘W ⌘Q ⌘H ⌘M ⇧⌘P Tab, Leertaste und Enter an
+und bekommen die richtige Antwort; Esc beendet erst die Aufnahme, dann den Dialog; F5 bei „Reload“ fragt, Enter übernimmt.
+
+### 3.8 Review durch einen frischen Reviewer (29.12.2026)
+
+Alle Befunde zuerst als roter Test, 1 bis 3 vorher und nachher im echten Fenster gemessen, diesmal mit echten
+Mausereignissen.
+
+| Befund | Lösung |
+|---|---|
+| **1. Nach einem Mausklick auf „+ Add“ nahm der Dialog unter macOS nichts auf.** WebKit gibt einem Knopf beim Klick keinen Fokus; die Tasten gingen an die Seite, vorbei am Dialog. Die erste Messung hatte den Fokus selbst gesetzt. | Der Dialog setzt den Fokus und hört auf `document` (Capture) |
+| 2. ⌥Leertaste und Ziffernblock `=` landeten als ungültiger Text in der Datei. | `eventKey` nennt nur Tasten, die `parseStroke` wieder liest; Test über Tasten × Codes |
+| 3. Esc eine Spur zu lang gehalten schloss doch den Dialog. | Die Wiederholungen einer Taste gehören dem, der sie zuerst genommen hat |
+| 4. Mit einer Datei des alten Dialogs (`RELOAD_DIR: ["F5"]`) blieb nach „Use here“ ein Konflikt mit dem Default einer dritten Aktion; deren „Reset“ war gesperrt. | `patchFor` prüft auch Defaults; „changed“ und „Reset“ richten sich nach der wirksamen Liste; der Eigenschaftstest prüft jetzt Konflikte |
+| 5. Ein Klick in eine Zeile darunter ging verloren, weil sie beim Drücken nach oben rutschte. | Die Aufnahme endet mit `click`, nicht mit `pointerdown` |
+| 6. Akkorde von Tools galten als wirksam, laufen aber nie. | gelten als ungültig, auch im Editor des Startermenüs |
+| 7. „Reset“ übersah einen Akkord, der mit einem Default beginnt. | steht mit in der Rückfrage |
+| 8. mr-Import und Startermenü-Editor nahmen die erste Taste eines Akkords an. | wird übersprungen bzw. gemeldet |
+| Kleinigkeiten | Suche beendet eine offene Frage; „F9 now runs “Reload”.“ wird angesagt; gleiche Meldungen nur einmal; Zeile wird ganz in Sicht gescrollt |
+
+Bewusst so gelassen: Die Datei wird nicht als Ganzes bereinigt. Ein Konflikt zwischen zwei Aktionen, die niemand anfasst,
+bleibt stehen und wird im Dialog genannt.
+
 ## 4. Phase 2
 
 ### 4.1 Layouts (E5, E9)
@@ -285,6 +325,6 @@ Linux kompiliert und testet nur die CI.
 
 - [x] Phase 0: Bestand, Messungen M1–M8, Entwurf
 - [x] 🛑 Freigabe durch Marc (29.12.2026, E1–E13 wie empfohlen)
-- [ ] Phase 1
+- [x] Phase 1 (29.12.2026), mit Review; Abnahme mit der Tastatur von Marc offen
 - [ ] Phase 2
 - [ ] Review, Doku, Abschluss
