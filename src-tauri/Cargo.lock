@@ -1603,7 +1603,7 @@ dependencies = [
 
 [[package]]
 name = "files-and-folders-server"
-version = "1.20.0"
+version = "1.21.0"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -1624,7 +1624,7 @@ dependencies = [
 
 [[package]]
 name = "files-and-folders-tauri"
-version = "1.20.0"
+version = "1.21.0"
 dependencies = [
  "aes 0.9.3",
  "apple-native-keyring-store",

@@ -32,7 +32,7 @@
       'hero.ctaReleases': 'Releases on GitHub',
       'hero.ctaSource': 'Source on GitHub',
       'hero.note': [
-        'Free and open source (MIT). Version 1.20.0 is available – ',
+        'Free and open source (MIT). Version 1.21.0 is available – ',
         link('releases', 'download it from GitHub'),
         ' for macOS, Windows and Linux.',
       ],
@@ -302,7 +302,7 @@
         'Yes. Files and Folders is open source under the MIT license – use it at home and at work, read the code, change it.',
       'faq.q2': 'Where can I download it?',
       'faq.a2': [
-        'Version 1.20.0 is on the ',
+        'Version 1.21.0 is on the ',
         link('releases', 'GitHub releases page'),
         ': a .dmg for macOS, an installer or .msi for Windows, and .deb, .rpm or AppImage for Linux. You can also build the app from source with Node.js, pnpm and Rust – the steps are in the ',
         link('readme', 'README'),
@@ -318,7 +318,7 @@
       'faq.a5':
         'Yes. The app imports shortcuts, buttons, file types, search patterns, tools and colour schemes of files-and-folders-mr, shows a preview first and keeps a backup of every file it changes.',
       'faq.q6': 'Which languages?',
-      'faq.a6': 'English, German, French, Spanish, Polish and Russian, switchable while the app runs.',
+      'faq.a6': '41 European languages, from English and German to Greek and Ukrainian, switchable while the app runs.',
 
       'footer.source': 'Source on GitHub',
       'footer.issues': 'Report a problem',
@@ -342,7 +342,7 @@
       'hero.ctaReleases': 'Releases auf GitHub',
       'hero.ctaSource': 'Quellcode auf GitHub',
       'hero.note': [
-        'Kostenlos und Open Source (MIT). Version 1.20.0 ist verfügbar – ',
+        'Kostenlos und Open Source (MIT). Version 1.21.0 ist verfügbar – ',
         link('releases', 'auf GitHub herunterladen'),
         ' für macOS, Windows und Linux.',
       ],
@@ -617,7 +617,7 @@
         'Ja. Files and Folders ist Open Source unter der MIT-Lizenz – privat und beruflich nutzbar, Code lesen, anpassen.',
       'faq.q2': 'Wo kann ich es herunterladen?',
       'faq.a2': [
-        'Version 1.20.0 gibt es auf der ',
+        'Version 1.21.0 gibt es auf der ',
         link('releases', 'GitHub-Releases-Seite'),
         ': als .dmg für macOS, als Installer oder .msi für Windows sowie als .deb, .rpm oder AppImage für Linux. Du kannst die App auch mit Node.js, pnpm und Rust selbst bauen – die Schritte stehen in der ',
         link('readme', 'README'),
@@ -633,7 +633,7 @@
       'faq.a5':
         'Ja. Die App importiert Tastenkürzel, Buttons, Dateitypen, Suchmuster, Werkzeuge und Farbschemata aus files-and-folders-mr, zeigt zuerst eine Vorschau und legt von jeder geänderten Datei ein Backup an.',
       'faq.q6': 'Welche Sprachen gibt es?',
-      'faq.a6': 'Englisch, Deutsch, Französisch, Spanisch, Polnisch und Russisch – im laufenden Betrieb umschaltbar.',
+      'faq.a6': '41 europäische Sprachen, von Deutsch und Englisch bis Griechisch und Ukrainisch – im laufenden Betrieb umschaltbar.',
 
       'footer.source': 'Quellcode auf GitHub',
       'footer.issues': 'Problem melden',
@@ -657,7 +657,7 @@
       'hero.ctaReleases': 'Versions sur GitHub',
       'hero.ctaSource': 'Code source sur GitHub',
       'hero.note': [
-        'Gratuit et open source (MIT). La version 1.20.0 est disponible – ',
+        'Gratuit et open source (MIT). La version 1.21.0 est disponible – ',
         link('releases', 'téléchargez-la sur GitHub'),
         ' pour macOS, Windows et Linux.',
       ],
@@ -932,7 +932,7 @@
         'Oui. Files and Folders est open source sous licence MIT – utilisez-le chez vous et au travail, lisez le code, modifiez-le.',
       'faq.q2': 'Où puis-je le télécharger ?',
       'faq.a2': [
-        'La version 1.20.0 est sur la ',
+        'La version 1.21.0 est sur la ',
         link('releases', 'page des versions GitHub'),
         ' : un .dmg pour macOS, un installeur ou .msi pour Windows et .deb, .rpm ou AppImage pour Linux. Vous pouvez aussi compiler l’application depuis les sources avec Node.js, pnpm et Rust – les étapes figurent dans le ',
         link('readme', 'README'),
@@ -948,7 +948,7 @@
       'faq.a5':
         'Oui. L’application importe raccourcis, boutons, types de fichiers, modèles de recherche, outils et thèmes de couleurs de files-and-folders-mr, affiche d’abord un aperçu et sauvegarde chaque fichier modifié.',
       'faq.q6': 'Quelles langues sont disponibles ?',
-      'faq.a6': 'Anglais, allemand, français, espagnol, polonais et russe, commutables à chaud pendant l’utilisation.',
+      'faq.a6': '41 langues européennes, du français et de l’anglais au grec et à l’ukrainien, commutables à chaud pendant l’utilisation.',
 
       'footer.source': 'Code source sur GitHub',
       'footer.issues': 'Signaler un problème',
@@ -972,7 +972,7 @@
       'hero.ctaReleases': 'Versiones en GitHub',
       'hero.ctaSource': 'Código en GitHub',
       'hero.note': [
-        'Gratis y de código abierto (MIT). La versión 1.20.0 está disponible – ',
+        'Gratis y de código abierto (MIT). La versión 1.21.0 está disponible – ',
         link('releases', 'descárgala desde GitHub'),
         ' para macOS, Windows y Linux.',
       ],
@@ -1247,7 +1247,7 @@
         'Sí. Files and Folders es código abierto bajo licencia MIT – úsalo en casa y en el trabajo, lee el código, modifícalo.',
       'faq.q2': '¿Dónde puedo descargarlo?',
       'faq.a2': [
-        'La versión 1.20.0 está en la ',
+        'La versión 1.21.0 está en la ',
         link('releases', 'página de versiones de GitHub'),
         ': un .dmg para macOS, un instalador o .msi para Windows y .deb, .rpm o AppImage para Linux. También puedes compilarla desde el código fuente con Node.js, pnpm y Rust – los pasos están en el ',
         link('readme', 'README'),
@@ -1263,7 +1263,7 @@
       'faq.a5':
         'Sí. La aplicación importa atajos, botones, tipos de archivo, patrones de búsqueda, herramientas y esquemas de color de files-and-folders-mr, muestra una vista previa antes y guarda copia de seguridad de cada archivo que modifica.',
       'faq.q6': '¿Qué idiomas incluye?',
-      'faq.a6': 'Inglés, alemán, francés, español, polaco y ruso, intercambiables en caliente mientras se ejecuta.',
+      'faq.a6': '41 idiomas europeos, del español y el inglés al griego y el ucraniano, intercambiables en caliente mientras se ejecuta.',
 
       'footer.source': 'Código en GitHub',
       'footer.issues': 'Informar de un problema',
@@ -1287,7 +1287,7 @@
       'hero.ctaReleases': 'Wydania na GitHubie',
       'hero.ctaSource': 'Kod na GitHubie',
       'hero.note': [
-        'Darmowy i open source (MIT). Wersja 1.20.0 jest dostępna – ',
+        'Darmowy i open source (MIT). Wersja 1.21.0 jest dostępna – ',
         link('releases', 'pobierz ją z GitHuba'),
         ' dla macOS, Windows i Linux.',
       ],
@@ -1562,7 +1562,7 @@
         'Tak. Files and Folders to oprogramowanie open source na licencji MIT – używaj go w domu i w pracy, czytaj kod, modyfikuj.',
       'faq.q2': 'Skąd mogę to pobrać?',
       'faq.a2': [
-        'Wersja 1.20.0 jest na ',
+        'Wersja 1.21.0 jest na ',
         link('releases', 'stronie wydań na GitHubie'),
         ': .dmg dla macOS, instalator lub .msi dla Windows oraz .deb, .rpm lub AppImage dla Linuxa. Możesz też zbudować aplikację ze źródeł za pomocą Node.js, pnpm i Rusta – instrukcja jest w ',
         link('readme', 'README'),
@@ -1578,7 +1578,7 @@
       'faq.a5':
         'Tak. Aplikacja importuje skróty, przyciski, typy plików, wzorce wyszukiwania, narzędzia i schematy kolorów z files-and-folders-mr, najpierw pokazuje podgląd i zachowuje kopię zapasową każdego zmienianego pliku.',
       'faq.q6': 'Jakie języki są dostępne?',
-      'faq.a6': 'Angielski, niemiecki, francuski, hiszpański, polski i rosyjski – przełączane w trakcie działania aplikacji.',
+      'faq.a6': '41 języków europejskich, od polskiego i angielskiego po grecki i ukraiński – przełączane w trakcie działania aplikacji.',
 
       'footer.source': 'Kod na GitHubie',
       'footer.issues': 'Zgłoś problem',
@@ -1602,7 +1602,7 @@
       'hero.ctaReleases': 'Релизы на GitHub',
       'hero.ctaSource': 'Исходный код на GitHub',
       'hero.note': [
-        'Бесплатно и с открытым исходным кодом (MIT). Доступна версия 1.20.0 – ',
+        'Бесплатно и с открытым исходным кодом (MIT). Доступна версия 1.21.0 – ',
         link('releases', 'скачайте её на GitHub'),
         ' для macOS, Windows и Linux.',
       ],
@@ -1877,7 +1877,7 @@
         'Да. Files and Folders распространяется с открытым исходным кодом под лицензией MIT – пользуйтесь дома и на работе, читайте код, изменяйте его.',
       'faq.q2': 'Где скачать?',
       'faq.a2': [
-        'Версия 1.20.0 выложена на ',
+        'Версия 1.21.0 выложена на ',
         link('releases', 'странице релизов GitHub'),
         ': .dmg для macOS, установщик или .msi для Windows и .deb, .rpm или AppImage для Linux. Приложение также можно собрать из исходников с помощью Node.js, pnpm и Rust – шаги описаны в ',
         link('readme', 'README'),
@@ -1893,7 +1893,7 @@
       'faq.a5':
         'Да. Приложение импортирует горячие клавиши, кнопки, типы файлов, шаблоны поиска, инструменты и цветовые схемы из files-and-folders-mr, сначала показывает предпросмотр и сохраняет резервную копию каждого изменяемого файла.',
       'faq.q6': 'Какие языки поддерживаются?',
-      'faq.a6': 'Английский, немецкий, французский, испанский, польский и русский – переключаются прямо во время работы.',
+      'faq.a6': '41 европейский язык, от русского и английского до греческого и украинского, – переключаются прямо во время работы.',
 
       'footer.source': 'Исходный код на GitHub',
       'footer.issues': 'Сообщить о проблеме',
