@@ -397,8 +397,8 @@ directly – never through a shell – or, per entry, in a terminal window that 
 ## Colour schemes
 
 **Norton blue? Paper white? Dark? Your choice – or your own.**
-Twenty-five built-in schemes: the eight classic designs of the earlier versions (Light, Paper, Bitbucket, Cypress,
-Blackboard, Coffee, Combat, Norton) plus modern light, dark, Crimson, One Dark, One Dark Vivid, True Dark, True Black, True Light, Matrix, Amber, Solarized Light, Mystico – C64 and five Rainglow themes (Bold, Earthsong, Legacy, Heroku, Piggy). _Follow the system_ switches between a
+Twenty-seven built-in schemes: the eight classic designs of the earlier versions (Light, Paper, Bitbucket, Cypress,
+Blackboard, Coffee, Combat, Norton) plus modern light, dark, Crimson, Combat 2, G-Man, One Dark, One Dark Vivid, True Dark, True Black, True Light, Matrix, Amber, Solarized Light, Mystico – C64 and five Rainglow themes (Bold, Earthsong, Legacy, Heroku, Piggy). _Follow the system_ switches between a
 light and a dark one. The live editor checks every colour pair for WCAG contrast; schemes can be exported and
 imported.
 
@@ -418,9 +418,9 @@ _View ▸ Colour scheme ▸ Edit colours live…_ · Pointer `Ctrl+Shift+E` · m
 
 ![The live colour editor beside the main window in Norton blue: the pointer names the colours of the file list](docs/screenshots/readme/live-colour-editor.png)
 
-All eleven schemes:
+All twenty-seven schemes:
 
-![The main window in all eleven colour schemes](docs/screenshots/colour-schemes-overview.png)
+![The main window in all twenty-seven colour schemes](docs/screenshots/colour-schemes-overview.png)
 
 ## And more
 

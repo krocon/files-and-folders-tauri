@@ -38,9 +38,9 @@ einige Minuten.
 
 `pnpm screenshots:readme` erzeugt `docs/screenshots/readme/<feature>.png`: die Liste in `scenes.json` →
 `"readme"` (Dateiname = Anker des Features, Szene), alle im Design `classic-norton`, Linux, Englisch, 1280 × 760,
-danach pngquant (18 Bilder ≈ 1 MB). README und `../site/index.html` verweisen auf genau diese Dateien;
-`scripts/site.test.mjs` prüft, dass jedes Bild existiert und benutzt wird. Die Werbeseite bekommt ihre Kopien mit
-`pnpm site` (→ `site/dist/img/`, s. `../site/README.md`).
+danach pngquant (18 Bilder ≈ 1 MB). Die README verweist auf genau diese Dateien; `scripts/site.test.mjs` prüft, dass
+jedes Bild existiert und benutzt wird. Die Werbeseite hat eigene Bilder in `../site/img/` – wie sie erneuert werden,
+steht in `../site/README.md`.
 
 Ein Bild der README braucht zwei Fenster und kommt deshalb aus einem anderen Skript:
 `pnpm studio:e2e --readme --chrome` (oder ohne `--chrome` mit Playwrights Chromium) schreibt

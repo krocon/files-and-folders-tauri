@@ -6,7 +6,8 @@
 // windows together show, and writes pictures to look at. Not covered: real windows
 // (focus, position, closing) – see scripts/theme-studio-app-check.mjs and prompt 087.
 //
-// --readme writes only the picture of the README (docs/screenshots/readme/live-colour-editor.png).
+// --readme writes only the picture of the README (docs/screenshots/readme/live-colour-editor.png);
+// with --site twice as sharp and without the grey ground, to screenshots/site-2x/ (site/README.md).
 //
 // Options: --only <start of a scenario's title>  --chrome (installed Google Chrome)  --headed  --no-build  --out <dir>
 import { spawnSync } from 'node:child_process';
@@ -74,7 +75,10 @@ const colourOf = (page, name) =>
 
 /** The main window with a scheme, and a way to open the studio like a user does. */
 async function session({ theme, language = 'en', studioSize = { width: 380, height: 760 } }) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 760 } });
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 760 },
+    ...(args.site ? { deviceScaleFactor: 2 } : {}),
+  });
   const errors = [];
   const watch = (page, name) => {
     page.on('console', (m) => m.type() === 'error' && errors.push(`${name}: ${m.text()}`));
@@ -160,7 +164,8 @@ async function scenario(title, run) {
 
 /** Both windows in one picture: the app, the studio over its right edge with a drawn title bar. */
 async function readmePicture() {
-  const target = join(ROOT, 'docs/screenshots/readme/live-colour-editor.png');
+  const folder = args.site ? 'screenshots/site-2x' : 'docs/screenshots/readme';
+  const target = join(ROOT, folder, 'live-colour-editor.png');
   const s = await session({ theme: 'classic-norton', studioSize: { width: 380, height: 640 } });
   const { main } = s;
   const studio = await s.open();
@@ -190,15 +195,16 @@ async function readmePicture() {
   const sheet = await s.context.newPage();
   await sheet.setViewportSize({ width: 1440, height: 800 });
   await sheet.setContent(`<style>
-    body { margin: 0; width: 1440px; height: 800px; position: relative; background: #d9dee6; font: 13px system-ui; }
-    .app { position: absolute; left: 20px; top: 20px; border-radius: 8px; box-shadow: 0 6px 24px #0005; }
-    .win { position: absolute; right: 20px; top: 84px; border-radius: 10px; overflow: hidden; box-shadow: 0 14px 44px #000a, 0 0 0 1px #0006; }
+    body { margin: 0; width: 1440px; height: 800px; position: relative; background: ${args.site ? 'none' : '#d9dee6'}; font: 13px system-ui; }
+    .app { position: absolute; left: 20px; top: 20px; width: 1280px; border-radius: 8px; box-shadow: ${args.site ? 'none' : '0 6px 24px #0005'}; }
+    .win { position: absolute; right: 20px; top: 84px; width: 380px; border-radius: 10px; overflow: hidden; box-shadow: 0 14px 44px #000a, 0 0 0 1px #0006; }
     .bar { height: 30px; line-height: 30px; text-align: center; background: #e9ebef; color: #333; position: relative; }
     .bar i { position: absolute; top: 9px; width: 12px; height: 12px; border-radius: 50%; }
-    img { display: block; }
+    img { display: block; width: 100%; }
   </style><img class="app" src="${app}"><div class="win"><div class="bar"><i style="left:10px;background:#ff5f57"></i><i style="left:30px;background:#c9ccd1"></i><i style="left:50px;background:#28c840"></i>Edit colours live</div><img src="${editor}"></div>`);
-  await sheet.screenshot({ path: target });
+  await sheet.screenshot({ path: target, omitBackground: !!args.site });
   await s.context.close();
+  if (args.site) return;
   const packed = spawnSync('pngquant', [
     '--force',
     '--skip-if-larger',

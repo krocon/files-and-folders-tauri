@@ -75,8 +75,8 @@ FAKTEN (nur diese verwenden)
 - Beschreibung (DE): sinngemäß wie EN; für deutsche Portale (heise, CHIP) auf Deutsch.
 - Bilder (1280×760 PNG, per URL):
   https://raw.githubusercontent.com/krocon/files-and-folders-tauri/main/site/img/main.png (Hauptbild)
-  …/site/img/palette-files.png, …/command-palette.png, …/task-list.png, …/multi-rename-dialog.png,
-  …/search-results.png, …/sync-folders.png, …/disk-usage.png, …/archive-folder.png, …/colour-schemes-overview.png
+  …/docs/screenshots/readme/palette.png, …/jobs.png, …/multi-rename.png, …/search.png, …/sync.png,
+  …/disk-usage.png, …/archives.png; …/site/img/colour-schemes-overview.png
   Icon (1024×1024): https://raw.githubusercontent.com/krocon/files-and-folders-tauri/main/docs/icons/icon-new.png
 
 ABLAUF (in dieser Reihenfolge; nach jedem Schritt die Tabelle aktualisieren)

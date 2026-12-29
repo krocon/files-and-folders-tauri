@@ -1,12 +1,12 @@
 // README and landing page (prompt 044): every picture exists, anchors resolve, the page
-// stays self-contained (only local i18n.js, zero unsafe DOM sinks, nothing loaded from elsewhere) – node --test.
+// stays self-contained (only local scripts, zero unsafe DOM sinks, nothing loaded from elsewhere) – node --test.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
-import { IMG_BASE, anchorOf, imgSources, markdownImages, siteImages } from './site-lib.mjs';
+import { IMG_BASE, anchorOf, imgSources, markdownImages, siteImages, siteScripts } from './site-lib.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
@@ -49,28 +49,28 @@ test('site: every picture comes from img/ and exists in the repository', () => {
   for (const src of imgSources(html)) {
     assert.ok(src === 'favicon.png' || src.startsWith(IMG_BASE), src);
   }
-  // screenshots/ is gitignored (`pnpm screenshots` writes it): check the sources only where they were generated,
-  // e.g. locally before `pnpm site` – CI has just the committed copies in site/img (checked below).
-  const haveScreenshots = existsSync(join(ROOT, 'screenshots/classic-norton'));
-  for (const name of siteImages(html)) {
-    const file =
-      name === 'colour-schemes-overview.png'
-        ? join(ROOT, 'docs/screenshots', name)
-        : join(ROOT, 'screenshots/classic-norton', name);
-    if (haveScreenshots || name === 'colour-schemes-overview.png') assert.ok(existsSync(file), name);
-  }
   assert.ok(existsSync(join(ROOT, 'site/favicon.png')), 'favicon.png in site');
   for (const name of siteImages(html)) {
     assert.ok(existsSync(join(ROOT, 'site/img', name)), `${name} in site/img`);
   }
+  // …and nothing is left behind that the page no longer shows
+  const files = readdirSync(join(ROOT, 'site/img')).filter((name) => /\.(png|webp)$/.test(name));
+  assert.deepEqual(files.sort(), siteImages(html).sort());
 });
 
 test('site: static, nothing from elsewhere, every picture with alt and size', () => {
   const scripts = [...html.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>|<script\b[^>]*>/gi)].map((m) => m[0]);
-  assert.deepEqual(scripts, ['<script src="i18n.js" defer></script>']);
-  assert.ok(existsSync(join(ROOT, 'site/i18n.js')), 'site/i18n.js exists');
-  const i18nSource = read('site/i18n.js');
-  assert.doesNotMatch(i18nSource, /\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write)\b/);
+  const names = ['i18n.js', 'themes.js', 'page.js'];
+  assert.deepEqual(
+    scripts,
+    names.map((name) => `<script src="${name}" defer></script>`),
+  );
+  assert.deepEqual(siteScripts(html), names);
+  for (const name of names) {
+    const source = read(`site/${name}`);
+    assert.doesNotMatch(source, /\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write)\b/, name);
+    assert.doesNotMatch(source, /\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|eval)\s*\(/, name);
+  }
   assert.doesNotMatch(html, /<link\b[^>]*rel="stylesheet"/i);
   assert.doesNotMatch(html, /@import|url\(\s*['"]?https?:/i);
   for (const src of imgSources(html)) assert.ok(!/^https?:/.test(src), src);
@@ -81,6 +81,22 @@ test('site: static, nothing from elsewhere, every picture with alt and size', ()
   }
   assert.match(html, /<html lang="en">/);
   assert.match(html, new RegExp(`IMG_BASE: ${IMG_BASE}`));
+});
+
+test('site: the colours in themes.js are those of the app', () => {
+  const window = {};
+  vm.runInNewContext(read('site/themes.js'), { window });
+  const { names, list } = window.FNF_THEMES;
+  const ids = JSON.parse(read('scripts/screenshots/scenes.json')).themes?.map((t) => t.id ?? t) ?? [];
+  for (const id of ids) assert.ok(list.some(([known]) => known === id), id);
+  assert.equal(list.length, 27, 'the page says twenty-seven');
+  for (const [id, name, colours] of list) {
+    assert.ok(name, id);
+    assert.equal(colours.split(' ').length, names.split(' ').length, id);
+  }
+  // the schemes the page shows on its own exist
+  const shown = /for \(const id of \[([^\]]+)\]\)/.exec(read('site/page.js'))[1].match(/[a-z0-9-]+/g);
+  for (const id of shown) assert.ok(list.some(([known]) => known === id), id);
 });
 
 test('site: in-page links point to existing ids', () => {
@@ -250,5 +266,5 @@ test('site: 6-language i18n covers all keys, resolution order, and live switchin
   assert.equal(liveDom.window.location.search, '?lang=fr');
   assert.equal(liveDom.window.location.hash, '#platforms');
   assert.equal(liveDom.window.document.getElementById('faq-title').textContent, 'Questions');
-  assert.equal(liveDom.window.document.querySelector('[data-i18n="hero.ctaReleases"]').textContent, 'Versions sur GitHub');
+  assert.equal(liveDom.window.document.querySelector('[data-i18n="hero.ctaReleases"]').textContent, 'Télécharger pour macOS, Windows, Linux');
 });

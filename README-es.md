@@ -409,8 +409,8 @@ permanece abierta.
 ## Esquemas de colores
 
 **¿Azul Norton? ¿Blanco papel? ¿Oscuro? Tú eliges – o crea el tuyo.**
-Veinticinco esquemas integrados: los ocho diseños clásicos de versiones anteriores (Light, Paper, Bitbucket, Cypress,
-Blackboard, Coffee, Combat, Norton) más los modernos Light, Dark, Crimson, One Dark, One Dark Vivid, True Dark, True
+Veintisiete esquemas integrados: los ocho diseños clásicos de versiones anteriores (Light, Paper, Bitbucket, Cypress,
+Blackboard, Coffee, Combat, Norton) más los modernos Light, Dark, Crimson, Combat 2, G-Man, One Dark, One Dark Vivid, True Dark, True
 Black, True Light, Matrix, Amber, Solarized Light, Mystico – C64 y cinco temas Rainglow (Bold, Earthsong, Legacy,
 Heroku, Piggy). _Seguir al sistema_ cambia entre uno claro y uno oscuro. El editor en vivo comprueba el contraste WCAG
 de cada par de colores; los esquemas pueden exportarse e importarse.
@@ -432,9 +432,9 @@ _Ver ▸ Esquema de colores ▸ Editar los colores en vivo…_ · Puntero `Ctrl+
 
 ![El editor de colores en vivo junto a la ventana principal en azul Norton: el puntero nombra los colores de la lista de archivos](docs/screenshots/readme/live-colour-editor.png)
 
-Los once esquemas:
+Los veintisiete esquemas:
 
-![La ventana principal en los once esquemas de colores](docs/screenshots/colour-schemes-overview.png)
+![La ventana principal en los veintisiete esquemas de colores](docs/screenshots/colour-schemes-overview.png)
 
 ## Y mucho más
 
