@@ -38,6 +38,7 @@ export function aboutRows(info: AppInfo): AboutRow[] {
     { label: t.build, value: info.debug ? t.buildDebug : t.buildRelease },
     { label: t.platform, value: `${t.os[info.os] ?? info.os} · ${info.arch}` },
     { label: t.author, value: t.authorValue, link: 'author' },
+    { label: t.website, value: '', link: 'website' },
     { label: t.source, value: '', link: 'source' },
     { label: t.credits, value: t.creditsValue, link: 'table' },
     { label: t.editor, value: t.editorValue },

@@ -27,6 +27,7 @@ pub struct AppInfo {
 pub fn link_url(name: &str) -> Option<&'static str> {
     match name {
         "author" => Some("https://krocon.de"),
+        "website" => Some("https://krocon.de/products/fnf"),
         "source" => Some("https://github.com/krocon/files-and-folders-tauri"),
         "table" => Some("https://gui.expert"),
         _ => None,
@@ -69,7 +70,7 @@ mod tests {
 
     #[test]
     fn links_are_a_fixed_list() {
-        for name in ["author", "source", "table"] {
+        for name in ["author", "website", "source", "table"] {
             assert!(link_url(name).unwrap().starts_with("https://"), "{name}");
         }
         for name in ["", "Author", "https://example.com", "file:///etc/passwd"] {

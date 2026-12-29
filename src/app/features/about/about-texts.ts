@@ -11,6 +11,7 @@ export const ABOUT_EN = {
   crateMismatch: (v: string) => `backend crate ${v} – versions differ`,
   author: 'Author',
   authorValue: 'Marc Kronberg',
+  website: 'Website',
   source: 'Source',
   credits: 'File list',
   creditsValue: 'GuiExpert Table',

@@ -16,6 +16,7 @@ export interface AppInfo {
 /** The pages the About dialog links to; keep in sync with `link_url` in `src-tauri/src/about.rs`. */
 export const ABOUT_LINKS = {
   author: 'https://krocon.de',
+  website: 'https://krocon.de/products/fnf',
   source: 'https://github.com/krocon/files-and-folders-tauri',
   table: 'https://gui.expert',
 } as const;

@@ -12,6 +12,7 @@ export const ABOUT_DE: Translation<typeof ABOUT_EN> = {
   crateMismatch: (v) => `Backend-Crate ${v} – Versionen weichen ab`,
   author: 'Autor',
   authorValue: 'Marc Kronberg',
+  website: 'Webseite',
   source: 'Quellcode',
   credits: 'Dateiliste',
   creditsValue: 'GuiExpert Table',
