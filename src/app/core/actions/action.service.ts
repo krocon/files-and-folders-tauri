@@ -232,7 +232,13 @@ export class ActionService {
 
   /** The words on a button: without "…", and the host's shorter name if it has one. */
   buttonLabel(id: ActionId): string {
-    return shortLabel(this.host.buttonNames[id] ?? id);
+    const name = this.host.buttonNames[id];
+    return name ? shortLabel(name.like) + name.mark : shortLabel(id);
+  }
+
+  /** The name in the tooltip of a button: the full one where the button only has a mark. */
+  buttonTitle(id: ActionId): string {
+    return this.host.buttonNames[id]?.mark ? shortLabel(id) : this.buttonLabel(id);
   }
 
   state(id: ActionId): ActionState {

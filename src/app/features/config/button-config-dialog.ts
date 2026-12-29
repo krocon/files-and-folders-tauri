@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ACTION_IDS, ACTIONS, ActionId } from '../../core/actions/action-catalog';
 import { ActionService } from '../../core/actions/action.service';
-import { badgeFor, HeldModifiers, NO_MODIFIERS } from '../../core/actions/shortcut';
+import { badgeFor } from '../../core/actions/shortcut';
 import { MAX_BUTTON_SLOTS } from '../../core/config/config.models';
 import { errorText, toFsError } from '../../core/fs/fs-error';
 import { DialogService } from '../../shared/dialog/dialog.service';
 import { Modal } from '../../shared/dialog/modal';
 import { DialogKey } from '../../shared/dialog/dialog-key';
 import { fuzzyMatch } from '../actions/fuzzy';
-import { ModifierSet, setsForPlatform } from '../workspace/button-bar/button-config';
+import { heldFor, ModifierSet, setsForPlatform } from '../workspace/button-bar/button-config';
 import {
   addProblem,
   ButtonSets,
@@ -22,15 +22,6 @@ import { ButtonConfigStore } from './button-config.store';
 import { CONFIG_TEXTS } from './config-texts';
 
 const MAX_MATCHES = 50;
-
-/** Modifiers held for a set (badge of the preview). */
-const HELD: Readonly<Record<ModifierSet, HeldModifiers>> = {
-  default: NO_MODIFIERS,
-  shift: { ...NO_MODIFIERS, shift: true },
-  ctrl: { ...NO_MODIFIERS, mod: true },
-  cmd: { ...NO_MODIFIERS, mod: true },
-  alt: { ...NO_MODIFIERS, alt: true },
-};
 
 /**
  * Button configuration (OPEN_BUTTON_CONFIG_DLG, design 022 E3): per modifier set the
@@ -306,7 +297,7 @@ export class ButtonConfigDialog {
   });
 
   protected readonly preview = computed(() => {
-    const held = HELD[this.current()];
+    const held = heldFor(this.current(), this.platform);
     this.actions.keymap();
     return this.slots().map((id) => ({
       label: this.actions.buttonLabel(id),

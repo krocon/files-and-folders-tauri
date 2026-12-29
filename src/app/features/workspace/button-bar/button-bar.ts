@@ -53,7 +53,8 @@ interface ToolButton {
           class="fbtn"
           [attr.aria-disabled]="b.ready ? null : 'true'"
           [attr.title]="b.title"
-          (click)="run(b.id, b.ready)"
+          (click)="onFunctionClick($event, b.id, b.ready)"
+          (contextmenu)="onFunctionMenu($event, b.id, b.ready)"
         >
           @if (b.badge) {
             <kbd class="badge">{{ b.badge }}</kbd>
@@ -393,6 +394,29 @@ export class ButtonBar {
     }),
   );
 
+  /** A ⌃ click has already run its button (see {@link onFunctionMenu}). */
+  private ranByMenu = false;
+
+  protected onFunctionClick(evt: MouseEvent, id: ActionId, ready: boolean): void {
+    const again = this.ranByMenu && evt.ctrlKey;
+    this.ranByMenu = false;
+    if (!again) {
+      this.run(id, ready);
+    }
+  }
+
+  /**
+   * On macOS a click with ⌃ held is a right click, and whether a `click` follows is up to the
+   * engine. The bar shows buttons for ⌃, so they run right here – and only once.
+   */
+  protected onFunctionMenu(evt: MouseEvent, id: ActionId, ready: boolean): void {
+    if (this.actions.platform() === 'macos' && evt.ctrlKey && evt.button === 0) {
+      evt.preventDefault();
+      this.ranByMenu = true;
+      this.run(id, ready);
+    }
+  }
+
   protected run(id: ActionId, ready: boolean): void {
     if (ready) {
       void this.actions.run(id);
@@ -457,7 +481,7 @@ export class ButtonBar {
   }
 
   private title(id: ActionId, state: string, shortcut: string): string {
-    const label = this.actions.buttonLabel(id);
+    const label = this.actions.buttonTitle(id);
     if (state === 'unavailable') {
       return `${label} – ${TEXTS.comingIn(ACTIONS[id].availableIn)}`;
     }

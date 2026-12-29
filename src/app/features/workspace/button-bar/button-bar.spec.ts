@@ -52,8 +52,15 @@ describe('ButtonBar', () => {
 
   it('shows the default set with shortcut badges, dimmed while the action is missing', async () => {
     const { el, labels } = await render();
-    expect(labels()).toEqual(['F4 Edit', 'F5 Copy', 'F6 Move', 'F7 Create folder', 'F8 Delete']);
-    const copy = el.querySelectorAll<HTMLButtonElement>('.functions .fbtn')[1];
+    expect(labels()).toEqual([
+      'F3 View',
+      'F4 Edit',
+      'F5 Copy',
+      'F6 Move',
+      'F7 Create folder',
+      'F8 Delete',
+    ]);
+    const copy = el.querySelectorAll<HTMLButtonElement>('.functions .fbtn')[2];
     expect(copy.getAttribute('aria-disabled')).toBe('true');
     expect(copy.title).toBe('Copy – Coming in prompt 006');
   });
@@ -100,6 +107,7 @@ describe('ButtonBar', () => {
     keys.held.set({ ...NO_MODIFIERS, shift: true });
     fixture.detectChanges();
     expect(labels()).toEqual([
+      'View',
       'F4 Create file',
       'Copy',
       'F6 Rename',
@@ -108,12 +116,67 @@ describe('ButtonBar', () => {
     ]);
   });
 
+  it('Edit* is the built-in editor while Ctrl, ⌘ or ⌃ is held, still on F4', async () => {
+    const { fixture, el, labels, actions, keys } = await render();
+    let opened = 0;
+    actions.register({ OPEN_INTERNAL_EDITOR: { run: () => void opened++ } });
+    const edit = () => el.querySelectorAll<HTMLButtonElement>('.functions .fbtn')[1];
+    for (const [platform, held, shortcut] of [
+      ['linux', { mod: true }, 'Ctrl+F4'],
+      ['windows', { mod: true }, 'Ctrl+F4'],
+      ['macos', { mod: true }, '⌘F4'],
+      ['macos', { ctrl: true }, '⌘F4'],
+    ] as const) {
+      actions.platform.set(platform);
+      keys.held.set({ ...NO_MODIFIERS, ...held });
+      fixture.detectChanges();
+      const name = `${platform} ${JSON.stringify(held)}`;
+      expect(labels()[1], name).toBe('F4 Edit*');
+      expect(labels()[3], name).toBe('F6 Multi rename');
+      // the star is explained where there is room for it
+      expect(edit().title, name).toBe(`Edit in the built-in editor (${shortcut})`);
+    }
+    keys.held.set(NO_MODIFIERS);
+    fixture.detectChanges();
+    expect(labels()[1]).toBe('F4 Edit');
+    expect(opened).toBe(0);
+  });
+
+  it('macOS: a click with ⌃ held runs the button once, although the system calls it a right click', async () => {
+    const { fixture, el, actions, keys } = await render();
+    let opened = 0;
+    actions.register({ OPEN_INTERNAL_EDITOR: { run: () => void opened++ } });
+    const edit = () => el.querySelectorAll<HTMLButtonElement>('.functions .fbtn')[1];
+    const mouse = (type: string, init: MouseEventInit) => {
+      const evt = new MouseEvent(type, { bubbles: true, cancelable: true, detail: 1, ...init });
+      edit().dispatchEvent(evt);
+      return evt;
+    };
+    actions.platform.set('macos');
+    keys.held.set({ ...NO_MODIFIERS, ctrl: true });
+    fixture.detectChanges();
+    expect(mouse('contextmenu', { ctrlKey: true, button: 0 }).defaultPrevented).toBe(true);
+    // some engines send a click after it
+    mouse('click', { ctrlKey: true, button: 0 });
+    expect(opened).toBe(1);
+    // a real right click stays one
+    mouse('contextmenu', { button: 2 });
+    mouse('contextmenu', { ctrlKey: true, button: 2 });
+    expect(opened).toBe(1);
+
+    actions.platform.set('linux');
+    keys.held.set({ ...NO_MODIFIERS, mod: true });
+    fixture.detectChanges();
+    mouse('click', { ctrlKey: true, button: 0 });
+    expect(opened).toBe(2);
+  });
+
   it('enables and runs a registered action', async () => {
     const { fixture, el, actions } = await render();
     let copies = 0;
     actions.register({ OPEN_COPY_DLG: { run: () => void copies++ } });
     fixture.detectChanges();
-    const copy = el.querySelectorAll<HTMLButtonElement>('.functions .fbtn')[1];
+    const copy = el.querySelectorAll<HTMLButtonElement>('.functions .fbtn')[2];
     expect(copy.getAttribute('aria-disabled')).toBeNull();
     copy.click();
     await Promise.resolve();

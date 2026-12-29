@@ -23,10 +23,17 @@ export interface Host {
   readonly reservedKeys: (platform: Platform) => readonly string[];
   /** Sets of the button bar in place of the built-in ones; the user's own still win. */
   readonly buttons: ButtonSetsOverride;
-  /** A button of the first action says the short name of the second. */
-  readonly buttonNames: Partial<Record<ActionId, ActionId>>;
+  /** A button of the first action says the short name of another one, plus a mark. */
+  readonly buttonNames: Partial<Record<ActionId, ButtonName>>;
   /** ExifTool can be used (design 083). */
   readonly metadata: boolean;
+}
+
+/** What a button says instead of the name of its action. */
+export interface ButtonName {
+  readonly like: ActionId;
+  /** Tells it from the button of `like`; the tooltip then has the full name. */
+  readonly mark: string;
 }
 
 /** The app in its own window: everything, unchanged. */
@@ -37,7 +44,8 @@ export const DESKTOP: Host = {
   keys: {},
   reservedKeys: () => [],
   buttons: {},
-  buttonNames: {},
+  // F4 opens the tool `edit`, Ctrl/⌘+F4 the editor of the app: "Edit" and "Edit*"
+  buttonNames: { OPEN_INTERNAL_EDITOR: { like: 'OPEN_EDIT_DLG', mark: '*' } },
   metadata: true,
 };
 

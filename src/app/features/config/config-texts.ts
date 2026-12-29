@@ -36,7 +36,7 @@ export const CONFIG_EN = {
     ({
       default: 'Without modifier',
       shift: 'With Shift',
-      ctrl: 'With Ctrl',
+      ctrl: platform === 'macos' ? 'With ⌃ Control' : 'With Ctrl',
       alt: platform === 'macos' ? 'With ⌥ Option' : 'With Alt',
       cmd: 'With ⌘ Command',
     })[set],
