@@ -598,7 +598,7 @@ export class FileBrowserStore implements OnDestroy {
     const remembered = samePath ? undefined : recallFolder(this.memoryRef, listing.path);
     this.searchKey.set(null);
     this.listedAt = startedAt;
-    this.listing.set(listing);
+    this.listing.set(keepDirSizes(this.listing(), listing));
     this.error.set(null);
     const wanted =
       samePath && (options.keepCursor || options.cursor === undefined)
@@ -679,13 +679,15 @@ export class FileBrowserStore implements OnDestroy {
     this.cachedAt.set(null);
     const paths = new Set(hits.map((h) => h.path));
     this.searchKey.set(key);
-    this.listing.set({
-      path: `search:${key}`,
-      parent: usage?.parent ?? null,
-      segments: [],
-      entries: hits,
-      unreadableEntries: 0,
-    });
+    this.listing.set(
+      keepDirSizes(this.listing(), {
+        path: `search:${key}`,
+        parent: usage?.parent ?? null,
+        segments: [],
+        entries: hits,
+        unreadableEntries: 0,
+      }),
+    );
     if (!same) {
       this.error.set(null);
     }
@@ -1316,11 +1318,7 @@ export class FileBrowserStore implements OnDestroy {
       const next = byPath.get(e.path);
       if (next) {
         byPath.delete(e.path);
-        // a calculated folder size stays (the watcher reports folders without a size)
-        const merged =
-          next.size === null && isNavigableDir(next) && e.size !== null
-            ? { ...next, size: e.size }
-            : next;
+        const merged = keepDirSize(e, next);
         if (!sameEntry(e, merged)) {
           changed = true;
           entries.push(merged);
@@ -1503,6 +1501,39 @@ export class FileBrowserStore implements OnDestroy {
     this.dupNav = null;
     this.markedOverride.set(null);
   }
+}
+
+/**
+ * A calculated folder size stays until it is calculated again: Rust lists and the
+ * watcher reports folders without a size. A folder in the place of a file has none.
+ */
+function keepDirSize(old: DirEntry, next: DirEntry): DirEntry {
+  return next.size === null && old.size !== null && isNavigableDir(next) && isNavigableDir(old)
+    ? { ...next, size: old.size }
+    : next;
+}
+
+/** {@link keepDirSize} for a whole list that replaces an older one of the same place. */
+function keepDirSizes(old: DirectoryListing | null, next: DirectoryListing): DirectoryListing {
+  if (old?.path !== next.path) {
+    return next;
+  }
+  const sized = new Map<string, DirEntry>();
+  for (const e of old.entries) {
+    if (e.size !== null && isNavigableDir(e)) {
+      sized.set(e.path, e);
+    }
+  }
+  if (sized.size === 0) {
+    return next;
+  }
+  return {
+    ...next,
+    entries: next.entries.map((e) => {
+      const known = sized.get(e.path);
+      return known ? keepDirSize(known, e) : e;
+    }),
+  };
 }
 
 function sameEntry(a: DirEntry, b: DirEntry): boolean {

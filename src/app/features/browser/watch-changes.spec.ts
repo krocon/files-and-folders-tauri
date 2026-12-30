@@ -67,6 +67,65 @@ describe('FileBrowserStore – folder watching', () => {
     expect(s?.modifiedMs).toBe(5);
   });
 
+  it('keeps calculated folder sizes when the folder is read again', async () => {
+    const other = dir('Other', { path: '/w/Other' });
+    api.handler = () => Promise.resolve(listing('/w', [sub, other, a, b, c]));
+    await store.refresh();
+    store.applyDirSize(sub.path, 4096);
+    // e.g. the watcher asks for a full reload because another folder is being written to
+    api.handler = () =>
+      Promise.resolve(listing('/w', [sub, { ...other, modifiedMs: 5 }, { ...a, size: 7 }, b]));
+    store.requestRefresh();
+    await vi.waitFor(() => expect(store.entries()).toHaveLength(4));
+    expect(store.entries().map((e) => e.size)).toEqual([4096, null, 7, 1]);
+  });
+
+  it('keeps a folder size calculated while the folder is read again', async () => {
+    const pending = deferred<DirectoryListing>();
+    api.handler = () => pending.promise;
+    const reload = store.refresh();
+    store.applyDirSize(sub.path, 4096);
+    pending.resolve(listing('/w', [sub, a, b, c]));
+    await reload;
+    expect(store.entries()[0].size).toBe(4096);
+  });
+
+  it('a new size wins over the kept one; what is no folder any more gets none', async () => {
+    const other = dir('Other', { path: '/w/Other' });
+    api.handler = () => Promise.resolve(listing('/w', [sub, other]));
+    await store.refresh();
+    store.applyDirSize(sub.path, 4096);
+    store.applyDirSize(other.path, 4096);
+    api.handler = () =>
+      Promise.resolve(
+        listing('/w', [
+          { ...sub, size: 10 },
+          entry('Other', { path: other.path, kind: 'unknown', size: null }),
+        ]),
+      );
+    await store.refresh();
+    expect(store.entries().map((e) => e.size)).toEqual([10, null]);
+  });
+
+  it('keeps calculated folder sizes when a result tab or flat view is listed again', () => {
+    store.showSearch('k', [sub, a], 'flat');
+    store.applyDirSize(sub.path, 4096);
+    store.showSearch('k', [sub, a, b], 'flat');
+    expect(store.entries().map((e) => e.size)).toEqual([4096, 1, 1]);
+    // another result starts without them
+    store.showSearch('other', [sub], 'flat');
+    expect(store.entries()[0].size).toBeNull();
+  });
+
+  it('a folder in the place of a file does not get the size of the file', async () => {
+    const folder = dir('a.txt', { path: a.path });
+    store.applyChanges('/w', [folder], []);
+    expect(store.entries().find((e) => e.path === a.path)?.size).toBeNull();
+    api.handler = () => Promise.resolve(listing('/w', [dir('b.txt', { path: b.path })]));
+    await store.refresh();
+    expect(store.entries()[0].size).toBeNull();
+  });
+
   it('applies deltas that arrived during a reload again to its (older) result', async () => {
     const pending = deferred<DirectoryListing>();
     api.handler = () => pending.promise;
