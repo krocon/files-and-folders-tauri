@@ -4,7 +4,7 @@ Manifeste für [`microsoft/winget-pkgs`](https://github.com/microsoft/winget-pkg
 Ordner `manifests/m/MarcKronberg/FilesAndFolders/<Version>/` mit drei Dateien (Version, Installer, Texte). Gleicher Aufbau wie bei
 Comic Commander (`comic-commander-tauri/distribution/`).
 
-Stand 31.12.2026: Manifeste für 1.22.0 vorbereitet, noch nicht eingereicht.
+Stand 31.12.2026: 1.22.0 eingereicht als [microsoft/winget-pkgs#523025](https://github.com/microsoft/winget-pkgs/pull/523025).
 
 ## Neue Version
 
