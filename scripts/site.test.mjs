@@ -268,3 +268,11 @@ test('site: 6-language i18n covers all keys, resolution order, and live switchin
   assert.equal(liveDom.window.document.getElementById('faq-title').textContent, 'Questions');
   assert.equal(liveDom.window.document.querySelector('[data-i18n="hero.ctaReleases"]').textContent, 'Télécharger pour macOS, Windows, Linux');
 });
+
+test('privacy page: linked, at the address of the winget manifest, static, nothing from elsewhere', () => {
+  const page = read('site/privacy.html');
+  assert.match(html, /href="privacy\.html"/);
+  assert.match(page, /<link rel="canonical" href="https:\/\/krocon\.de\/products\/fnf\/privacy\.html">/);
+  assert.doesNotMatch(page, /<script|<iframe|@import|url\(/i);
+  assert.deepEqual(imgSources(page), ['favicon.png']);
+});

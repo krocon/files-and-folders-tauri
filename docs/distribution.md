@@ -16,6 +16,8 @@ Was unsigniert schon geht und was auf die Signierung wartet:
 | Später (eigener Aufwand) | Flathub (Flatpak-Manifest), Snap Store, Chocolatey | Manifest/Account |
 | Ankündigungen (nur Entwürfe, Marc postet) | Show HN, r/rust, r/tauri, r/macapps, r/opensource, Product Hunt | Release mit Bildern |
 
+winget: Manifeste und Ablauf in [`distribution/winget/`](../distribution/winget/README.md).
+
 ## Browser-Prompt
 
 Für Claude im Browser (Claude in Chrome oder den Browser der Desktop-App), in Marcs Browser mit seinen

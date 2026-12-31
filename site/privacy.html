@@ -1,0 +1,171 @@
+<!doctype html>
+<!--
+  Files and Folders – privacy policy, https://krocon.de/products/fnf/privacy.html
+  This address is the PrivacyUrl of the winget package: keep it stable. One static file, no external requests.
+  What it says must match the code – see site/README.md.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Privacy policy – Files and Folders</title>
+    <meta name="description" content="What Files and Folders stores on your computer or server, how to delete it, and when it uses the network. No telemetry, no account, no cloud.">
+    <link rel="canonical" href="https://krocon.de/products/fnf/privacy.html">
+    <meta name="color-scheme" content="light dark">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f8f9fb;
+        --surface: #ffffff;
+        --code-bg: #eef1f7;
+        --border: #d8dee9;
+        --fg: #111827;
+        --muted: #4b5563;
+        --accent: #2f54eb;
+        --sans: system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, Cantarell, 'Noto Sans', sans-serif;
+        --display: var(--sans);
+        --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c0f14;
+          --surface: #131720;
+          --code-bg: #1b202d;
+          --border: #252b3b;
+          --fg: #f1f4fa;
+          --muted: #9aa5bc;
+          --accent: #f2c24b;
+        }
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--sans); -webkit-text-size-adjust: 100%; }
+      a { color: var(--accent); text-underline-offset: 0.18em; }
+      :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+      .skip { position: absolute; left: -999px; top: 0; background: var(--fg); color: var(--bg); padding: 8px 12px; font-weight: 700; }
+      .skip:focus { left: 8px; top: 8px; }
+      .wrap { max-width: 860px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+      header { border-bottom: 1px solid var(--border); padding: 14px 0; }
+      .mark { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; color: var(--fg); text-decoration: none; }
+      main.wrap { padding-block: 40px 56px; }
+      h1, h2 { font-family: var(--display); line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
+      h1 { font-size: clamp(2.1rem, 6vw, 3.1rem); margin: 0 0 0.3em; }
+      h2 { font-size: 1.5rem; margin: 2em 0 0.5em; }
+      .meta { color: var(--muted); margin-top: 0; }
+      .short { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 0 10px 10px 0; padding: 16px 20px; }
+      .short p { margin: 0; }
+      li { margin: 0.35em 0; }
+      code { font: 0.88em var(--mono); background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+      .scroll { overflow-x: auto; }
+      table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; }
+      th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+      .files code { white-space: nowrap; }
+      thead th { color: var(--muted); }
+      footer { border-top: 1px solid var(--border); padding: 28px 0; font-size: 0.95rem; }
+      footer ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header>
+      <div class="wrap"><a class="mark" href="./"><img src="favicon.png" width="28" height="28" alt="">Files and Folders</a></div>
+    </header>
+
+    <main id="content" class="wrap">
+      <h1>Privacy policy</h1>
+      <p class="meta">For the Files and Folders desktop app (macOS, Windows, Linux) and the Files and Folders server (Docker, Unraid). Last changed: 31 December 2026.</p>
+
+      <div class="short">
+        <p><strong>In short:</strong> Files and Folders has no account, no telemetry, no advertising and no cloud. What it remembers stays on your computer or your own server, and the author receives none of it. It uses the network only for things you start or switch on yourself, such as connecting to a server or checking for updates.</p>
+      </div>
+
+      <h2 id="local">What is stored</h2>
+      <p>A file manager works with your files, so Files and Folders reads the folders you open and changes files when you tell it to. To pick up where you left off, it keeps these files of its own:</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Stored data">
+        <table class="files">
+          <thead><tr><th scope="col">Data</th><th scope="col">Where</th><th scope="col">Kept until</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Open tabs, folders visited last, favourites, window layout</th><td>config folder, <code>session.json</code></td><td>it is replaced by newer entries, or you delete the file</td></tr>
+            <tr><th scope="row">Cursor, marked files and scroll position of the last 50 folders per tab</th><td>config folder, <code>folder-memory.json</code></td><td>you switch off “Remember cursor and marks per folder” in the settings</td></tr>
+            <tr><th scope="row">The last 100 commands of the shell line, exactly as typed</th><td>config folder, <code>shell-history.json</code></td><td>“Clear shell history” in the settings</td></tr>
+            <tr><th scope="row">Settings, recent searches and dialog entries, AI programs you always allow</th><td>config folder, <code>settings.json</code></td><td>you change or delete them</td></tr>
+            <tr><th scope="row">Server connections: name, address, port, user name, path of the key file, notes</th><td>config folder, <code>connections.json</code></td><td>you delete the connection</td></tr>
+            <tr><th scope="row">Fingerprints of SSH servers you confirmed</th><td>config folder, <code>known_hosts</code></td><td>you delete the file</td></tr>
+            <tr><th scope="row">Passwords and passphrases, only if you choose “Store in the system keychain”</th><td>the credential store of your system (Windows Credential Manager, macOS Keychain, Secret Service on Linux), never in a file of the app</td><td>“Forget” in the connection, or you delete the connection</td></tr>
+            <tr><th scope="row">Your own shortcuts, buttons, colours, tools, menus and presets</th><td>config folder, one <code>.json</code> file each</td><td>you change or delete them</td></tr>
+            <tr><th scope="row">Result of the last update check, version you skipped</th><td>config folder, <code>update-check.json</code></td><td>the next check, or you delete the file</td></tr>
+            <tr><th scope="row">Thumbnails of the image overview</th><td>cache folder, <code>thumbs</code></td><td>1 GB is reached, oldest first, or you delete the folder</td></tr>
+            <tr><th scope="row">Copies of files you opened from an archive or a server</th><td>cache folder, <code>archive-view</code></td><td>the app ends; leftovers after a crash go at a later start, once they are three days old</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The name index of the Command Palette is kept in memory only. Apart from the passwords in the credential store, none of this is encrypted by Files and Folders: whoever can open your user account can read it. Commands in the shell history may contain passwords you typed.</p>
+
+      <h2 id="folders">Where the folders are</h2>
+      <div class="scroll" tabindex="0" role="region" aria-label="Folders per system">
+        <table>
+          <thead><tr><th scope="col">System</th><th scope="col">Config folder</th><th scope="col">Cache folder</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Windows</th><td><code>%APPDATA%\io.github.krocon.filesandfolders</code></td><td><code>%LOCALAPPDATA%\io.github.krocon.filesandfolders</code></td></tr>
+            <tr><th scope="row">macOS</th><td><code>~/Library/Application Support/io.github.krocon.filesandfolders</code></td><td><code>~/Library/Caches/io.github.krocon.filesandfolders</code></td></tr>
+            <tr><th scope="row">Linux</th><td><code>~/.config/io.github.krocon.filesandfolders</code></td><td><code>~/.cache/io.github.krocon.filesandfolders</code></td></tr>
+            <tr><th scope="row">Server</th><td><code>/config</code> (<code>FNF_CONFIG_DIR</code>)</td><td><code>/config/cache</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="delete">How to delete it</h2>
+      <ul>
+        <li><strong>Shell history and folder memory:</strong> in the settings, see the table above.</li>
+        <li><strong>Tabs and folders visited last:</strong> quit the app, then delete <code>session.json</code> in the config folder. This also removes your favourites.</li>
+        <li><strong>Stored passwords:</strong> delete the connections in the app before you uninstall it, or remove the entries named <code>io.github.krocon.filesandfolders</code> in the credential store of your system.</li>
+        <li><strong>Everything:</strong> quit the app or stop the server, then delete the config folder and the cache folder. On macOS and Linux the storage of the app window lies apart: also delete <code>~/Library/WebKit/io.github.krocon.filesandfolders</code> or <code>~/.local/share/io.github.krocon.filesandfolders</code>. Your own files are not in there.</li>
+        <li><strong>Uninstalling</strong> does not necessarily remove these folders. The Windows setup program (<code>.exe</code>) offers to delete the app data; after any other way of uninstalling, delete the folders yourself.</li>
+        <li><strong>Server mode:</strong> also delete the site data in every browser you used; tabs and folder memory are kept there.</li>
+      </ul>
+
+      <h2 id="network">Network connections</h2>
+      <p>Files and Folders sends no telemetry and no usage data, and nothing about your files goes to the author. It connects to the network only in these cases:</p>
+      <ul>
+        <li><strong>Update check:</strong> when you choose “Check for updates”, or once a day if you switch that on (it is off by default). The app asks GitHub for the latest release. GitHub sees your IP address and the version of the app, nothing else about you. Nothing is downloaded or installed.</li>
+        <li><strong>Servers you connect to</strong> (FTP, FTPS, SFTP): your user name, your password or key and the files you transfer go to that server. Plain FTP is not encrypted; the app warns about it.</li>
+        <li><strong>Downloads from URLs</strong> run through yt-dlp, a separate program you install yourself. It contacts the addresses you enter. On macOS you can also drag a picture from a browser into a panel; the app then loads it from its address.</li>
+        <li><strong>Other programs:</strong> ExifTool, Mole, your own tools and commands in the shell line or terminal are programs of their own. On macOS the app can install ExifTool and Mole through Homebrew, after a click.</li>
+        <li><strong>Preview of HTML files in the browser:</strong> the app starts a small web server that only your own computer can reach. It is not visible in your network. A page you open this way may load content from the internet.</li>
+        <li><strong>Folders on a network drive</strong> are read and written through your system.</li>
+        <li><strong>Installing on Windows:</strong> the app needs Microsoft Edge WebView2. If it is missing, the installer downloads it from Microsoft. WebView2 is maintained by Microsoft; the <a href="https://privacy.microsoft.com/privacystatement">Microsoft privacy statement</a> applies to it.</li>
+        <li><strong>Downloading Files and Folders:</strong> releases and the container image come from GitHub, whose <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement</a> applies.</li>
+      </ul>
+
+      <h2 id="ai">AI programs (MCP)</h2>
+      <p>On macOS and Linux an AI program such as Claude can work with the running app. This is off until you switch it on, and not available on Windows. The connection stays on your computer, and the app asks before it lets a program in. An allowed program can see names, sizes, dates and paths in the folders you release (without a choice: your home folder), and what the window shows. It can read file contents only if you allow that separately. It can propose changes to files; they run only after you confirm them in the app. What the AI program does with the data, and whether it sends them to its provider, is up to that program and its privacy policy.</p>
+
+      <h2 id="server">Server mode</h2>
+      <p>The server is a separate program for a NAS or home server and is not part of the desktop packages. You run it yourself, and you are responsible for who can reach it. The author has no access to it.</p>
+      <ul>
+        <li><strong>A password is required</strong> (<code>FNF_PASSWORD</code>); without one the server does not start. Whoever knows it can read, change and delete every file in the shares you map, except in folders that are locked. There is one password for everybody and there are no user accounts.</li>
+        <li><strong>Wrong passwords:</strong> after five in a row an address has to wait, longer each time, up to a minute.</li>
+        <li><strong>No encryption of its own:</strong> the server speaks plain HTTP and the browser sends the password with every request (HTTP Basic). For access from outside your network use a VPN or a reverse proxy with HTTPS.</li>
+        <li><strong>Who gets an answer:</strong> the server answers only to local names and addresses and the host names you add, and takes commands only from its own pages. Only a health check answers without the password.</li>
+        <li><strong>Deleted files</strong> go to the folder <code>.Recycle.Bin</code> of the share, unless you delete them for good. The server never empties it.</li>
+        <li><strong>Log:</strong> start, folders of the settings and warnings, but no names or paths of your files and no passwords. A reverse proxy may keep logs of its own.</li>
+        <li><strong>Not in the server:</strong> shell line, terminal, server connections, downloads from URLs, AI programs and the update check.</li>
+      </ul>
+      <p>More in the <a href="https://github.com/krocon/files-and-folders-tauri/blob/main/docs/server.md">server guide</a>.</p>
+
+      <h2 id="contact">Changes and contact</h2>
+      <p>If Files and Folders starts to handle data differently, this page changes with that version; the date is at the top. <a href="https://github.com/krocon/files-and-folders-tauri/commits/main/site/privacy.html">Earlier versions</a> are on GitHub, like the source code.</p>
+      <p>Responsible: Marc Kronberg. For contact details see the <a href="https://krocon.de/#imprint">imprint of krocon.de</a>; the privacy policy for the website itself is there too. You can also <a href="https://github.com/krocon/files-and-folders-tauri/issues">open an issue on GitHub</a>. Issues are public, so leave out personal data.</p>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <ul>
+          <li><a href="./">Files and Folders</a></li>
+          <li><a href="https://github.com/krocon/files-and-folders-tauri">Source on GitHub</a></li>
+          <li><a href="https://krocon.de/#imprint">Imprint (krocon.de)</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -521,7 +521,8 @@
       'footer.source': 'Source on GitHub',
       'footer.issues': 'Report a problem',
       'footer.license': 'MIT license',
-      'footer.imprint': 'Imprint and privacy (krocon.de)',
+      'footer.privacy': 'Privacy policy',
+      'footer.imprint': 'Imprint (krocon.de)',
       'footer.copyright':
         '© Marc Kronberg. Norton Commander and Total Commander are trademarks of their owners; this project is not affiliated with them.',
     },
@@ -1039,7 +1040,8 @@
       'footer.source': 'Quellcode auf GitHub',
       'footer.issues': 'Problem melden',
       'footer.license': 'MIT-Lizenz',
-      'footer.imprint': 'Impressum und Datenschutz (krocon.de)',
+      'footer.privacy': 'Datenschutz (Englisch)',
+      'footer.imprint': 'Impressum (krocon.de)',
       'footer.copyright':
         '© Marc Kronberg. Norton Commander und Total Commander sind Marken ihrer jeweiligen Eigentümer; dieses Projekt steht in keiner Verbindung zu ihnen.',
     },
@@ -1558,7 +1560,8 @@
       'footer.source': 'Code source sur GitHub',
       'footer.issues': 'Signaler un problème',
       'footer.license': 'Licence MIT',
-      'footer.imprint': 'Mentions légales et confidentialité (krocon.de)',
+      'footer.privacy': 'Confidentialité (en anglais)',
+      'footer.imprint': 'Mentions légales (krocon.de)',
       'footer.copyright':
         '© Marc Kronberg. Norton Commander et Total Commander sont des marques de leurs propriétaires respectifs ; ce projet n’y est pas affilié.',
     },
@@ -2077,7 +2080,8 @@
       'footer.source': 'Código en GitHub',
       'footer.issues': 'Informar de un problema',
       'footer.license': 'Licencia MIT',
-      'footer.imprint': 'Aviso legal y privacidad (krocon.de)',
+      'footer.privacy': 'Privacidad (en inglés)',
+      'footer.imprint': 'Aviso legal (krocon.de)',
       'footer.copyright':
         '© Marc Kronberg. Norton Commander y Total Commander son marcas de sus respectivos propietarios; este proyecto no está afiliado a ellos.',
     },
@@ -2595,7 +2599,8 @@
       'footer.source': 'Kod na GitHubie',
       'footer.issues': 'Zgłoś problem',
       'footer.license': 'Licencja MIT',
-      'footer.imprint': 'Nota prawna i prywatność (krocon.de)',
+      'footer.privacy': 'Prywatność (po angielsku)',
+      'footer.imprint': 'Nota prawna (krocon.de)',
       'footer.copyright':
         '© Marc Kronberg. Norton Commander i Total Commander są znakami towarowymi ich właścicieli; ten projekt nie jest z nimi powiązany.',
     },
@@ -3113,7 +3118,8 @@
       'footer.source': 'Исходный код на GitHub',
       'footer.issues': 'Сообщить о проблеме',
       'footer.license': 'Лицензия MIT',
-      'footer.imprint': 'Выходные данные и конфиденциальность (krocon.de)',
+      'footer.privacy': 'Конфиденциальность (на английском)',
+      'footer.imprint': 'Выходные данные (krocon.de)',
       'footer.copyright':
         '© Marc Kronberg. Norton Commander и Total Commander являются товарными знаками их правообладателей; этот проект с ними не связан.',
     },

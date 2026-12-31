@@ -5,6 +5,7 @@ Eine statische Seite in sechs Sprachen (Prompt 044), ohne Build und ohne Bibliot
 | Datei        | Inhalt                                                                                                                   |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------ |
 | `index.html` | alle Texte auf Englisch, CSS inline – ohne JavaScript bleibt die Seite vollständig lesbar                                |
+| `privacy.html` | Datenschutz der App und des Servers (nur Englisch). Die Adresse ist die `PrivacyUrl` des winget-Pakets und muss stabil bleiben |
 | `i18n.js`    | die Texte für en, de, fr, es, pl und ru, Sprachwahl                                                                      |
 | `page.js`    | interaktive Teile: Hell/Dunkel-Schalter, Dateimanager zum Ausprobieren, Umbenennen, Palette, Kapitel-Tabs + Lightbox, 27 Farben, Tastatur |
 | `themes.js`  | die Farben aller Schemata, **erzeugt** aus der App (`scripts/site-themes.mjs`)                                           |
@@ -18,7 +19,7 @@ wie auf den Bildern.
 ## Hochladen
 
 ```bash
-pnpm site                  # baut site/dist/: index.html, i18n.js, themes.js, page.js, favicon.png, img/
+pnpm site                  # baut site/dist/: index.html, privacy.html, i18n.js, themes.js, page.js, favicon.png, img/
 ```
 
 Danach den Inhalt von `site/dist/` ins Astro-Projekt von krocon.de kopieren (`CLAUDE.md` §10) – oder direkt in den
@@ -30,6 +31,7 @@ Ordner `/products/fnf` des Webspaces. Serverlogik gibt es keine.
 - **Panel „New in the app“** (`news.*`): Version und Text je Zeile; die älteste Zeile fällt unten heraus.
 - **Docker-Abschnitt** (`#server`): was nur die Desktop-App kann (`server.not`), der Hinweis „neu, zuerst mit einer
   Test-Freigabe“ (`server.new`) und die Befehle müssen zu `docs/unraid.md` und `docs/server.md` passen.
+- **Datenschutz:** Ändert sich, was App oder Server speichern, löschen oder im Netz tun, `privacy.html` samt Datum mitziehen.
 - **Zahlen:** Sprachen, Farbschemata (neues Schema: `themes.js` neu erzeugen, der Test zählt mit).
 
 ## Texte ändern
@@ -58,9 +60,9 @@ node scripts/site-themes.mjs --chrome                                           
 
 ## Hinweise
 
-- **Datenschutz:** Die Seite lädt nichts von anderen Servern und setzt keine Cookies; `i18n.js` merkt sich nur die
-  gewählte Sprache im `localStorage`. Es bleiben die üblichen Zugriffsprotokolle des eigenen Webservers. Impressum und
-  Datenschutzerklärung: Link im Fuß auf `https://krocon.de`.
+- **Datenschutz der Webseite:** Sie lädt nichts von anderen Servern und setzt keine Cookies; `i18n.js` merkt sich nur die
+  gewählte Sprache im `localStorage`. Es bleiben die üblichen Zugriffsprotokolle des eigenen Webservers. Impressum:
+  Link im Fuß auf `https://krocon.de/#imprint`.
 - **Open-Graph-Bild** (Vorschau beim Teilen): `https://krocon.de/products/fnf/img/main.png` – passt nur, wenn die
   Seite wirklich unter `/products/fnf/` liegt; sonst `og:url`/`og:image` im Kopf der Seite anpassen.
 - **Marken:** Der englische Hinweis zu Unraid® im Fuß bleibt wörtlich, wie er ist.
